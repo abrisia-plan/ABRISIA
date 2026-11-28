@@ -222,7 +222,9 @@ const DevisManager = () => {
     // Filtre recherche
     if (searchTerm) {
       const search = searchTerm.toLowerCase();
-      if (!(d.nom?.toLowerCase().includes(search) || d.email?.toLowerCase().includes(search) || d.projectType?.toLowerCase().includes(search))) {
+      // Numéro de dossier (ex. « reponse 6b0a… » vu dans les visiteurs, ou le lien complet)
+      const numero = search.replace(/^.*\//, '').replace(/^reponse\s*/, '').trim();
+      if (!(d.nom?.toLowerCase().includes(search) || d.email?.toLowerCase().includes(search) || d.projectType?.toLowerCase().includes(search) || (numero.length >= 6 && String(d.id || '').toLowerCase().includes(numero)))) {
         return false;
       }
     }
@@ -319,7 +321,7 @@ const DevisManager = () => {
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
-            placeholder="Rechercher par nom, email, type..."
+            placeholder="Rechercher par nom, courriel, type ou numéro..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
