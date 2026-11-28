@@ -45,6 +45,79 @@ def _valeurs(devis: dict) -> dict:
     return {"prenom": devis.get("prenom") or "", "projet": (devis.get("project_type") or "votre projet").lower()}
 
 
+# Ce que le robot repère dans la description du client : (mots à chercher, ce qu'on écrit au client)
+ELEMENTS_PROJET = [
+    (("salle de bain", "sdb", "toilette", "douche"), "une salle de bain"),
+    (("salle mecanique", "glycol", "plancher chauffant", "radiant", "chaudiere"), "une salle mécanique et le chauffage par le plancher"),
+    (("compresseur",), "un compresseur à air"),
+    (("echangeur d'air", "echangeur d air", "vrc"), "un échangeur d'air"),
+    (("escalier",), "un escalier"),
+    (("porte de garage", "portes de garage"), "les portes de garage"),
+    (("2e etage", "deuxieme etage", "etage", "mezzanine", "habitable"), "un espace habitable à l'étage"),
+    (("cuisine", "ilot"), "la cuisine"),
+    (("chambre",), "les chambres"),
+    (("atelier", "travailler", "etabli"), "un espace de travail"),
+    (("salon", "tele", "jeux"), "un espace salon ou détente"),
+    (("bureau",), "un bureau"),
+    (("sous-sol", "sous sol"), "un sous-sol"),
+    (("galerie", "terrasse", "patio", "balcon"), "une galerie ou terrasse"),
+    (("foyer", "poele"), "un foyer ou poêle"),
+    (("rangement", "walk-in", "garde-robe"), "du rangement"),
+]
+
+
+def etages_lisible(n) -> str:
+    try:
+        n = float(n or 1)
+    except (TypeError, ValueError):
+        return ""
+    return "1 étage et demi" if n == 1.5 else ("1 étage" if n == 1 else f"{n:g} étages")
+
+
+def analyser_demande(devis: dict):
+    """Lit la demande du client. Retourne (ce qu'on a compris, conseils pour Noémie, guides en plus)."""
+    texte = _simple(" ".join([str(devis.get("notes") or ""), str(devis.get("project_type") or "")]))
+    compris = [phrase for mots, phrase in ELEMENTS_PROJET if any(m in texte for m in mots)]
+    conseils, guides = [], []
+    rep = {_simple(q.get("question", "")): str(q.get("reponse", "")) for q in devis.get("questionnaire") or []}
+    def reponse(*mots):
+        for q, r in rep.items():
+            if all(m in q for m in mots):
+                return r
+        return ""
+    calc = devis.get("calculateur") or {}
+    if calc.get("largeur") and calc.get("profondeur"):
+        compris.insert(0, f"un bâtiment d'environ {calc['largeur']:g} × {calc['profondeur']:g} pi"
+                          + (f", {etages_lisible(calc.get('etages'))}" if calc.get("etages") else ""))
+    ville = reponse("municipalite")
+    if ville:
+        compris.append(f"un terrain à {ville}")
+    zonage = _simple(reponse("zonage"))
+    if zonage and ("pas" in zonage or "non" in zonage):
+        conseils.append("Zonage pas encore vérifié : Guide 3 ajouté, à vérifier avant de commencer les plans.")
+        guides.append("guide_3")
+    qui = _simple(reponse("qui", "construire"))
+    if "moi" in qui or "auto" in qui:
+        conseils.append("Autoconstructeur : des plans détaillés l'aideront beaucoup (le Plan complet est conseillé).")
+    budget = reponse("budget")
+    if budget:
+        conseils.append(f"Budget de construction : {budget}.")
+    quand = reponse("quand")
+    if quand:
+        conseils.append(f"Début des travaux souhaité : {quand}.")
+    financement = _simple(reponse("financement"))
+    if "approuve" in financement:
+        conseils.append("Financement déjà approuvé : client sérieux.")
+    forfait = forfait_du_devis(devis)
+    if forfait == "permis" and any("salle de bain" in c or "mecanique" in _simple(c) for c in compris):
+        conseils.append("Il veut une salle de bain ou une salle mécanique : le Plan complet (plomberie incluse) peut lui convenir mieux.")
+    if calc.get("type") == "Autre" or (calc.get("type") and not forfait):
+        conseils.append("Type de construction ou forfait pas dans la grille : vérifiez bien le prix.")
+    if not (devis.get("notes") or "").strip():
+        conseils.append("Aucune description du projet : posez-lui quelques questions.")
+    return compris, conseils, guides
+
+
 def forfait_du_devis(devis: dict) -> str:
     """Le forfait choisi : celui du calculateur, sinon celui coché dans la liste du formulaire."""
     calc = devis.get("calculateur") or {}
@@ -168,6 +241,9 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
         forfait = NOMS_FORFAITS.get(cle_forfait, "")
         paragraphes = email_texts.fill(email_texts.get("modele_soumission"), **v).split("\n\n")
         texte = "\n\n".join(paragraphes[:2])  # « Bonjour… » et « Voici notre proposition… »
+        compris, conseils, guides_en_plus = analyser_demande(devis)
+        if compris:
+            texte += "\n\nCe que nous avons compris de votre projet :\n" + "\n".join(f"• {c[0].upper() + c[1:]}" for c in compris)
         inclus = await contenu_forfait(db, cle_forfait)
         if inclus:
             texte += f"\n\nCe qui est inclus dans votre forfait {forfait} :\n" + "\n".join(f"• {l}" for l in inclus)
@@ -191,11 +267,13 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
         if len(paragraphes) > 2:
             texte += "\n\n" + "\n\n".join(paragraphes[2:])
         note = (f"Client {temp}. Prix calculé avec votre grille : {_montant(prix)}"
-                f" ({calc.get('surface')} pi², {calc.get('etages') or 1} étage(s))"
+                f" ({calc.get('surface')} pi², {etages_lisible(calc.get('etages'))})"
                 + (f" + options {_montant(prix_options)} = {_montant(total)}" if prix_options else "")
                 + ". Vérifiez avant d'approuver.")
-        # Guides : le Guide 1 (les forfaits, les étapes) ; le Guide de croquis s'il n'a joint aucun dessin
-        guides = ["guide_1"] + ([] if devis.get("fichiers") else ["croquis"])
+        if conseils:
+            note += " · " + " · ".join(conseils)
+        # Guides : le Guide 1 (les forfaits, les étapes) ; le Guide de croquis s'il n'a joint aucun dessin ; Guide 3 au besoin
+        guides = ["guide_1"] + ([] if devis.get("fichiers") else ["croquis"]) + guides_en_plus
         await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
                         texte, guides, note)
     elif not forfait_du_devis(devis) and any(prix_option(o) for o in (devis.get("plans_noms") or [])):
@@ -204,6 +282,9 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
         total = sum(prix_option(o) for o in plans)
         paragraphes = email_texts.fill(email_texts.get("modele_soumission"), **v).split("\n\n")
         texte = "\n\n".join(paragraphes[:2])
+        compris, conseils, guides_en_plus = analyser_demande(devis)
+        if compris:
+            texte += "\n\nCe que nous avons compris de votre projet :\n" + "\n".join(f"• {c[0].upper() + c[1:]}" for c in compris)
         texte += "\n\nLes plans que vous avez demandés :\n" + "\n".join(f"• {o}" for o in plans)
         texte += f"\n\nTotal : {_montant(total)}\nDépôt de 50 % pour commencer : {_montant(total / 2)}."
         if len(paragraphes) > 2:
@@ -211,11 +292,15 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
         sur_devis = [o for o in plans if not prix_option(o)]
         note = (f"Client {temp}. Demande à la carte (sans forfait) : {_montant(total)}."
                 + (f" À préciser : {', '.join(sur_devis)}." if sur_devis else "") + " Vérifiez avant d'approuver.")
-        guides = ["guide_1"] + ([] if devis.get("fichiers") else ["croquis"])
+        if conseils:
+            note += " · " + " · ".join(conseils)
+        guides = ["guide_1"] + ([] if devis.get("fichiers") else ["croquis"]) + guides_en_plus
         await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
                         texte, guides, note)
     else:
-        note = f"Client {temp}. Pas assez d'informations pour calculer un prix : premier contact pour en savoir plus."
+        compris, conseils, _ = analyser_demande(devis)
+        note = (f"Client {temp}. Pas assez d'informations pour calculer un prix : premier contact pour en savoir plus."
+                + (" · " + " · ".join(conseils) if conseils else ""))
         await _preparer(db, devis, "premier_contact", email_texts.fill(email_texts.get("modele_contact_objet"), **v),
                         email_texts.fill(email_texts.get("modele_contact"), **v), ["guide_1"], note)
 
