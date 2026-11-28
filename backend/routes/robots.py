@@ -76,7 +76,10 @@ def etages_lisible(n) -> str:
 
 def analyser_demande(devis: dict):
     """Lit la demande du client. Retourne (ce qu'on a compris, conseils pour Noémie, guides en plus)."""
-    texte = _simple(" ".join([str(devis.get("notes") or ""), str(devis.get("project_type") or "")]))
+    # La description du client + ses réponses au questionnaire (ex. « Garage avec étage habitable », « Salle de bain : Oui »)
+    reponses_oui = [f"{q.get('question', '')} {q.get('reponse', '')}" for q in devis.get("questionnaire") or []
+                    if _simple(q.get("reponse", "")) not in ("non", "aucun", "a discuter")]
+    texte = _simple(" ".join([str(devis.get("notes") or ""), str(devis.get("project_type") or "")] + reponses_oui))
     compris = [phrase for mots, phrase in ELEMENTS_PROJET if any(m in texte for m in mots)]
     conseils, guides = [], []
     rep = {_simple(q.get("question", "")): str(q.get("reponse", "")) for q in devis.get("questionnaire") or []}

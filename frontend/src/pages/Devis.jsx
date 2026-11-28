@@ -757,25 +757,6 @@ const Devis = () => {
                     </div>
                   </div>
 
-                  <div className="border-t border-blue-200 pt-4">
-                    <h4 className="font-medium text-slate-700 mb-2">Style architectural recherché</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {formOptions.architectural_styles.map(({ label: style }) => (
-                        <label key={style} className="flex items-center space-x-2 cursor-pointer bg-white px-3 py-1 rounded border border-blue-200 hover:bg-blue-50">
-                          <input
-                            type="checkbox"
-                            checked={formData.styles.includes(style)}
-                            onChange={(e) => setFormData(prev => ({
-                              ...prev,
-                              styles: e.target.checked ? [...prev.styles, style] : prev.styles.filter(st => st !== style)
-                            }))}
-                            className="text-teal-600 focus:ring-teal-500"
-                          />
-                          <span className="text-sm text-slate-700">{style}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
                 </div>
 
                 {/* Questionnaire du projet : plus dans le formulaire (trop long d'un coup).
@@ -801,7 +782,7 @@ const Devis = () => {
                     onChange={handleInputChange}
                     rows={8}
                     className="border-stone-300 focus:border-teal-500"
-                    placeholder="Exemple : Mini-maison de 16 × 24 pi sur fondations béton, style scandinave moderne. Bois local, isolation supérieure, chauffage géothermique. Terrain plat avec pente douce vers sud, services municipaux à 50m. Budget construction 180000$, plans requis pour printemps 2027. Inspiration : grandes fenêtres, toit cathédrale, foyer central..."
+                    placeholder="Exemple : Mini-maison de 16 × 24 pi sur fondations béton, style scandinave moderne (écrivez ici le style que vous aimez). Bois local, isolation supérieure, chauffage géothermique. Terrain plat avec pente douce vers sud, services municipaux à 50m. Budget construction 180000$, plans requis pour printemps 2027. Inspiration : grandes fenêtres, toit cathédrale, foyer central..."
                   />
                 </div>
 

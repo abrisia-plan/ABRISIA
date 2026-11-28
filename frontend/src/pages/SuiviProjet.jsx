@@ -27,6 +27,7 @@ const SuiviProjet = () => {
   const [error, setError] = useState('');
   const [prenom, setPrenom] = useState('');
   const [forfait, setForfait] = useState(null);
+  const [typeProjet, setTypeProjet] = useState('');
   const [answers, setAnswers] = useState({});
   const [files, setFiles] = useState([]);
   const [fileError, setFileError] = useState('');
@@ -39,7 +40,8 @@ const SuiviProjet = () => {
       .then((data) => {
         setPrenom(data.prenom || '');
         setForfait(data.forfait || null);
-        setAnswers(listToAnswers(config.sections, data.reponses));
+        setTypeProjet(data.typeProjet || '');
+        setAnswers(listToAnswers(sectionsFor(etape, data.forfait || null, data.typeProjet || ''), data.reponses));
       })
       .catch((err) => setError(handleApiError(err)))
       .finally(() => setLoading(false));
@@ -73,7 +75,7 @@ const SuiviProjet = () => {
     setSubmitting(true);
     setError('');
     try {
-      await devisService.submitSuivi(id, token, etape, answersToList(sectionsFor(etape, forfait), answers), files);
+      await devisService.submitSuivi(id, token, etape, answersToList(sectionsFor(etape, forfait, typeProjet), answers), files);
       setSent(true);
       setFiles([]);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -131,7 +133,7 @@ const SuiviProjet = () => {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-8">
-                  <QuestionFields sections={sectionsFor(etape, forfait)} answers={answers} onChange={setAnswer} />
+                  <QuestionFields sections={sectionsFor(etape, forfait, typeProjet)} answers={answers} onChange={setAnswer} />
 
                   <div className="space-y-2">
                     <p className="text-slate-700 font-medium">Joindre des fichiers (optionnel)</p>

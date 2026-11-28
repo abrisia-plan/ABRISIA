@@ -409,6 +409,8 @@ async def get_suivi(devis_id: str, t: str = "", etape: str = "questionnaire"):
         "prenom": devis.get("prenom", ""),
         "projectType": devis.get("project_type", ""),
         "forfait": devis.get("forfait"),
+        # Type de projet (calculateur, sinon formulaire) : questions propres au projet dans le questionnaire
+        "typeProjet": (devis.get("calculateur") or {}).get("type") or devis.get("project_type", ""),
         "reponses": devis.get(SUIVI_ETAPES[etape][0], []),
     }
 

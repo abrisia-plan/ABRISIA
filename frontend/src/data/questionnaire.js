@@ -109,7 +109,50 @@ const pourForfait = (forfaits, forfait) => !forfaits || (forfait && forfaits.inc
 export const guidesFor = (etape, forfait) =>
   ETAPES[etape].guides.filter(([, , forfaits]) => pourForfait(forfaits, forfait));
 
-export const sectionsFor = (etape, forfait) => ETAPES[etape].sections
+// Questions selon le type de projet (questionnaire envoyé après la demande) :
+// pour connaître tous ses besoins avant de faire l'offre
+const OUI_NON = ['Oui', 'Non', 'À discuter'];
+export const QUESTIONS_PAR_TYPE = [
+  { mot: 'garage', section: 'Votre garage', questions: [
+    { id: 'g_usage', label: 'Votre garage', options: ['Garage simple', 'Avec atelier', 'Avec étage habitable', 'À discuter'] },
+    { id: 'g_portes', label: 'Nombre de portes de garage', options: ['1', '2', '3 ou plus'] },
+    { id: 'g_sdb', label: 'Une salle de bain ?', options: OUI_NON },
+    { id: 'g_chauffage', label: 'Chauffage', options: ['Aucun', 'Plancher chauffant', 'Plinthes ou thermopompe', 'À discuter'] },
+    { id: 'g_mecanique', label: 'Une salle mécanique ?', options: OUI_NON },
+    { id: 'g_autres', label: 'Autres plans au besoin', placeholder: 'Ex. : plan électrique, fondation, galerie' },
+  ] },
+  { mot: 'mini', section: 'Votre mini-maison', questions: [
+    { id: 'm_base', label: 'Elle sera', options: ['Sur fondation', 'Sur pieux', 'Sur roues', 'À discuter'] },
+    { id: 'm_mezzanine', label: 'Une mezzanine ?', options: OUI_NON },
+    { id: 'm_sdb', label: 'Salle de bain', options: ['Complète (douche ou bain)', 'Toilette et lavabo seulement', 'À discuter'] },
+    { id: 'm_cuisine', label: 'Cuisine', options: ['Complète', 'Petite cuisinette', 'À discuter'] },
+    { id: 'm_autres', label: 'Autres besoins', placeholder: 'Ex. : rangement, galerie, poêle à bois' },
+  ] },
+  { mot: 'chalet', section: 'Votre chalet', questions: [
+    { id: 'c_saisons', label: 'Utilisation', options: ['4 saisons', '3 saisons', 'À discuter'] },
+    { id: 'c_acces', label: 'Accès au terrain', options: ['Par la route toute l\'année', 'Chemin d\'été seulement', 'Par l\'eau', 'À discuter'] },
+    { id: 'c_vue', label: 'Vue à mettre en valeur', placeholder: 'Ex. : le lac, côté ouest' },
+    { id: 'c_autres', label: 'Autres besoins', placeholder: 'Ex. : galerie couverte, poêle à bois, mezzanine' },
+  ] },
+  { mot: 'agrandissement', section: 'Votre agrandissement', questions: [
+    { id: 'a_quoi', label: 'Votre agrandissement', options: ['Sur le côté', 'À l\'arrière', 'Un étage de plus', 'Un garage attaché', 'À discuter'] },
+    { id: 'a_plans', label: 'Avez-vous les plans de la maison existante ?', options: ['Oui, je les joins', 'Oui, mais pas sous la main', 'Non'] },
+    { id: 'a_annee', label: 'Année de construction de la maison', placeholder: 'Ex. : 1985' },
+  ] },
+  { mot: 'maison', section: 'Votre maison', questions: [
+    { id: 'h_soussol', label: 'Sous-sol', options: ['Oui, aménagé', 'Oui, non aménagé', 'Non', 'À discuter'] },
+    { id: 'h_garage', label: 'Garage attaché ?', options: OUI_NON },
+    { id: 'h_cuisine', label: 'Cuisine', options: ['Aire ouverte', 'Fermée', 'À discuter'] },
+  ] },
+];
+
+const sectionDuType = (typeProjet) => {
+  const t = String(typeProjet || '').toLowerCase();
+  const g = QUESTIONS_PAR_TYPE.find(x => t.includes(x.mot));
+  return g ? [{ section: g.section, questions: g.questions }] : [];
+};
+
+export const sectionsFor = (etape, forfait, typeProjet) => [...(etape === 'questionnaire' ? sectionDuType(typeProjet) : []), ...ETAPES[etape].sections]
   .map(({ section, questions }) => ({ section, questions: questions.filter(q => pourForfait(q.forfaits, forfait)) }))
   .filter(({ questions }) => questions.length);
 
