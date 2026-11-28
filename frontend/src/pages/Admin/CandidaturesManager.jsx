@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
-import { FileText, Download, Mail, Phone, Calendar, Loader2, Trash2, User } from 'lucide-react';
+import { FileText, Download, Mail, Phone, Calendar, Loader2, Trash2, User, Copy } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -176,15 +176,28 @@ const CandidaturesManager = () => {
                     {c.cv_sent_by_email && !c.has_cv && (
                       <span className="text-xs text-slate-500 self-center max-w-[10rem]">Ce CV est seulement dans votre boîte courriel (reçu avant la mise à jour)</span>
                     )}
-                    {c.has_cv && (
+                    {c.has_cv && c.lien_cv && (
                       <>
-                        <Button size="sm" className="bg-teal-700 hover:bg-teal-800" onClick={() => openCV(c)} data-testid={`open-cv-${c.id}`}>
+                        {/* Lien simple et secret (valide 7 jours) : un clic ouvre le CV */}
+                        <a href={`${BACKEND_URL}${c.lien_cv}`} target="_blank" rel="noopener noreferrer"
+                          onClick={() => { if ((c.status || 'nouvelle') === 'nouvelle') setStatus(c, 'lue'); }}
+                          className="inline-flex items-center rounded-md bg-teal-700 hover:bg-teal-800 text-white text-sm px-3 py-2"
+                          data-testid={`open-cv-${c.id}`}>
                           <FileText className="w-4 h-4 mr-1" /> Ouvrir le CV
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => openCV(c, true)} className="border-teal-300 text-teal-700" data-testid={`download-cv-${c.id}`}>
-                          <Download className="w-4 h-4" />
+                        </a>
+                        <Button size="sm" variant="outline" className="border-teal-300 text-teal-700" data-testid={`copy-cv-${c.id}`}
+                          onClick={async () => {
+                            try { await navigator.clipboard.writeText(`${BACKEND_URL}${c.lien_cv}`); toast({ title: 'Lien copié', description: 'Valide 7 jours. Gardez-le privé : c\'est un CV.' }); }
+                            catch { window.prompt('Copiez ce lien :', `${BACKEND_URL}${c.lien_cv}`); }
+                          }}>
+                          <Copy className="w-4 h-4 mr-1" /> Copier le lien
                         </Button>
                       </>
+                    )}
+                    {c.has_cv && !c.lien_cv && (
+                      <Button size="sm" className="bg-teal-700 hover:bg-teal-800" onClick={() => openCV(c)}>
+                        <FileText className="w-4 h-4 mr-1" /> Ouvrir le CV
+                      </Button>
                     )}
                     <Button size="sm" variant="ghost" className="text-red-500 hover:bg-red-50" onClick={() => deleteCandidature(c.id)}>
                       <Trash2 className="w-4 h-4" />

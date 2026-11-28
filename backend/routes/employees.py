@@ -702,12 +702,47 @@ async def get_candidatures(current_user: dict = Depends(require_admin)):
                 "status": c.get("status", "nouvelle"),
                 "created_at": c.get("created_at"),
                 "has_cv": bool(c.get("cv_base64")),
+                # Lien simple vers le CV (secret, valide 7 jours) : un clic l'ouvre, et on peut le copier
+                "lien_cv": lien_cv(str(c["_id"])) if c.get("cv_base64") else None,
                 "cv_sent_by_email": c.get("cv_sent_by_email", False),
             })
         return {"success": True, "data": candidatures, "total": len(candidatures)}
     except Exception as e:
         logger.error(f"Erreur liste candidatures: {e}")
         raise HTTPException(status_code=500, detail="Erreur")
+
+
+def _signature_cv(candidature_id: str, expire: int) -> str:
+    import hmac, hashlib
+    from auth import SECRET_KEY
+    return hmac.new(SECRET_KEY.encode(), f"cv:{candidature_id}:{expire}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def lien_cv(candidature_id: str) -> str:
+    """Chemin d'un lien secret vers le CV, valide 7 jours (pas besoin d'être connectée pour l'ouvrir)."""
+    import time
+    expire = int(time.time()) + 7 * 24 * 3600
+    return f"/api/employees/cv/{candidature_id}?e={expire}&s={_signature_cv(candidature_id, expire)}"
+
+
+@router.get("/cv/{candidature_id}")
+async def ouvrir_cv_par_lien(candidature_id: str, e: int = 0, s: str = ""):
+    """Ouvre le CV avec le lien secret donné dans l'admin (refusé si le lien est faux ou expiré)."""
+    import hmac, time
+    from fastapi.responses import Response
+    if not ObjectId.is_valid(candidature_id) or e < time.time() or \
+            not hmac.compare_digest(s, _signature_cv(candidature_id, e)):
+        raise HTTPException(status_code=404, detail="Lien expiré : ouvrez le CV depuis l'admin pour avoir un nouveau lien.")
+    c = await get_database().candidatures.find_one({"_id": ObjectId(candidature_id)}, {"cv_base64": 1, "cv_filename": 1, "cv_content_type": 1})
+    if not c or not c.get("cv_base64"):
+        raise HTTPException(status_code=404, detail="CV introuvable")
+    nom = (c.get("cv_filename") or "cv.pdf").replace('"', "")
+    type_ = c.get("cv_content_type") or "application/pdf"
+    # PDF : s'ouvre dans le navigateur ; Word : se télécharge
+    dispo = "inline" if type_ == "application/pdf" else "attachment"
+    return Response(content=base64.b64decode(c["cv_base64"]), media_type=type_,
+                    headers={"Content-Disposition": f'{dispo}; filename="{nom}"', "Cache-Control": "private, no-store",
+                             "X-Robots-Tag": "noindex"})
 
 
 @router.get("/admin/candidatures/{candidature_id}/cv")
