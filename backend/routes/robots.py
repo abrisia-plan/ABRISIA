@@ -45,20 +45,33 @@ def _valeurs(devis: dict) -> dict:
     return {"prenom": devis.get("prenom") or "", "projet": (devis.get("project_type") or "votre projet").lower()}
 
 
+def forfait_du_devis(devis: dict) -> str:
+    """Le forfait choisi : celui du calculateur, sinon celui coché dans la liste du formulaire."""
+    calc = devis.get("calculateur") or {}
+    if calc.get("forfait") in NOMS_FORFAITS:
+        return calc["forfait"]
+    noms = _simple(" ".join(str(n) for n in devis.get("plans_noms") or []))
+    for cle, nom in (("sur_mesure", "sur mesure"), ("complet", "plan complet"), ("permis", "plan pour permis")):
+        if nom in noms:
+            return cle
+    return ""
+
+
 async def estimer_prix(db, devis: dict):
     """Prix estimé avec la grille (type × forfait, étages, minimum). None si impossible."""
     calc = devis.get("calculateur") or {}
     doc = await db.site_settings.find_one({"key": "grille_prix"})
     grille = (doc or {}).get("grille")
     surface = calc.get("surface")
-    if grille and surface and calc.get("type") and calc.get("forfait"):
+    forfait = forfait_du_devis(devis)
+    if grille and surface and calc.get("type") and forfait:
         ligne = next((t for t in grille.get("types", []) if t.get("type") == calc["type"]), None)
         if ligne:
-            rate = float(ligne["tarifs"].get(calc["forfait"]) or 0)
+            rate = float(ligne["tarifs"].get(forfait) or 0)
             etages = int(calc.get("etages") or 1)
             supp = float(grille.get("etages", {}).get(str(min(etages, 3)), 0)) if etages >= 2 else 0
-            minimum = float(grille.get("minimums", {}).get(calc["forfait"], 0))
-            base = float(grille.get("bases", {}).get(calc["forfait"], 0))
+            minimum = float(grille.get("minimums", {}).get(forfait, 0))
+            base = float(grille.get("bases", {}).get(forfait, 0))
             return max(minimum, round(base + float(surface) * rate * (1 + supp / 100)))
     if calc.get("estimation"):
         return int(calc["estimation"])
@@ -148,10 +161,11 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
     prix = await estimer_prix(db, devis)
     calc = devis.get("calculateur") or {}
     if prix:
-        forfait = NOMS_FORFAITS.get(calc.get("forfait"), "")
+        cle_forfait = forfait_du_devis(devis)
+        forfait = NOMS_FORFAITS.get(cle_forfait, "")
         paragraphes = email_texts.fill(email_texts.get("modele_soumission"), **v).split("\n\n")
         texte = "\n\n".join(paragraphes[:2])  # « Bonjour… » et « Voici notre proposition… »
-        inclus = await contenu_forfait(db, calc.get("forfait"))
+        inclus = await contenu_forfait(db, cle_forfait)
         if inclus:
             texte += f"\n\nCe qui est inclus dans votre forfait {forfait} :\n" + "\n".join(f"• {l}" for l in inclus)
         choisies = [str(o) for o in (devis.get("plans_noms") or []) if o and not str(o).lower().startswith("forfait")]
