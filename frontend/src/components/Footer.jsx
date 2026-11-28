@@ -8,7 +8,7 @@ const NOMS_COURTS = {
   'plan-de-maison': 'Maisons et chalets',
   'plan-camp-et-cabane-a-peche': 'Camps et cabanes à pêche',
   'plan-de-mini-maison': 'Mini-maisons',
-  'plan-mini-maison-dans-la-cour': 'Mini-maison dans la cour',
+  'plan-mini-maison-dans-la-cour': 'Mini-maison dans la cour (UHA)',
   'plan-de-plex': 'Plex et jumelés',
   'plan-agrandissement-maison': 'Agrandissements',
   'plan-de-garage': 'Garages et remises',
