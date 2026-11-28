@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 # Imports des modules
 from database import connect_to_mongo, close_mongo_connection, get_database
-from routes import auth, devis, designers, projects, cms, ecommerce, employees, reviews, content, payments, collection, chatbot, zoho, pro_contact, fichiers, contact, stats, robots
+from routes import auth, devis, designers, projects, cms, ecommerce, employees, reviews, content, payments, collection, chatbot, zoho, pro_contact, fichiers, contact, stats, robots, agenda
 
 # Lifespan manager pour la DB
 @asynccontextmanager
@@ -111,6 +111,9 @@ api_router.include_router(stats.router)
 
 # Robots (Robot Devis, journal, À approuver)
 api_router.include_router(robots.router)
+
+# Agenda et rappels de l'équipe
+api_router.include_router(agenda.router)
 
 # Inclure le router principal dans l'app
 app.include_router(api_router)

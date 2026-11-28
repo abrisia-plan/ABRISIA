@@ -193,6 +193,14 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
         raise
     await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
         "statut": "envoye", "decided_at": datetime.utcnow(), "decided_by": current_user.get("name", "")}})
+    # Rappel à l'agenda : vérifier la réponse du client dans 3 jours
+    try:
+        from routes.agenda import ajouter_rappel
+        jour = (datetime.utcnow() + DELAI_RELANCE).date().isoformat()
+        await ajouter_rappel(db, f"Vérifier la réponse de {action['client']} ({action['objet']})", jour,
+                             ROBOT_DEVIS, action["devis_id"])
+    except Exception as e:
+        logger.warning(f"Rappel non ajouté à l'agenda : {e}")
     await ecrire_journal(db, ROBOT_DEVIS, f"{action['client']} : {action['objet']} — approuvé par "
                          f"{current_user.get('name', '')} et envoyé.", action["devis_id"])
     return {"success": True, "message": "Approuvé et envoyé au client"}

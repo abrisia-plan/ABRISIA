@@ -22,7 +22,8 @@ import {
   Mail,
   Menu,
   X,
-  Check
+  Check,
+  CalendarDays
 } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import { devisService, authService, handleApiError } from '../../services/api';
@@ -50,6 +51,7 @@ import GraphiquesVisiteurs from './GraphiquesVisiteurs';
 import GrillePrixManager from './GrillePrixManager';
 import MonMotDePasse from './MonMotDePasse';
 import AApprouverManager from './AApprouverManager';
+import AgendaManager from './AgendaManager';
 
 const AdminPanel = () => {
   const navigate = useNavigate();
@@ -282,6 +284,10 @@ const AdminPanel = () => {
                 <PlanOptionsManager />
               )}
               
+              {activeTab === 'agenda' && (
+                <AgendaManager />
+              )}
+
               {activeTab === 'a-approuver' && (
                 <AApprouverManager />
               )}
@@ -338,6 +344,7 @@ const MENU_ADMIN = [
   { titre: null, items: [
     { id: 'dashboard', label: 'Tableau de bord', icone: LayoutDashboard, travail: true },
     { id: 'a-approuver', label: 'À approuver', icone: Check, travail: true },
+    { id: 'agenda', label: 'Agenda et rappels', icone: CalendarDays, travail: true },
   ] },
   { titre: 'Clients', items: [
     { id: 'devis', label: 'Demandes de devis', icone: FileText, travail: true },
@@ -382,6 +389,7 @@ const MENU_ADMIN = [
 // Menu de l'équipe (rôle « editor ») : le travail de tous les jours, sans prix ni réglages
 const MENU_EQUIPE = [
   { id: 'a-approuver', label: 'À approuver', icone: Check },
+  { id: 'agenda', label: 'Agenda et rappels', icone: CalendarDays },
   { id: 'devis', label: 'Demandes de devis', icone: FileText },
   { id: 'messages', label: 'Messages', icone: MessageSquare },
   { id: 'projects', label: 'Inspirations', icone: ImageIcon },

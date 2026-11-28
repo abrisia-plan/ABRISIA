@@ -1,0 +1,157 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { Card, CardContent } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
+import { Badge } from '../../components/ui/badge';
+import { Loader2, Plus, Trash2, CalendarDays } from 'lucide-react';
+import { useToast } from '../../hooks/use-toast';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const TYPES = {
+  'rendez-vous': { label: 'Rendez-vous', couleur: 'bg-sky-100 text-sky-800' },
+  echeance: { label: 'Échéance', couleur: 'bg-rose-100 text-rose-800' },
+  rappel: { label: 'Rappel', couleur: 'bg-amber-100 text-amber-800' },
+};
+
+const jourLisible = (j) => new Date(`${j}T12:00`).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
+
+// Agenda de l'équipe : rendez-vous, échéances de plans et rappels (les robots peuvent en ajouter)
+const AgendaManager = () => {
+  const { toast } = useToast();
+  const [items, setItems] = useState([]);
+  const [aujourdhui, setAujourdhui] = useState(new Date().toISOString().slice(0, 10));
+  const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState({ titre: '', jour: new Date().toISOString().slice(0, 10), heure: '', type: 'rappel', pour: "Toute l'équipe" });
+  const [voirFaits, setVoirFaits] = useState(false);
+
+  const headers = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` });
+
+  const charger = useCallback(async () => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/agenda`, { headers: headers() });
+      const data = await res.json();
+      setItems(data.data || []);
+      if (data.aujourdhui) setAujourdhui(data.aujourdhui);
+    } catch {
+      toast({ title: 'Erreur', description: "L'agenda n'a pas pu se charger.", variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { charger(); }, [charger]);
+
+  const appel = async (url, method, body) => {
+    const res = await fetch(url, { method, headers: headers(), body: body ? JSON.stringify(body) : undefined });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.detail || 'Erreur');
+    return data;
+  };
+
+  const ajouter = async (e) => {
+    e.preventDefault();
+    try {
+      await appel(`${BACKEND_URL}/api/admin/agenda`, 'POST', form);
+      setForm(f => ({ ...f, titre: '', heure: '' }));
+      charger();
+    } catch (err) {
+      toast({ title: 'Erreur', description: err.message, variant: 'destructive' });
+    }
+  };
+
+  const basculer = async (it) => {
+    try { await appel(`${BACKEND_URL}/api/admin/agenda/${it.id}`, 'PUT', { fait: !it.fait }); charger(); }
+    catch (err) { toast({ title: 'Erreur', description: err.message, variant: 'destructive' }); }
+  };
+
+  const effacer = async (it) => {
+    if (!window.confirm(`Effacer « ${it.titre} » ?`)) return;
+    try { await appel(`${BACKEND_URL}/api/admin/agenda/${it.id}`, 'DELETE'); charger(); }
+    catch (err) { toast({ title: 'Erreur', description: err.message, variant: 'destructive' }); }
+  };
+
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-700" /></div>;
+
+  const aFaire = items.filter(i => !i.fait);
+  const groupes = [
+    ['En retard', aFaire.filter(i => i.jour < aujourdhui), 'text-red-700'],
+    ["Aujourd'hui", aFaire.filter(i => i.jour === aujourdhui), 'text-teal-800'],
+    ['À venir', aFaire.filter(i => i.jour > aujourdhui), 'text-gray-800'],
+  ];
+  const faits = items.filter(i => i.fait);
+
+  const Ligne = ({ it }) => (
+    <li className="flex items-start gap-3 py-2 border-b border-gray-100">
+      <input type="checkbox" checked={it.fait} onChange={() => basculer(it)} aria-label={`Marquer « ${it.titre} » comme fait`} className="mt-1 w-5 h-5 accent-teal-700" />
+      <div className="flex-1 min-w-0">
+        <p className={`font-medium ${it.fait ? 'line-through text-gray-400' : ''}`}>{it.titre}</p>
+        <p className="text-xs text-gray-500 flex flex-wrap gap-2 items-center mt-0.5">
+          <Badge className={(TYPES[it.type] || TYPES.rappel).couleur}>{(TYPES[it.type] || TYPES.rappel).label}</Badge>
+          <span className="capitalize">{jourLisible(it.jour)}{it.heure ? ` à ${it.heure}` : ''}</span>
+          <span>· Pour : {it.pour}</span>
+          {it.creePar && <span>· Ajouté par {it.creePar}</span>}
+        </p>
+      </div>
+      <Button variant="ghost" size="sm" onClick={() => effacer(it)} aria-label={`Effacer « ${it.titre} »`}><Trash2 className="w-4 h-4 text-red-600" /></Button>
+    </li>
+  );
+
+  return (
+    <div className="space-y-6" data-testid="agenda">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><CalendarDays className="w-6 h-6 text-teal-700" /> Agenda et rappels</h2>
+        <p className="text-gray-600 mt-1">Rendez-vous, échéances de plans et rappels de toute l'équipe. Le Robot Devis y ajoute aussi ses rappels.</p>
+      </div>
+
+      <Card>
+        <CardContent className="p-4">
+          <form onSubmit={ajouter} className="grid gap-3 md:grid-cols-6 items-end">
+            <div className="md:col-span-2">
+              <Label htmlFor="ag-titre">Quoi ?</Label>
+              <Input id="ag-titre" value={form.titre} onChange={e => setForm({ ...form, titre: e.target.value })} placeholder="Ex. : Appeler David pour son chalet" className="mt-1" required />
+            </div>
+            <div>
+              <Label htmlFor="ag-jour">Jour</Label>
+              <Input id="ag-jour" type="date" value={form.jour} onChange={e => setForm({ ...form, jour: e.target.value })} className="mt-1" required />
+            </div>
+            <div>
+              <Label htmlFor="ag-heure">Heure (facultatif)</Label>
+              <Input id="ag-heure" type="time" value={form.heure} onChange={e => setForm({ ...form, heure: e.target.value })} className="mt-1" />
+            </div>
+            <div>
+              <Label htmlFor="ag-type">Type</Label>
+              <select id="ag-type" value={form.type} onChange={e => setForm({ ...form, type: e.target.value })} className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-sm">
+                <option value="rappel">Rappel</option>
+                <option value="rendez-vous">Rendez-vous</option>
+                <option value="echeance">Échéance</option>
+              </select>
+            </div>
+            <Button type="submit" className="bg-teal-700 hover:bg-teal-800"><Plus className="w-4 h-4 mr-1" /> Ajouter</Button>
+            <div className="md:col-span-2">
+              <Label htmlFor="ag-pour">Pour qui ?</Label>
+              <Input id="ag-pour" value={form.pour} onChange={e => setForm({ ...form, pour: e.target.value })} className="mt-1" />
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      {groupes.map(([titre, liste, couleur]) => liste.length > 0 && (
+        <section key={titre}>
+          <h3 className={`font-semibold ${couleur}`}>{titre} ({liste.length})</h3>
+          <ul>{liste.map(it => <Ligne key={it.id} it={it} />)}</ul>
+        </section>
+      ))}
+      {aFaire.length === 0 && <p className="text-gray-500">Rien à faire pour l'instant. 🎉</p>}
+
+      {faits.length > 0 && (
+        <section>
+          <Button variant="ghost" size="sm" onClick={() => setVoirFaits(v => !v)}>{voirFaits ? 'Cacher' : 'Voir'} ce qui est fait ({faits.length})</Button>
+          {voirFaits && <ul>{faits.map(it => <Ligne key={it.id} it={it} />)}</ul>}
+        </section>
+      )}
+    </div>
+  );
+};
+
+export default AgendaManager;
