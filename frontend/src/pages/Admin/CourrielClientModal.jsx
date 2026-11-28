@@ -15,6 +15,7 @@ const GUIDES_PAR_MODELE = {
   soumission: ['guide_1'],
   relance: [],
   contrat: ['guide_2'],
+  bienvenue: ['guide_2'],
   revision_recue: [],
   revision_prete: [],
   plans_finaux: ['guide_3'],

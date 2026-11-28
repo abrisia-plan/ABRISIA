@@ -56,6 +56,16 @@ DEFAULTS = {
                       "Vous trouverez votre contrat de services. Prenez le temps de le lire tranquillement. "
                       "Une fois signé et le dépôt de 50 % reçu, nous commençons vos plans.\n\n"
                       "Si une clause n'est pas claire, écrivez-nous : nous vous l'expliquerons avec plaisir.",
+    "modele_bienvenue_objet": "Bienvenue chez Abrisia Plan – vos plans commencent !",
+    "modele_bienvenue": "Bonjour {prenom},\n\nFélicitations, et merci d'avoir choisi Abrisia Plan pour votre projet : {projet} ! "
+                        "Nous sommes très heureuses de travailler avec vous.\n\n"
+                        "Voici comment ça va se passer :\n"
+                        "• votre dessinatrice étudie votre dossier et commence vos plans;\n"
+                        "• nous vous envoyons une première version à regarder tranquillement;\n"
+                        "• vous nous dites ce que vous aimez et ce que vous voulez changer, et nous ajustons.\n\n"
+                        "Pour toute question, écrivez-nous en répondant simplement à ce courriel (contact@abrisia-plan.ca) : "
+                        "votre message nous arrive directement, à Noémie et à Claudia.\n\n"
+                        "Au plaisir de dessiner votre projet avec vous !",
     "modele_revision_recue_objet": "Vos demandes de modification sont bien reçues",
     "modele_revision_recue": "Bonjour {prenom},\n\nMerci pour vos commentaires sur les plans de votre projet : {projet}. "
                              "Nous avons bien noté les modifications demandées.\n\n"
@@ -88,11 +98,12 @@ DEFAULTS = {
 # Modèles du bouton « Envoyer un courriel » : nom affiché -> (clé de l'objet, clé du texte),
 # dans l'ordre du parcours client
 MODELES = {
-    "contact": ("Premier contact", "modele_contact_objet", "modele_contact"),
+    "contact": ("Premier contact (devis)", "modele_contact_objet", "modele_contact"),
     "soumission": ("Soumission", "modele_soumission_objet", "modele_soumission"),
     "relance": ("Relance", "modele_relance_objet", "modele_relance"),
     "prix": ("Discuter du prix", "modele_prix_objet", "modele_prix"),
     "contrat": ("Contrat", "modele_contrat_objet", "modele_contrat"),
+    "bienvenue": ("Premier contact (dessin) : bienvenue", "modele_bienvenue_objet", "modele_bienvenue"),
     "revision_recue": ("Révision reçue", "modele_revision_recue_objet", "modele_revision_recue"),
     "revision_prete": ("Plans révisés prêts", "modele_revision_prete_objet", "modele_revision_prete"),
     "plans_finaux": ("Plans finaux", "modele_plans_finaux_objet", "modele_plans_finaux"),
@@ -108,8 +119,8 @@ LABELS = {
     "depot_permis": "Dépôt reçu : Plan pour permis",
     "depot_complet": "Dépôt reçu : Plan complet",
     "depot_sur_mesure": "Dépôt reçu : Sur mesure",
-    "modele_contact_objet": "Modèle « Premier contact » : objet",
-    "modele_contact": "Modèle « Premier contact » : texte",
+    "modele_contact_objet": "Modèle « Premier contact (devis) » : objet",
+    "modele_contact": "Modèle « Premier contact (devis) » : texte",
     "modele_soumission_objet": "Modèle « Soumission » : objet",
     "modele_soumission": "Modèle « Soumission » : texte",
     "modele_relance_objet": "Modèle « Relance » : objet",
@@ -118,6 +129,8 @@ LABELS = {
     "modele_prix": "Modèle « Discuter du prix » : texte",
     "modele_contrat_objet": "Modèle « Contrat » : objet",
     "modele_contrat": "Modèle « Contrat » : texte",
+    "modele_bienvenue_objet": "Modèle « Premier contact (dessin) : bienvenue » : objet",
+    "modele_bienvenue": "Modèle « Premier contact (dessin) : bienvenue » : texte",
     "modele_revision_recue_objet": "Modèle « Révision reçue » : objet",
     "modele_revision_recue": "Modèle « Révision reçue » : texte",
     "modele_revision_prete_objet": "Modèle « Plans révisés prêts » : objet",

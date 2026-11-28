@@ -172,3 +172,4 @@ export const PIECES_SUGGEREES = ['Chambre', 'Salle de bain', 'Salle d\'eau', 'Cu
 export const piecesToList = (pieces) => (pieces || [])
   .filter(p => String(p.nom || '').trim())
   .map(p => ({ section: 'Vos pièces', question: String(p.nom).trim(), reponse: String(p.grandeur || '').trim() || 'Grandeur à discuter' }));
+

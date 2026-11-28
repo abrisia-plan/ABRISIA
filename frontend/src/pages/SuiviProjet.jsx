@@ -29,6 +29,9 @@ const SuiviProjet = () => {
   const [forfait, setForfait] = useState(null);
   const [typeProjet, setTypeProjet] = useState('');
   const [answers, setAnswers] = useState({});
+  // Ce que le client a déjà donné dans sa demande (affiché, jamais redemandé)
+  const [recap, setRecap] = useState([]);
+
   const [files, setFiles] = useState([]);
   const [fileError, setFileError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -42,6 +45,7 @@ const SuiviProjet = () => {
         setForfait(data.forfait || null);
         setTypeProjet(data.typeProjet || '');
         setAnswers(listToAnswers(sectionsFor(etape, data.forfait || null, data.typeProjet || ''), data.reponses));
+        setRecap(data.recap || []);
       })
       .catch((err) => setError(handleApiError(err)))
       .finally(() => setLoading(false));
@@ -87,7 +91,7 @@ const SuiviProjet = () => {
   };
 
   return (
-    <div className="min-h-screen pt-20 bg-gradient-to-b from-amber-50 to-stone-50">
+    <div className="min-h-screen pt-20 bg-slate-50">
       <Helmet>
         <title>{config ? config.titre : 'Suivi de projet'} | Abrisia Plan</title>
         <meta name="robots" content="noindex, nofollow" />
@@ -106,7 +110,7 @@ const SuiviProjet = () => {
           ) : !config || (error && !prenom) ? (
             <Card><CardContent className="p-8 text-center text-slate-700">
               <p className="mb-2">{error || 'Ce lien n\'est pas valide.'}</p>
-              <p className="text-sm">Utilisez le lien reçu par courriel, ou écrivez-nous à abrisia0plan@gmail.com.</p>
+              <p className="text-sm">Utilisez le lien reçu par courriel, ou écrivez-nous à contact@abrisia-plan.ca.</p>
             </CardContent></Card>
           ) : (
             <Card className="shadow-xl border-stone-200 bg-white">
@@ -118,6 +122,21 @@ const SuiviProjet = () => {
                   </div>
                 )}
                 <p className="text-slate-700">{config.intro}</p>
+
+                {etape === 'questionnaire' && recap.length > 0 && (
+                  <div className="p-4 rounded-lg bg-stone-50 border border-stone-200" data-testid="recap-demande">
+                    <p className="font-medium text-slate-800">Ce que vous nous avez déjà donné</p>
+                    <p className="text-sm text-slate-500 mb-3">Rien à refaire : complétez seulement ce qui manque plus bas.</p>
+                    <dl className="space-y-2 text-sm">
+                      {recap.map(([label, valeur]) => (
+                        <div key={label} className="grid grid-cols-1 sm:grid-cols-[11rem_1fr] gap-1">
+                          <dt className="text-slate-500">{label}</dt>
+                          <dd className="text-slate-800 whitespace-pre-line">{valeur}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
 
                 <div className="p-4 rounded-lg bg-teal-50 border border-teal-200">
                   <p className="font-medium text-slate-800 mb-2">Nos guides, au besoin :</p>
@@ -134,6 +153,7 @@ const SuiviProjet = () => {
 
                 <form onSubmit={handleSubmit} className="space-y-8">
                   <QuestionFields sections={sectionsFor(etape, forfait, typeProjet)} answers={answers} onChange={setAnswer} />
+
 
                   <div className="space-y-2">
                     <p className="text-slate-700 font-medium">Joindre des fichiers (optionnel)</p>

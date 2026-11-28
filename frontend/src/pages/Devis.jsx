@@ -385,7 +385,7 @@ const Devis = () => {
   };
 
   return (
-    <div className="min-h-screen pt-20 bg-gradient-to-b from-amber-50 to-stone-50">
+    <div className="min-h-screen pt-20 bg-slate-50">
       <SEO 
         title="Demander un devis"
         description="Demandez un devis pour vos plans. Plans de mini-maison, chalet, maison unifamiliale, extension ou rénovation au Québec."
@@ -645,7 +645,7 @@ const Devis = () => {
                     {items.map((plan) => {
                       const inclus = dejaInclus(plan);
                       return (
-                      <div key={plan.id} className={`flex items-center justify-between p-4 border rounded-lg transition-colors ${inclus ? 'border-teal-300 bg-teal-50' : 'border-stone-300 hover:bg-amber-50'}`}>
+                      <div key={plan.id} className={`flex items-center justify-between p-4 border rounded-lg transition-colors ${inclus ? 'border-teal-300 bg-teal-50' : 'border-stone-300 hover:bg-slate-50'}`}>
                         <div className="flex items-center space-x-3 flex-1">
                           <Checkbox
                             id={`plan-${plan.id}`}

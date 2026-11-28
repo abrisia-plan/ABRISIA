@@ -412,7 +412,32 @@ async def get_suivi(devis_id: str, t: str = "", etape: str = "questionnaire"):
         # Type de projet (calculateur, sinon formulaire) : questions propres au projet dans le questionnaire
         "typeProjet": (devis.get("calculateur") or {}).get("type") or devis.get("project_type", ""),
         "reponses": devis.get(SUIVI_ETAPES[etape][0], []),
+        # Ce que le client nous a déjà donné dans sa demande : affiché en haut, pour ne rien lui redemander
+        "recap": _recap_demande(devis),
     }
+
+
+def _recap_demande(devis: dict) -> list:
+    calc = devis.get("calculateur") or {}
+    lignes = []
+    type_projet = calc.get("type") or devis.get("project_type")
+    if type_projet:
+        lignes.append(["Type de projet", str(type_projet)])
+    if calc.get("largeur") and calc.get("profondeur"):
+        et = calc.get("etages")
+        try:
+            et = float(et)
+            etages = "1 étage et demi" if et == 1.5 else ("1 étage" if et == 1 else f"{int(et)} étages")
+        except (TypeError, ValueError):
+            etages = ""
+        dims = f"{calc['largeur']:g} × {calc['profondeur']:g} pi" if isinstance(calc["largeur"], (int, float)) and isinstance(calc["profondeur"], (int, float)) else f"{calc['largeur']} × {calc['profondeur']} pi"
+        lignes.append(["Dimensions", " · ".join(x for x in [dims, etages] if x)])
+    plans = [str(n).split(" (")[0] for n in devis.get("plans_noms") or []]
+    if plans:
+        lignes.append(["Forfait et plans choisis", ", ".join(plans)])
+    if devis.get("notes"):
+        lignes.append(["Votre description", str(devis["notes"])])
+    return lignes
 
 
 @router.post("/devis/suivi/{devis_id}", response_model=SuccessResponse)
