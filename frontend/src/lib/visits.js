@@ -28,3 +28,39 @@ export const enregistrerVisite = (path) => {
     body: JSON.stringify({ visitor_id: id, path: path || '/' }),
   }).catch(() => {});
 };
+
+// Provenance du visiteur (une fois par session) : Facebook, Google, Instagram, lien direct...
+const SOURCES = [
+  ['facebook', 'Facebook'], ['fb.', 'Facebook'], ['instagram', 'Instagram'], ['google', 'Google'],
+  ['bing', 'Bing'], ['kijiji', 'Kijiji'], ['marketplace', 'Facebook'], ['tiktok', 'TikTok'],
+  ['linkedin', 'LinkedIn'], ['pinterest', 'Pinterest'], ['yahoo', 'Yahoo'], ['duckduckgo', 'DuckDuckGo'],
+];
+const nomSource = (texte) => {
+  const t = (texte || '').toLowerCase();
+  const trouve = SOURCES.find(([mot]) => t.includes(mot));
+  return trouve ? trouve[1] : t.replace(/^www\./, '').slice(0, 40);
+};
+const provenance = () => {
+  try {
+    if (sessionStorage.getItem('abrisia_source_envoyee')) return '';
+    sessionStorage.setItem('abrisia_source_envoyee', '1');
+    const utm = new URLSearchParams(window.location.search).get('utm_source');
+    if (utm) return nomSource(utm);
+    if (!document.referrer) return 'Lien direct';
+    const host = new URL(document.referrer).hostname;
+    if (host === window.location.hostname) return '';
+    return nomSource(host);
+  } catch {
+    return '';
+  }
+};
+
+// Chaque page vue est comptée (anonyme : seulement la page et la provenance)
+export const enregistrerPage = (path) => {
+  if (store.get(KEY_ADMIN) || store.get('authToken')) return;
+  fetch(`${BACKEND_URL}/api/page-view`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path: path || '/', source: provenance() }),
+  }).catch(() => {});
+};

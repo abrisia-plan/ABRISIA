@@ -9,7 +9,8 @@ from io import BytesIO
 import logging
 import re
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+import time
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
@@ -74,6 +75,66 @@ async def record_visit(visit: Visit):
     return {"success": True}
 
 
+class PageView(BaseModel):
+    path: str = "/"
+    source: str = ""
+
+
+# Anti-abus : au plus 60 pages vues par minute pour une même adresse (gardé en mémoire, jamais enregistré)
+_vues_recentes: dict = {}
+_index_pret = {"ok": False}
+
+
+def _trop_de_vues(request: Request) -> bool:
+    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+    minute = int(time.time() // 60)
+    if len(_vues_recentes) > 5000:
+        _vues_recentes.clear()
+    cle = (ip, minute)
+    _vues_recentes[cle] = _vues_recentes.get(cle, 0) + 1
+    return _vues_recentes[cle] > 60
+
+
+@router.post("/page-view")
+async def record_page_view(view: PageView, request: Request):
+    """Compte une page vue (public, anonyme : aucun identifiant, seulement la page et la provenance)."""
+    if _trop_de_vues(request):
+        return {"success": False}
+    try:
+        if not _index_pret["ok"]:
+            # Les pages vues s'effacent toutes seules après 13 mois
+            await get_database().page_views.create_index("created_at", expireAfterSeconds=400 * 24 * 3600)
+            _index_pret["ok"] = True
+        path = (view.path or "/").split("?")[0][:120] or "/"
+        if path.startswith("/suivi/"):
+            path = "/suivi"  # le lien personnel d'un client n'est jamais gardé
+        source = re.sub(r"[^\w .-]", "", (view.source or ""))[:40]
+        doc = {"day": datetime.utcnow().strftime("%Y-%m-%d"), "path": path, "created_at": datetime.utcnow()}
+        if source:
+            doc["source"] = source
+        await get_database().page_views.insert_one(doc)
+    except Exception as e:
+        logger.warning(f"Page vue non enregistrée: {e}")
+    return {"success": True}
+
+
+async def _graphique_visites(db, now) -> dict:
+    """30 derniers jours : visiteurs par jour, provenance et pages les plus vues."""
+    jours = [(now - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(29, -1, -1)]
+    par_jour = {j: 0 for j in jours}
+    async for row in db.visits.aggregate([{"$match": {"day": {"$gte": jours[0]}}},
+                                          {"$group": {"_id": "$day", "n": {"$sum": 1}}}]):
+        if row["_id"] in par_jour:
+            par_jour[row["_id"]] = row["n"]
+    sources = [{"nom": r["_id"], "n": r["n"]} async for r in db.page_views.aggregate([
+        {"$match": {"day": {"$gte": jours[0]}, "source": {"$exists": True}}},
+        {"$group": {"_id": "$source", "n": {"$sum": 1}}}, {"$sort": {"n": -1}}, {"$limit": 8}])]
+    pages = [{"page": r["_id"], "n": r["n"]} async for r in db.page_views.aggregate([
+        {"$match": {"day": {"$gte": jours[0]}}},
+        {"$group": {"_id": "$path", "n": {"$sum": 1}}}, {"$sort": {"n": -1}}, {"$limit": 8}])]
+    return {"visites_par_jour": [{"jour": j, "n": par_jour[j]} for j in jours], "sources": sources, "pages": pages}
+
+
 @router.get("/admin/dashboard")
 async def dashboard(current_user: dict = Depends(require_admin)):
     db = get_database()
@@ -123,6 +184,9 @@ async def dashboard(current_user: dict = Depends(require_admin)):
         "visites_30j": visites_30j,
         "annees": sorted(years, reverse=True),
         "courriels_test": emails,
+        "devis_sans_reponse": await db.devis.count_documents(
+            {**devis_filter, "status": "En attente", "created_at": {"$lt": now - timedelta(hours=24)}}),
+        **(await _graphique_visites(db, now)),
     }
 
 

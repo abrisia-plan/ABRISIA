@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Users } from 'lucide-react';
 import { Button } from './ui/button';
 import useSiteSettings from '../hooks/useSiteSettings';
-import { enregistrerVisite } from '../lib/visits';
+import { enregistrerVisite, enregistrerPage } from '../lib/visits';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -20,6 +20,11 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [navigation, setNavigation] = useState(defaultNav);
   const location = useLocation();
+
+  // Chaque changement de page est compté (anonyme)
+  useEffect(() => {
+    enregistrerPage(location.pathname);
+  }, [location.pathname]);
   const site = useSiteSettings();
 
   useEffect(() => {

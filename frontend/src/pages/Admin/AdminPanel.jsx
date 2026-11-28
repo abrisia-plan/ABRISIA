@@ -45,6 +45,7 @@ import HomepageServicesManager from './HomepageServicesManager';
 import CalculatorRatesManager from './CalculatorRatesManager';
 import { marquerAppareilAdmin } from '../../lib/visits';
 import TeamManager from './TeamManager';
+import GraphiquesVisiteurs from './GraphiquesVisiteurs';
 
 const AdminPanel = () => {
   const navigate = useNavigate();
@@ -57,7 +58,6 @@ const AdminPanel = () => {
   const [menuOuvert, setMenuOuvert] = useState(false);
   useEffect(() => { setMenuOuvert(false); }, [activeTab]);
   // Les demandes reçues arrivent par courriel (et dans Zoho) : ici, seulement des copies de sauvegarde
-  const [showBackups, setShowBackups] = useState(false);
 
   useEffect(() => {
     // Vérifier l'authentification
@@ -168,186 +168,29 @@ const AdminPanel = () => {
             <p className="px-3 pt-2 text-xs text-gray-500">Ajoutez vos inspirations : elles sont publiées tout de suite.</p>
           </nav>
           ) : (
-          <nav className="space-y-2">
-            <Button 
-              variant={activeTab === 'dashboard' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'dashboard' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('dashboard')}
-            >
-              <LayoutDashboard className="w-4 h-4 mr-2" />
-              Tableau de bord
-            </Button>
-            <Button 
-              variant={activeTab === 'reports' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'reports' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('reports')}
-            >
-              <BarChart3 className="w-4 h-4 mr-2" />
-              Rapports
-            </Button>
-            <div className="border-t border-gray-100 my-2" />
-            <Button 
-              variant={activeTab === 'projects' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'projects' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('projects')}
-            >
-              <ImageIcon className="w-4 h-4 mr-2" />
-              Projets (Inspiration)
-            </Button>
-            <Button 
-              variant={activeTab === 'categories' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'categories' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('categories')}
-            >
-              <ImageIcon className="w-4 h-4 mr-2" />
-              Catégories accueil
-            </Button>
-            <Button 
-              variant={activeTab === 'kits' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'kits' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('kits')}
-            >
-              <ShoppingCart className="w-4 h-4 mr-2" />
-              Collection ABRISIA
-            </Button>
-            <Button 
-              variant={activeTab === 'content' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'content' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('content')}
-            >
-              <DollarSign className="w-4 h-4 mr-2" />
-              Textes des pages
-            </Button>
-            <Button 
-              variant={activeTab === 'homepage-services' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'homepage-services' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('homepage-services')}
-            >
-              <DollarSign className="w-4 h-4 mr-2" />
-              Services accueil
-            </Button>
-            <Button 
-              variant={activeTab === 'plan-options' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'plan-options' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('plan-options')}
-            >
-              <DollarSign className="w-4 h-4 mr-2" />
-              Prix du devis
-            </Button>
-            <Button 
-              variant={activeTab === 'calculator-rates' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'calculator-rates' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('calculator-rates')}
-            >
-              <DollarSign className="w-4 h-4 mr-2" />
-              Tarifs
-            </Button>
-            <Button 
-              variant={activeTab === 'cms' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'cms' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('cms')}
-            >
-              <Palette className="w-4 h-4 mr-2" />
-              Design & Images
-            </Button>
-            <Button 
-              variant={activeTab === 'testimonials' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'testimonials' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('testimonials')}
-            >
-              <MessageSquare className="w-4 h-4 mr-2" />
-              Témoignages
-            </Button>
-            <Button 
-              variant={activeTab === 'legal' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'legal' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('legal')}
-            >
-              <Settings className="w-4 h-4 mr-2" />
-              Pages légales
-            </Button>
-            <Button 
-              variant={activeTab === 'navigation' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'navigation' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('navigation')}
-            >
-              <Navigation className="w-4 h-4 mr-2" />
-              Menu du site
-            </Button>
-
-            <Button 
-              variant={activeTab === 'assistant' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'assistant' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('assistant')}
-            >
-              <MessageSquare className="w-4 h-4 mr-2" />
-              Assistant du site
-            </Button>
-            <Button 
-              variant={activeTab === 'team' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'team' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('team')}
-            >
-              <Users className="w-4 h-4 mr-2" />
-              Équipe
-            </Button>
-
-            <div className="border-t border-gray-200 my-3"></div>
-            <button
-              type="button"
-              onClick={() => setShowBackups(v => !v)}
-              className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500 hover:text-gray-700"
-            >
-              Copies de sauvegarde
-              <span>{showBackups ? '▲' : '▼'}</span>
-            </button>
-            {showBackups && (
-              <div className="space-y-2">
-                <p className="px-3 text-xs text-gray-500">
-                  Tout arrive déjà dans votre courriel (et dans Zoho). Ces listes ne servent qu'en cas de besoin.
-                </p>
-            <Button 
-              variant={activeTab === 'kit-orders' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'kit-orders' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('kit-orders')}
-            >
-              <ShoppingCart className="w-4 h-4 mr-2" />
-              Commandes collection
-            </Button>
-            <Button 
-              variant={activeTab === 'devis' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'devis' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('devis')}
-            >
-              <FileText className="w-4 h-4 mr-2" />
-              Demandes de devis
-            </Button>
-            <Button 
-              variant={activeTab === 'courriels' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'courriels' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('courriels')}
-            >
-              <Mail className="w-4 h-4 mr-2" />
-              Courriels automatiques
-            </Button>
-            <Button 
-              variant={activeTab === 'messages' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'messages' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('messages')}
-            >
-              <Mail className="w-4 h-4 mr-2" />
-              Messages et Zoho
-            </Button>
-            <Button 
-              variant={activeTab === 'candidatures' ? 'default' : 'ghost'}
-              className={`w-full justify-start ${activeTab === 'candidatures' ? 'bg-foret' : ''}`}
-              onClick={() => setActiveTab('candidatures')}
-            >
-              <FileText className="w-4 h-4 mr-2" />
-              Candidatures CV
-            </Button>
+          <nav className="space-y-1">
+            {MENU_ADMIN.map((groupe, gi) => (
+              <div key={groupe.titre || gi} className={gi > 0 ? 'pt-3' : ''}>
+                {groupe.titre && (
+                  <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">{groupe.titre}</p>
+                )}
+                {groupe.items.map((item) => {
+                  const actif = item.sous ? item.sous.some(s => s.id === activeTab) : activeTab === item.id;
+                  const Icone = item.icone;
+                  return (
+                    <Button
+                      key={item.id}
+                      variant={actif ? 'default' : 'ghost'}
+                      className={`w-full justify-start ${actif ? 'bg-foret' : ''}`}
+                      onClick={() => { setActiveTab(item.sous ? item.sous[0].id : item.id); setMenuOuvert(false); }}
+                    >
+                      <Icone className="w-4 h-4 mr-2" />
+                      {item.label}
+                    </Button>
+                  );
+                })}
               </div>
-            )}
+            ))}
           </nav>
           )}
         </aside>
@@ -360,6 +203,7 @@ const AdminPanel = () => {
             </div>
           ) : (
             <>
+              <SousOnglets activeTab={activeTab} onChange={setActiveTab} />
               {activeTab === 'dashboard' && (
                 <DashboardTab onOpen={setActiveTab} />
               )}
@@ -375,7 +219,7 @@ const AdminPanel = () => {
                 <CategoriesManager />
               )}
               
-              {activeTab === 'kits' && (
+              {(activeTab === 'kits' || activeTab === 'kits-prix') && (
                 <KitsManager />
               )}
               
@@ -445,6 +289,69 @@ const AdminPanel = () => {
   );
 };
 
+// Menu de l'admin, en groupes. Les pages qui se ressemblent sont réunies en une seule entrée
+// avec des onglets en haut (sous) : rien n'est enlevé, chaque page garde ses fonctions.
+const MENU_ADMIN = [
+  { titre: null, items: [
+    { id: 'dashboard', label: 'Tableau de bord', icone: LayoutDashboard },
+  ] },
+  { titre: 'Clients', items: [
+    { id: 'devis', label: 'Demandes de devis', icone: FileText },
+    { id: 'kit-orders', label: 'Commandes Collection', icone: ShoppingCart },
+    { id: 'messages', label: 'Messages', icone: MessageSquare },
+    { id: 'courriels', label: 'Courriels et modèles', icone: Mail },
+  ] },
+  { titre: 'Apparence du site', items: [
+    { id: 'groupe-pages', label: 'Pages du site', icone: Navigation, sous: [
+      { id: 'navigation', label: 'Menu du site (pages affichées)' },
+      { id: 'content', label: 'Textes des pages' },
+      { id: 'legal', label: 'Pages légales' },
+      { id: 'cms', label: 'Design et images' },
+    ] },
+    { id: 'groupe-accueil', label: "Page d'accueil", icone: HomeIcon, sous: [
+      { id: 'categories', label: 'Catégories' },
+      { id: 'homepage-services', label: 'Services' },
+      { id: 'testimonials', label: 'Témoignages' },
+    ] },
+    { id: 'groupe-vitrine', label: 'Inspirations et Collection', icone: ImageIcon, sous: [
+      { id: 'projects', label: 'Inspirations' },
+      { id: 'kits', label: 'Collection ABRISIA' },
+    ] },
+  ] },
+  { titre: 'Comptabilité', items: [
+    { id: 'reports', label: 'Rapports et comptable', icone: BarChart3 },
+    { id: 'groupe-prix', label: 'Prix et tarifs', icone: DollarSign, sous: [
+      { id: 'plan-options', label: 'Prix du devis' },
+      { id: 'calculator-rates', label: 'Tarifs du calculateur' },
+      { id: 'kits-prix', label: 'Prix de la Collection' },
+    ] },
+  ] },
+  { titre: 'Équipe et réglages', items: [
+    { id: 'team', label: 'Équipe', icone: Users },
+    { id: 'candidatures', label: 'Candidatures CV', icone: FileText },
+    { id: 'assistant', label: 'Assistant du site', icone: Settings },
+  ] },
+];
+
+// Onglets en haut de la page quand l'entrée du menu réunit plusieurs pages
+const SousOnglets = ({ activeTab, onChange }) => {
+  const groupe = MENU_ADMIN.flatMap(g => g.items).find(i => i.sous && i.sous.some(s => s.id === activeTab));
+  if (!groupe) return null;
+  return (
+    <div className="mb-6">
+      <p className="text-sm text-slate-500 mb-2">{groupe.label}</p>
+      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-3">
+        {groupe.sous.map(s => (
+          <Button key={s.id} size="sm" variant={s.id === activeTab ? 'default' : 'outline'}
+            className={s.id === activeTab ? 'bg-foret hover:bg-bois' : ''} onClick={() => onChange(s.id)}>
+            {s.label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 // Composant Dashboard avec graphiques
 const DASHBOARD_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -503,10 +410,20 @@ const DashboardTab = ({ onOpen }) => {
           Icone={Users} couleur="text-slate-700" />
       </div>
 
+      {data.devis_sans_reponse > 0 && (
+        <Card className="border-red-300 bg-red-50 cursor-pointer" onClick={() => onOpen('devis')}>
+          <CardContent className="p-4 text-red-800 font-medium">
+            ⚠️ {data.devis_sans_reponse} demande{data.devis_sans_reponse > 1 ? 's' : ''} de devis sans réponse depuis plus de 24 h. Cliquez pour répondre.
+          </CardContent>
+        </Card>
+      )}
+
+      <GraphiquesVisiteurs data={data} />
+
       <p className="text-xs text-slate-500">
         Vos propres visites ne sont pas comptées (cet appareil est reconnu dès que vous vous connectez à l'admin),
         ni les devis et commandes faits avec vos courriels de test : {data.courriels_test.join(', ')}.
-        Les visiteurs sont comptés depuis le 26 octobre 2026. Pour l'historique d'une année, voyez la section Rapports.
+        Les visiteurs sont comptés depuis le 26 octobre 2026 ; leur provenance et les pages vues, depuis la mise en ligne de ces graphiques. Tout est anonyme : aucun nom ni adresse n'est gardé. Pour l'historique d'une année, voyez la section Rapports.
       </p>
     </div>
   );
@@ -550,6 +467,18 @@ const ReportsTab = () => {
         <h2 className="text-2xl font-bold text-gray-900">Rapports</h2>
         <p className="text-gray-600 mt-1">Téléchargez le rapport d'une année en Excel, pour vos totaux, vos impôts ou votre comptable.</p>
       </div>
+      <Card className="border-teal-200 bg-teal-50">
+        <CardContent className="p-6 space-y-2">
+          <h3 className="font-semibold text-teal-900">🤖 Assistant comptable</h3>
+          <p className="text-sm text-teal-900">
+            Le 1er de chaque mois, il prépare votre résumé : l'argent à mettre de côté pour les impôts, les revenus,
+            les dépenses, le profit, les factures impayées et l'alerte TPS/TVQ. Le résumé arrive dans votre Gmail.
+          </p>
+          <p className="text-xs text-teal-800">
+            Pour qu'il fonctionne : Zoho Books au forfait gratuit et le compte bancaire d'entreprise branché à Zoho Books.
+          </p>
+        </CardContent>
+      </Card>
       <Card>
         <CardContent className="p-6 space-y-4">
           <div className="flex flex-wrap items-end gap-3">
