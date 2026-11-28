@@ -2,6 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Mail, Phone, Users } from 'lucide-react';
 import SERVICE_PAGES from '../data/servicePages.json';
+
+// Noms courts pour le bas de page (les pages gardent leur titre complet pour Google)
+const NOMS_COURTS = {
+  'plan-de-maison': 'Maisons et chalets',
+  'plan-camp-et-cabane-a-peche': 'Camps et cabanes à pêche',
+  'plan-de-mini-maison': 'Mini-maisons',
+  'plan-mini-maison-dans-la-cour': 'Mini-maison dans la cour',
+  'plan-de-plex': 'Plex et jumelés',
+  'plan-agrandissement-maison': 'Agrandissements',
+  'plan-de-garage': 'Garages et remises',
+};
 import useSiteSettings from '../hooks/useSiteSettings';
 
 // Page Facebook d'Abrisia (modifiable dans l'admin : Design et images › Page Facebook)
@@ -51,8 +62,7 @@ const Footer = () => {
               <span className="text-3xl md:text-2xl font-bold whitespace-nowrap">ABRISIA PLAN</span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              Service de plans architecturaux au Québec. Mini-maisons, chalets, maisons, extensions.
-              Plans conçus selon le Code de construction du Québec et le Code national du bâtiment du Canada, dans les limites de la Loi sur les architectes.
+              Plans résidentiels conçus au Saguenay–Lac-Saint-Jean, selon le Code de construction du Québec.
             </p>
           </div>
 
@@ -73,12 +83,12 @@ const Footer = () => {
               </li>
               <li>
                 <Link to="/plans-maison-saguenay-lac-saint-jean" onClick={scrollTop} className="hover:text-teal-400 transition-colors">
-                  Plans de maison au Saguenay–Lac-Saint-Jean
+                  Plans au Saguenay–Lac-Saint-Jean
                 </Link>
               </li>
               <li>
                 <Link to="/carrieres" onClick={scrollTop} className="hover:text-teal-400 transition-colors">
-                  Carrières : envoyer un CV
+                  Carrières
                 </Link>
               </li>
             </ul>
@@ -90,7 +100,7 @@ const Footer = () => {
               {SERVICE_PAGES.map((p) => (
                 <li key={p.slug}>
                   <Link to={`/${p.slug}`} onClick={scrollTop} className="hover:text-teal-400 transition-colors">
-                    {p.h1}
+                    {NOMS_COURTS[p.slug] || p.h1}
                   </Link>
                 </li>
               ))}
