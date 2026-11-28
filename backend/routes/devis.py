@@ -594,8 +594,9 @@ async def get_modeles_courriel(devis_id: str, current_user: dict = Depends(requi
 
 
 def _signature(user: dict) -> str:
-    name = (user.get("name") or "").strip()
-    return f"{name}, Abrisia Plan" if name and name.lower() not in ("admin", "abrisia", "abrisia plan") else "Abrisia Plan"
+    # Les courriels du site partent de contact@ : ils sont signés au nom de la compagnie.
+    # (Qui a envoyé reste noté dans l'historique de la fiche du client.)
+    return "Abrisia Plan"
 
 
 @router.post("/admin/devis/{devis_id}/courriel", response_model=SuccessResponse)
