@@ -220,7 +220,58 @@ const Devis = () => {
     }));
   };
 
+  // Les forfaits (« Forfait : Plan complet »…) : un seul à la fois, lié au choix du calculateur
+  const ORDRE_FORFAITS = ['permis', 'complet', 'sur_mesure'];
+  const sansAccents = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const cleForfait = (plan) => {
+    const n = sansAccents(plan.name);
+    if (!n.startsWith('forfait')) return null;
+    if (n.includes('sur mesure')) return 'sur_mesure';
+    if (n.includes('complet')) return 'complet';
+    if (n.includes('permis')) return 'permis';
+    return null;
+  };
+  const forfaitsListe = planOptions.filter(p => cleForfait(p));
+  const forfaitChoisi = calcForfait || (forfaitsListe.find(p => formData.plansChoisis.includes(p.id)) ? cleForfait(forfaitsListe.find(p => formData.plansChoisis.includes(p.id))) : '');
+  // Ce qu'inclut le forfait choisi (un forfait plus complet inclut les précédents)
+  const texteInclus = sansAccents(forfaitsListe
+    .filter(p => ORDRE_FORFAITS.indexOf(cleForfait(p)) <= ORDRE_FORFAITS.indexOf(forfaitChoisi) && forfaitChoisi)
+    .map(p => p.description).join(' '));
+  const MOTS_VIDES = ['plan', 'plans', 'indicatif', 'indicative', 'pour', 'votre', 'avec', 'inclut', 'complet', 'detaille', 'detailles'];
+  const dejaInclus = (plan) => {
+    if (!forfaitChoisi || cleForfait(plan)) return false;
+    const mots = (sansAccents(plan.name).match(/[a-z]+/g) || []).filter(m => m.length >= 5 && !MOTS_VIDES.includes(m));
+    return mots.some(m => texteInclus.includes(m.slice(0, 7)));
+  };
+  const prixNombre = (prix) => {
+    const m = String(prix || '').replace(/\s/g, '').match(/(\d+)\$?/);
+    return m ? parseInt(m[1], 10) : 0;
+  };
+
+  // Le forfait du calculateur coche le même forfait dans la liste (et décoche les autres)
+  useEffect(() => {
+    if (!forfaitsListe.length) return;
+    setFormData(prev => {
+      const sans = prev.plansChoisis.filter(id => !forfaitsListe.some(f => f.id === id));
+      const cible = forfaitsListe.find(f => cleForfait(f) === calcForfait);
+      return { ...prev, plansChoisis: cible ? [...sans, cible.id] : sans };
+    });
+  }, [calcForfait, planOptions.length]);
+
   const handlePlanChange = (planId, checked) => {
+    const plan = planOptions.find(p => p.id === planId);
+    const cle = plan && cleForfait(plan);
+    if (cle) {
+      // Cocher un forfait dans la liste change aussi le forfait du calculateur
+      setCalcForfait(checked ? cle : '');
+      if (!grille) {
+        setFormData(prev => {
+          const sans = prev.plansChoisis.filter(id => !forfaitsListe.some(f => f.id === id));
+          return { ...prev, plansChoisis: checked ? [...sans, planId] : sans };
+        });
+      }
+      return;
+    }
     setFormData(prev => ({
       ...prev,
       plansChoisis: checked 
@@ -228,6 +279,11 @@ const Devis = () => {
         : prev.plansChoisis.filter(p => p !== planId)
     }));
   };
+
+  // Total estimé : forfait (calculateur) + options cochées qui ne sont pas déjà incluses
+  const optionsComptees = planOptions.filter(p => formData.plansChoisis.includes(p.id) && !cleForfait(p) && !dejaInclus(p));
+  const totalOptions = optionsComptees.reduce((t, p) => t + prixNombre(p.price), 0);
+  const optionsSurDevis = optionsComptees.filter(p => !prixNombre(p.price));
 
   const handleFilesChange = (e) => {
     const picked = Array.from(e.target.files || []);
@@ -433,6 +489,7 @@ const Devis = () => {
                             className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-sm" data-testid="calc-type">
                             <option value="">Choisir…</option>
                             {grille.types.map(t => <option key={t.type} value={t.type}>{t.type}</option>)}
+                            <option value="Autre">Autre (précisez plus bas)</option>
                           </select>
                         </div>
                         <div>
@@ -514,65 +571,93 @@ const Devis = () => {
                   <p className="text-sm text-slate-600 italic">
                     <strong>Estimation préliminaire seulement</strong> — Le montant affiché sert à donner un ordre de grandeur. Le prix final sera établi après l'analyse du projet et confirmé dans un devis personnalisé.
                   </p>
+                  {/* Votre forfait : un seul, lié au calculateur ; ce qui est inclus se déroule */}
+                  {forfaitsListe.length > 0 && (
+                    <div className="space-y-3">
+                      <h4 className="text-sm font-semibold uppercase tracking-wide text-teal-800 border-b border-stone-200 pb-1 mt-4">Votre forfait (choisissez-en un)</h4>
+                      {forfaitsListe.map((plan) => {
+                        const choisi = cleForfait(plan) === forfaitChoisi;
+                        return (
+                          <details key={plan.id} open={choisi} className={`rounded-lg border ${choisi ? 'border-teal-600 bg-teal-50' : 'border-stone-300'}`}>
+                            <summary className="list-none cursor-pointer p-4 flex items-center justify-between gap-3">
+                              <span className="flex items-center gap-3">
+                                <input type="radio" name="forfait-liste" checked={choisi} aria-label={plan.name}
+                                  onChange={() => handlePlanChange(plan.id, true)} onClick={(e) => e.stopPropagation()}
+                                  className="w-4 h-4 accent-teal-700" />
+                                <span className="font-medium text-slate-800">{plan.name.replace(/^forfait\s*:\s*/i, '')}</span>
+                              </span>
+                              <span className="text-sm text-teal-800 whitespace-nowrap">{choisi ? 'Choisi ✓' : 'Voir ce qui est inclus ▾'}</span>
+                            </summary>
+                            {plan.description && <p className="px-4 pb-4 -mt-1 text-sm text-slate-700">{plan.description}</p>}
+                          </details>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   {[
-                    ['plans', 'Plans techniques'],
+                    ['plans', 'Plans techniques en option'],
                     ['projets', 'Projets complets'],
                     ['services', 'Services'],
                     ['__autres', 'Autres'],
                   ].map(([cat, titre]) => {
                     const known = ['plans', 'projets', 'services'];
-                    const items = planOptions.filter((p) =>
-                      cat === '__autres' ? !known.includes(p.category) : p.category === cat);
+                    const items = planOptions.filter((p) => !cleForfait(p) &&
+                      (cat === '__autres' ? !known.includes(p.category) : p.category === cat));
                     if (items.length === 0) return null;
                     return (
                   <div key={cat} className="space-y-3">
                   <h4 className="text-sm font-semibold uppercase tracking-wide text-teal-800 border-b border-stone-200 pb-1 mt-4">{titre}</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {items.map((plan) => (
-                      <div key={plan.id} className="flex items-center justify-between p-4 border border-stone-300 rounded-lg hover:bg-amber-50 transition-colors">
+                    {items.map((plan) => {
+                      const inclus = dejaInclus(plan);
+                      return (
+                      <div key={plan.id} className={`flex items-center justify-between p-4 border rounded-lg transition-colors ${inclus ? 'border-teal-300 bg-teal-50' : 'border-stone-300 hover:bg-amber-50'}`}>
                         <div className="flex items-center space-x-3 flex-1">
                           <Checkbox
                             id={`plan-${plan.id}`}
-                            checked={formData.plansChoisis.includes(plan.id)}
+                            checked={inclus || formData.plansChoisis.includes(plan.id)}
+                            disabled={inclus}
                             onCheckedChange={(checked) => handlePlanChange(plan.id, checked)}
                             className="border-stone-400"
                           />
                           <div className="flex-1">
-                            <Label 
-                              htmlFor={`plan-${plan.id}`} 
-                              className="cursor-pointer font-medium text-slate-700 block"
-                            >
+                            <Label htmlFor={`plan-${plan.id}`} className="cursor-pointer font-medium text-slate-700 block">
                               {plan.name}
                             </Label>
-                            {plan.description && (
-                              <p className="text-sm text-slate-600 mt-1 cursor-pointer" onClick={() => handlePlanChange(plan.id, !formData.plansChoisis.includes(plan.id))}>
-                                {plan.description}
-                              </p>
+                            {inclus ? (
+                              <p className="text-sm text-teal-800 mt-1">✓ Déjà inclus dans votre forfait</p>
+                            ) : plan.description && (
+                              <p className="text-sm text-slate-600 mt-1">{plan.description}</p>
                             )}
                           </div>
                         </div>
                         {plan.price && (
-                          <span className="text-teal-800 font-semibold ml-4 whitespace-nowrap">{plan.price}</span>
+                          <span className={`font-semibold ml-4 whitespace-nowrap ${inclus ? 'text-teal-700 line-through' : 'text-teal-800'}`}>{plan.price}</span>
                         )}
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                   </div>
                     );
                   })}
-                  
-                  {/* Total estimé */}
-                  {calcEstimate && (
-                    <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mt-6">
-                      <div className="flex items-center justify-between">
+
+                  {/* Total estimé : forfait + options (les options déjà incluses ne comptent pas) */}
+                  {(calcEstimate || totalOptions > 0) && (
+                    <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mt-6 space-y-1" data-testid="total-estime">
+                      {calcEstimate && (
+                        <div className="flex justify-between text-slate-700"><span>Forfait{forfaitChoisi ? ` (${(forfaitsListe.find(f => cleForfait(f) === forfaitChoisi) || {}).name?.replace(/^forfait\s*:\s*/i, '') || ''})` : ''}</span><span>~ {calcEstimate.price.toLocaleString('fr-CA')} $</span></div>
+                      )}
+                      {totalOptions > 0 && (
+                        <div className="flex justify-between text-slate-700"><span>Options choisies</span><span>{totalOptions.toLocaleString('fr-CA')} $</span></div>
+                      )}
+                      <div className="flex items-center justify-between border-t border-teal-200 pt-2 mt-1">
                         <span className="text-lg font-semibold text-slate-800">Total estimé :</span>
-                        <span className="text-2xl font-bold text-teal-800">
-                          ~ {calcEstimate.price.toLocaleString('fr-CA')}$
-                        </span>
+                        <span className="text-2xl font-bold text-teal-800">~ {((calcEstimate ? calcEstimate.price : 0) + totalOptions).toLocaleString('fr-CA')} $</span>
                       </div>
-                      <p className="text-sm text-teal-700 mt-2">
-                        Estimation préliminaire — Le prix final sera confirmé dans un devis personnalisé
-                      </p>
+                      {optionsSurDevis.length > 0 && <p className="text-sm text-slate-600">+ {optionsSurDevis.map(p => p.name).join(', ')} : prix sur devis</p>}
+                      <p className="text-sm text-teal-700 mt-1">Estimation préliminaire — le prix final sera confirmé dans votre soumission personnalisée.</p>
                     </div>
                   )}
                 </div>
@@ -653,31 +738,12 @@ const Devis = () => {
                   </div>
                 </div>
 
-                {/* Questionnaire du projet (facultatif) */}
-                <details
-                  className="group border border-teal-200 rounded-lg bg-teal-50/40"
-                  open={searchParams.has('questionnaire')}
-                  data-testid="devis-questionnaire"
-                >
-                  <summary className="cursor-pointer list-none p-5 flex items-start justify-between gap-3">
-                    <span>
-                      <span className="block text-lg font-semibold text-slate-800">
-                        Questionnaire du projet <span className="text-sm font-normal text-slate-500">(facultatif)</span>
-                      </span>
-                      <span className="block text-sm text-slate-600 mt-1">
-                        Répondez à ce que vous savez déjà : ça nous permet de préparer votre devis plus vite.
-                        {answeredCount > 0 && <strong className="text-teal-800"> {answeredCount} réponse{answeredCount > 1 ? 's' : ''}.</strong>}
-                      </span>
-                    </span>
-                    <span className="text-teal-800 text-xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-                  </summary>
-                  <div className="px-5 pb-5 space-y-6">
-                    <QuestionFields sections={QUESTIONNAIRE} answers={answers} onChange={setAnswer} />
-                    <p className="text-sm text-slate-600">
-                      📎 Ajoutez plus bas votre certificat de localisation, des photos du terrain (vue d'ensemble, pente, accès) et vos images d'inspiration.
-                    </p>
-                  </div>
-                </details>
+                {/* Questionnaire du projet : plus dans le formulaire (trop long d'un coup).
+                    Le client le reçoit dans son courriel de confirmation, avec son lien personnel. */}
+                <p className="text-sm text-slate-600 bg-teal-50/60 border border-teal-100 rounded-lg p-4">
+                  📋 Après votre demande, vous recevrez par courriel un <strong>court questionnaire sur votre projet</strong>
+                  (terrain, budget, échéancier), à remplir quand vous voulez. Pas besoin de tout savoir aujourd'hui !
+                </p>
 
                 {/* Zone de notes */}
                 <div className="space-y-2">
