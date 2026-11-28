@@ -164,7 +164,7 @@ const Devis = () => {
   const calcEstimate = useMemo(() => {
     const w = parseFloat(calcWidth) || 0;
     const d = parseFloat(calcDepth) || 0;
-    const f = parseInt(calcFloors) || 1;
+    const f = parseFloat(calcFloors) || 1; // 1, 1,5 (étage et demi), 2 ou 3
     // Toujours calculé en pieds carrés ; 1 m² = 10,7639 pi²
     const surface = w * d * f * (calcUnit === 'm' ? 10.7639 : 1);
     if (surface === 0) return null;
@@ -172,7 +172,7 @@ const Devis = () => {
     if (ligne && calcForfait) {
       // Grille : prix du type et du forfait, supplément selon les étages, minimum du forfait
       const rate = Number(ligne.tarifs[calcForfait]) || 0;
-      const supplement = f >= 2 ? Number(grille.etages[String(Math.min(f, 3))]) || 0 : 0;
+      const supplement = f > 1 ? Number(grille.etages[String(Math.min(f, 3))]) || 0 : 0;
       const minimum = Number(grille.minimums[calcForfait]) || 0;
       // Prix de base du forfait + (pieds carrés × prix au pi² du type de construction), supplément d'étages
       const base = Number((grille.bases || {})[calcForfait]) || 0;
@@ -483,6 +483,7 @@ const Devis = () => {
                           data-testid="calc-floors"
                         >
                           <option value="1">1 étage</option>
+                          <option value="1.5">1 étage et demi</option>
                           <option value="2">2 étages</option>
                           <option value="3">3 étages</option>
                         </select>
@@ -498,7 +499,7 @@ const Devis = () => {
                             {' '}· {Math.round(calcEstimate.surface / 10.7639).toLocaleString('fr-CA')} m² au total
                           </p>
                           <p>Tarif approximatif : {calcEstimate.rate} $/pi²</p>
-                          {calcEstimate.supplement > 0 && <p>Supplément pour {calcFloors} étages : +{calcEstimate.supplement} %</p>}
+                          {calcEstimate.supplement > 0 && <p>Supplément pour {calcFloors === '1.5' ? '1 étage et demi' : `${calcFloors} étages`} : +{calcEstimate.supplement} %</p>}
                           {grille && (!calcType || !calcForfait) && <p className="text-amber-700">Choisissez le type et le forfait pour un prix plus juste.</p>}
                         </div>
                         <div className="text-right">

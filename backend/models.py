@@ -643,7 +643,7 @@ class DevisCreate(BaseModel):
     # Calculateur de prix préliminaire
     calcWidth: Optional[float] = None
     calcDepth: Optional[float] = None
-    calcFloors: Optional[int] = None
+    calcFloors: Optional[float] = None  # 1, 1.5 (étage et demi), 2 ou 3
     calcSurface: Optional[float] = None
     calcEstimate: Optional[float] = None
     calcType: Optional[str] = None
