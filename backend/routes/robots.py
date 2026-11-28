@@ -15,6 +15,7 @@ Le robot travaille quand une demande arrive et quand quelqu'un ouvre « À appro
 """
 from datetime import datetime, timedelta
 import logging
+import re
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException
@@ -57,7 +58,8 @@ async def estimer_prix(db, devis: dict):
             etages = int(calc.get("etages") or 1)
             supp = float(grille.get("etages", {}).get(str(min(etages, 3)), 0)) if etages >= 2 else 0
             minimum = float(grille.get("minimums", {}).get(calc["forfait"], 0))
-            return max(minimum, round(float(surface) * rate * (1 + supp / 100)))
+            base = float(grille.get("bases", {}).get(calc["forfait"], 0))
+            return max(minimum, round(base + float(surface) * rate * (1 + supp / 100)))
     if calc.get("estimation"):
         return int(calc["estimation"])
     return None
@@ -94,6 +96,25 @@ async def contenu_forfait(db, forfait: str) -> list:
             if not morceau.lower().startswith("environ"):  # les délais ne vont pas dans la liste
                 lignes.append(morceau[0].upper() + morceau[1:])
     return lignes
+
+
+def _simple(texte: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFD", str(texte).lower())
+    return "".join(c for c in t if unicodedata.category(c) != "Mn")
+
+
+MOTS_VIDES = {"plan", "plans", "indicatif", "indicative", "pour", "votre", "avec", "inclut", "complet", "detaille", "detailles"}
+
+
+def deja_inclus(option: str, inclus: list) -> bool:
+    """L'option est-elle déjà dans le forfait ? (« Plan indicatif de plomberie » et « Plomberie, … »)"""
+    import re
+    texte = _simple(" ".join(inclus))
+    nom = _simple(re.sub(r"\([^)]*\)\s*$", "", option))
+    mots = [m for m in re.findall(r"[a-z]+", nom) if len(m) >= 5 and m not in MOTS_VIDES]
+    # « electricite » / « electrique » : on compare le début du mot
+    return any(m[:7] in texte for m in mots)
 
 
 def prix_option(nom: str) -> int:
@@ -133,9 +154,15 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
         inclus = await contenu_forfait(db, calc.get("forfait"))
         if inclus:
             texte += f"\n\nCe qui est inclus dans votre forfait {forfait} :\n" + "\n".join(f"• {l}" for l in inclus)
-        options = [str(o) for o in (devis.get("plans_noms") or []) if o and not str(o).lower().startswith("forfait")]
+        choisies = [str(o) for o in (devis.get("plans_noms") or []) if o and not str(o).lower().startswith("forfait")]
+        # Si le forfait contient déjà l'option, elle n'est pas payée une deuxième fois
+        options = [o for o in choisies if not deja_inclus(o, inclus)]
+        incluses = [o for o in choisies if deja_inclus(o, inclus)]
         prix_options = sum(prix_option(o) for o in options)
         total = prix + prix_options
+        if incluses:
+            sans_prix = [re.sub(r"\s*\([^)]*\)\s*$", "", o) for o in incluses]
+            texte += "\n\nDéjà compris dans votre forfait (sans frais en plus) :\n" + "\n".join(f"• {o}" for o in sans_prix)
         if options:
             texte += "\n\nOptions que vous avez choisies :\n" + "\n".join(f"• {o}" for o in options)
         if prix_options:

@@ -174,7 +174,9 @@ const Devis = () => {
       const rate = Number(ligne.tarifs[calcForfait]) || 0;
       const supplement = f >= 2 ? Number(grille.etages[String(Math.min(f, 3))]) || 0 : 0;
       const minimum = Number(grille.minimums[calcForfait]) || 0;
-      const price = Math.max(minimum, Math.round(surface * rate * (1 + supplement / 100)));
+      // Prix de base du forfait + (pieds carrés × prix au pi² du type de construction), supplément d'étages
+      const base = Number((grille.bases || {})[calcForfait]) || 0;
+      const price = Math.max(minimum, Math.round(base + surface * rate * (1 + supplement / 100)));
       return { surface: Math.round(surface), price, rate, supplement, minimum };
     }
     // Prix minimum d'un projet complet : les petits projets demandent autant de travail

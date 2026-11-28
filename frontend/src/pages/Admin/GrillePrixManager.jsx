@@ -46,7 +46,7 @@ const GrillePrixManager = () => {
       const res = await fetch(`${BACKEND_URL}/api/admin/grille-prix`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` },
-        body: JSON.stringify({ types: grille.types, etages: grille.etages, minimums: grille.minimums }),
+        body: JSON.stringify({ types: grille.types, etages: grille.etages, minimums: grille.minimums, bases: grille.bases || {} }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.detail || 'Erreur');
@@ -69,8 +69,9 @@ const GrillePrixManager = () => {
           <Grid3x3 className="w-6 h-6 text-teal-700" /> Grille de prix du calculateur
         </h2>
         <p className="text-gray-600 mt-1">
-          Le prix au pied carré de chaque type de construction, pour chaque forfait. Le client voit son estimation
-          sur la page de devis selon son type, son forfait, ses dimensions et ses étages.
+          Prix = <strong>prix de base du forfait</strong> + <strong>pieds carrés × prix au pi²</strong> du type de construction,
+          + supplément selon les étages (jamais sous le prix minimum). Le client voit son estimation sur la page de devis,
+          et le Robot Devis utilise la même formule pour ses soumissions.
         </p>
         {!grille.configuree && (
           <p className="mt-3 rounded-md bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
@@ -81,7 +82,26 @@ const GrillePrixManager = () => {
       </div>
 
       <Card>
+        <CardContent className="p-4 space-y-3">
+          <h3 className="font-semibold">1. Prix de base de chaque forfait</h3>
+          <p className="text-xs text-slate-500">Le montant de départ du forfait. Le prix au pied carré (tableau ci-dessous) s'y ajoute.</p>
+          <div className="grid sm:grid-cols-3 gap-3">
+            {FORFAITS_GRILLE.map(([f, nom]) => (
+              <label key={f} className="flex items-center justify-between gap-3 text-sm bg-gray-50 rounded-md px-3 py-2">
+                {nom}
+                <span className="flex items-center gap-1">
+                  <Input type="number" min="0" step="50" className={champ} value={(grille.bases || {})[f] ?? 0}
+                    onChange={ev => setGrille(g => ({ ...g, bases: { ...(g.bases || {}), [f]: ev.target.value } }))} /> $
+                </span>
+              </label>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardContent className="p-4 overflow-x-auto">
+          <h3 className="font-semibold mb-2">2. Prix au pied carré, selon le type de construction</h3>
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-slate-600">
