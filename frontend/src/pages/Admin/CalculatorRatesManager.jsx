@@ -93,7 +93,7 @@ const CalculatorRatesManager = () => {
             <Calculator className="w-6 h-6" />
             Tarifs
           </h2>
-          <p className="text-gray-600 mt-1">Le tarif du calculateur (page Devis) et le tarif des entrepreneurs (page Espace Pro)</p>
+          <p className="text-gray-600 mt-1">Le tarif des entrepreneurs (page Espace Pro), et l'ancien tarif général du calculateur (remplacé par la Grille de prix).</p>
         </div>
         <Button onClick={saveRate} disabled={saving} className="bg-teal-700 hover:bg-teal-800" data-testid="save-rates-btn">
           {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
@@ -134,8 +134,10 @@ const CalculatorRatesManager = () => {
             </div>
           </div>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
-            <p>Ce tarif est utilisé dans le calculateur de prix de la page <strong>Demander un devis</strong> pour donner une estimation préliminaire aux clients.</p>
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">
+            <p><strong>Ancienne version.</strong> Ce tarif général sert seulement tant que la <strong>Grille de prix</strong> n'est pas enregistrée.
+            Dès que la grille est enregistrée, le calculateur et le Robot Devis utilisent la grille (prix de base, prix au pi² par type,
+            supplément pour 1 étage et demi, 2 et 3 étages, minimum et maximum). Les étages se règlent dans la grille.</p>
           </div>
         </CardContent>
       </Card>
