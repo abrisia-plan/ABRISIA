@@ -14,6 +14,12 @@ const GUIDES_PAR_MODELE = {
   contact: ['guide_1'],
   soumission: ['guide_1'],
   relance: [],
+  contrat: ['guide_2'],
+  revision_recue: [],
+  revision_prete: [],
+  plans_finaux: ['guide_3'],
+  paiement: [],
+  merci: [],
 };
 
 // Bouton « Envoyer un courriel » de la fiche du client : modèle pré-rédigé, guides en liens, aperçu modifiable

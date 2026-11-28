@@ -42,13 +42,62 @@ DEFAULTS = {
     "modele_relance": "Bonjour {prenom},\n\nNous faisons un petit suivi au sujet de votre projet : {projet}. "
                       "Avez-vous eu le temps de regarder notre dernier message ?\n\n"
                       "Nous restons disponibles pour répondre à vos questions ou ajuster la proposition.",
+    "modele_prix_objet": "Trouvons ensemble la formule qui vous convient",
+    "modele_prix": "Bonjour {prenom},\n\nMerci pour votre retour au sujet de notre proposition pour votre projet : {projet}. "
+                   "Nous comprenons que le budget compte, et nous voulons trouver avec vous une formule qui vous convient.\n\n"
+                   "Voici quelques possibilités :\n"
+                   "• choisir un autre forfait (par exemple le Plan pour permis, puis ajouter des éléments plus tard);\n"
+                   "• retirer certaines options pour l'instant;\n"
+                   "• étaler le paiement en plusieurs versements.\n\n"
+                   "Seriez-vous disponible pour un court appel afin d'en discuter ? Nous ajusterons la soumission selon ce qui vous convient.",
+    "modele_contrat_objet": "Votre contrat – Abrisia Plan",
+    "modele_contrat": "Bonjour {prenom},\n\nMerci d'avoir accepté notre proposition pour votre projet : {projet}. "
+                      "C'est un plaisir de travailler avec vous.\n\n"
+                      "Vous trouverez votre contrat de services. Prenez le temps de le lire tranquillement. "
+                      "Une fois signé et le dépôt de 50 % reçu, nous commençons vos plans.\n\n"
+                      "Si une clause n'est pas claire, écrivez-nous : nous vous l'expliquerons avec plaisir.",
+    "modele_revision_recue_objet": "Vos demandes de modification sont bien reçues",
+    "modele_revision_recue": "Bonjour {prenom},\n\nMerci pour vos commentaires sur les plans de votre projet : {projet}. "
+                             "Nous avons bien noté les modifications demandées.\n\n"
+                             "Nous les intégrons et vous revenons avec une version mise à jour très bientôt. "
+                             "Si un changement a un effet sur le prix ou sur l'échéancier, nous vous en aviserons "
+                             "avant d'aller plus loin.\n\nMerci de votre confiance.",
+    "modele_revision_prete_objet": "Vos plans révisés sont prêts",
+    "modele_revision_prete": "Bonjour {prenom},\n\nBonne nouvelle : la version révisée des plans de votre projet ({projet}) est prête.\n\n"
+                             "Prenez le temps de la regarder. Si tout vous convient, répondez simplement « J'approuve » "
+                             "et nous préparerons la version finale. Si vous souhaitez d'autres ajustements, "
+                             "indiquez-les-nous : nous sommes là pour que le résultat vous ressemble.",
+    "modele_plans_finaux_objet": "Vos plans finaux – Abrisia Plan",
+    "modele_plans_finaux": "Bonjour {prenom},\n\nVoici les plans finaux de votre projet : {projet}. "
+                           "Ils sont prêts à être déposés à votre municipalité.\n\n"
+                           "Vous trouverez aussi notre guide pour les démarches auprès de la ville. "
+                           "Si votre municipalité demande une précision, transmettez-nous sa demande : "
+                           "nous vous aiderons à y répondre.",
+    "modele_paiement_objet": "Petit rappel – votre facture Abrisia Plan",
+    "modele_paiement": "Bonjour {prenom},\n\nNous nous permettons un petit rappel au sujet de votre facture pour votre projet : {projet}.\n\n"
+                       "Si le paiement est déjà fait, merci, et ne tenez pas compte de ce message. "
+                       "Sinon, n'hésitez pas à nous écrire si vous avez une question ou besoin d'un arrangement.",
+    "modele_merci_objet": "Merci d'avoir choisi Abrisia Plan",
+    "modele_merci": "Bonjour {prenom},\n\nVotre projet ({projet}) est terminé, et nous tenions à vous remercier "
+                    "chaleureusement de nous avoir fait confiance.\n\n"
+                    "Si vous avez aimé travailler avec nous, un petit avis Google ou un mot à vos proches "
+                    "nous aiderait énormément. Et pour vos prochains projets, nous serons toujours là.\n\n"
+                    "Bonne construction !",
 }
 
-# Modèles du bouton « Envoyer un courriel » : nom affiché -> (clé de l'objet, clé du texte)
+# Modèles du bouton « Envoyer un courriel » : nom affiché -> (clé de l'objet, clé du texte),
+# dans l'ordre du parcours client
 MODELES = {
     "contact": ("Premier contact", "modele_contact_objet", "modele_contact"),
     "soumission": ("Soumission", "modele_soumission_objet", "modele_soumission"),
     "relance": ("Relance", "modele_relance_objet", "modele_relance"),
+    "prix": ("Discuter du prix", "modele_prix_objet", "modele_prix"),
+    "contrat": ("Contrat", "modele_contrat_objet", "modele_contrat"),
+    "revision_recue": ("Révision reçue", "modele_revision_recue_objet", "modele_revision_recue"),
+    "revision_prete": ("Plans révisés prêts", "modele_revision_prete_objet", "modele_revision_prete"),
+    "plans_finaux": ("Plans finaux", "modele_plans_finaux_objet", "modele_plans_finaux"),
+    "paiement": ("Rappel de paiement", "modele_paiement_objet", "modele_paiement"),
+    "merci": ("Remerciement", "modele_merci_objet", "modele_merci"),
 }
 
 # Libellés de la page « Courriels » de l'admin, dans l'ordre d'affichage
@@ -65,6 +114,20 @@ LABELS = {
     "modele_soumission": "Modèle « Soumission » : texte",
     "modele_relance_objet": "Modèle « Relance » : objet",
     "modele_relance": "Modèle « Relance » : texte",
+    "modele_prix_objet": "Modèle « Discuter du prix » : objet",
+    "modele_prix": "Modèle « Discuter du prix » : texte",
+    "modele_contrat_objet": "Modèle « Contrat » : objet",
+    "modele_contrat": "Modèle « Contrat » : texte",
+    "modele_revision_recue_objet": "Modèle « Révision reçue » : objet",
+    "modele_revision_recue": "Modèle « Révision reçue » : texte",
+    "modele_revision_prete_objet": "Modèle « Plans révisés prêts » : objet",
+    "modele_revision_prete": "Modèle « Plans révisés prêts » : texte",
+    "modele_plans_finaux_objet": "Modèle « Plans finaux » : objet",
+    "modele_plans_finaux": "Modèle « Plans finaux » : texte",
+    "modele_paiement_objet": "Modèle « Rappel de paiement » : objet",
+    "modele_paiement": "Modèle « Rappel de paiement » : texte",
+    "modele_merci_objet": "Modèle « Remerciement » : objet",
+    "modele_merci": "Modèle « Remerciement » : texte",
 }
 
 MAX_LENGTH = 5000
