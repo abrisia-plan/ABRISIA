@@ -46,6 +46,7 @@ import CalculatorRatesManager from './CalculatorRatesManager';
 import { marquerAppareilAdmin } from '../../lib/visits';
 import TeamManager from './TeamManager';
 import GraphiquesVisiteurs from './GraphiquesVisiteurs';
+import GrillePrixManager from './GrillePrixManager';
 
 const AdminPanel = () => {
   const navigate = useNavigate();
@@ -247,6 +248,10 @@ const AdminPanel = () => {
                 <PlanOptionsManager />
               )}
               
+              {activeTab === 'grille-prix' && (
+                <GrillePrixManager />
+              )}
+
               {activeTab === 'calculator-rates' && (
                 <CalculatorRatesManager />
               )}
@@ -322,7 +327,8 @@ const MENU_ADMIN = [
     { id: 'reports', label: 'Rapports et comptable', icone: BarChart3 },
     { id: 'groupe-prix', label: 'Prix et tarifs', icone: DollarSign, sous: [
       { id: 'plan-options', label: 'Prix du devis' },
-      { id: 'calculator-rates', label: 'Tarifs du calculateur' },
+      { id: 'grille-prix', label: 'Grille de prix (type × forfait)' },
+      { id: 'calculator-rates', label: 'Tarif général et Espace Pro' },
       { id: 'kits-prix', label: 'Prix de la Collection' },
     ] },
   ] },

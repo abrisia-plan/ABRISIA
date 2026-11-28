@@ -943,3 +943,76 @@ async def update_calculator_rates(rates: List[RateUpdate]):
         upsert=True,
     )
     return {"success": True, "message": "Tarifs mis à jour", "data": rates_data}
+
+
+# ============ GRILLE DE PRIX : type de construction × forfait, ajustement selon les étages ============
+# Tant que la grille n'est pas enregistrée dans l'admin, le calculateur du site garde son
+# fonctionnement d'avant (tarif général) : rien ne change pour les clients.
+
+FORFAITS_GRILLE = ("permis", "complet", "sur_mesure")
+TYPES_GRILLE_DEFAUT = ["Maison unifamiliale", "Mini-maison", "Mini-maison dans la cour (UHA)",
+                       "Chalet", "Agrandissement", "Garage"]
+
+
+async def _grille_par_defaut(db) -> dict:
+    doc = await db.site_settings.find_one({"key": "calculator_rates"})
+    rates = (doc or {}).get("rates") or DEFAULT_CALCULATOR_RATES
+    general = next((r.get("rate") for r in rates if (r.get("rate") or 0) > 0), 3.5)
+    return {
+        "configuree": False,
+        "types": [{"type": t, "tarifs": {f: general for f in FORFAITS_GRILLE}} for t in TYPES_GRILLE_DEFAUT],
+        "etages": {"2": 0, "3": 0},
+        "minimums": {f: 1000 for f in FORFAITS_GRILLE},
+    }
+
+
+@router.get("/grille-prix")
+async def get_grille_prix():
+    """Grille de prix du calculateur (public)"""
+    db = get_database()
+    doc = await db.site_settings.find_one({"key": "grille_prix"})
+    if doc and doc.get("grille"):
+        return {"success": True, "data": {**doc["grille"], "configuree": True}}
+    return {"success": True, "data": await _grille_par_defaut(db)}
+
+
+class TypeGrille(BaseModel):
+    type: str
+    tarifs: dict
+
+
+class GrillePrix(BaseModel):
+    types: List[TypeGrille]
+    etages: dict = {}
+    minimums: dict = {}
+
+
+def _montant(value, maximum) -> float:
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="Un prix de la grille n'est pas un nombre.")
+    if v < 0 or v > maximum:
+        raise HTTPException(status_code=400, detail=f"Un prix de la grille est hors limites (0 à {maximum}).")
+    return round(v, 2)
+
+
+@router.put("/admin/grille-prix", dependencies=[Depends(require_admin)])
+async def update_grille_prix(grille: GrillePrix):
+    """Enregistre la grille de prix (admin)"""
+    if not grille.types or len(grille.types) > 30:
+        raise HTTPException(status_code=400, detail="La grille doit avoir entre 1 et 30 types de construction.")
+    types = []
+    for t in grille.types:
+        nom = t.type.strip()[:80]
+        if not nom:
+            raise HTTPException(status_code=400, detail="Chaque type de construction doit avoir un nom.")
+        types.append({"type": nom, "tarifs": {f: _montant(t.tarifs.get(f, 0), 500) for f in FORFAITS_GRILLE}})
+    data = {
+        "types": types,
+        "etages": {e: _montant(grille.etages.get(e, 0), 200) for e in ("2", "3")},
+        "minimums": {f: _montant(grille.minimums.get(f, 0), 100000) for f in FORFAITS_GRILLE},
+    }
+    await get_database().site_settings.update_one(
+        {"key": "grille_prix"}, {"$set": {"key": "grille_prix", "grille": data}}, upsert=True)
+    return {"success": True, "message": "Grille de prix enregistrée", "data": {**data, "configuree": True}}

@@ -646,6 +646,8 @@ class DevisCreate(BaseModel):
     calcFloors: Optional[int] = None
     calcSurface: Optional[float] = None
     calcEstimate: Optional[float] = None
+    calcType: Optional[str] = None
+    calcForfait: Optional[str] = None
     # Questionnaire du projet (questions posées avant la soumission),
     # ex. [{"section": "Terrain", "question": "Municipalité", "reponse": "Alma"}]
     questionnaire: List[Dict[str, str]] = []

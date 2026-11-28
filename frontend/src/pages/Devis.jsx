@@ -127,6 +127,18 @@ const Devis = () => {
   const [calcDepth, setCalcDepth] = useState('');
   const [calcFloors, setCalcFloors] = useState('1');
   const [baseRate, setBaseRate] = useState(3.50);
+  // Grille de prix (type de construction × forfait), réglée dans l'admin
+  const [grille, setGrille] = useState(null);
+  const [calcType, setCalcType] = useState('');
+  const [calcForfait, setCalcForfait] = useState('');
+  const [calcUnit, setCalcUnit] = useState('pi'); // 'pi' ou 'm'
+
+  useEffect(() => {
+    fetch(`${process.env.REACT_APP_BACKEND_URL}/api/grille-prix`)
+      .then(r => r.json())
+      .then(d => { if (d.success && d.data?.configuree) setGrille(d.data); })
+      .catch(() => {});
+  }, []);
 
   // Charger le tarif de base depuis l'API (moyenne des tarifs configurés)
   useEffect(() => {
@@ -153,13 +165,23 @@ const Devis = () => {
     const w = parseFloat(calcWidth) || 0;
     const d = parseFloat(calcDepth) || 0;
     const f = parseInt(calcFloors) || 1;
-    const surface = w * d * f;
+    // Toujours calculé en pieds carrés ; 1 m² = 10,7639 pi²
+    const surface = w * d * f * (calcUnit === 'm' ? 10.7639 : 1);
     if (surface === 0) return null;
+    const ligne = grille && grille.types.find(t => t.type === calcType);
+    if (ligne && calcForfait) {
+      // Grille : prix du type et du forfait, supplément selon les étages, minimum du forfait
+      const rate = Number(ligne.tarifs[calcForfait]) || 0;
+      const supplement = f >= 2 ? Number(grille.etages[String(Math.min(f, 3))]) || 0 : 0;
+      const minimum = Number(grille.minimums[calcForfait]) || 0;
+      const price = Math.max(minimum, Math.round(surface * rate * (1 + supplement / 100)));
+      return { surface: Math.round(surface), price, rate, supplement, minimum };
+    }
     // Prix minimum d'un projet complet : les petits projets demandent autant de travail
     // (optimisation de l'espace, mobilier, mécanique du bâtiment).
     const price = Math.max(1000, Math.round(surface * baseRate));
-    return { surface: Math.round(surface), price, rate: baseRate };
-  }, [calcWidth, calcDepth, calcFloors, baseRate]);
+    return { surface: Math.round(surface), price, rate: baseRate, supplement: 0, minimum: 1000 };
+  }, [calcWidth, calcDepth, calcFloors, baseRate, grille, calcType, calcForfait, calcUnit]);
 
   useEffect(() => {
     // Pré-sélectionner la catégorie depuis l'URL ?service=Mini-maison
@@ -241,8 +263,11 @@ const Devis = () => {
         plansChoisisNoms: planOptions
           .filter(p => formData.plansChoisis.includes(p.id))
           .map(p => p.price ? `${p.name} (${p.price})` : p.name),
-        calcWidth: calcWidth || null,
-        calcDepth: calcDepth || null,
+        // Dimensions toujours envoyées en pieds (converties si le client a écrit en mètres)
+        calcWidth: calcWidth ? Math.round(parseFloat(calcWidth) * (calcUnit === 'm' ? 3.28084 : 1) * 10) / 10 : null,
+        calcDepth: calcDepth ? Math.round(parseFloat(calcDepth) * (calcUnit === 'm' ? 3.28084 : 1) * 10) / 10 : null,
+        calcType: calcEstimate && calcType ? calcType : null,
+        calcForfait: calcEstimate && calcForfait ? calcForfait : null,
         calcFloors: calcEstimate ? calcFloors : null,
         calcSurface: calcEstimate ? calcEstimate.surface : null,
         calcEstimate: calcEstimate ? calcEstimate.price : null,
@@ -395,10 +420,43 @@ const Devis = () => {
                       Calculateur de prix préliminaire
                     </h4>
                     <p className="text-sm text-slate-600">Obtenez une estimation rapide basée sur les dimensions de votre projet.</p>
-                    
+
+                    {grille && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                          <Label className="text-sm">Type de construction</Label>
+                          <select value={calcType} onChange={(e) => setCalcType(e.target.value)}
+                            className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-sm" data-testid="calc-type">
+                            <option value="">Choisir…</option>
+                            {grille.types.map(t => <option key={t.type} value={t.type}>{t.type}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <Label className="text-sm">Forfait</Label>
+                          <select value={calcForfait} onChange={(e) => setCalcForfait(e.target.value)}
+                            className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-sm" data-testid="calc-forfait">
+                            <option value="">Choisir…</option>
+                            <option value="permis">Plan pour permis</option>
+                            <option value="complet">Plan complet</option>
+                            <option value="sur_mesure">Sur mesure</option>
+                          </select>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-2 text-sm" role="group" aria-label="Unité des dimensions">
+                      <span className="text-slate-600">Dimensions en :</span>
+                      {[['pi', 'pieds'], ['m', 'mètres']].map(([u, nom]) => (
+                        <button key={u} type="button" onClick={() => setCalcUnit(u)}
+                          className={`px-3 py-1 rounded-full border ${calcUnit === u ? 'bg-teal-700 text-white border-teal-700' : 'bg-white border-stone-300 text-slate-700'}`}>
+                          {nom}
+                        </button>
+                      ))}
+                    </div>
+
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div>
-                        <Label className="text-sm">Largeur (pi)</Label>
+                        <Label className="text-sm">Largeur ({calcUnit})</Label>
                         <Input
                           type="number"
                           min="1"
@@ -410,7 +468,7 @@ const Devis = () => {
                         />
                       </div>
                       <div>
-                        <Label className="text-sm">Profondeur (pi)</Label>
+                        <Label className="text-sm">Profondeur ({calcUnit})</Label>
                         <Input
                           type="number"
                           min="1"
@@ -439,8 +497,10 @@ const Devis = () => {
                     {calcEstimate && (
                       <div className="bg-white rounded-lg p-4 border border-teal-200 flex items-center justify-between" data-testid="calc-result">
                         <div className="text-sm text-slate-600">
-                          <p>Surface totale : <strong>{calcEstimate.surface} pi²</strong></p>
-                          <p>Tarif approximatif : {calcEstimate.rate} $/pi²</p>
+                          <p>Surface totale : <strong>{calcEstimate.surface} pi²</strong> ({Math.round(calcEstimate.surface / 10.7639)} m²)</p>
+                          <p>Tarif approximatif : {calcEstimate.rate} $/pi² ({(calcEstimate.rate * 10.7639).toFixed(2)} $/m²)</p>
+                          {calcEstimate.supplement > 0 && <p>Supplément pour {calcFloors} étages : +{calcEstimate.supplement} %</p>}
+                          {grille && (!calcType || !calcForfait) && <p className="text-amber-700">Choisissez le type et le forfait pour un prix plus juste.</p>}
                         </div>
                         <div className="text-right">
                           <p className="text-sm text-slate-500">Estimation approximative</p>
@@ -449,7 +509,7 @@ const Devis = () => {
                       </div>
                     )}
 
-                    <p className="text-xs text-slate-400">* Prix indicatif avant taxes, minimum 1 000 $ pour un projet complet. Le devis final sera ajusté selon la complexité du projet.</p>
+                    <p className="text-xs text-slate-400">* Prix indicatif avant taxes, minimum {(calcEstimate?.minimum ?? 1000).toLocaleString('fr-CA')} ${calcEstimate && calcForfait && grille ? ' pour ce forfait' : ' pour un projet complet'}. Le devis final sera ajusté selon la complexité du projet.</p>
                   </div>
                   <p className="text-sm text-slate-600 italic">
                     <strong>Estimation préliminaire seulement</strong> — Le montant affiché sert à donner un ordre de grandeur. Le prix final sera établi après l'analyse du projet et confirmé dans un devis personnalisé.

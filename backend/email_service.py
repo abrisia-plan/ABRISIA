@@ -41,6 +41,7 @@ GUIDES_MANUELS = {
 CONTACT_MOYENS = {'Par téléphone': 'téléphone', 'Par courriel': 'courriel', 'Par texto': 'texto',
                   'telephone': 'téléphone', 'courriel': 'courriel', 'texto': 'texto'}
 FORFAITS = ('permis', 'complet', 'sur_mesure')
+FORFAIT_NOMS = {'permis': 'Plan pour permis', 'complet': 'Plan complet', 'sur_mesure': 'Sur mesure'}
 
 
 def html_to_text(body: str) -> str:
@@ -609,6 +610,8 @@ class EmailService:
                 calc_section = f"""
                     <h3 style="color: #0f766e; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px;">Calculateur de prix</h3>
                     <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        {row('Type de construction', html.escape(calc.get('type') or ''))}
+                        {row('Forfait', html.escape(FORFAIT_NOMS.get(calc.get('forfait'), calc.get('forfait') or '')))}
                         {row('Dimensions', html.escape(f"{num(calc.get('largeur'))} pi × {num(calc.get('profondeur'))} pi"))}
                         {row('Étages', html.escape(str(calc.get('etages'))))}
                         {row('Surface totale', html.escape(f"{num(calc.get('surface'))} pi²"))}

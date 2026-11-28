@@ -135,6 +135,8 @@ def _build_devis_doc(devis_data: DevisCreate, fichiers: list, source: str = "for
             "etages": devis_data.calcFloors,
             "surface": devis_data.calcSurface,
             "estimation": int(devis_data.calcEstimate) if devis_data.calcEstimate else None,
+            "type": (devis_data.calcType or "")[:80] or None,
+            "forfait": (devis_data.calcForfait or "")[:40] or None,
         } if has_calc else None,
         "notes": devis_data.notes,
         "questionnaire": clean_questionnaire(devis_data.questionnaire),
