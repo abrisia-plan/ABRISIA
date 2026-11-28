@@ -75,6 +75,34 @@ def temperature(devis: dict) -> str:
     return "chaud" if points >= 4 else "tiède" if points >= 2 else "froid"
 
 
+ORDRE_FORFAITS = ["permis", "complet", "sur_mesure"]
+
+
+async def contenu_forfait(db, forfait: str) -> list:
+    """Ce que comprend le forfait, d'après la page « Prix du devis » de l'admin.
+    Un forfait plus complet comprend aussi ce qu'il y a dans les précédents (« En plus : … »)."""
+    if forfait not in ORDRE_FORFAITS:
+        return []
+    lignes = []
+    for f in ORDRE_FORFAITS[:ORDRE_FORFAITS.index(forfait) + 1]:
+        nom = NOMS_FORFAITS[f]
+        opt = await db.plan_options.find_one({"name": {"$regex": nom, "$options": "i"}})
+        desc = (opt or {}).get("description", "").strip()
+        if desc.lower().startswith("en plus"):
+            desc = desc.split(":", 1)[-1].strip()
+        for morceau in [m.strip() for m in desc.replace(";", ".").split(".") if m.strip()]:
+            if not morceau.lower().startswith("environ"):  # les délais ne vont pas dans la liste
+                lignes.append(morceau[0].upper() + morceau[1:])
+    return lignes
+
+
+def prix_option(nom: str) -> int:
+    """« Plan de fondation (300 $) » -> 300 ; « Calculs de matériaux (Sur devis) » -> 0."""
+    import re
+    m = re.search(r"\(([\d\s]+)\s*\$\)\s*$", str(nom))
+    return int(m.group(1).replace(" ", "")) if m else 0
+
+
 def _montant(n) -> str:
     return f"{int(n):,} $".replace(",", " ")
 
@@ -100,11 +128,28 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
     calc = devis.get("calculateur") or {}
     if prix:
         forfait = NOMS_FORFAITS.get(calc.get("forfait"), "")
-        texte = email_texts.fill(email_texts.get("modele_soumission"), **v)
-        texte += (f"\n\nPrix proposé : {_montant(prix)}" + (f" — forfait {forfait}" if forfait else "") +
-                  f".\nDépôt de 50 % pour commencer : {_montant(prix / 2)}.")
+        paragraphes = email_texts.fill(email_texts.get("modele_soumission"), **v).split("\n\n")
+        texte = "\n\n".join(paragraphes[:2])  # « Bonjour… » et « Voici notre proposition… »
+        inclus = await contenu_forfait(db, calc.get("forfait"))
+        if inclus:
+            texte += f"\n\nCe qui est inclus dans votre forfait {forfait} :\n" + "\n".join(f"• {l}" for l in inclus)
+        options = [str(o) for o in (devis.get("plans_noms") or []) if o and not str(o).lower().startswith("forfait")]
+        prix_options = sum(prix_option(o) for o in options)
+        total = prix + prix_options
+        if options:
+            texte += "\n\nOptions que vous avez choisies :\n" + "\n".join(f"• {o}" for o in options)
+        if prix_options:
+            texte += (f"\n\nForfait{(' ' + forfait) if forfait else ''} : {_montant(prix)}"
+                      f"\nOptions : {_montant(prix_options)}\nTotal : {_montant(total)}")
+        else:
+            texte += f"\n\nPrix proposé : {_montant(total)}" + (f" — forfait {forfait}" if forfait else "") + "."
+        texte += f"\nDépôt de 50 % pour commencer : {_montant(total / 2)}."
+        if len(paragraphes) > 2:
+            texte += "\n\n" + "\n\n".join(paragraphes[2:])
         note = (f"Client {temp}. Prix calculé avec votre grille : {_montant(prix)}"
-                f" ({calc.get('surface')} pi², {calc.get('etages') or 1} étage(s)). Vérifiez avant d'approuver.")
+                f" ({calc.get('surface')} pi², {calc.get('etages') or 1} étage(s))"
+                + (f" + options {_montant(prix_options)} = {_montant(total)}" if prix_options else "")
+                + ". Vérifiez avant d'approuver.")
         await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
                         texte, ["guide_1"], note)
     else:
