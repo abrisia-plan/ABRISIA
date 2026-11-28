@@ -90,21 +90,9 @@ const MessagesManager = () => {
   return (
     <div className="space-y-8" data-testid="messages-manager">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Messages et Zoho CRM</h2>
-        <p className="text-gray-600 mt-1">Les messages du formulaire de contact et toutes les demandes envoyées vers Zoho.</p>
+        <h2 className="text-2xl font-bold text-gray-900">Messages</h2>
+        <p className="text-gray-600 mt-1">Les messages reçus par le formulaire de contact du site. Les demandes de devis sont dans « Demandes de devis ».</p>
       </div>
-
-      {zoho && (
-        <div className={`flex items-start gap-3 p-4 rounded-lg border ${zoho.connected ? 'bg-green-50 border-green-200 text-green-800' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
-          {zoho.connected ? <CheckCircle className="w-5 h-5 shrink-0" /> : <AlertTriangle className="w-5 h-5 shrink-0" />}
-          <div>
-            <p className="font-medium">{zoho.message}</p>
-            {!zoho.connected && (
-              <p className="text-sm mt-1">Rien n'est perdu : les demandes sont gardées ici et pourront être renvoyées vers Zoho une fois la connexion réglée.</p>
-            )}
-          </div>
-        </div>
-      )}
 
       <section className="space-y-3">
         <h3 className="text-lg font-semibold">Formulaire de contact ({contacts.length})</h3>
@@ -131,6 +119,25 @@ const MessagesManager = () => {
           </Card>
         ))}
       </section>
+
+      {/* Zoho CRM : facultatif. Le CRM principal est l'admin (Demandes de devis) ; Zoho reste une copie
+          de sauvegarde, rangée ici pour ne pas mêler les choses. Rien n'est supprimé. */}
+      <details className="rounded-lg border border-gray-200 bg-white p-4">
+        <summary className="cursor-pointer font-medium text-gray-700">
+          Zoho CRM (copie facultative) {zoho && !zoho.connected ? '— non branché' : ''}
+        </summary>
+        <div className="space-y-6 mt-4">
+      {zoho && (
+        <div className={`flex items-start gap-3 p-4 rounded-lg border ${zoho.connected ? 'bg-green-50 border-green-200 text-green-800' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+          {zoho.connected ? <CheckCircle className="w-5 h-5 shrink-0" /> : <AlertTriangle className="w-5 h-5 shrink-0" />}
+          <div>
+            <p className="font-medium">{zoho.message}</p>
+            {!zoho.connected && (
+              <p className="text-sm mt-1">Rien n'est perdu : les demandes sont gardées ici et pourront être renvoyées vers Zoho une fois la connexion réglée.</p>
+            )}
+          </div>
+        </div>
+      )}
 
       <section className="space-y-3">
         <h3 className="text-lg font-semibold">Envois vers Zoho ({leads.length})</h3>
@@ -181,6 +188,8 @@ const MessagesManager = () => {
           </div>
         )}
       </section>
+        </div>
+      </details>
     </div>
   );
 };
