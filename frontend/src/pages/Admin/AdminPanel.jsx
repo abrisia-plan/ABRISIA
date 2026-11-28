@@ -47,6 +47,7 @@ import { marquerAppareilAdmin } from '../../lib/visits';
 import TeamManager from './TeamManager';
 import GraphiquesVisiteurs from './GraphiquesVisiteurs';
 import GrillePrixManager from './GrillePrixManager';
+import MonMotDePasse from './MonMotDePasse';
 
 const AdminPanel = () => {
   const navigate = useNavigate();
@@ -153,6 +154,7 @@ const AdminPanel = () => {
               Voir le site
             </Button>
             <span className="hidden md:inline text-slate-700">Bienvenue, {user.name}</span>
+            <MonMotDePasse />
             <Button variant="outline" onClick={handleLogout} className="border-red-300 text-red-700 hover:bg-red-50">
               <LogOut className="w-4 h-4 mr-2" />
               Déconnexion

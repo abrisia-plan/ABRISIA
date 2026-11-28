@@ -197,6 +197,26 @@ async def get_current_user_info(current_user: dict = Depends(get_current_user)):
         specialties=current_user.get("specialties", [])
     )
 
+@router.put("/me/password")
+async def change_my_password(data: dict, current_user: dict = Depends(get_current_user)):
+    """Changer son propre mot de passe (il faut connaître l'actuel)"""
+    actuel = data.get("actuel") or ""
+    nouveau = data.get("nouveau") or ""
+    if len(nouveau) < 10:
+        raise HTTPException(status_code=400, detail="Le nouveau mot de passe doit avoir au moins 10 caractères.")
+    if nouveau == actuel:
+        raise HTTPException(status_code=400, detail="Le nouveau mot de passe doit être différent de l'actuel.")
+    if nouveau.lower() in ("admin123", "abrisia123", "motdepasse", "password123"):
+        raise HTTPException(status_code=400, detail="Ce mot de passe est trop facile à deviner.")
+    db = get_database()
+    user = await db.users.find_one({"email": current_user["email"]})
+    if not user or not verify_password(actuel, user["password"]):
+        raise HTTPException(status_code=400, detail="Le mot de passe actuel n'est pas le bon.")
+    await db.users.update_one({"_id": user["_id"]},
+                              {"$set": {"password": get_password_hash(nouveau), "updated_at": datetime.utcnow()}})
+    logger.info(f"🔒 Mot de passe changé par {current_user['email']}")
+    return {"success": True, "message": "Mot de passe changé"}
+
 # ========== ROUTES ADMIN - GESTION DES UTILISATEURS ==========
 
 @router.get("/admin/users", response_model=ListResponse)
