@@ -111,6 +111,11 @@ def analyser_demande(devis: dict):
     forfait = forfait_du_devis(devis)
     if forfait == "permis" and any("salle de bain" in c or "mecanique" in _simple(c) for c in compris):
         conseils.append("Il veut une salle de bain ou une salle mécanique : le Plan complet (plomberie incluse) peut lui convenir mieux.")
+    type_simple = _simple(calc.get("type") or devis.get("project_type") or "")
+    complexe = [c for c in compris if any(m in _simple(c) for m in ("salle de bain", "mecanique", "habitable"))]
+    if "garage" in type_simple and "habitable" not in type_simple and complexe:
+        conseils.append("Projet plus complexe qu'un garage simple (" + ", ".join(complexe) + ") : vérifiez le prix "
+                        "(type « Garage avec étage habitable » conseillé).")
     if calc.get("type") == "Autre" or (calc.get("type") and not forfait):
         conseils.append("Type de construction ou forfait pas dans la grille : vérifiez bien le prix.")
     if not (devis.get("notes") or "").strip():
