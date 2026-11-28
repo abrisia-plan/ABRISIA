@@ -131,6 +131,8 @@ const Devis = () => {
   const [grille, setGrille] = useState(null);
   const [calcType, setCalcType] = useState('');
   const [calcForfait, setCalcForfait] = useState('');
+  // « À la carte » : seulement des plans techniques, sans forfait
+  const [alaCarte, setAlaCarte] = useState(false);
   const calcUnit = 'pi'; // Abrisia dessine en pieds ; l'équivalent en mètres est affiché sous le résultat
 
   useEffect(() => {
@@ -164,6 +166,7 @@ const Devis = () => {
   const calcEstimate = useMemo(() => {
     const w = parseFloat(calcWidth) || 0;
     const d = parseFloat(calcDepth) || 0;
+    if (alaCarte) return null; // à la carte : seulement le prix des plans choisis
     const f = parseFloat(calcFloors) || 1; // 1, 1,5 (étage et demi), 2 ou 3
     // Toujours calculé en pieds carrés ; 1 m² = 10,7639 pi²
     const surface = w * d * f * (calcUnit === 'm' ? 10.7639 : 1);
@@ -185,7 +188,7 @@ const Devis = () => {
     // (optimisation de l'espace, mobilier, mécanique du bâtiment).
     const price = Math.max(1000, Math.round(surface * baseRate));
     return { surface: Math.round(surface), price, rate: baseRate, supplement: 0, minimum: 1000 };
-  }, [calcWidth, calcDepth, calcFloors, baseRate, grille, calcType, calcForfait, calcUnit]);
+  }, [calcWidth, calcDepth, calcFloors, baseRate, grille, calcType, calcForfait, calcUnit, alaCarte]);
 
   useEffect(() => {
     // Pré-sélectionner la catégorie depuis l'URL ?service=Mini-maison
@@ -263,6 +266,7 @@ const Devis = () => {
     const cle = plan && cleForfait(plan);
     if (cle) {
       // Cocher un forfait dans la liste change aussi le forfait du calculateur
+      if (checked) setAlaCarte(false);
       setCalcForfait(checked ? cle : '');
       if (!grille) {
         setFormData(prev => {
@@ -494,12 +498,13 @@ const Devis = () => {
                         </div>
                         <div>
                           <Label className="text-sm">Forfait</Label>
-                          <select value={calcForfait} onChange={(e) => setCalcForfait(e.target.value)}
+                          <select value={alaCarte ? 'a_la_carte' : calcForfait} onChange={(e) => { const v = e.target.value; setAlaCarte(v === 'a_la_carte'); setCalcForfait(v === 'a_la_carte' ? '' : v); }}
                             className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-sm" data-testid="calc-forfait">
                             <option value="">Choisir…</option>
                             <option value="permis">Plan pour permis</option>
                             <option value="complet">Plan complet</option>
                             <option value="sur_mesure">Sur mesure</option>
+                            <option value="a_la_carte">À la carte (seulement des plans techniques)</option>
                           </select>
                         </div>
                       </div>
@@ -592,11 +597,22 @@ const Devis = () => {
                           </details>
                         );
                       })}
+                      <div className={`rounded-lg border p-4 ${alaCarte ? 'border-teal-600 bg-teal-50' : 'border-stone-300'}`}>
+                        <label className="flex items-center justify-between gap-3 cursor-pointer">
+                          <span className="flex items-center gap-3">
+                            <input type="radio" name="forfait-liste" checked={alaCarte} aria-label="À la carte, sans forfait"
+                              onChange={() => { setAlaCarte(true); setCalcForfait(''); }} className="w-4 h-4 accent-teal-700" />
+                            <span className="font-medium text-slate-800">À la carte : seulement un ou des plans techniques</span>
+                          </span>
+                          {alaCarte && <span className="text-sm text-teal-800">Choisi ✓</span>}
+                        </label>
+                        <p className="text-sm text-slate-600 mt-2 ml-7">Vous avez seulement besoin d'un plan précis (fondation, plomberie, électricité…) ? Choisissez-le plus bas : seuls les plans cochés sont comptés.</p>
+                      </div>
                     </div>
                   )}
 
                   {[
-                    ['plans', 'Plans techniques en option'],
+                    ['plans', alaCarte ? 'Plans techniques à la carte' : 'Plans techniques en option'],
                     ['projets', 'Projets complets'],
                     ['services', 'Services'],
                     ['__autres', 'Autres'],
@@ -650,7 +666,7 @@ const Devis = () => {
                         <div className="flex justify-between text-slate-700"><span>Forfait{forfaitChoisi ? ` (${(forfaitsListe.find(f => cleForfait(f) === forfaitChoisi) || {}).name?.replace(/^forfait\s*:\s*/i, '') || ''})` : ''}</span><span>~ {calcEstimate.price.toLocaleString('fr-CA')} $</span></div>
                       )}
                       {totalOptions > 0 && (
-                        <div className="flex justify-between text-slate-700"><span>Options choisies</span><span>{totalOptions.toLocaleString('fr-CA')} $</span></div>
+                        <div className="flex justify-between text-slate-700"><span>{alaCarte ? 'Plans à la carte' : 'Options choisies'}</span><span>{totalOptions.toLocaleString('fr-CA')} $</span></div>
                       )}
                       <div className="flex items-center justify-between border-t border-teal-200 pt-2 mt-1">
                         <span className="text-lg font-semibold text-slate-800">Total estimé :</span>

@@ -198,6 +198,22 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
         guides = ["guide_1"] + ([] if devis.get("fichiers") else ["croquis"])
         await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
                         texte, guides, note)
+    elif not forfait_du_devis(devis) and any(prix_option(o) for o in (devis.get("plans_noms") or [])):
+        # À la carte : seulement des plans techniques, sans forfait
+        plans = [str(o) for o in devis.get("plans_noms") or [] if o]
+        total = sum(prix_option(o) for o in plans)
+        paragraphes = email_texts.fill(email_texts.get("modele_soumission"), **v).split("\n\n")
+        texte = "\n\n".join(paragraphes[:2])
+        texte += "\n\nLes plans que vous avez demandés :\n" + "\n".join(f"• {o}" for o in plans)
+        texte += f"\n\nTotal : {_montant(total)}\nDépôt de 50 % pour commencer : {_montant(total / 2)}."
+        if len(paragraphes) > 2:
+            texte += "\n\n" + "\n\n".join(paragraphes[2:])
+        sur_devis = [o for o in plans if not prix_option(o)]
+        note = (f"Client {temp}. Demande à la carte (sans forfait) : {_montant(total)}."
+                + (f" À préciser : {', '.join(sur_devis)}." if sur_devis else "") + " Vérifiez avant d'approuver.")
+        guides = ["guide_1"] + ([] if devis.get("fichiers") else ["croquis"])
+        await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
+                        texte, guides, note)
     else:
         note = f"Client {temp}. Pas assez d'informations pour calculer un prix : premier contact pour en savoir plus."
         await _preparer(db, devis, "premier_contact", email_texts.fill(email_texts.get("modele_contact_objet"), **v),
