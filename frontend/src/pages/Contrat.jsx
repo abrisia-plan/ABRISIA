@@ -123,6 +123,8 @@ const Contrat = () => {
             <div>
               <h1 className="text-3xl font-bold text-slate-900">Contrat de services</h1>
               <p className="text-slate-500">Préparé pour {client || data.client.email} · {dateFr(data.facture.date)}</p>
+              <p className="text-sm text-slate-700 mt-3">Ce contrat est conclu entre <strong>Abrisia Plan</strong> (la prestataire) et <strong>{client || data.client.email}</strong> (le client).
+                Les deux parties conviennent de ce qui suit.</p>
             </div>
 
             <section className="grid sm:grid-cols-2 gap-6 text-sm">
@@ -153,11 +155,24 @@ const Contrat = () => {
 
             {(data.inclus.length > 0 || data.options.length > 0) && (
               <section>
-                <Titre>Ce qui est inclus{data.forfait ? ` · forfait ${data.forfait}` : ''}</Titre>
-                <ul className="list-disc pl-5 space-y-1 text-sm">
-                  {data.inclus.map(l => <li key={l}>{l}</li>)}
-                  {data.options.map(o => <li key={o}>{o}</li>)}
-                </ul>
+                <Titre>Ce qui est inclus</Titre>
+                <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                  {data.inclus.map(g => (
+                    <div key={g.titre} className="rounded-lg border border-stone-200 bg-stone-50/60 p-4">
+                      <p className="font-semibold text-teal-900 mb-2">{g.titre}</p>
+                      <ul className="space-y-1">
+                        {g.items.map(l => <li key={l} className="flex gap-2"><span className="text-teal-700">✓</span><span>{l}</span></li>)}
+                      </ul>
+                    </div>
+                  ))}
+                  {data.options.length > 0 && (
+                    <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-4">
+                      <p className="font-semibold text-slate-900 mb-2">{data.forfait ? 'Plans à la carte, en plus' : 'Plans à la carte'}</p>
+                      <ul className="space-y-1">{data.options.map(o => <li key={o} className="flex gap-2"><span className="text-amber-700">+</span><span>{o}</span></li>)}</ul>
+                    </div>
+                  )}
+                </div>
+                <p className="text-xs text-slate-500 mt-2">Le chauffage et la ventilation ne sont pas calculés : nous n'en choisissons ni le modèle ni la puissance.</p>
               </section>
             )}
 
@@ -183,7 +198,7 @@ const Contrat = () => {
             </section>
 
             <section>
-              <Titre>Conditions</Titre>
+              <Titre>Les conditions du contrat</Titre>
               <div className="text-sm space-y-3">
                 {data.conditions.split('\n\n').map((bloc) => {
                   const [titre, ...reste] = bloc.split('\n');
@@ -192,22 +207,36 @@ const Contrat = () => {
               </div>
             </section>
 
-            {/* Signature */}
-            <section className="rounded-xl border-2 border-teal-200 bg-teal-50/50 p-5">
-              <Titre>Signature</Titre>
-              {signe ? (
-                <div className="flex items-start gap-3 text-teal-900">
-                  <CheckCircle className="h-6 w-6 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-semibold">Contrat signé électroniquement</p>
-                    <p className="text-lg italic" style={{ fontFamily: 'cursive' }}>{signe.nom}</p>
-                    <p className="text-sm">le {dateFr(signe.date)}</p>
-                  </div>
+            {/* Signatures des deux parties */}
+            <section className="space-y-4">
+              <Titre>Signatures</Titre>
+              <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                <div className="rounded-xl border border-stone-200 p-4">
+                  <p className="text-slate-500">Pour Abrisia Plan</p>
+                  <p className="text-xl italic text-slate-900 mt-2" style={{ fontFamily: 'cursive' }}>Noémie</p>
+                  <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500">Noémie, dessinatrice en bâtiment · {dateFr(data.facture.date)}</div>
                 </div>
-              ) : data.prix ? (
-                <form onSubmit={signer} className="space-y-3 print:hidden">
+                <div className={`rounded-xl border p-4 ${signe ? 'border-teal-300 bg-teal-50/60' : 'border-dashed border-teal-400 bg-teal-50/40'}`}>
+                  <p className="text-slate-500">Le client</p>
+                  {signe ? (
+                    <>
+                      <p className="text-xl italic text-slate-900 mt-2" style={{ fontFamily: 'cursive' }}>{signe.nom}</p>
+                      <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500 flex items-center gap-1">
+                        <CheckCircle className="h-3.5 w-3.5 text-teal-700" /> Signé électroniquement le {dateFr(signe.date)}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xl italic text-slate-400 mt-2" style={{ fontFamily: 'cursive' }}>{nom || '\u00a0'}</p>
+                      <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500">{client || 'Votre nom'} · à signer ci-dessous</div>
+                    </>
+                  )}
+                </div>
+              </div>
+              {!signe && data.prix > 0 && (
+                <form onSubmit={signer} className="rounded-xl border-2 border-teal-200 bg-teal-50/50 p-5 space-y-3 print:hidden">
                   <label className="block text-sm">
-                    <span className="text-slate-700">Votre nom complet</span>
+                    <span className="text-slate-700">Écrivez votre nom complet pour signer</span>
                     <input value={nom} onChange={(e) => setNom(e.target.value)} required minLength={3}
                       className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-lg italic" style={{ fontFamily: 'cursive' }}
                       placeholder="Prénom Nom" data-testid="contrat-nom" />
@@ -221,8 +250,8 @@ const Contrat = () => {
                     {envoi ? <Loader2 className="h-5 w-5 animate-spin" /> : <PenLine className="h-5 w-5" />} Je signe mon contrat
                   </button>
                 </form>
-              ) : null}
-              {message && <p className="mt-3 text-sm text-teal-900" role="status">{message}</p>}
+              )}
+              {message && <p className="text-sm text-teal-900" role="status">{message}</p>}
             </section>
           </div>
         </article>

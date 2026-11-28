@@ -142,12 +142,14 @@ const PlanOptionsManager = () => {
   };
 
   const categoryLabels = {
-    plans: 'Plans techniques',
+    forfaits: 'Forfaits (ce qui est inclus va dans la description)',
+    plans: 'Plans à la carte',
     projets: 'Projets complets',
     services: 'Services'
   };
 
   const categoryColors = {
+    forfaits: 'bg-teal-100 text-teal-800',
     plans: 'bg-blue-100 text-blue-700',
     projets: 'bg-green-100 text-green-700',
     services: 'bg-amber-100 text-amber-700'
@@ -162,8 +164,11 @@ const PlanOptionsManager = () => {
   }
 
   const sortedOptions = [...options].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  // Un forfait (« Forfait : … ») est montré à part, même s'il est rangé avec les plans
+  const estForfait = (o) => o.category === 'forfaits' || (o.category === 'plans' && /^\s*forfait/i.test(o.name || ''));
   const groupedOptions = {
-    plans: sortedOptions.filter(o => o.category === 'plans'),
+    forfaits: sortedOptions.filter(estForfait),
+    plans: sortedOptions.filter(o => o.category === 'plans' && !estForfait(o)),
     projets: sortedOptions.filter(o => o.category === 'projets'),
     services: sortedOptions.filter(o => o.category === 'services'),
   };
@@ -215,7 +220,8 @@ const PlanOptionsManager = () => {
                           <Select value={editingOption.category} onValueChange={(v) => setEditingOption({ ...editingOption, category: v })}>
                             <SelectTrigger><SelectValue /></SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="plans">Plans techniques</SelectItem>
+                              <SelectItem value="forfaits">Forfaits</SelectItem>
+                              <SelectItem value="plans">Plans à la carte</SelectItem>
                               <SelectItem value="projets">Projets complets</SelectItem>
                               <SelectItem value="services">Services</SelectItem>
                             </SelectContent>
@@ -325,7 +331,8 @@ const PlanOptionsManager = () => {
               <Select value={newOption.category} onValueChange={(v) => setNewOption({ ...newOption, category: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="plans">Plans techniques</SelectItem>
+                  <SelectItem value="forfaits">Forfaits</SelectItem>
+                  <SelectItem value="plans">Plans à la carte</SelectItem>
                   <SelectItem value="projets">Projets complets</SelectItem>
                   <SelectItem value="services">Services</SelectItem>
                 </SelectContent>

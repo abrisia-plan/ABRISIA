@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Depends, status, BackgroundTasks, 
 from pydantic import ValidationError
 from typing import List
 import json
+import re
 import os
 import secrets
 from starlette.concurrency import run_in_threadpool
@@ -404,19 +405,26 @@ async def get_contrat(devis_id: str, t: str = ""):
     """Page du contrat du client (lien personnel) : le projet, ce qui est inclus, le prix, la facture du dépôt."""
     devis = await _devis_for_client(devis_id, t)
     db = get_database()
-    from routes.robots import forfait_du_devis, contenu_forfait, NOMS_FORFAITS
+    from routes.robots import forfait_du_devis, contenu_forfait, contenu_forfait_groupes, deja_inclus, NOMS_FORFAITS
     cle = forfait_du_devis(devis)
+    inclus = await contenu_forfait(db, cle) if cle else []
+    categories = {str(o.get("name", "")).strip().lower(): o.get("category") async for o in db.plan_options.find({}, {"name": 1, "category": 1})}
+    # Un plan déjà compris dans le forfait n'est pas répété « à la carte » (un service reste toujours à part)
+    compris = [str(o).split(" (")[0] for o in devis.get("plans_noms") or [] if o and not str(o).lower().startswith("forfait")
+               and categories.get(str(o).split(" (")[0].strip().lower()) not in ("services", "projets") and deja_inclus(str(o), inclus)]
     prix = float(devis.get("estimated_budget") or 0)
     depot = round(prix / 2, 2)
     numero = await _numero_facture(db, devis) if prix else ""
     options = [str(o).split(" (")[0] for o in devis.get("plans_noms") or [] if o and not str(o).lower().startswith("forfait")]
+    options = [o for o in options if o not in compris]
     signe = devis.get("contrat_signe") or {}
     return {
         "client": {"prenom": devis.get("prenom", ""), "nom": devis.get("nom", ""), "email": devis.get("email", ""),
                    "telephone": devis.get("telephone", "")},
-        "recap": [r for r in _recap_demande(devis) if r[0] != "Votre description"],
+        "recap": [r for r in _recap_demande(devis, compris) if r[0] != "Votre description"],
         "forfait": NOMS_FORFAITS.get(cle, ""),
-        "inclus": await contenu_forfait(db, cle) if cle else [],
+        "inclus": await contenu_forfait_groupes(db, cle) if cle else [],
+        "compris": compris,
         "options": options,
         "prix": prix, "depot": depot, "taxes_depot": _taxes_contrat(depot), "taxes_total": _taxes_contrat(prix),
         "facture": {"numero": numero, "date": (devis.get("facture_depot") or {}).get("date")},
@@ -574,7 +582,7 @@ async def get_suivi(devis_id: str, t: str = "", etape: str = "questionnaire"):
     }
 
 
-def _recap_demande(devis: dict) -> list:
+def _recap_demande(devis: dict, exclure: list = None) -> list:
     calc = devis.get("calculateur") or {}
     lignes = []
     type_projet = calc.get("type") or devis.get("project_type")
@@ -589,9 +597,13 @@ def _recap_demande(devis: dict) -> list:
             etages = ""
         dims = f"{calc['largeur']:g} × {calc['profondeur']:g} pi" if isinstance(calc["largeur"], (int, float)) and isinstance(calc["profondeur"], (int, float)) else f"{calc['largeur']} × {calc['profondeur']} pi"
         lignes.append(["Dimensions", " · ".join(x for x in [dims, etages] if x)])
-    plans = [str(n).split(" (")[0] for n in devis.get("plans_noms") or []]
-    if plans:
-        lignes.append(["Forfait et plans choisis", ", ".join(plans)])
+    noms = [str(n).split(" (")[0] for n in devis.get("plans_noms") or [] if n]
+    forfaits = [re.sub(r"^forfait\s*:\s*", "", n, flags=re.I) for n in noms if n.lower().startswith("forfait")]
+    if forfaits:
+        lignes.append(["Forfait", ", ".join(forfaits)])
+    a_la_carte = [n for n in noms if not n.lower().startswith("forfait") and n not in (exclure or [])]
+    if a_la_carte:
+        lignes.append(["Plans à la carte (en plus)" if forfaits else "Plans à la carte", ", ".join(a_la_carte)])
     if devis.get("notes"):
         lignes.append(["Votre description", str(devis["notes"])])
     return lignes

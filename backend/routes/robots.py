@@ -197,6 +197,30 @@ async def contenu_forfait(db, forfait: str) -> list:
     return lignes
 
 
+async def contenu_forfait_groupes(db, forfait: str) -> list:
+    """Le même contenu, par niveau : [{"titre": "Plan pour permis (la base)", "items": [...]}, {"titre": "Plan complet ajoute", ...}]"""
+    if forfait not in ORDRE_FORFAITS:
+        return []
+    groupes = []
+    niveaux = ORDRE_FORFAITS[:ORDRE_FORFAITS.index(forfait) + 1]
+    for n, f in enumerate(niveaux):
+        nom = NOMS_FORFAITS[f]
+        opt = await db.plan_options.find_one({"name": {"$regex": nom, "$options": "i"}})
+        desc = (opt or {}).get("description", "").strip()
+        if desc.lower().startswith("en plus"):
+            desc = desc.split(":", 1)[-1].strip()
+        items = []
+        for morceau in [m.strip() for m in desc.replace(";", ".").split(".") if m.strip()]:
+            if morceau.lower().startswith("environ"):
+                continue
+            # « Plan du terrain, vues en plan, élévations » : une ligne par élément
+            items += [x.strip()[0].upper() + x.strip()[1:] for x in morceau.split(",") if x.strip()]
+        if items:
+            titre = nom if len(niveaux) == 1 else (f"{nom} (la base)" if n == 0 else f"{nom} ajoute")
+            groupes.append({"titre": titre, "items": items})
+    return groupes
+
+
 def _simple(texte: str) -> str:
     import unicodedata
     t = unicodedata.normalize("NFD", str(texte).lower())

@@ -234,7 +234,7 @@ const Devis = () => {
   const sansAccents = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const cleForfait = (plan) => {
     const n = sansAccents(plan.name);
-    if (!n.startsWith('forfait')) return null;
+    if (!n.startsWith('forfait') && plan.category !== 'forfaits') return null;
     if (n.includes('sur mesure')) return 'sur_mesure';
     if (n.includes('complet')) return 'complet';
     if (n.includes('permis')) return 'permis';
@@ -639,7 +639,7 @@ const Devis = () => {
                     ['services', 'Services en option'],
                     ['__autres', 'Autres'],
                   ].map(([cat, titre]) => {
-                    const known = ['plans', 'projets', 'services'];
+                    const known = ['plans', 'projets', 'services', 'forfaits'];
                     const items = planOptions.filter((p) => !cleForfait(p) &&
                       (cat === '__autres' ? !known.includes(p.category) : p.category === cat));
                     if (items.length === 0) return null;
