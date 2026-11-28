@@ -11,7 +11,7 @@ import { useToast } from '../hooks/use-toast';
 import SEO from '../components/SEO';
 import { devisService, handleApiError } from '../services/api';
 import QuestionFields from '../components/QuestionFields';
-import { QUESTIONNAIRE, answersToList } from '../data/questionnaire';
+import { answersToList, sectionDuType, PIECES_SUGGEREES, piecesToList } from '../data/questionnaire';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -62,7 +62,9 @@ const Devis = () => {
 
   const [answers, setAnswers] = useState({});
   const setAnswer = (id, value) => setAnswers(prev => ({ ...prev, [id]: value }));
-  const answeredCount = answersToList(QUESTIONNAIRE, answers).length;
+  // Pièces souhaitées, ajoutées au besoin
+  const [pieces, setPieces] = useState([]);
+  const setPiece = (i, champ, v) => setPieces(prev => prev.map((p, j) => (j === i ? { ...p, [champ]: v } : p)));
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [files, setFiles] = useState([]);
@@ -340,7 +342,7 @@ const Devis = () => {
         calcFloors: calcEstimate ? calcFloors : null,
         calcSurface: calcEstimate ? calcEstimate.surface : null,
         calcEstimate: calcEstimate ? calcEstimate.price : null,
-        questionnaire: answersToList(QUESTIONNAIRE, answers),
+        questionnaire: [...answersToList(sectionDuType(calcType), answers), ...piecesToList(pieces)],
       };
       const response = files.length
         ? await devisService.submitWithFiles(payload, files)
@@ -358,6 +360,7 @@ const Devis = () => {
           representationType: '', contactPreference: '', styles: []
         });
         setAnswers({});
+        setPieces([]);
         setFiles([]);
         setFileError('');
       } else {
@@ -504,6 +507,13 @@ const Devis = () => {
                       </div>
                     )}
 
+                    {sectionDuType(calcType).length > 0 && (
+                      <div className="bg-white/70 border border-teal-100 rounded-lg p-4" data-testid="questions-type">
+                        <p className="text-xs text-slate-500 mb-3">Facultatif : répondez à ce que vous savez déjà.</p>
+                        <QuestionFields sections={sectionDuType(calcType)} answers={answers} onChange={setAnswer} />
+                      </div>
+                    )}
+
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div>
@@ -573,6 +583,24 @@ const Devis = () => {
                     )}
 
                     <p className="text-xs text-slate-400">* Prix indicatif avant taxes, minimum {(calcEstimate?.minimum ?? 1000).toLocaleString('fr-CA')} ${calcEstimate && calcForfait && grille ? ' pour ce forfait' : ' pour un projet complet'}. Le devis final sera ajusté selon la complexité du projet.</p>
+
+                    <div className="bg-white/70 border border-teal-100 rounded-lg p-4 space-y-3" data-testid="pieces">
+                      <div>
+                        <h5 className="font-medium text-slate-700">Vos pièces <span className="text-xs font-normal text-slate-500">(au besoin)</span></h5>
+                        <p className="text-xs text-slate-500">Ajoutez les pièces que vous voulez, avec la grandeur souhaitée si vous la connaissez.</p>
+                      </div>
+                      <datalist id="pieces-suggerees">{PIECES_SUGGEREES.map(n => <option key={n} value={n} />)}</datalist>
+                      {pieces.map((p, i) => (
+                        <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                          <Input list="pieces-suggerees" value={p.nom} onChange={(e) => setPiece(i, 'nom', e.target.value)} placeholder="Pièce (ex. : Chambre)" aria-label="Pièce" />
+                          <Input value={p.grandeur} onChange={(e) => setPiece(i, 'grandeur', e.target.value)} placeholder="Grandeur (ex. : 12 × 14 pi)" aria-label="Grandeur souhaitée" />
+                          <button type="button" onClick={() => setPieces(prev => prev.filter((_, j) => j !== i))}
+                            className="text-slate-400 hover:text-red-600 px-2 text-lg" aria-label="Retirer cette pièce">×</button>
+                        </div>
+                      ))}
+                      <button type="button" onClick={() => setPieces(prev => [...prev, { nom: '', grandeur: '' }])}
+                        className="text-sm font-medium text-teal-700 hover:text-teal-900" data-testid="ajouter-piece">+ Ajouter une pièce</button>
+                    </div>
                   </div>
                   <p className="text-sm text-slate-600 italic">
                     <strong>Estimation préliminaire seulement</strong> — Le montant affiché sert à donner un ordre de grandeur. Le prix final sera établi après l'analyse du projet et confirmé dans un devis personnalisé.

@@ -20,12 +20,7 @@ export const QUESTIONNAIRE = [
   {
     section: 'Vos besoins',
     questions: [
-      { id: 'chambres', label: 'Nombre de chambres', type: 'number' },
-      { id: 'sdb', label: 'Nombre de salles de bain', type: 'number' },
-      { id: 'superficie', label: 'Superficie souhaitée', placeholder: 'Ex. : environ 1 200 pi²' },
-      { id: 'etages', label: 'Nombre d\'étages', options: ['1 étage', '1 étage et demi', '2 étages', 'À discuter'] },
       { id: 'fondation', label: 'Fondation', options: ['Sous-sol', 'Dalle sur sol', 'Vide sanitaire', 'Pieux', 'À discuter'] },
-      { id: 'pieces', label: 'Pièces essentielles', placeholder: 'Ex. : bureau, salle de lavage, garage attenant' },
       { id: 'particuliers', label: 'Besoins particuliers', placeholder: 'Ex. : plain-pied pour vieillir chez soi, logement pour un proche' },
     ],
   },
@@ -109,7 +104,7 @@ const pourForfait = (forfaits, forfait) => !forfaits || (forfait && forfaits.inc
 export const guidesFor = (etape, forfait) =>
   ETAPES[etape].guides.filter(([, , forfaits]) => pourForfait(forfaits, forfait));
 
-// Questions selon le type de projet (questionnaire envoyé après la demande) :
+// Questions selon le type de projet (dans le formulaire de devis, sous le type choisi) :
 // pour connaître tous ses besoins avant de faire l'offre
 const OUI_NON = ['Oui', 'Non', 'À discuter'];
 export const QUESTIONS_PAR_TYPE = [
@@ -146,13 +141,13 @@ export const QUESTIONS_PAR_TYPE = [
   ] },
 ];
 
-const sectionDuType = (typeProjet) => {
+export const sectionDuType = (typeProjet) => {
   const t = String(typeProjet || '').toLowerCase();
   const g = QUESTIONS_PAR_TYPE.find(x => t.includes(x.mot));
   return g ? [{ section: g.section, questions: g.questions }] : [];
 };
 
-export const sectionsFor = (etape, forfait, typeProjet) => [...(etape === 'questionnaire' ? sectionDuType(typeProjet) : []), ...ETAPES[etape].sections]
+export const sectionsFor = (etape, forfait, typeProjet) => ETAPES[etape].sections
   .map(({ section, questions }) => ({ section, questions: questions.filter(q => pourForfait(q.forfaits, forfait)) }))
   .filter(({ questions }) => questions.length);
 
@@ -170,3 +165,10 @@ export const listToAnswers = (sections, list) => {
   }));
   return answers;
 };
+
+// Pièces souhaitées (formulaire de devis) : le client ajoute les pièces au besoin, avec la grandeur s'il la connaît
+export const PIECES_SUGGEREES = ['Chambre', 'Salle de bain', 'Salle d\'eau', 'Cuisine', 'Salon', 'Salle à manger', 'Bureau',
+  'Salle de lavage', 'Garde-manger', 'Rangement', 'Atelier', 'Salle mécanique', 'Garage', 'Mezzanine', 'Salle de jeux', 'Vestibule'];
+export const piecesToList = (pieces) => (pieces || [])
+  .filter(p => String(p.nom || '').trim())
+  .map(p => ({ section: 'Vos pièces', question: String(p.nom).trim(), reponse: String(p.grandeur || '').trim() || 'Grandeur à discuter' }));
