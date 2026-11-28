@@ -4,6 +4,9 @@ import { MapPin, Mail, Phone, Users } from 'lucide-react';
 import SERVICE_PAGES from '../data/servicePages.json';
 import useSiteSettings from '../hooks/useSiteSettings';
 
+// Page Facebook d'Abrisia (modifiable dans l'admin : Design et images › Page Facebook)
+const FACEBOOK_ABRISIA = 'https://www.facebook.com/profile.php?id=61595755656587';
+
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const defaultFooterNav = [
@@ -103,8 +106,14 @@ const Footer = () => {
               </div>
               <div className="flex items-center space-x-3">
                 <Mail className="w-5 h-5 text-teal-400 flex-shrink-0" />
-                <a href={`mailto:${site.contact_email || 'abrisia0plan@gmail.com'}`} className="hover:text-teal-400 transition-colors">
-                  {site.contact_email || 'abrisia0plan@gmail.com'}
+                <a href={`mailto:${site.contact_email || 'contact@abrisia-plan.ca'}`} className="hover:text-teal-400 transition-colors">
+                  {site.contact_email || 'contact@abrisia-plan.ca'}
+                </a>
+              </div>
+              <div className="flex items-center space-x-3">
+                <svg aria-hidden="true" className="w-5 h-5 text-teal-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                <a href={site.facebook_url || FACEBOOK_ABRISIA} target="_blank" rel="noopener noreferrer" className="hover:text-teal-400 transition-colors">
+                  Facebook : Abrisia Plan
                 </a>
               </div>
               {site.contact_phone && (

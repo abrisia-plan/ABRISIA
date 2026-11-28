@@ -33,6 +33,7 @@ const CMSSettings = () => {
     contact_email: '',
     contact_phone: '',
     contact_address: '',
+    facebook_url: '',
     business_hours: '',
     meta_title: '',
     meta_description: '',
@@ -343,7 +344,17 @@ const CMSSettings = () => {
                   />
                 </div>
               </div>
-              
+
+              <div>
+                <Label htmlFor="facebook_url">Page Facebook</Label>
+                <Input
+                  id="facebook_url"
+                  value={settings.facebook_url || ''}
+                  onChange={(e) => handleChange('facebook_url', e.target.value)}
+                  placeholder="https://www.facebook.com/..."
+                />
+              </div>
+
               <div>
                 <Label htmlFor="contact_address">Adresse</Label>
                 <Input
