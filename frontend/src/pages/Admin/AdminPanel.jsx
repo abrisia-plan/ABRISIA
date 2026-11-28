@@ -85,9 +85,9 @@ const AdminPanel = () => {
     
     const parsed = JSON.parse(adminUser);
     setUser(parsed);
-    // Collaboratrice : seulement les inspirations
+    // Équipe (Claudia…) : commence sur les demandes de devis
     if (parsed.role === 'editor') {
-      setActiveTab('projects');
+      setActiveTab('devis');
       setLoading(false);
       return;
     }
@@ -175,12 +175,21 @@ const AdminPanel = () => {
         {/* Sidebar */}
         <aside className={`${menuOuvert ? 'block' : 'hidden'} md:block w-full md:w-64 md:shrink-0 bg-white border-b md:border-b-0 md:border-r border-gray-200 md:min-h-[calc(100vh-73px)] p-4`}>
           {user?.role === 'editor' ? (
-          <nav className="space-y-2">
-            <Button variant="default" className="w-full justify-start bg-foret" onClick={() => setActiveTab('projects')}>
-              <ImageIcon className="w-4 h-4 mr-2" />
-              Projets (Inspiration)
-            </Button>
-            <p className="px-3 pt-2 text-xs text-gray-500">Ajoutez vos inspirations : elles sont publiées tout de suite.</p>
+          <nav className="space-y-1">
+            <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Mon travail</p>
+            {MENU_EQUIPE.map((item) => {
+              const Icone = item.icone;
+              const actif = activeTab === item.id;
+              return (
+                <Button key={item.id} variant={actif ? 'default' : 'ghost'}
+                  className={`w-full justify-start ${actif ? 'bg-foret' : ''}`}
+                  onClick={() => { setActiveTab(item.id); setMenuOuvert(false); }}>
+                  <Icone className="w-4 h-4 mr-2" />
+                  {item.label}
+                </Button>
+              );
+            })}
+            <p className="px-3 pt-3 text-xs text-gray-500">Les prix, la comptabilité et les réglages du site sont gérés par Noémie.</p>
           </nav>
           ) : (
           <nav className="space-y-1">
@@ -363,6 +372,13 @@ const MENU_ADMIN = [
 ];
 
 // Onglets en haut de la page quand l'entrée du menu réunit plusieurs pages
+// Menu de l'équipe (rôle « editor ») : le travail de tous les jours, sans prix ni réglages
+const MENU_EQUIPE = [
+  { id: 'devis', label: 'Demandes de devis', icone: FileText },
+  { id: 'messages', label: 'Messages', icone: MessageSquare },
+  { id: 'projects', label: 'Inspirations', icone: ImageIcon },
+];
+
 // Entrées du menu visibles selon le mode (travail = seulement celles marquées « travail »)
 const menuVisible = (travail) => MENU_ADMIN.flatMap(g => g.items).filter(i => !travail || i.travail);
 

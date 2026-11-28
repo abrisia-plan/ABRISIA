@@ -4,7 +4,7 @@ from typing import Optional
 from datetime import datetime
 from bson import ObjectId
 from database import get_database
-from auth import require_admin
+from auth import require_admin, require_equipe
 from email_service import email_service
 from routes.zoho import save_lead, split_name
 import logging
@@ -60,7 +60,7 @@ async def submit_contact(data: ContactRequest, background_tasks: BackgroundTasks
 
 
 @router.get("/admin/contacts")
-async def list_contacts(current_user: dict = Depends(require_admin)):
+async def list_contacts(current_user: dict = Depends(require_equipe)):
     contacts = await get_database().contacts.find().sort("created_at", -1).to_list(length=500)
     return {"success": True, "data": [
         {

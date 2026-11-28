@@ -79,6 +79,14 @@ async def require_editor(current_user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="Accès refusé")
     return current_user
 
+async def require_equipe(current_user: dict = Depends(get_current_user)):
+    """Admin ou membre de l'équipe (rôle « editor ») : le travail de tous les jours
+    (demandes de devis, courriels aux clients, messages, À approuver, agenda).
+    Jamais les prix, la comptabilité, les réglages du site ni les suppressions."""
+    if current_user.get("role") not in ("admin", "editor"):
+        raise HTTPException(status_code=403, detail="Accès refusé")
+    return current_user
+
 async def require_admin(current_user: dict = Depends(get_current_user)):
     """Middleware pour les routes admin seulement"""
     if current_user.get("role") != "admin":

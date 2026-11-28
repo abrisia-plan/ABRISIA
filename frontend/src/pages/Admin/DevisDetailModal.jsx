@@ -8,6 +8,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../componen
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { FileText, User, Home, Check, Loader2, Mail } from 'lucide-react';
 
+// L'équipe (rôle « editor ») ne voit pas les prix : seule la propriétaire fixe le forfait et le budget
+const estAdmin = () => {
+  try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; }
+};
+
 const DevisDetailModal = ({
   isOpen,
   onClose,
@@ -165,7 +170,7 @@ const DevisDetailModal = ({
                 </Select>
               </div>
               
-              <div>
+              <div style={estAdmin() ? undefined : { display: 'none' }}>
                 <Label>Forfait accepté</Label>
                 <Select
                   value={updateForm.forfait || 'aucun'}
@@ -222,8 +227,8 @@ const DevisDetailModal = ({
                 </Select>
               </div>
               
-              <div>
-                <Label>Budget estime ($)</Label>
+              <div style={estAdmin() ? undefined : { display: 'none' }}>
+                <Label>Budget estimé ($)</Label>
                 <Input
                   type="number"
                   value={updateForm.estimated_budget}

@@ -11,7 +11,7 @@ from models import (
     SuccessResponse, ListResponse, SimpleStats
 )
 from database import get_database
-from auth import require_admin
+from auth import require_admin, require_equipe
 from email_service import email_service
 import email_service as email_service_module
 import email_texts
@@ -404,7 +404,7 @@ async def get_all_devis(
     limit: int = 50,
     skip: int = 0,
     per_page: int = None,
-    current_user: dict = Depends(require_admin)
+    current_user: dict = Depends(require_equipe)
 ):
     """Obtenir tous les devis (admin seulement)"""
     try:
@@ -464,6 +464,12 @@ async def get_all_devis(
                 "updatedAt": devis["updated_at"].isoformat()
             })
         
+        # L'équipe ne voit pas les montants (budget, estimation du calculateur)
+        if current_user.get("role") != "admin":
+            for item in formatted_devis:
+                item["estimatedBudget"] = None
+                item["calculateur"] = None
+
         return ListResponse(
             success=True,
             data=formatted_devis,
@@ -482,7 +488,7 @@ async def get_all_devis(
 async def update_devis_status(
     devis_id: str,
     update_data: DevisUpdate,
-    current_user: dict = Depends(require_admin)
+    current_user: dict = Depends(require_equipe)
 ):
     """Mettre à jour le statut d'un devis"""
     try:
@@ -493,7 +499,12 @@ async def update_devis_status(
         
         # Préparer les données de mise à jour
         update_fields = {"updated_at": datetime.utcnow()}
-        
+
+        # L'équipe (rôle « editor ») ne touche pas aux prix ni au forfait : c'est la propriétaire qui les fixe
+        if current_user.get("role") != "admin":
+            update_data.estimated_budget = None
+            update_data.forfait = None
+
         if update_data.status:
             update_fields["status"] = update_data.status
         
@@ -575,7 +586,7 @@ def _valeurs_client(devis: dict) -> dict:
 
 
 @router.get("/admin/devis/{devis_id}/courriel/modeles")
-async def get_modeles_courriel(devis_id: str, current_user: dict = Depends(require_admin)):
+async def get_modeles_courriel(devis_id: str, current_user: dict = Depends(require_equipe)):
     """Modèles pré-rédigés, déjà remplis avec le prénom et le projet du client, et la liste des guides"""
     if not ObjectId.is_valid(devis_id):
         raise HTTPException(status_code=400, detail="ID de devis invalide")
@@ -597,7 +608,7 @@ async def get_modeles_courriel(devis_id: str, current_user: dict = Depends(requi
 
 
 @router.post("/admin/devis/{devis_id}/courriel", response_model=SuccessResponse)
-async def envoyer_courriel(devis_id: str, data: dict, current_user: dict = Depends(require_admin)):
+async def envoyer_courriel(devis_id: str, data: dict, current_user: dict = Depends(require_equipe)):
     """Envoie au client un courriel écrit ou choisi parmi les modèles, et le garde dans son historique"""
     return await _envoyer_courriel(devis_id, data, current_user)
 
@@ -618,7 +629,7 @@ async def envoyer_courriel_avec_fichiers(
     modele: str = Form(""),
     de: str = Form("contact"),
     fichiers: List[UploadFile] = File(default=[]),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(require_equipe),
 ):
     """Même envoi que /courriel, avec des plans en pièces jointes (PDF, DWG…)"""
     if len(fichiers) > JOINTS_MAX_FICHIERS:

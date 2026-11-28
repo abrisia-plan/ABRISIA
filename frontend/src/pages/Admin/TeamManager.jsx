@@ -88,9 +88,10 @@ const TeamManager = () => {
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Équipe</h2>
         <p className="text-gray-600 mt-1">
-          Comptes de vos collaboratrices. Elles se connectent au même endroit que vous (Espace équipe)
-          et voient seulement les <strong>Projets (Inspiration)</strong> : elles peuvent en ajouter et les publier.
-          Elles n'ont pas accès aux prix, aux devis, à la Collection ni aux réglages.
+          Comptes de vos collaboratrices (ex. Claudia). Elles se connectent au même endroit que vous
+          et voient leur travail de tous les jours : <strong>Demandes de devis</strong> (statuts, notes, courriels aux
+          clients avec plans joints), <strong>Messages</strong> et <strong>Inspirations</strong>.
+          Elles ne voient pas les prix ni les montants, et n'ont pas accès à la comptabilité, à la Collection ni aux réglages.
         </p>
       </div>
 
