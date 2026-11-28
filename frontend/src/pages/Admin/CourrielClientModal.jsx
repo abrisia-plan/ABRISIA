@@ -104,11 +104,12 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
           <div className="space-y-4">
             {expediteurs.length > 0 && (
               <div>
-                <Label htmlFor="courriel-de">De :</Label>
+                <Label htmlFor="courriel-de">Signé par :</Label>
                 <select id="courriel-de" value={de} onChange={e => setDe(e.target.value)}
                   className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-sm">
-                  {expediteurs.map(x => <option key={x.key} value={x.key}>{x.nom} &lt;{x.adresse}&gt;</option>)}
+                  {expediteurs.map(x => <option key={x.key} value={x.key}>{x.signature.split('\n')[0]}</option>)}
                 </select>
+                <p className="text-xs text-gray-500 mt-1">Le courriel part toujours de contact@abrisia-plan.ca, et la réponse du client y revient.</p>
               </div>
             )}
             <div>
