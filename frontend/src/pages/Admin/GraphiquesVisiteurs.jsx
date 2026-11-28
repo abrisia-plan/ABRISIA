@@ -74,6 +74,22 @@ const GraphiquesVisiteurs = ({ data }) => {
           </CardContent>
         </Card>
       </div>
+
+      <h3 className="font-semibold text-slate-800 pt-2">Ce que les clients demandent le plus (12 derniers mois)</h3>
+      <div className="grid md:grid-cols-3 gap-4">
+        {[
+          ['Options cochées', data.options_populaires, 'bg-indigo-500'],
+          ['Types de projet', data.types_populaires, 'bg-emerald-600'],
+          ['Forfaits choisis au calculateur', data.forfaits_populaires, 'bg-rose-500'],
+        ].map(([titre, lignes, couleur]) => (
+          <Card key={titre} className="border-stone-200">
+            <CardContent className="p-6">
+              <h4 className="font-semibold text-slate-800 mb-3">{titre}</h4>
+              <Barres lignes={lignes || []} couleur={couleur} />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 };

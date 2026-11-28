@@ -147,6 +147,26 @@ async def _graphique_visites(db, now) -> dict:
     return {"visites_par_jour": [{"jour": j, "n": par_jour[j]} for j in jours], "sources": sources, "pages": pages}
 
 
+async def _demandes_populaires(db, depuis, devis_filter) -> dict:
+    """Ce que les clients demandent le plus (12 derniers mois) : options cochées, types de projet, forfaits."""
+    options, types, forfaits = {}, {}, {}
+    noms_forfaits = {"permis": "Plan pour permis", "complet": "Plan complet", "sur_mesure": "Sur mesure"}
+    async for d in db.devis.find({**devis_filter, "created_at": {"$gte": depuis}},
+                                 {"plans_noms": 1, "project_type": 1, "calculateur": 1}):
+        for nom in d.get("plans_noms") or []:
+            nom = re.sub(r"\s*\([^)]*\)\s*$", "", str(nom)).strip()  # « Plan de fondation (300 $) » -> « Plan de fondation »
+            if nom:
+                options[nom] = options.get(nom, 0) + 1
+        t = (d.get("project_type") or (d.get("calculateur") or {}).get("type") or "").strip()
+        if t:
+            types[t] = types.get(t, 0) + 1
+        f = (d.get("calculateur") or {}).get("forfait")
+        if f:
+            forfaits[noms_forfaits.get(f, f)] = forfaits.get(noms_forfaits.get(f, f), 0) + 1
+    top = lambda dct: [{"nom": k, "n": v} for k, v in sorted(dct.items(), key=lambda kv: -kv[1])[:8]]
+    return {"options_populaires": top(options), "types_populaires": top(types), "forfaits_populaires": top(forfaits)}
+
+
 @router.get("/admin/dashboard")
 async def dashboard(current_user: dict = Depends(require_admin)):
     db = get_database()
@@ -199,6 +219,7 @@ async def dashboard(current_user: dict = Depends(require_admin)):
         "devis_sans_reponse": await db.devis.count_documents(
             {**devis_filter, "status": "En attente", "created_at": {"$lt": now - timedelta(hours=24)}}),
         **(await _graphique_visites(db, now)),
+        **(await _demandes_populaires(db, now - timedelta(days=365), devis_filter)),
     }
 
 
