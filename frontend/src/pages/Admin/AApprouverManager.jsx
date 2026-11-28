@@ -105,6 +105,22 @@ const AApprouverManager = () => {
               <span className="text-sm text-gray-500">{a.email}</span>
             </div>
             <p className="text-sm bg-gray-50 rounded-md p-2 flex gap-2"><Bot className="w-4 h-4 mt-0.5 shrink-0 text-teal-700" /><span>{a.robot} : {a.note}</span></p>
+            {a.prixConvenu > 0 && (() => {
+              // Les montants écrits dans le courriel, comparés au prix de la fiche
+              // Seulement les lignes du prix total et du dépôt (pas le prix de chaque option)
+              const lignesPrix = champ(a, 'texte').split('\n').filter(l => /total|prix|dépôt|solde|complet/i.test(l)).join(' ');
+              const nombres = (lignesPrix.match(/\d[\d\s]*(?:,\d+)?\s*\$/g) || []).map(n => parseFloat(n.replace(/[\s$]/g, '').replace(',', '.')));
+              const prix = Number(a.prixConvenu);
+              const attendus = [prix, prix / 2];
+              const autres = nombres.filter(n => n >= 100 && !attendus.some(x => Math.abs(x - n) < 1));
+              return (
+                <div className={`text-sm rounded-md p-2 border ${autres.length ? 'bg-red-50 border-red-200 text-red-800' : 'bg-teal-50 border-teal-200 text-teal-900'}`} data-testid="prix-convenu">
+                  Prix convenu dans la fiche : <strong>{prix.toLocaleString('fr-CA')} $</strong> · dépôt {(prix / 2).toLocaleString('fr-CA')} $
+                  {a.paye === 'tout' ? ' · tout est déjà payé' : a.paye === 'depot' ? ' · dépôt déjà payé' : ' · rien de payé'}
+                  {autres.length > 0 && <span className="block font-medium">⚠ Le courriel mentionne aussi {autres.map(n => n.toLocaleString('fr-CA') + ' $').join(', ')}. Vérifiez avant d'approuver : approuver, c'est accepter ce prix.</span>}
+                </div>
+              );
+            })()}
             <div>
               <label htmlFor={`objet-${a.id}`} className="text-sm font-medium text-gray-700 flex items-center gap-1"><Pencil className="w-3 h-3" /> Objet</label>
               <Input id={`objet-${a.id}`} value={champ(a, 'objet')} onChange={e => modifier(a, 'objet', e.target.value)} className="mt-1" />

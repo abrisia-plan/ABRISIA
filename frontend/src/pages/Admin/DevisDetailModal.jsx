@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../componen
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { FileText, User, Home, Check, Loader2, Mail } from 'lucide-react';
 import NotesEtRobot from './NotesEtRobot';
+import PaiementsInterac from './PaiementsInterac';
 
 // L'équipe (rôle « editor ») ne voit pas les prix : seule la propriétaire fixe le forfait et le budget
 const estAdmin = () => {
@@ -274,6 +275,9 @@ const DevisDetailModal = ({
               {(selectedDevis.paiements || []).map(p => (
                 <p key={p.quoi} className="text-teal-800">💳 {p.quoi} payé : {Number(p.montant || 0).toLocaleString('fr-CA')} $ ({p.mode})</p>
               ))}
+              {selectedDevis.contratSigne && estAdmin() && (
+                <PaiementsInterac key={selectedDevis.id} devisId={selectedDevis.id} prix={Number(selectedDevis.estimatedBudget || 0)} paiements={selectedDevis.paiements || []} />
+              )}
             </div>
           )}
 

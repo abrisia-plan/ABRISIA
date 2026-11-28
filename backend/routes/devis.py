@@ -598,7 +598,7 @@ async def get_facture(devis_id: str, t: str = ""):
     return data
 
 
-async def marquer_depot_recu(db, devis: dict, mode: str, montant: float, reference: str = ""):
+async def marquer_depot_recu(db, devis: dict, mode: str, montant: float, reference: str = "", choix: str = ""):
     """Paiement reçu (carte, ou noté à la main) : dépôt, prix complet ou solde. Statut, historique, journal,
     avis à Noémie ; au dépôt, courriel au client avec ce qu'il faut vérifier avant les dessins (une seule fois)."""
     # Le même paiement n'est jamais compté deux fois (retour de Stripe + avis automatique de Stripe)
@@ -610,14 +610,16 @@ async def marquer_depot_recu(db, devis: dict, mode: str, montant: float, referen
     prix = float(devis.get("estimated_budget") or 0)
     client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
     paiement = {"mode": mode, "montant": montant, "date": maintenant, "reference": reference}
+    # Ce que le client a choisi de payer (dépôt, complet ou solde) vient du paiement lui-même, jamais d'une supposition
+    paiement["choix"] = choix
     if devis.get("depot_recu"):
         if devis.get("solde_paye"):
             return
         maj, quoi = {"solde_paye": paiement, "status": STATUT_SOLDE}, "Solde"
+    elif choix == "complet" or (not choix and prix and montant >= prix - 0.01):
+        maj, quoi = {"depot_recu": paiement, "solde_paye": paiement, "status": STATUT_DEPOT}, "Paiement complet"
     else:
-        maj, quoi = {"depot_recu": paiement, "status": STATUT_DEPOT}, "Dépôt"
-        if prix and montant >= prix - 0.01:
-            maj["solde_paye"], quoi = paiement, "Paiement complet"
+        maj, quoi = {"depot_recu": paiement, "status": STATUT_DEPOT}, "Dépôt de 50 %"
     maj["updated_at"] = maintenant
     await db.devis.update_one({"_id": devis["_id"]}, {"$set": maj, "$push": {"historique": {
         "date": maintenant, "type": "paiement", "par": client, "objet": f"{quoi} payé",
@@ -626,8 +628,12 @@ async def marquer_depot_recu(db, devis: dict, mode: str, montant: float, referen
         from routes.robots import ecrire_journal, ROBOT_DEVIS
         suite = "Envoyez les plans finaux (dans un jour ouvrable)." if quoi == "Solde" else "Prêt pour « Dessin 1 · Premier contact »."
         await ecrire_journal(db, ROBOT_DEVIS, f"{quoi} de {montant:.2f} $ reçu de {client} ({mode}). {suite}", devis["_id"])
+        deja = float((devis.get("depot_recu") or {}).get("montant") or 0) if quoi == "Solde" else 0
+        reste = max(0.0, round(prix - montant - deja, 2)) if prix else 0
+        detail = (f"{quoi} : {montant:.2f} $ payé par {mode}. Prix total : {prix:.2f} $. "
+                  + ("Tout est payé." if reste <= 0.01 else f"Reste à payer : {reste:.2f} $ (à l'approbation du plan)."))
         await run_in_threadpool(email_service.send_reponse_client_notification, devis, "contrat_signe",
-                                f"a payé : {quoi.lower()} de {montant:.2f} $ ({mode})", "")
+                                f"a payé : {quoi.lower()} ({montant:.2f} $)", detail)
     except Exception as e:
         logger.warning(f"Paiement : journal ou avis non envoyé : {e}")
     if quoi != "Solde":
@@ -637,6 +643,32 @@ async def marquer_depot_recu(db, devis: dict, mode: str, montant: float, referen
             sent = await run_in_threadpool(email_service.send_verification_request, frais)
             if not sent:
                 await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"verification_envoyee_le": None}})
+
+
+@router.post("/admin/devis/{devis_id}/paiement-recu")
+async def paiement_recu_admin(devis_id: str, data: dict, current_user: dict = Depends(require_admin)):
+    """Noémie note un virement Interac reçu : dépôt de 50 %, 100 % (prix complet) ou solde. Le montant vient du prix convenu."""
+    if not ObjectId.is_valid(devis_id):
+        raise HTTPException(status_code=400, detail="ID invalide")
+    db = get_database()
+    devis = await db.devis.find_one({"_id": ObjectId(devis_id)})
+    if not devis:
+        raise HTTPException(status_code=404, detail="Client introuvable")
+    prix = float(devis.get("estimated_budget") or 0)
+    if not prix:
+        raise HTTPException(status_code=400, detail="Écrivez d'abord le « Prix convenu » dans la fiche.")
+    choix = data.get("choix")
+    if choix == "complet" and not devis.get("depot_recu"):
+        montant = _taxes_contrat(prix)["total"]
+    elif choix == "depot" and not devis.get("depot_recu"):
+        montant = _taxes_contrat(round(prix / 2, 2))["total"]
+    elif choix == "solde" and devis.get("depot_recu") and not devis.get("solde_paye"):
+        montant = _taxes_contrat(prix - round(prix / 2, 2))["total"]
+    else:
+        raise HTTPException(status_code=400, detail="Ce paiement est déjà noté.")
+    await marquer_depot_recu(db, devis, f"virement Interac (noté par {current_user.get('name', '')})", montant,
+                             f"interac-{choix}-{datetime.utcnow().isoformat()}", choix)
+    return {"success": True, "message": f"Paiement noté : {montant:.2f} $"}
 
 
 @router.post("/devis/contrat/{devis_id}/payer")
@@ -685,7 +717,8 @@ async def verifier_paiement_depot(devis_id: str, t: str = "", session_id: str = 
     session = await run_in_threadpool(stripe.checkout.Session.retrieve, session_id)
     if session.get("payment_status") == "paid" and (session.get("metadata") or {}).get("devis_id") == devis_id:
         if session_id not in (str((devis.get("depot_recu") or {}).get("reference")), str((devis.get("solde_paye") or {}).get("reference"))):
-            await marquer_depot_recu(get_database(), devis, "carte (Stripe)", (session.get("amount_total") or 0) / 100, session_id)
+            await marquer_depot_recu(get_database(), devis, "carte (Stripe)", (session.get("amount_total") or 0) / 100, session_id,
+                                     (session.get("metadata") or {}).get("choix", ""))
         return {"paye": True}
     return {"paye": bool(devis.get("depot_recu"))}
 

@@ -514,6 +514,13 @@ async def a_approuver(current_user: dict = Depends(require_equipe)):
     if current_user.get("role") != "admin":
         filtre["type"] = {"$ne": "soumission"}  # les prix : seulement la propriétaire
     actions = [_format(a) async for a in db.robot_actions.find(filtre).sort("created_at", -1).limit(50)]
+    # Le vrai prix de la fiche (« Prix convenu ») à côté de chaque courriel : approuver, c'est accepter ce qui est écrit
+    if current_user.get("role") == "admin":
+        for a in actions:
+            if ObjectId.is_valid(a.get("devisId") or ""):
+                fiche = await db.devis.find_one({"_id": ObjectId(a["devisId"])}, {"estimated_budget": 1, "depot_recu": 1, "solde_paye": 1})
+                a["prixConvenu"] = (fiche or {}).get("estimated_budget")
+                a["paye"] = "tout" if (fiche or {}).get("solde_paye") else "depot" if (fiche or {}).get("depot_recu") else ""
     journal = [{"robot": j.get("robot"), "message": j.get("message"), "devisId": j.get("devis_id"),
                 "date": j["date"].isoformat()} async for j in db.journal_robots.find().sort("date", -1).limit(30)]
     return {"success": True, "data": {"actions": actions, "journal": journal}}
