@@ -255,14 +255,18 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
         if inclus:
             texte += f"\n\nCe qui est inclus dans votre forfait {forfait} :\n" + "\n".join(f"• {l}" for l in inclus)
         choisies = [str(o) for o in (devis.get("plans_noms") or []) if o and not str(o).lower().startswith("forfait")]
+        # Catégorie de chaque option (page Prix du devis) : un service est toujours à part, jamais « inclus »
+        categories = {_simple(o.get("name", "")): o.get("category") async for o in db.plan_options.find({}, {"name": 1, "category": 1})}
+        def est_service(nom):
+            return categories.get(_simple(re.sub(r"\s*\([^)]*\)\s*$", "", nom))) in ("services", "projets")
         # Si le forfait contient déjà l'option, elle n'est pas payée une deuxième fois
-        options = [o for o in choisies if not deja_inclus(o, inclus)]
-        incluses = [o for o in choisies if deja_inclus(o, inclus)]
+        options = [o for o in choisies if est_service(o) or not deja_inclus(o, inclus)]
+        incluses = [o for o in choisies if not est_service(o) and deja_inclus(o, inclus)]
         prix_options = sum(prix_option(o) for o in options)
         total = prix + prix_options
         if incluses:
             sans_prix = [re.sub(r"\s*\([^)]*\)\s*$", "", o) for o in incluses]
-            texte += "\n\nDéjà compris dans votre forfait (sans frais en plus) :\n" + "\n".join(f"• {o}" for o in sans_prix)
+            texte += "\n\nCompris dans votre forfait, à votre demande (sans frais) :\n" + "\n".join(f"• {o}" for o in sans_prix)
         if options:
             texte += "\n\nOptions que vous avez choisies :\n" + "\n".join(f"• {o}" for o in options)
         if prix_options:
