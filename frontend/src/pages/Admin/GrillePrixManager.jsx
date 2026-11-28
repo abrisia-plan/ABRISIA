@@ -107,6 +107,7 @@ const GrillePrixManager = () => {
               <tr className="text-left text-slate-600">
                 <th className="py-2 pr-2">Type de construction</th>
                 {FORFAITS_GRILLE.map(([f, nom]) => <th key={f} className="py-2 px-2 text-right">{nom}<br /><span className="font-normal text-xs">$ / pi²</span></th>)}
+                <th className="py-2 px-2 text-right">Surface max.<br /><span className="font-normal text-xs">pi² (vide = aucune)</span></th>
                 <th />
               </tr>
             </thead>
@@ -123,6 +124,11 @@ const GrillePrixManager = () => {
                       <span className="text-xs text-slate-400">≈ {(Number(t.tarifs[f] || 0) * PI2_PAR_M2).toFixed(2)} $/m²</span>
                     </td>
                   ))}
+                  <td className="py-2 px-2 text-right">
+                    <Input type="number" min="0" step="10" className={`${champ} ml-auto`} value={t.surface_max ?? ''} placeholder="—"
+                      onChange={e => setGrille(g => ({ ...g, types: g.types.map((x, j) => (j === i ? { ...x, surface_max: e.target.value } : x)) }))}
+                      aria-label={`${t.type} — surface maximum`} />
+                  </td>
                   <td className="py-2 pl-2">
                     <Button variant="ghost" size="sm" onClick={() => enlever(i)} aria-label={`Enlever ${t.type}`}>
                       <Trash2 className="w-4 h-4 text-red-600" />

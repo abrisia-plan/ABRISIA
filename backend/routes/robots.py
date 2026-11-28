@@ -146,6 +146,8 @@ async def estimer_prix(db, devis: dict):
         ligne = next((t for t in grille.get("types", []) if t.get("type") == calc["type"]), None)
         if ligne:
             rate = float(ligne["tarifs"].get(forfait) or 0)
+            if float(ligne.get("surface_max") or 0) > 0:
+                surface = min(float(surface), float(ligne["surface_max"]))  # le prix ne dépasse pas la surface permise
             etages = float(calc.get("etages") or 1)
             cle = "1.5" if etages == 1.5 else str(int(min(etages, 3)))
             supp = float(grille.get("etages", {}).get(cle, 0)) if etages > 1 else 0

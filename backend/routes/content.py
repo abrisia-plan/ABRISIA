@@ -981,6 +981,7 @@ async def get_grille_prix():
 class TypeGrille(BaseModel):
     type: str
     tarifs: dict
+    surface_max: Optional[float] = None  # ex. mini-maison dans la cour : surface permise
 
 
 class GrillePrix(BaseModel):
@@ -1011,7 +1012,10 @@ async def update_grille_prix(grille: GrillePrix):
         nom = t.type.strip()[:80]
         if not nom:
             raise HTTPException(status_code=400, detail="Chaque type de construction doit avoir un nom.")
-        types.append({"type": nom, "tarifs": {f: _montant(t.tarifs.get(f, 0), 500) for f in FORFAITS_GRILLE}})
+        ligne = {"type": nom, "tarifs": {f: _montant(t.tarifs.get(f, 0), 500) for f in FORFAITS_GRILLE}}
+        if t.surface_max not in (None, "", 0):
+            ligne["surface_max"] = _montant(t.surface_max, 100000)
+        types.append(ligne)
     data = {
         "types": types,
         "etages": {e: _montant(grille.etages.get(e, 0), 200) for e in ("1.5", "2", "3")},

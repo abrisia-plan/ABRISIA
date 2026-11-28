@@ -172,6 +172,10 @@ const Devis = () => {
     const surface = w * d * f * (calcUnit === 'm' ? 10.7639 : 1);
     if (surface === 0) return null;
     const ligne = grille && grille.types.find(t => t.type === calcType);
+    // Surface maximum du type (ex. mini-maison dans la cour) : le prix ne monte pas plus haut
+    const surfaceMax = ligne && Number(ligne.surface_max) > 0 ? Number(ligne.surface_max) : 0;
+    const tropGrand = surfaceMax > 0 && surface > surfaceMax;
+    const surfacePrix = tropGrand ? surfaceMax : surface;
     if (ligne && calcForfait) {
       // Grille : prix du type et du forfait, supplément selon les étages, minimum du forfait
       const rate = Number(ligne.tarifs[calcForfait]) || 0;
@@ -180,9 +184,9 @@ const Devis = () => {
       // Prix de base du forfait + (pieds carrés × prix au pi² du type de construction), supplément d'étages
       const base = Number((grille.bases || {})[calcForfait]) || 0;
       const maximum = Number((grille.maximums || {})[calcForfait]) || 0; // 0 = pas de maximum
-      let price = Math.max(minimum, Math.round(base + surface * rate * (1 + supplement / 100)));
+      let price = Math.max(minimum, Math.round(base + surfacePrix * rate * (1 + supplement / 100)));
       if (maximum > 0) price = Math.min(price, maximum);
-      return { surface: Math.round(surface), price, rate, supplement, minimum };
+      return { surface: Math.round(surface), price, rate, supplement, minimum, tropGrand, surfaceMax };
     }
     // Prix minimum d'un projet complet : les petits projets demandent autant de travail
     // (optimisation de l'espace, mobilier, mécanique du bâtiment).
@@ -285,7 +289,7 @@ const Devis = () => {
   };
 
   // Total estimé : forfait (calculateur) + options cochées qui ne sont pas déjà incluses
-  const optionsComptees = planOptions.filter(p => formData.plansChoisis.includes(p.id) && !cleForfait(p) && !dejaInclus(p));
+  const optionsComptees = planOptions.filter(p => formData.plansChoisis.includes(p.id) && p.category !== 'projets' && !cleForfait(p) && !dejaInclus(p));
   const totalOptions = optionsComptees.reduce((t, p) => t + prixNombre(p.price), 0);
   const optionsSurDevis = optionsComptees.filter(p => !prixNombre(p.price));
 
@@ -561,6 +565,7 @@ const Devis = () => {
                             {' '}· {Math.round(calcEstimate.surface / 10.7639).toLocaleString('fr-CA')} m² au total
                           </p>
                           <p>Tarif approximatif : {calcEstimate.rate} $/pi²</p>
+                          {calcEstimate.tropGrand && <p className="text-amber-700 font-medium">⚠ Un projet « {calcType} » fait au plus {calcEstimate.surfaceMax.toLocaleString('fr-CA')} pi² : vérifiez vos dimensions.</p>}
                           {calcEstimate.supplement > 0 && <p>Supplément pour {calcFloors === '1.5' ? '1 étage et demi' : `${calcFloors} étages`} : +{calcEstimate.supplement} %</p>}
                           {grille && (!calcType || !calcForfait) && <p className="text-amber-700">Choisissez le type et le forfait pour un prix plus juste.</p>}
                         </div>
@@ -613,7 +618,6 @@ const Devis = () => {
 
                   {[
                     ['plans', alaCarte ? 'Plans techniques à la carte' : 'Plans techniques en option'],
-                    ['projets', 'Projets complets'],
                     ['services', 'Services'],
                     ['__autres', 'Autres'],
                   ].map(([cat, titre]) => {
@@ -658,6 +662,25 @@ const Devis = () => {
                   </div>
                     );
                   })}
+
+                  {/* Nos types de projets : à titre d'information (le type se choisit dans le calculateur) */}
+                  {planOptions.some(p => p.category === 'projets') && (
+                    <details className="rounded-lg border border-stone-300 mt-4">
+                      <summary className="cursor-pointer list-none p-4 flex items-center justify-between">
+                        <span className="text-sm font-semibold uppercase tracking-wide text-teal-800">Nos types de projets</span>
+                        <span className="text-sm text-teal-800">Voir ce que comprend chacun ▾</span>
+                      </summary>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 px-4 pb-4">
+                        {planOptions.filter(p => p.category === 'projets').map(p => (
+                          <div key={p.id} className="rounded-lg bg-stone-50 p-3">
+                            <p className="font-medium text-slate-800">{p.name}</p>
+                            {p.description && <p className="text-sm text-slate-600 mt-1">{p.description}</p>}
+                          </div>
+                        ))}
+                      </div>
+                      <p className="px-4 pb-4 text-xs text-slate-500">Le type de votre projet se choisit dans le calculateur, en haut.</p>
+                    </details>
+                  )}
 
                   {/* Total estimé : forfait + options (les options déjà incluses ne comptent pas) */}
                   {(calcEstimate || totalOptions > 0) && (
