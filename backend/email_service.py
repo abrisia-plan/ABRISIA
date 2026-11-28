@@ -472,7 +472,7 @@ class EmailService:
             """
         return subject, body
 
-    def send_manual_email(self, devis_data, subject, text, guide_keys, expediteur_key='contact'):
+    def send_manual_email(self, devis_data, subject, text, guide_keys, expediteur_key='contact', attachments=None):
         """Courriel écrit (ou choisi parmi les modèles) dans l'admin, envoyé au client
         depuis l'adresse choisie (contact@ ou noemie@), avec la signature de cette adresse.
         Retourne le texte envoyé (pour l'historique), ou None si l'envoi a échoué."""
@@ -491,9 +491,10 @@ class EmailService:
                 {f'<div style="background: #f0fdfa; border-left: 4px solid #0f766e; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">{liens}</div>' if liens else ''}
                 <p style="margin-top: 24px;">Au plaisir,<br><strong>{html.escape(signature.split(chr(10))[0])}</strong>{''.join(f'<br><span style="color: #64748b; font-size: 12px;">{html.escape(l)}</span>' for l in signature.split(chr(10))[1:])}</p>
             """
-            if not self._send_email(to, subject, self._wrap_email(body), expediteur=(nom, adresse)):
+            if not self._send_email(to, subject, self._wrap_email(body), attachments=attachments, expediteur=(nom, adresse)):
                 return None
-            return f"De : {nom} <{adresse}>\nObjet : {subject}\n\n{html_to_text(body)}"
+            joints = "".join(f"\n📎 {name}" for name, _ in attachments or [])
+            return f"De : {nom} <{adresse}>\nObjet : {subject}\n\n{html_to_text(body)}{joints}"
         except Exception as e:
             logger.error(f"Erreur courriel manuel: {str(e)}")
             return None

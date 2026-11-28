@@ -4,7 +4,7 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
-import { Loader2, Send, Mail } from 'lucide-react';
+import { Loader2, Send, Mail, X } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -35,6 +35,13 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
   const [objet, setObjet] = useState('');
   const [texte, setTexte] = useState('');
   const [choisis, setChoisis] = useState([]);
+  // Plans joints (PDF, DWG…) : envoyés avec le courriel, jamais gardés sur le site
+  const [fichiers, setFichiers] = useState([]);
+  const tailleTotale = fichiers.reduce((s, f) => s + f.size, 0);
+  const tropGros = tailleTotale > 35 * 1024 * 1024;
+  const ajouterFichiers = (liste) => setFichiers(prev => [...prev, ...Array.from(liste)].slice(0, 10));
+  const enleverFichier = (i) => setFichiers(prev => prev.filter((_, j) => j !== i));
+  const mo = (n) => `${(n / 1024 / 1024).toFixed(1)} Mo`;
 
   const headers = () => ({
     'Content-Type': 'application/json',
@@ -44,7 +51,7 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
   useEffect(() => {
     if (!isOpen || !devis) return;
     setLoading(true);
-    setModele(''); setObjet(''); setTexte(''); setChoisis([]);
+    setModele(''); setObjet(''); setTexte(''); setChoisis([]); setFichiers([]);
     fetch(`${BACKEND_URL}/api/admin/devis/${devis.id}/courriel/modeles`, { headers: headers() })
       .then(res => res.json())
       .then(data => {
@@ -69,11 +76,27 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
   const envoyer = async () => {
     setSending(true);
     try {
-      const res = await fetch(`${BACKEND_URL}/api/admin/devis/${devis.id}/courriel`, {
-        method: 'POST',
-        headers: headers(),
-        body: JSON.stringify({ objet, texte, guides: choisis, modele: modele || null, de }),
-      });
+      let res;
+      if (fichiers.length) {
+        const form = new FormData();
+        form.append('objet', objet);
+        form.append('texte', texte);
+        form.append('guides', JSON.stringify(choisis));
+        form.append('modele', modele || '');
+        form.append('de', de);
+        fichiers.forEach(f => form.append('fichiers', f));
+        res = await fetch(`${BACKEND_URL}/api/admin/devis/${devis.id}/courriel-fichiers`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` },
+          body: form,
+        });
+      } else {
+        res = await fetch(`${BACKEND_URL}/api/admin/devis/${devis.id}/courriel`, {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ objet, texte, guides: choisis, modele: modele || null, de }),
+        });
+      }
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.detail || "Le courriel n'est pas parti");
       toast({ title: '✅ Courriel envoyé', description: `Envoyé à ${devis.email}` });
@@ -149,8 +172,32 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
               </div>
             </div>
 
+            <div>
+              <Label htmlFor="courriel-fichiers">5. Joindre des plans (PDF, DWG, DXF, images, ZIP)</Label>
+              <input id="courriel-fichiers" type="file" multiple
+                accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png,.webp,.zip"
+                onChange={e => { ajouterFichiers(e.target.files); e.target.value = ''; }}
+                className="mt-2 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-teal-700 file:px-4 file:py-2 file:text-white hover:file:bg-teal-800" />
+              {fichiers.length > 0 && (
+                <ul className="mt-2 space-y-1 text-sm">
+                  {fichiers.map((f, i) => (
+                    <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 bg-gray-50 rounded px-2 py-1">
+                      <span className="truncate">📎 {f.name} <span className="text-gray-500">({mo(f.size)})</span></span>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => enleverFichier(i)} aria-label={`Enlever ${f.name}`}>
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className={`text-xs mt-1 ${tropGros ? 'text-red-700 font-medium' : 'text-gray-500'}`}>
+                {fichiers.length ? `Total : ${mo(tailleTotale)} sur 35 Mo maximum.` : 'Jusqu\'à 10 fichiers, 35 Mo au total.'}
+                {tropGros && ' Trop gros : envoyez les plans en deux courriels.'}
+              </p>
+            </div>
+
             <div className="flex gap-3 pt-4 border-t">
-              <Button onClick={envoyer} disabled={sending || !objet.trim() || !texte.trim()}
+              <Button onClick={envoyer} disabled={sending || tropGros || !objet.trim() || !texte.trim()}
                 className="flex-1 bg-teal-700 hover:bg-teal-800">
                 {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
                 Envoyer à {devis.email}

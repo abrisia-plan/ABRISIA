@@ -599,6 +599,50 @@ async def get_modeles_courriel(devis_id: str, current_user: dict = Depends(requi
 @router.post("/admin/devis/{devis_id}/courriel", response_model=SuccessResponse)
 async def envoyer_courriel(devis_id: str, data: dict, current_user: dict = Depends(require_admin)):
     """Envoie au client un courriel écrit ou choisi parmi les modèles, et le garde dans son historique"""
+    return await _envoyer_courriel(devis_id, data, current_user)
+
+
+# Pièces jointes d'un courriel au client (plans, dessins) : elles partent avec le courriel et
+# ne sont PAS gardées dans la base de données (seul leur nom va dans l'historique).
+JOINTS_EXTENSIONS = {"pdf", "dwg", "dxf", "jpg", "jpeg", "png", "webp", "zip"}
+JOINTS_MAX_FICHIERS = 10
+JOINTS_MAX_MB = 35  # limite d'un courriel chez Resend : 40 Mo, encodage compris
+
+
+@router.post("/admin/devis/{devis_id}/courriel-fichiers", response_model=SuccessResponse)
+async def envoyer_courriel_avec_fichiers(
+    devis_id: str,
+    objet: str = Form(""),
+    texte: str = Form(""),
+    guides: str = Form("[]"),
+    modele: str = Form(""),
+    de: str = Form("contact"),
+    fichiers: List[UploadFile] = File(default=[]),
+    current_user: dict = Depends(require_admin),
+):
+    """Même envoi que /courriel, avec des plans en pièces jointes (PDF, DWG…)"""
+    if len(fichiers) > JOINTS_MAX_FICHIERS:
+        raise HTTPException(status_code=400, detail=f"{JOINTS_MAX_FICHIERS} fichiers au maximum par courriel.")
+    attachments, total = [], 0
+    for f in fichiers:
+        nom = os.path.basename(f.filename or "fichier")[:120]
+        ext = nom.rsplit(".", 1)[-1].lower() if "." in nom else ""
+        if ext not in JOINTS_EXTENSIONS:
+            raise HTTPException(status_code=400, detail=f"Type de fichier non accepté : {nom}. Acceptés : {', '.join(sorted(JOINTS_EXTENSIONS))}.")
+        contenu = await f.read()
+        total += len(contenu)
+        if total > JOINTS_MAX_MB * 1024 * 1024:
+            raise HTTPException(status_code=400, detail=f"Les fichiers dépassent {JOINTS_MAX_MB} Mo au total. Envoyez-les en deux courriels.")
+        attachments.append((nom, contenu))
+    try:
+        guides_liste = json.loads(guides or "[]")
+    except ValueError:
+        guides_liste = []
+    data = {"objet": objet, "texte": texte, "guides": guides_liste, "modele": modele or None, "de": de}
+    return await _envoyer_courriel(devis_id, data, current_user, attachments)
+
+
+async def _envoyer_courriel(devis_id: str, data: dict, current_user: dict, attachments=None):
     if not ObjectId.is_valid(devis_id):
         raise HTTPException(status_code=400, detail="ID de devis invalide")
     objet = (data.get("objet") or "").strip()[:200]
@@ -613,7 +657,7 @@ async def envoyer_courriel(devis_id: str, data: dict, current_user: dict = Depen
         raise HTTPException(status_code=404, detail="Devis non trouvé")
 
     de = data.get("de") if data.get("de") in email_service_module.EXPEDITEURS else "contact"
-    sent = await run_in_threadpool(email_service.send_manual_email, devis, objet, texte, guides, de)
+    sent = await run_in_threadpool(email_service.send_manual_email, devis, objet, texte, guides, de, attachments)
     if not sent:
         raise HTTPException(status_code=502, detail="Le courriel n'a pas pu partir. Réessayez dans un instant.")
 
