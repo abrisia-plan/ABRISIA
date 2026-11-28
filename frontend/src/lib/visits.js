@@ -12,8 +12,18 @@ const store = {
 
 export const marquerAppareilAdmin = () => store.set(KEY_ADMIN, '1');
 
+// On ne compte que les vrais visiteurs du vrai site : pas l'équipe (admin ou employée connectée),
+// pas les copies de test (adresses de prévisualisation), pas les robots qui s'annoncent.
+const aCompter = () => {
+  if (store.get(KEY_ADMIN) || store.get('authToken') || store.get('employeeToken')) return false;
+  const host = window.location.hostname;
+  if (host !== 'abrisia-plan.ca' && host !== 'www.abrisia-plan.ca') return false;
+  if (navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(navigator.userAgent)) return false;
+  return true;
+};
+
 export const enregistrerVisite = (path) => {
-  if (store.get(KEY_ADMIN) || store.get('authToken')) return;
+  if (!aCompter()) return;
   const today = new Date().toISOString().slice(0, 10);
   if (store.get(KEY_DAY) === today) return;
   let id = store.get(KEY_ID);
@@ -24,6 +34,7 @@ export const enregistrerVisite = (path) => {
   store.set(KEY_DAY, today);
   fetch(`${BACKEND_URL}/api/visit`, {
     method: 'POST',
+    keepalive: true,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ visitor_id: id, path: path || '/' }),
   }).catch(() => {});
@@ -57,9 +68,10 @@ const provenance = () => {
 
 // Chaque page vue est comptée (anonyme : seulement la page et la provenance)
 export const enregistrerPage = (path) => {
-  if (store.get(KEY_ADMIN) || store.get('authToken')) return;
+  if (!aCompter()) return;
   fetch(`${BACKEND_URL}/api/page-view`, {
     method: 'POST',
+    keepalive: true,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ path: path || '/', source: provenance() }),
   }).catch(() => {});

@@ -56,9 +56,21 @@ def _as_date(value):
     return None
 
 
+# Robots connus (Google, Facebook, outils de test...) : jamais comptés comme visiteurs
+_ROBOTS = re.compile(r"bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse|python|curl|wget|"
+                     r"httpclient|java/|go-http|okhttp|axios|node-fetch|scrapy|monitor|uptime|pingdom", re.I)
+
+
+def _est_robot(request: Request) -> bool:
+    ua = request.headers.get("user-agent") or ""
+    return len(ua) < 20 or bool(_ROBOTS.search(ua))
+
+
 @router.post("/visit")
-async def record_visit(visit: Visit):
+async def record_visit(visit: Visit, request: Request):
     """Compte un visiteur par jour (public, anonyme)."""
+    if _est_robot(request):
+        return {"success": False}
     vid = (visit.visitor_id or "")[:64]
     if not vid:
         return {"success": False}
@@ -98,7 +110,7 @@ def _trop_de_vues(request: Request) -> bool:
 @router.post("/page-view")
 async def record_page_view(view: PageView, request: Request):
     """Compte une page vue (public, anonyme : aucun identifiant, seulement la page et la provenance)."""
-    if _trop_de_vues(request):
+    if _est_robot(request) or _trop_de_vues(request):
         return {"success": False}
     try:
         if not _index_pret["ok"]:

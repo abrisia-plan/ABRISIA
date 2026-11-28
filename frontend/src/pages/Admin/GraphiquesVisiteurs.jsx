@@ -33,16 +33,16 @@ const Barres = ({ lignes, couleur }) => {
 const GraphiquesVisiteurs = ({ data }) => {
   const jours = data.visites_par_jour || [];
   const max = Math.max(1, ...jours.map(j => j.n));
-  const total = jours.reduce((s, j) => s + j.n, 0);
+  const total = jours.reduce((s, j) => s + j.n, 0); // pour la description du graphique
   return (
     <div className="space-y-4">
       <Card className="border-stone-200">
         <CardContent className="p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-            <h3 className="font-semibold text-slate-800">Visiteurs des 30 derniers jours</h3>
-            <span className="text-sm text-slate-500">{total} visites au total</span>
+            <h3 className="font-semibold text-slate-800">Visiteurs par jour (30 derniers jours)</h3>
+            <span className="text-sm text-slate-500">Chaque personne est comptée une seule fois par jour</span>
           </div>
-          <div className="flex items-end gap-[2px] h-40" role="img" aria-label={`Graphique : ${total} visites en 30 jours`}>
+          <div className="flex items-end gap-[2px] h-40" role="img" aria-label={`Graphique : ${total} visiteurs-jours en 30 jours`}>
             {jours.map(j => (
               <div key={j.jour} className="flex-1 h-full flex flex-col justify-end group relative">
                 <div className="bg-teal-600 group-hover:bg-teal-800 rounded-t-sm min-h-[2px]" style={{ height: `${(j.n / max) * 100}%` }} />
@@ -62,12 +62,14 @@ const GraphiquesVisiteurs = ({ data }) => {
         <Card className="border-stone-200">
           <CardContent className="p-6">
             <h3 className="font-semibold text-slate-800 mb-3">D'où viennent les visiteurs</h3>
+            <p className="text-xs text-slate-500 -mt-2 mb-3">Une fois par visite (30 derniers jours)</p>
             <Barres lignes={(data.sources || []).map(s => ({ nom: s.nom, n: s.n }))} couleur="bg-amber-500" />
           </CardContent>
         </Card>
         <Card className="border-stone-200">
           <CardContent className="p-6">
             <h3 className="font-semibold text-slate-800 mb-3">Pages les plus vues</h3>
+            <p className="text-xs text-slate-500 -mt-2 mb-3">Nombre de fois que la page a été ouverte (30 derniers jours)</p>
             <Barres lignes={(data.pages || []).map(p => ({ nom: nomPage(p.page), n: p.n }))} couleur="bg-teal-600" />
           </CardContent>
         </Card>

@@ -406,7 +406,7 @@ const DashboardTab = ({ onOpen }) => {
           Icone={ShoppingCart} couleur="text-teal-700" onClick={() => onOpen('kit-orders')} />
         <Tuile titre="Revenus Collection" valeur={`${Math.round(data.revenus_annee)} $`} detail={`Commandes payées en ${data.annee}`}
           Icone={DollarSign} couleur="text-green-700" />
-        <Tuile titre="Visiteurs" valeur={data.visiteurs_mois} detail={`${data.visiteurs_jour} aujourd'hui`}
+        <Tuile titre="Visiteurs différents ce mois" valeur={data.visiteurs_mois} detail={`${data.visiteurs_jour} aujourd'hui`}
           Icone={Users} couleur="text-slate-700" />
       </div>
 
@@ -421,7 +421,7 @@ const DashboardTab = ({ onOpen }) => {
       <GraphiquesVisiteurs data={data} />
 
       <p className="text-xs text-slate-500">
-        Vos propres visites ne sont pas comptées (cet appareil est reconnu dès que vous vous connectez à l'admin),
+        Ne sont jamais comptés : vos propres visites et celles de l'équipe (l'appareil est reconnu dès la connexion), les robots (Google, Facebook…) et les copies de test du site,
         ni les devis et commandes faits avec vos courriels de test : {data.courriels_test.join(', ')}.
         Les visiteurs sont comptés depuis le 26 octobre 2026 ; leur provenance et les pages vues, depuis la mise en ligne de ces graphiques. Tout est anonyme : aucun nom ni adresse n'est gardé. Pour l'historique d'une année, voyez la section Rapports.
       </p>
