@@ -6,7 +6,7 @@ import re
 import os
 import secrets
 from starlette.concurrency import run_in_threadpool
-from datetime import datetime
+from datetime import datetime, timedelta
 from models import (
     Devis, DevisCreate, DevisUpdate, DevisResponse, 
     SuccessResponse, ListResponse, SimpleStats
@@ -316,6 +316,8 @@ async def _devis_for_client(devis_id: str, token: str) -> dict:
 STATUT_ACCEPTEE = "Soumission acceptée"
 STATUT_REFUSEE = "Rejeté"
 REPONSES_CLIENT = {
+    "envoyer_soumission": "souhaite recevoir sa soumission",
+    "pas_interesse": "n'est plus intéressé pour l'instant",
     "accepte": "a accepté la soumission",
     "refuse": "a refusé la soumission",
     "question": "a une question sur la soumission",
@@ -336,11 +338,17 @@ async def reponse_client(devis_id: str, data: dict):
     message = str(data.get("message") or "").strip()[:2000]
     db = get_database()
     client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
+    if choix == "pas_interesse":
+        return await _reponse_non(db, devis, client, message, data.get("suite", "fermer"), "premier contact")
     deja = devis.get("reponse_client", {}).get("choix")
     if choix in ("accepte", "refuse") and deja in ("accepte", "refuse"):
         return SuccessResponse(success=True, message="Votre réponse a déjà été reçue. Merci !")
 
     maj = {"updated_at": datetime.utcnow()}
+    if choix == "envoyer_soumission":
+        maj["status"] = "Contacté"
+    elif choix == "pas_interesse":
+        maj["status"] = STATUT_REFUSEE  # le client reste dans le CRM, rien n'est supprimé
     if choix == "accepte":
         maj["status"] = STATUT_ACCEPTEE
     elif choix == "refuse":
@@ -359,6 +367,11 @@ async def reponse_client(devis_id: str, data: dict):
         await ecrire_journal(db, ROBOT_DEVIS, texte.replace("\n", " "), devis["_id"])
         if choix == "accepte":
             await preparer_contrat(db, devis)
+        if choix == "envoyer_soumission":
+            from routes.robots import preparer_soumission, ajouter_note
+            if message:
+                await ajouter_note(db, devis["_id"], f"Commentaire du client (premier contact) : {message}", client)
+            await preparer_soumission(db, await db.devis.find_one({"_id": devis["_id"]}))
     except Exception as e:
         logger.error(f"Robot Devis : réponse du client non traitée : {e}")
     background = run_in_threadpool(email_service.send_reponse_client_notification, devis, choix, REPONSES_CLIENT[choix], message)
@@ -367,6 +380,8 @@ async def reponse_client(devis_id: str, data: dict):
     except Exception as e:
         logger.warning(f"Avis de réponse du client non envoyé : {e}")
     merci = {
+        "envoyer_soumission": "Merci ! Nous préparons votre soumission et vous l'envoyons très bientôt par courriel.",
+        "pas_interesse": "Merci de nous avoir répondu. Au plaisir de vous aider pour un prochain projet !",
         "accepte": "Merci ! Nous préparons votre contrat et la facture du dépôt. Vous les recevrez très bientôt par courriel.",
         "refuse": "Merci de nous avoir répondu. Au plaisir de vous aider pour un prochain projet !",
         "question": "Merci ! Nous vous répondons très bientôt.",
@@ -377,6 +392,8 @@ async def reponse_client(devis_id: str, data: dict):
 
 
 STATUT_CONTRAT_SIGNE = "Contrat signé"
+STATUT_A_REVISER = "Soumission à réviser"
+STATUT_SOLDE = "Solde payé"
 
 
 def _taxes_contrat(montant: float) -> dict:
@@ -387,16 +404,16 @@ def _taxes_contrat(montant: float) -> dict:
     return {"tps": tps, "tvq": tvq, "total": round(montant + tps + tvq, 2), "inscrite": True}
 
 
-async def _numero_facture(db, devis: dict) -> str:
-    """Numéro de la facture du dépôt, donné une seule fois (ex. 2026-0001)"""
-    if devis.get("facture_depot", {}).get("numero"):
-        return devis["facture_depot"]["numero"]
+async def _numero_facture(db, devis: dict, champ: str = "facture_depot") -> str:
+    """Numéro de facture (dépôt ou solde), donné une seule fois (ex. 2026-0001)"""
+    if (devis.get(champ) or {}).get("numero"):
+        return devis[champ]["numero"]
     annee = datetime.utcnow().year
     compteur = await db.counters.find_one_and_update({"_id": f"facture_{annee}"}, {"$inc": {"n": 1}},
                                                      upsert=True, return_document=True)
     numero = f"{annee}-{int((compteur or {}).get('n', 1)):04d}"
-    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"facture_depot": {"numero": numero, "date": datetime.utcnow()}}})
-    devis["facture_depot"] = {"numero": numero, "date": datetime.utcnow()}
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {champ: {"numero": numero, "date": datetime.utcnow()}}})
+    devis[champ] = {"numero": numero, "date": datetime.utcnow()}
     return numero
 
 
@@ -412,112 +429,220 @@ async def _delai_forfait(db, cle: str) -> str:
     return "à confirmer avec vous selon le projet"
 
 
-@router.get("/devis/contrat/{devis_id}")
-async def get_contrat(devis_id: str, t: str = ""):
-    """Page du contrat du client (lien personnel) : le projet, ce qui est inclus, le prix, la facture du dépôt."""
-    devis = await _devis_for_client(devis_id, t)
-    db = get_database()
-    from routes.robots import forfait_du_devis, contenu_forfait, contenu_forfait_groupes, deja_inclus, NOMS_FORFAITS
+async def _contenu_du_forfait(db, devis: dict):
+    """Seulement le forfait choisi : son nom et tout ce qu'il comprend (une seule liste), les plans à la carte en plus."""
+    from routes.robots import forfait_du_devis, contenu_forfait, deja_inclus, NOMS_FORFAITS
     cle = forfait_du_devis(devis)
     inclus = await contenu_forfait(db, cle) if cle else []
+    items = []
+    for ligne in inclus:
+        ligne = re.sub(r"^en plus\s*:\s*", "", ligne, flags=re.I)
+        items += [x.strip()[0].upper() + x.strip()[1:] for x in ligne.split(",") if x.strip()]
     categories = {str(o.get("name", "")).strip().lower(): o.get("category") async for o in db.plan_options.find({}, {"name": 1, "category": 1})}
-    # Un plan déjà compris dans le forfait n'est pas répété « à la carte » (un service reste toujours à part)
-    compris = [str(o).split(" (")[0] for o in devis.get("plans_noms") or [] if o and not str(o).lower().startswith("forfait")
-               and categories.get(str(o).split(" (")[0].strip().lower()) not in ("services", "projets") and deja_inclus(str(o), inclus)]
+    noms = [str(o).split(" (")[0] for o in devis.get("plans_noms") or [] if o and not str(o).lower().startswith("forfait")]
+    compris = [n for n in noms if categories.get(n.strip().lower()) not in ("services", "projets") and deja_inclus(n, inclus)]
+    options = [n for n in noms if n not in compris]
+    return cle, NOMS_FORFAITS.get(cle, ""), items, options, compris
+
+
+async def _donnees_client(db, devis: dict) -> dict:
+    """Ce que voient la page « Ma soumission » et la facture."""
+    cle, forfait, items, options, compris = await _contenu_du_forfait(db, devis)
+    calc = devis.get("calculateur") or {}
     prix = float(devis.get("estimated_budget") or 0)
-    depot = round(prix / 2, 2)
-    numero = await _numero_facture(db, devis) if prix else ""
-    options = [str(o).split(" (")[0] for o in devis.get("plans_noms") or [] if o and not str(o).lower().startswith("forfait")]
-    options = [o for o in options if o not in compris]
     signe = devis.get("contrat_signe") or {}
     return {
         "client": {"prenom": devis.get("prenom", ""), "nom": devis.get("nom", ""), "email": devis.get("email", ""),
-                   "telephone": devis.get("telephone", "")},
+                   "telephone": devis.get("telephone", ""), "adresse": devis.get("adresse_projet") or devis.get("address", "")},
         "recap": [r for r in _recap_demande(devis, compris) if r[0] != "Votre description"],
-        "forfait": NOMS_FORFAITS.get(cle, ""),
-        "inclus": await contenu_forfait_groupes(db, cle) if cle else [],
-        "compris": compris,
-        "options": options,
-        "prix": prix, "depot": depot, "taxes_depot": _taxes_contrat(depot), "taxes_total": _taxes_contrat(prix),
-        "facture": {"numero": numero, "date": (devis.get("facture_depot") or {}).get("date")},
-        "conditions": email_texts.get("contrat_conditions").replace("{delai}", await _delai_forfait(db, cle)),
-        "paiement": email_texts.get("contrat_paiement"),
+        "forfait": forfait, "inclus": items, "options": options,
+        "superficie": calc.get("surface"),
+        "prix": prix, "depot": round(prix / 2, 2), "taxes_depot": _taxes_contrat(round(prix / 2, 2)),
+        "taxes_total": _taxes_contrat(prix), "taxes_solde": _taxes_contrat(prix - round(prix / 2, 2)),
         "signe": {"nom": signe.get("nom"), "date": signe.get("date")} if signe else None,
-        "depot_recu": bool(devis.get("depot_recu") or devis.get("status") in (STATUT_DEPOT, "En cours", "Terminé")),
+        "depot_recu": bool(devis.get("depot_recu")), "tout_paye": bool(devis.get("solde_paye")),
+        "approuve": bool(devis.get("plan_approuve")),
         "carte": bool(os.getenv("STRIPE_SECRET_KEY")),
-        "tout_paye": bool(devis.get("solde_paye")),
+        "paiement": email_texts.get("contrat_paiement"),
+        "date": (devis.get("soumission_envoyee_le") or devis.get("created_at") or datetime.utcnow()),
     }
+
+
+@router.get("/devis/contrat/{devis_id}")
+async def get_contrat(devis_id: str, t: str = ""):
+    """« Voir ma soumission » : sa soumission (forfait, ce qu'il comprend, prix) puis le contrat, sur une seule page."""
+    devis = await _devis_for_client(devis_id, t)
+    db = get_database()
+    data = await _donnees_client(db, devis)
+    from routes.robots import forfait_du_devis
+    data["conditions"] = email_texts.get("contrat_conditions").replace("{delai}", await _delai_forfait(db, forfait_du_devis(devis)))
+    data["refus"] = devis.get("soumission_refusee")
+    return data
 
 
 @router.post("/devis/contrat/{devis_id}", response_model=SuccessResponse)
 async def signer_contrat(devis_id: str, data: dict, request: Request):
-    """Signature électronique du contrat : nom écrit + case cochée. Le CRM se met à jour et Noémie est avertie."""
+    """Réponse du client sur la page de sa soumission : « Oui, j'accepte » (case cochée + signature) ou « Non »,
+    avec un commentaire facultatif. Oui : contrat signé, la facture part par courriel. Non : la soumission est à réviser."""
     devis = await _devis_for_client(devis_id, data.get("t", ""))
-    nom = " ".join(str(data.get("nom") or "").split())[:120]
-    if len(nom) < 3 or not data.get("accepte"):
-        raise HTTPException(status_code=400, detail="Écrivez votre nom complet et cochez la case pour signer.")
-    if not devis.get("estimated_budget"):
-        raise HTTPException(status_code=400, detail="Le prix de ce contrat n'est pas encore confirmé. Écrivez-nous à contact@abrisia-plan.ca.")
-    if devis.get("contrat_signe"):
-        return SuccessResponse(success=True, message="Votre contrat est déjà signé. Merci !")
     db = get_database()
+    choix = data.get("choix", "accepte")
+    commentaire = str(data.get("commentaire") or "").strip()[:2000]
     client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
     maintenant = datetime.utcnow()
+    from routes.robots import ecrire_journal, ROBOT_DEVIS, ajouter_note
+    if devis.get("contrat_signe"):
+        return SuccessResponse(success=True, message="Votre contrat est déjà signé. Merci !")
+
+    if choix == "refuse":
+        return await _reponse_non(db, devis, client, commentaire, data.get("suite", "reviser"), "soumission")
+
+    nom = " ".join(str(data.get("nom") or "").split())[:120]
+    if len(nom) < 3 or not data.get("accepte"):
+        raise HTTPException(status_code=400, detail="Cochez « J'ai lu le contrat et je l'accepte » et écrivez votre nom complet pour signer.")
+    if not devis.get("estimated_budget"):
+        raise HTTPException(status_code=400, detail="Le prix de cette soumission n'est pas encore confirmé. Écrivez-nous à contact@abrisia-plan.ca.")
     signature = {"nom": nom, "date": maintenant, "ip": request.client.host if request.client else "",
-                 "prix": devis.get("estimated_budget"), "conditions": email_texts.get("contrat_conditions")}
-    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"contrat_signe": signature, "status": STATUT_CONTRAT_SIGNE,
-                                                               "updated_at": maintenant},
-                                                      "$push": {"historique": {"date": maintenant, "type": "reponse_client", "par": client,
-                                                                               "objet": "Contrat signé en ligne",
-                                                                               "texte": f"{client} a signé le contrat en ligne (signature : {nom})."}}})
+                 "prix": devis.get("estimated_budget"), "conditions": email_texts.get("contrat_conditions"),
+                 "commentaire": commentaire}
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {
+        "contrat_signe": signature, "status": STATUT_CONTRAT_SIGNE, "updated_at": maintenant,
+        "reponse_client": {"choix": "accepte", "date": maintenant, "message": commentaire}},
+        "$push": {"historique": {"date": maintenant, "type": "reponse_client", "par": client,
+                                 "objet": "Soumission acceptée et contrat signé en ligne",
+                                 "texte": f"{client} a accepté la soumission et signé le contrat (signature : {nom})."
+                                 + (f"\nSon commentaire : {commentaire}" if commentaire else "")}}})
+    if commentaire:
+        await ajouter_note(db, devis["_id"], f"Commentaire du client à la signature : {commentaire}", client)
+    await ecrire_journal(db, ROBOT_DEVIS, f"{client} a accepté la soumission et signé son contrat. Facture envoyée.", devis["_id"])
     try:
-        from routes.robots import ecrire_journal, ROBOT_DEVIS
         from routes.agenda import ajouter_rappel
-        await ecrire_journal(db, ROBOT_DEVIS, f"{client} a signé son contrat en ligne. En attente du dépôt.", devis["_id"])
-        await ajouter_rappel(db, f"Vérifier le dépôt de {client}, puis envoyer « Dessin 1 · Premier contact »",
+        await ajouter_rappel(db, f"Vérifier le paiement de {client}, puis envoyer « Dessin 1 · Premier contact »",
                              maintenant.date().isoformat(), ROBOT_DEVIS, devis["_id"])
     except Exception as e:
-        logger.warning(f"Contrat signé : journal ou rappel non ajouté : {e}")
+        logger.warning(f"Rappel non ajouté : {e}")
+    devis = await db.devis.find_one({"_id": devis["_id"]})
+    await envoyer_facture(db, devis, "depot")
     try:
-        await run_in_threadpool(email_service.send_reponse_client_notification, devis, "contrat_signe", "a signé son contrat", "")
+        await run_in_threadpool(email_service.send_reponse_client_notification, devis, "contrat_signe", "a accepté la soumission et signé son contrat", commentaire)
     except Exception as e:
         logger.warning(f"Avis de contrat signé non envoyé : {e}")
-    return SuccessResponse(success=True, message="Merci ! Votre contrat est signé. Il ne reste qu'à payer le dépôt pour commencer vos plans.")
+    return SuccessResponse(success=True, message="Merci ! Votre contrat est signé. Votre facture vient de vous être envoyée par courriel.")
+
+
+SUITE_NON = "Réponse non : à lire"
+
+
+async def _reponse_non(db, devis: dict, client: str, commentaire: str, suite: str, etape: str):
+    """Le client répond « Non » (premier contact ou soumission), avec un commentaire facultatif
+    (fermer son dossier, le relancer plus tard, revoir la soumission…). Noémie lit et décide ; rien n'est supprimé."""
+    from routes.robots import ecrire_journal, ROBOT_DEVIS, ajouter_note
+    maintenant = datetime.utcnow()
+    texte = f"{client} a répondu non ({etape})." + (f" Son commentaire : {commentaire}" if commentaire else " Sans commentaire.")
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {
+        "status": SUITE_NON, "updated_at": maintenant,
+        "soumission_refusee": {"date": maintenant, "commentaire": commentaire, "etape": etape}},
+        "$push": {"historique": {"date": maintenant, "type": "reponse_client", "par": client,
+                                 "objet": f"Réponse : non ({etape})", "texte": texte}}})
+    await ajouter_note(db, devis["_id"], texte, client)
+    await ecrire_journal(db, ROBOT_DEVIS, texte, devis["_id"])
+    try:
+        from routes.agenda import ajouter_rappel
+        await ajouter_rappel(db, f"Lire la réponse de {client} et décider : fermer, relancer ou revoir la soumission",
+                             maintenant.date().isoformat(), ROBOT_DEVIS, devis["_id"])
+    except Exception as e:
+        logger.warning(f"Rappel non ajouté : {e}")
+    try:
+        await run_in_threadpool(email_service.send_reponse_client_notification, devis, "refuse", f"a répondu non ({etape})", commentaire)
+    except Exception as e:
+        logger.warning(f"Avis de réponse non envoyé : {e}")
+    return SuccessResponse(success=True, message="Merci de votre réponse ! Nous en tenons compte et, au besoin, nous vous revenons très bientôt.")
+
+
+async def envoyer_facture(db, devis: dict, sorte: str = "depot"):
+    """Courriel de la facture (dépôt après la signature, solde après l'approbation du plan), avec le bouton de paiement."""
+    champ = "facture_solde" if sorte == "solde" else "facture_depot"
+    numero = await _numero_facture(db, devis, champ)
+    prix = float(devis.get("estimated_budget") or 0)
+    depot = _taxes_contrat(round(prix / 2, 2))["total"]
+    montants = ({"solde": _taxes_contrat(prix - round(prix / 2, 2))["total"]} if sorte == "solde"
+                else {"depot": depot, "complet": _taxes_contrat(prix)["total"]})
+    texte = email_texts.fill(email_texts.get("facture_solde_texte" if sorte == "solde" else "facture_texte"), prenom=devis.get("prenom", ""))
+    objet = email_texts.get("facture_objet") + f" no {numero}"
+    try:
+        envoye = await run_in_threadpool(email_service.send_facture, devis, objet, texte, numero, montants,
+                                         email_texts.get("contrat_paiement"), sorte)
+    except Exception as e:
+        logger.error(f"Facture non envoyée : {e}")
+        envoye = None
+    if envoye:
+        await db.devis.update_one({"_id": devis["_id"]}, {"$push": {"historique": {
+            "date": datetime.utcnow(), "type": "courriel", "par": "Robot Comptable", "objet": objet, "texte": envoye}}})
+    return envoye
+
+
+@router.get("/devis/facture/{devis_id}")
+async def get_facture(devis_id: str, t: str = ""):
+    """La facture du client : le dépôt (ou le prix complet) après la signature, puis le solde après l'approbation."""
+    devis = await _devis_for_client(devis_id, t)
+    if not devis.get("contrat_signe"):
+        raise HTTPException(status_code=404, detail="Votre facture sera prête après la signature de votre contrat.")
+    db = get_database()
+    data = await _donnees_client(db, devis)
+    # Le solde se facture seulement quand le client a approuvé son plan d'approbation
+    solde = bool(devis.get("depot_recu")) and bool(devis.get("plan_approuve")) and not devis.get("solde_paye")
+    data["sorte"] = "solde" if solde else "depot"
+    champ = "facture_solde" if solde else "facture_depot"
+    data["numero"] = await _numero_facture(db, devis, champ)
+    data["date_facture"] = (devis.get(champ) or {}).get("date")
+    return data
 
 
 async def marquer_depot_recu(db, devis: dict, mode: str, montant: float, reference: str = ""):
-    """Dépôt payé (carte, ou noté à la main) : statut, historique, journal, avis à Noémie, et
-    courriel au client avec ce qu'il faut vérifier avant les dessins (une seule fois)."""
-    if devis.get("depot_recu"):
+    """Paiement reçu (carte, ou noté à la main) : dépôt, prix complet ou solde. Statut, historique, journal,
+    avis à Noémie ; au dépôt, courriel au client avec ce qu'il faut vérifier avant les dessins (une seule fois)."""
+    # Le même paiement n'est jamais compté deux fois (retour de Stripe + avis automatique de Stripe)
+    devis = await db.devis.find_one({"_id": devis["_id"]}) or devis
+    if reference and reference in (str((devis.get("depot_recu") or {}).get("reference")),
+                                   str((devis.get("solde_paye") or {}).get("reference"))):
         return
     maintenant = datetime.utcnow()
+    prix = float(devis.get("estimated_budget") or 0)
     client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
-    complet = montant >= float(devis.get("estimated_budget") or 0) > 0
-    maj = {"depot_recu": {"mode": mode, "montant": montant, "date": maintenant, "reference": reference},
-           "status": STATUT_DEPOT, "updated_at": maintenant}
-    if complet:
-        maj["solde_paye"] = {"mode": mode, "montant": montant, "date": maintenant, "reference": reference}
-    await db.devis.update_one({"_id": devis["_id"]}, {"$set": maj,
-        "$push": {"historique": {"date": maintenant, "type": "paiement", "par": client, "objet": "Dépôt payé",
-                                 "texte": f"{'Paiement complet' if complet else 'Dépôt'} de {montant:.2f} $ payé par {mode}."}}})
+    paiement = {"mode": mode, "montant": montant, "date": maintenant, "reference": reference}
+    if devis.get("depot_recu"):
+        if devis.get("solde_paye"):
+            return
+        maj, quoi = {"solde_paye": paiement, "status": STATUT_SOLDE}, "Solde"
+    else:
+        maj, quoi = {"depot_recu": paiement, "status": STATUT_DEPOT}, "Dépôt"
+        if prix and montant >= prix - 0.01:
+            maj["solde_paye"], quoi = paiement, "Paiement complet"
+    maj["updated_at"] = maintenant
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": maj, "$push": {"historique": {
+        "date": maintenant, "type": "paiement", "par": client, "objet": f"{quoi} payé",
+        "texte": f"{quoi} de {montant:.2f} $ payé par {mode}."}}})
     try:
         from routes.robots import ecrire_journal, ROBOT_DEVIS
-        await ecrire_journal(db, ROBOT_DEVIS, f"Dépôt de {montant:.2f} $ reçu de {client} ({mode}). Prêt pour « Dessin 1 · Premier contact ».", devis["_id"])
+        suite = "Envoyez les plans finaux (dans un jour ouvrable)." if quoi == "Solde" else "Prêt pour « Dessin 1 · Premier contact »."
+        await ecrire_journal(db, ROBOT_DEVIS, f"{quoi} de {montant:.2f} $ reçu de {client} ({mode}). {suite}", devis["_id"])
         await run_in_threadpool(email_service.send_reponse_client_notification, devis, "contrat_signe",
-                                f"a payé son dépôt ({montant:.2f} $ par {mode})", "")
+                                f"a payé : {quoi.lower()} de {montant:.2f} $ ({mode})", "")
     except Exception as e:
-        logger.warning(f"Dépôt : journal ou avis non envoyé : {e}")
-    frais = await db.devis.find_one_and_update({"_id": devis["_id"], "verification_envoyee_le": None},
-                                               {"$set": {"verification_envoyee_le": maintenant}})
-    if frais:
-        sent = await run_in_threadpool(email_service.send_verification_request, frais)
-        if not sent:
-            await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"verification_envoyee_le": None}})
+        logger.warning(f"Paiement : journal ou avis non envoyé : {e}")
+    if quoi != "Solde":
+        frais = await db.devis.find_one_and_update({"_id": devis["_id"], "verification_envoyee_le": None},
+                                                   {"$set": {"verification_envoyee_le": maintenant}})
+        if frais:
+            sent = await run_in_threadpool(email_service.send_verification_request, frais)
+            if not sent:
+                await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"verification_envoyee_le": None}})
 
 
 @router.post("/devis/contrat/{devis_id}/payer")
 async def payer_depot_carte(devis_id: str, data: dict):
-    """Paiement du dépôt par carte : page de paiement sécurisée de Stripe (la carte ne passe jamais par notre site)."""
+    """Paiement par carte : page de paiement sécurisée de Stripe (la carte ne passe jamais par notre site).
+    choix : depot (50 %), complet (100 %) ou solde."""
     import stripe
     stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
     if not stripe.api_key:
@@ -525,22 +650,26 @@ async def payer_depot_carte(devis_id: str, data: dict):
     devis = await _devis_for_client(devis_id, data.get("t", ""))
     if not devis.get("contrat_signe"):
         raise HTTPException(status_code=400, detail="Signez d'abord votre contrat.")
-    if devis.get("depot_recu"):
-        raise HTTPException(status_code=400, detail="Votre dépôt est déjà payé. Merci !")
-    # Le client choisit : le dépôt de 50 % ou le prix complet en une fois
-    complet = data.get("choix") == "complet"
+    if devis.get("solde_paye"):
+        raise HTTPException(status_code=400, detail="Tout est déjà payé. Merci !")
     prix = float(devis.get("estimated_budget") or 0)
-    montant = _taxes_contrat(prix if complet else round(prix / 2, 2))["total"]
+    if devis.get("depot_recu") and not devis.get("plan_approuve"):
+        raise HTTPException(status_code=400, detail="Votre dépôt est payé. Le solde vous sera facturé quand vous approuverez votre plan.")
+    if devis.get("depot_recu"):
+        choix, montant, champ = "solde", _taxes_contrat(prix - round(prix / 2, 2))["total"], "facture_solde"
+    else:
+        choix = "complet" if data.get("choix") == "complet" else "depot"
+        montant, champ = _taxes_contrat(prix if choix == "complet" else round(prix / 2, 2))["total"], "facture_depot"
     if montant <= 0:
         raise HTTPException(status_code=400, detail="Le montant n'est pas encore confirmé.")
-    numero = await _numero_facture(get_database(), devis)
-    retour = f"{os.getenv('APP_URL', 'https://abrisia-plan.ca').rstrip('/')}/contrat/{devis_id}?t={devis['client_token']}"
+    numero = await _numero_facture(get_database(), devis, champ)
+    libelle = {"depot": "Dépôt de 50 %", "complet": "Paiement complet", "solde": "Solde"}[choix]
+    retour = f"{os.getenv('APP_URL', 'https://abrisia-plan.ca').rstrip('/')}/facture/{devis_id}?t={devis['client_token']}"
     session = await run_in_threadpool(lambda: stripe.checkout.Session.create(
         mode="payment", customer_email=devis.get("email") or None, locale="fr-CA",
         line_items=[{"quantity": 1, "price_data": {"currency": "cad", "unit_amount": int(round(montant * 100)),
-                                                    "product_data": {"name": (f"Paiement complet – Abrisia Plan (facture {numero})" if complet
-                                                                              else f"Dépôt de 50 % – Abrisia Plan (facture {numero})")}}}],
-        metadata={"type": "depot", "devis_id": devis_id, "choix": "complet" if complet else "depot"},
+                                                    "product_data": {"name": f"{libelle} – Abrisia Plan (facture {numero})"}}}],
+        metadata={"type": "depot", "devis_id": devis_id, "choix": choix},
         success_url=retour + "&paiement={CHECKOUT_SESSION_ID}", cancel_url=retour))
     return {"url": session.url}
 
@@ -555,7 +684,8 @@ async def verifier_paiement_depot(devis_id: str, t: str = "", session_id: str = 
         return {"paye": bool(devis.get("depot_recu"))}
     session = await run_in_threadpool(stripe.checkout.Session.retrieve, session_id)
     if session.get("payment_status") == "paid" and (session.get("metadata") or {}).get("devis_id") == devis_id:
-        await marquer_depot_recu(get_database(), devis, "carte (Stripe)", (session.get("amount_total") or 0) / 100, session_id)
+        if session_id not in (str((devis.get("depot_recu") or {}).get("reference")), str((devis.get("solde_paye") or {}).get("reference"))):
+            await marquer_depot_recu(get_database(), devis, "carte (Stripe)", (session.get("amount_total") or 0) / 100, session_id)
         return {"paye": True}
     return {"paye": bool(devis.get("depot_recu"))}
 
@@ -740,6 +870,14 @@ async def get_all_devis(
                 "assignedDesigner": devis.get("assigned_to"),
                 "priority": devis.get("priority", "normal"),
                 "estimatedBudget": devis.get("estimated_budget"),
+                "contratSigne": ({"nom": devis["contrat_signe"].get("nom"), "date": devis["contrat_signe"]["date"].isoformat()
+                                  if hasattr(devis["contrat_signe"].get("date"), "isoformat") else devis["contrat_signe"].get("date"),
+                                  "commentaire": devis["contrat_signe"].get("commentaire", "")} if devis.get("contrat_signe") else None),
+                "reponseNon": ({"date": devis["soumission_refusee"]["date"].isoformat() if hasattr(devis["soumission_refusee"].get("date"), "isoformat") else None,
+                                "suite": devis["soumission_refusee"].get("suite"), "commentaire": devis["soumission_refusee"].get("commentaire", "")}
+                               if devis.get("soumission_refusee") else None),
+                "paiements": [{"quoi": q, "montant": (devis.get(c) or {}).get("montant"), "mode": (devis.get(c) or {}).get("mode")}
+                              for q, c in (("Dépôt", "depot_recu"), ("Solde", "solde_paye")) if devis.get(c)],
                 "notesCrm": [{"date": n["date"].isoformat() if hasattr(n.get("date"), "isoformat") else n.get("date"), "par": n.get("par", ""), "texte": n.get("texte", "")} for n in devis.get("notes_crm") or []],
                 "adminNotes": devis.get("admin_notes", ""),
                 "historique": [

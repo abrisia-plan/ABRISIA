@@ -42,7 +42,12 @@ async def ecrire_journal(db, robot: str, message: str, devis_id=None):
 
 
 def _valeurs(devis: dict) -> dict:
-    return {"prenom": devis.get("prenom") or "", "projet": (devis.get("project_type") or "votre projet").lower()}
+    try:
+        from routes.devis import _resume_besoins
+        resume = _resume_besoins(devis)
+    except Exception:
+        resume = ""
+    return {"prenom": devis.get("prenom") or "", "projet": (devis.get("project_type") or "votre projet").lower(), "resume": resume}
 
 
 # Ce que le robot repère dans la description du client : (mots à chercher, ce qu'on écrit au client)
@@ -263,8 +268,23 @@ async def _preparer(db, devis: dict, type_: str, objet: str, texte: str, guides:
 
 
 async def preparer_pour_nouvelle_demande(db, devis: dict):
-    """Nouvelle demande : soumission avec prix si la grille le permet, sinon premier contact."""
+    """Nouvelle demande : toujours le premier contact d'abord (résumé de sa demande, guide 1, deux boutons :
+    « Oui, envoyez ma soumission » / « Non merci »). La soumission vient quand le client répond oui."""
     if await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": {"$in": ["soumission", "premier_contact"]}}):
+        return
+    v = _valeurs(devis)
+    compris, conseils, _ = analyser_demande(devis)
+    prix = await estimer_prix(db, devis)
+    note = (f"Client {temperature(devis)}. Premier contact : le résumé de sa demande et la question « toujours intéressé ? ». "
+            + (f"Estimation avec votre grille : {_montant(prix)} (la soumission viendra quand il répondra oui). " if prix else "")
+            + (" · ".join(conseils) if conseils else ""))
+    await _preparer(db, devis, "premier_contact", email_texts.fill(email_texts.get("modele_contact_objet"), **v),
+                    email_texts.fill(email_texts.get("modele_contact"), **v), ["guide_1"], note.strip())
+
+
+async def preparer_soumission(db, devis: dict):
+    """Le client veut sa soumission : prix avec la grille (forfait ou à la carte), sinon un courriel à compléter."""
+    if await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": "soumission", "statut": "a_approuver"}):
         return
     v = _valeurs(devis)
     temp = temperature(devis)
@@ -344,10 +364,10 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
                         texte, guides, note)
     else:
         compris, conseils, _ = analyser_demande(devis)
-        note = (f"Client {temp}. Pas assez d'informations pour calculer un prix : premier contact pour en savoir plus."
-                + (" · " + " · ".join(conseils) if conseils else ""))
-        await _preparer(db, devis, "premier_contact", email_texts.fill(email_texts.get("modele_contact_objet"), **v),
-                        email_texts.fill(email_texts.get("modele_contact"), **v), ["guide_1"], note)
+        note = (f"Client {temp}. Je n'ai pas pu calculer le prix (dimensions ou forfait manquants) : écrivez le prix dans le texte "
+                "et dans « Prix convenu » de sa fiche avant d'approuver." + (" · " + " · ".join(conseils) if conseils else ""))
+        await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
+                        email_texts.fill(email_texts.get("modele_soumission"), **v), ["guide_1"], note)
 
 
 async def preparer_contrat(db, devis: dict):
@@ -517,7 +537,7 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
     if not pris:
         raise HTTPException(status_code=409, detail="Déjà en cours d'envoi")
     modele = {"soumission": "soumission", "relance": "relance", "premier_contact": "contact",
-              "contrat": "contrat"}.get(action.get("type"))
+              "contrat": "contrat", "demande": action.get("modele")}.get(action.get("type"))
     try:
         await _envoyer_courriel(action["devis_id"], {
             "objet": data.get("objet") or action["objet"], "texte": data.get("texte") or action["texte"],

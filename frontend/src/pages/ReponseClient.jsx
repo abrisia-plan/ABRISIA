@@ -9,6 +9,9 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 // Ce que le client voit après avoir cliqué un bouton dans son courriel (soumission, remerciement).
 // Il confirme d'un clic : les logiciels qui ouvrent les liens des courriels ne peuvent pas répondre à sa place.
 const TEXTES = {
+  envoyer_soumission: { titre: 'Oui, envoyez-moi ma soumission', bouton: 'Confirmer', aide: 'Un changement à nous signaler, ou un autre besoin ? (facultatif)',
+    exemple: 'Ex. : J\'aimerais aussi un plan électrique. Le garage pourrait faire 30 pieds de large.' },
+  pas_interesse: { titre: 'Non merci, pas pour l\'instant', bouton: 'Envoyer ma réponse', aide: 'Un commentaire ? (facultatif)' },
   accepte: { titre: 'Vous acceptez la soumission', bouton: "Oui, j'accepte", aide: 'Un mot pour nous ? (facultatif)' },
   refuse: { titre: 'Vous ne donnez pas suite pour l\'instant', bouton: 'Confirmer', aide: 'Pouvez-vous nous dire pourquoi ? (facultatif, ça nous aide beaucoup)' },
   question: { titre: 'Vous avez une question', bouton: 'Envoyer ma question', aide: 'Votre question' },
@@ -62,7 +65,8 @@ const ReponseClient = () => {
             <h1 className="text-2xl font-bold text-slate-900">{info.titre}</h1>
             <div>
               <label htmlFor="reponse-message" className="text-sm font-medium text-slate-700">{info.aide}</label>
-              <Textarea id="reponse-message" value={message} onChange={e => setMessage(e.target.value)} rows={4} className="mt-1" />
+              <Textarea id="reponse-message" value={message} onChange={e => setMessage(e.target.value)} rows={4} className="mt-1 placeholder:text-slate-400"
+                placeholder={choix === 'pas_interesse' ? "Ex. : Vous pouvez fermer mon dossier. Ou : relancez-moi au printemps. Ou : il me faudrait plutôt un plan de garage." : info.exemple || ''} />
             </div>
             {etat === 'erreur' && <p className="text-sm text-red-700">{retour}</p>}
             <Button onClick={envoyer} disabled={etat === 'envoi' || (choix === 'question' && !message.trim())} className="w-full bg-teal-700 hover:bg-teal-800">

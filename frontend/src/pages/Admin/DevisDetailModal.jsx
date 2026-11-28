@@ -164,8 +164,12 @@ const DevisDetailModal = ({
                     <SelectItem value="Contacté">Contacté</SelectItem>
                     <SelectItem value="Soumission envoyée">Soumission envoyée</SelectItem>
                     <SelectItem value="Soumission acceptée">Soumission acceptée</SelectItem>
+                    <SelectItem value="Réponse non : à lire">Réponse non : à lire</SelectItem>
+                    <SelectItem value="Soumission à réviser">Soumission à réviser</SelectItem>
+                    <SelectItem value="À relancer">À relancer</SelectItem>
                     <SelectItem value="Contrat signé">Contrat signé</SelectItem>
                     <SelectItem value="En cours">En cours</SelectItem>
+                    <SelectItem value="Solde payé">Solde payé</SelectItem>
                     <SelectItem value="Dépôt reçu (50 %)">Dépôt reçu (50 %) : envoie le courriel de dépôt</SelectItem>
                     <SelectItem value="Terminé">Terminé</SelectItem>
                     <SelectItem value="Rejeté">Rejeté</SelectItem>
@@ -253,6 +257,25 @@ const DevisDetailModal = ({
               />
             </div>
           </div>
+
+          {(selectedDevis.contratSigne || selectedDevis.reponseNon || (selectedDevis.paiements || []).length > 0) && (
+            <div className="border-t pt-4 space-y-2 text-sm" data-testid="suivi-contrat">
+              <h3 className="font-semibold">Soumission, contrat et paiements</h3>
+              {selectedDevis.estimatedBudget > 0 && <p>Prix convenu : <strong>{Number(selectedDevis.estimatedBudget).toLocaleString('fr-CA')} $</strong></p>}
+              {selectedDevis.contratSigne && (
+                <p className="text-teal-800">✍️ Soumission acceptée et contrat signé le <strong>{new Date(selectedDevis.contratSigne.date).toLocaleString('fr-CA')}</strong> par « {selectedDevis.contratSigne.nom} »
+                  {selectedDevis.contratSigne.commentaire && <span className="block text-slate-600">Son commentaire : {selectedDevis.contratSigne.commentaire}</span>}</p>
+              )}
+              {selectedDevis.reponseNon && !selectedDevis.contratSigne && (
+                <p className="text-amber-800">Le client a répondu <strong>non</strong>{selectedDevis.reponseNon.date ? ` le ${new Date(selectedDevis.reponseNon.date).toLocaleDateString('fr-CA')}` : ''}.
+                  <span className="block text-slate-600">Son commentaire : {selectedDevis.reponseNon.commentaire || '(aucun)'}</span>
+                  <span className="block text-slate-600">À vous de décider : mettre le statut « Rejeté » (fermer), « À relancer », ou réviser avec « Demander au Robot Devis » plus bas.</span></p>
+              )}
+              {(selectedDevis.paiements || []).map(p => (
+                <p key={p.quoi} className="text-teal-800">💳 {p.quoi} payé : {Number(p.montant || 0).toLocaleString('fr-CA')} $ ({p.mode})</p>
+              ))}
+            </div>
+          )}
 
           <div className="border-t pt-4">
             <NotesEtRobot key={selectedDevis.id} devisId={selectedDevis.id} notesInitiales={selectedDevis.notesCrm || []} />

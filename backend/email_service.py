@@ -518,9 +518,8 @@ class EmailService:
 
     # Boutons de réponse ajoutés à certains modèles : (texte du bouton, choix, couleur)
     BOUTONS_REPONSE = {
-        'soumission': ("Votre réponse en un clic :", [("J'accepte la soumission", 'accepte', '#0f766e'),
-                                                       ("J'ai une question", 'question', '#475569'),
-                                                       ("Non merci", 'refuse', '#94a3b8')]),
+        'contact': ("Votre réponse en un clic :", [("Oui, envoyez ma soumission", 'envoyer_soumission', '#0d9488'),
+                                                    ("Non merci", 'pas_interesse', '#94a3b8')]),
         'merci': ("Êtes-vous satisfait de votre expérience avec nous ?", [("Oui, très satisfait", 'satisfait', '#0f766e'),
                                                                          ("Pas tout à fait", 'insatisfait', '#94a3b8')]),
     }
@@ -535,14 +534,26 @@ class EmailService:
             return ''
         return f"{self.app_url}/contrat/{devis_data['_id']}?t={devis_data['client_token']}"
 
+    def lien_facture(self, devis_data):
+        if not devis_data.get('_id') or not devis_data.get('client_token'):
+            return ''
+        return f"{self.app_url}/facture/{devis_data['_id']}?t={devis_data['client_token']}"
+
+    @staticmethod
+    def _gros_bouton(lien, texte, aide=''):
+        """Bouton aux couleurs d'Abrisia, lisible aussi en mode sombre (couleurs pleines, texte blanc)"""
+        return (f'<div style="margin: 22px 0;"><a href="{html.escape(lien)}" '
+                f'style="display: inline-block; background: #0d9488; color: #ffffff; text-decoration: none; '
+                f'padding: 12px 22px; border-radius: 999px; font-weight: bold;">{html.escape(texte)}</a>'
+                + (f'<p style="margin: 8px 0 0 0; color: #64748b; font-size: 13px;">{html.escape(aide)}</p>' if aide else '')
+                + '</div>')
+
     def _bloc_boutons(self, devis_data, modele):
-        # Contrat : un seul bouton, vers la page du contrat et de la facture du dépôt (lecture, signature, PDF)
-        if modele == 'contrat' and devis_data.get('client_token'):
-            return (f'<div style="margin: 22px 0;"><a href="{html.escape(self.lien_contrat(devis_data))}" '
-                    f'style="display: inline-block; background: #0f766e; color: #ffffff; text-decoration: none; '
-                    f'padding: 12px 20px; border-radius: 999px; font-weight: bold;">Lire et signer mon contrat</a>'
-                    f'<p style="margin: 8px 0 0 0; color: #64748b; font-size: 13px;">Votre contrat et la facture du dépôt, '
-                    f'à lire, signer en ligne et enregistrer en PDF.</p></div>')
+        # Soumission et contrat : un seul bouton, vers la page « Ma soumission » (soumission + contrat, réponse en ligne)
+        if modele in ('soumission', 'contrat') and devis_data.get('client_token'):
+            return self._gros_bouton(self.lien_contrat(devis_data), 'Voir ma soumission',
+                                     'Votre forfait, ce qu\'il comprend, le prix et le contrat, sur une seule page. '
+                                     'Vous pouvez y revenir quand vous voulez.')
         if modele not in self.BOUTONS_REPONSE or not devis_data.get('client_token'):
             return ''
         titre, boutons = self.BOUTONS_REPONSE[modele]
@@ -581,6 +592,44 @@ class EmailService:
             return f"De : {nom} <{adresse}>\nObjet : {subject}\n\n{html_to_text(body)}{joints}"
         except Exception as e:
             logger.error(f"Erreur courriel manuel: {str(e)}")
+            return None
+
+    def send_facture(self, devis_data, subject, text, numero, montants, paiement, sorte='depot'):
+        """Facture par courriel (après la signature, ou pour le solde) : montants, bouton de paiement par carte,
+        virement Interac avec le numéro de facture, la suite, et le lien vers le contrat signé (PDF).
+        Retourne le texte envoyé (pour l'historique), ou None."""
+        try:
+            to = (devis_data.get('email') or '').strip()
+            if not to or not devis_data.get('client_token'):
+                return None
+            argent = lambda n: f"{n:,.2f} $".replace(",", " ").replace(".", ",")
+            if sorte == 'solde':
+                lignes = f'<tr><td style="padding: 6px 0;">Solde à payer</td><td style="padding: 6px 0; text-align: right;"><strong>{argent(montants["solde"])}</strong></td></tr>'
+            else:
+                lignes = (f'<tr><td style="padding: 6px 0;">Dépôt de 50 %</td><td style="padding: 6px 0; text-align: right;"><strong>{argent(montants["depot"])}</strong></td></tr>'
+                          f'<tr><td style="padding: 6px 0;">ou le prix complet</td><td style="padding: 6px 0; text-align: right;"><strong>{argent(montants["complet"])}</strong></td></tr>')
+            interac = "<br>".join(html.escape(l.replace('le numéro de la facture', f'le numéro {numero}')) for l in (paiement or '').split('\n'))
+            body = f"""
+                {self.texte_riche(text)}
+                <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 16px 0; border-top: 2px solid #0d4f4f; border-bottom: 2px solid #0d4f4f;">
+                  <tr><td style="padding: 6px 0; color: #64748b;">Facture</td><td style="padding: 6px 0; text-align: right; color: #64748b;">No {html.escape(numero)}</td></tr>
+                  {lignes}
+                  <tr><td colspan="2" style="padding: 4px 0; color: #64748b; font-size: 12px;">Aucune taxe : Abrisia Plan n'est pas inscrite à la TPS et à la TVQ.</td></tr>
+                </table>
+                {self._gros_bouton(self.lien_facture(devis_data), 'Voir ma facture et payer par carte', 'Paiement sécurisé. Votre carte ne passe jamais par notre site.')}
+                <div style="background: #f0fdfa; border-left: 4px solid #0d9488; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">
+                  <p style="margin: 0 0 4px 0;"><strong>Ou par virement Interac</strong></p>
+                  <p style="margin: 0;">{interac}</p>
+                </div>
+                <p style="margin: 0 0 4px 0;">📄 <a href="{html.escape(self.lien_contrat(devis_data))}" style="color: #0d9488;">Votre contrat signé (à enregistrer en PDF)</a></p>
+                <p style="margin-top: 24px;">Merci de votre confiance,<br><strong>Abrisia Plan</strong></p>
+            """
+            nom, adresse, _sig = EXPEDITEURS.get('contact', EXPEDITEURS[next(iter(EXPEDITEURS))])
+            if not self._send_email(to, subject, self._wrap_email(body), expediteur=(nom, adresse)):
+                return None
+            return f"Objet : {subject}\n\n{html_to_text(body)}"
+        except Exception as e:
+            logger.error(f"Erreur courriel facture: {str(e)}")
             return None
 
     def send_reponse_client_notification(self, devis_data, choix, phrase, message=""):

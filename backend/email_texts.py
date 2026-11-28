@@ -30,13 +30,15 @@ DEFAULTS = {
     "modele_contact_objet": "Votre projet avec Abrisia Plan",
     "modele_contact": "Bonjour {prenom},\n\nMerci pour votre demande de devis pour votre projet : {projet}. "
                       "Nous l'avons bien lue et nous avons hâte de vous aider.\n\n"
-                      "Pour vous préparer une soumission juste, nous aimerions en discuter quelques minutes avec vous. "
-                      "Quand seriez-vous disponible pour un court appel ?\n\n"
-                      "Vous trouverez ci-dessous un guide qui explique les prochaines étapes.",
+                      "Voici ce que nous avons compris de votre projet :\n{resume}\n\n"
+                      "Êtes-vous toujours intéressé à recevoir votre soumission ? "
+                      "Avez-vous d'autres changements à nous signaler ? Répondez d'un clic ci-dessous : "
+                      "vous pourrez aussi nous laisser un commentaire.\n\n"
+                      "Vous trouverez aussi notre guide, qui explique ce que comprend chaque forfait.",
     "modele_soumission_objet": "Votre soumission – Abrisia Plan",
     "modele_soumission": "Bonjour {prenom},\n\nVoici notre proposition pour votre projet : {projet}.\n\n"
-                         "Pour lancer les plans, nous demandons un dépôt de 50 %. Dès sa réception, nous commençons "
-                         "et vous recevez par courriel les prochaines étapes.\n\n"
+                         "Cliquez sur « Voir ma soumission » : vous y trouverez votre forfait, ce qu'il comprend, le prix et le contrat, "
+                         "sur une seule page. Vous pourrez l'accepter en ligne, ou nous dire ce qu'il faudrait changer.\n\n"
                          "N'hésitez pas à nous écrire si vous avez des questions.",
     "modele_relance_objet": "Un petit suivi pour votre projet",
     "modele_relance": "Bonjour {prenom},\n\nNous faisons un petit suivi au sujet de votre projet : {projet}. "
@@ -116,43 +118,54 @@ DEFAULTS = {
 DEFAULTS["contrat_paiement"] = ("Virement Interac à contact@abrisia-plan.ca\n"
                                 "Dans le message du virement, écrivez votre nom et le numéro de la facture.")
 DEFAULTS["contrat_conditions"] = (
-    "1. Objet du contrat\nAbrisia Plan, entreprise individuelle (ci-après « Abrisia »), "
-    "s'engage à concevoir et dessiner les plans du projet décrit plus haut, selon le forfait et les options indiqués dans ce contrat "
-    "(soumission acceptée par le Client).\n\n"
-    "2. Ce qui est inclus et ce qui ne l'est pas\nInclus : les plans décrits au forfait choisi, en format PDF, ainsi que les guides Abrisia utiles au projet. "
-    "Non inclus, sauf entente écrite : le sceau d'un architecte ou d'un ingénieur, les calculs de structure, le calcul et le choix du chauffage "
-    "et de la ventilation, le certificat de localisation, l'arpentage, les études de sol, les frais de permis municipaux, la surveillance des "
-    "travaux et les fichiers modifiables (DWG) si le forfait ne les prévoit pas.\n\n"
-    "3. Statut d'Abrisia et rôle du Client auprès de la municipalité\nAbrisia n'est membre ni de l'Ordre des architectes du Québec ni de "
-    "l'Ordre des ingénieurs du Québec. Les plans sont réalisés pour des bâtiments résidentiels qui, selon la loi, peuvent être conçus sans le "
-    "sceau d'un architecte. Le Client vérifie auprès de sa municipalité les exigences applicables à son projet. Si un sceau professionnel est "
-    "exigé, ses frais sont à la charge du Client et Abrisia collabore avec le professionnel choisi.\n\n"
+    "1. Objet du contrat\nAbrisia Plan, entreprise individuelle (ci-après « Abrisia »), s'engage à concevoir et dessiner les plans "
+    "du projet décrit plus haut, selon le forfait et les options indiqués dans ce contrat (soumission acceptée par le Client).\n\n"
+    "2. Ce qui est inclus et ce qui ne l'est pas\nInclus : les plans décrits au forfait choisi, en format PDF, ainsi que les guides Abrisia "
+    "utiles au projet. Non inclus, sauf entente écrite : le sceau d'un architecte ou d'un ingénieur, les calculs de structure, le calcul et le "
+    "choix du chauffage et de la ventilation, le certificat de localisation, l'arpentage, les études de sol, les frais de permis municipaux, "
+    "la surveillance des travaux et les fichiers modifiables (DWG) si le forfait ne les prévoit pas.\n\n"
+    "3. Statut d'Abrisia, rôle de la municipalité et responsabilité\nAbrisia n'est membre ni de l'Ordre des architectes du Québec ni de "
+    "l'Ordre des ingénieurs du Québec, et ses plans ne sont pas scellés. Ils sont réalisés pour des bâtiments résidentiels qui, selon la loi, "
+    "peuvent être conçus sans le sceau d'un architecte. Le Client vérifie auprès de sa municipalité les exigences applicables à son projet ; "
+    "si un sceau professionnel est exigé, ses frais sont à la charge du Client et Abrisia collabore avec le professionnel choisi. Abrisia "
+    "exécute son travail avec soin et selon les règles de l'art, dans la mesure prévue par la loi. Le Client ou son entrepreneur vérifie les "
+    "mesures sur place avant de construire et respecte le Code de construction du Québec et les règlements municipaux. Les plans "
+    "préliminaires ne peuvent pas être utilisés pour une construction.\n\n"
     "4. Prix et paiement\nLe prix total est indiqué plus haut. TPS et TVQ : non facturées tant qu'Abrisia n'est pas inscrite à ces taxes ; "
-    "si elle le devient, les taxes applicables s'ajouteront aux paiements à venir, avec avis au Client. Dépôt de 50 % à la signature ; "
-    "solde de 50 % à l'approbation de la version pré-finale. Le Client peut aussi payer le prix complet à la signature. Paiement par carte de crédit (lien sécurisé ; Abrisia ne conserve aucun "
-    "renseignement de carte) ou par virement Interac. Les plans finaux sont remis une fois le solde payé.\n\n"
+    "si elle le devient, les taxes applicables s'ajouteront aux paiements à venir, avec avis au Client. Un dépôt de 50 % est payé à la "
+    "signature (le Client peut aussi payer le prix complet). Le solde est payé quand le Client approuve le plan d'approbation. "
+    "Les plans finaux sont envoyés dans un délai d'un jour ouvrable après la réception du paiement du solde. Paiement par carte de crédit "
+    "(lien sécurisé ; Abrisia ne conserve aucun renseignement de carte) ou par virement Interac.\n\n"
     "5. Échéancier\nLes travaux commencent à la réception du dépôt et des informations demandées. Délai estimé : {delai}. "
     "Les délais dépendent aussi des réponses du Client ; Abrisia avise le Client de tout retard prévisible.\n\n"
-    "6. Révisions\nLe prix comprend 2 séries de révisions. Une révision est l'ensemble des changements demandés en une seule fois, par écrit. "
-    "Les révisions supplémentaires ou les changements majeurs (dimensions, nombre d'étages, emplacement) sont facturés à 60 $ l'heure, "
-    "avec l'accord écrit du Client avant le début du travail.\n\n"
+    "6. Révisions\nLes révisions sont incluses jusqu'à l'approbation finale du plan. Si le Client change complètement d'idée et qu'il faut "
+    "recommencer le plan, deux recommencements sont inclus au maximum ; au-delà, des frais de 300 $ par recommencement s'ajoutent, "
+    "avec l'accord écrit du Client avant de commencer.\n\n"
     "7. Engagements du Client\nLe Client fournit des informations exactes et complètes (dimensions, terrain, croquis, règlements de sa "
     "municipalité), répond dans un délai raisonnable et vérifie chaque version reçue. Abrisia n'est pas responsable d'une erreur provenant "
     "d'une information inexacte fournie par le Client.\n\n"
     "8. Droits d'auteur\nAbrisia demeure titulaire des droits d'auteur sur les plans. Une fois le prix payé en entier, le Client obtient le "
     "droit de les utiliser pour une seule construction, à l'adresse du projet. Toute reproduction pour un autre terrain ou une revente des "
-    "plans exige l'accord écrit d'Abrisia.\n\n"
+    "plans par le Client exige l'accord écrit d'Abrisia. Le Client accepte qu'Abrisia puisse réutiliser et vendre le modèle dans sa "
+    "Collection, sans aucune information personnelle du Client ni l'adresse du projet. Le Client qui souhaite l'exclusivité du modèle "
+    "peut la demander, moyennant un supplément convenu par écrit.\n\n"
     "9. Fin du contrat\nLe Client peut mettre fin au contrat en tout temps par écrit ; il paie alors le travail fait et les frais engagés "
     "jusqu'à l'avis, et reçoit le remboursement de toute somme payée en trop (Code civil du Québec, art. 2125 et 2129). Abrisia peut y "
     "mettre fin pour un motif sérieux, sans préjudice pour le Client (art. 2126).\n\n"
-    "10. Responsabilité\nAbrisia exécute son travail avec soin et selon les règles de l'art, dans la mesure prévue par la loi. Le Client ou "
-    "son entrepreneur vérifie les mesures sur place avant de construire et respecte le Code de construction du Québec et les règlements municipaux.\n\n"
-    "11. Renseignements personnels\nLes renseignements du Client servent uniquement à réaliser son projet et à la facturation. Ils ne sont "
+    "10. Renseignements personnels\nLes renseignements du Client servent uniquement à réaliser son projet et à la facturation. Ils ne sont "
     "ni vendus ni partagés, sauf avec un professionnel ou une autorité quand le projet l'exige, avec l'accord du Client. Responsable de la "
     "protection des renseignements personnels : la propriétaire d'Abrisia Plan, contact@abrisia-plan.ca. Politique complète : "
     "abrisia-plan.ca/politique-confidentialite.\n\n"
-    "12. Communications, signature et loi applicable\nLes avis et approbations par courriel sont valides. Le contrat peut être signé "
+    "11. Communications, signature et loi applicable\nLes avis et approbations par courriel sont valides. Le contrat peut être signé "
     "électroniquement ; la signature électronique a la même valeur qu'une signature à la main. Le contrat est régi par les lois du Québec.")
+
+# Facture (envoyée toute seule après la signature, puis pour le solde)
+DEFAULTS["facture_objet"] = "Votre facture – Abrisia Plan"
+DEFAULTS["facture_texte"] = ("Bonjour {prenom},\n\nMerci d'avoir signé votre contrat ! Nous sommes heureuses de commencer votre projet.\n\n"
+                             "Voici votre facture. Vous pouvez payer le dépôt de 50 % ou le prix complet, par carte ou par virement Interac.\n\n"
+                             "Dès la réception de votre paiement, votre dessinatrice communique avec vous.")
+DEFAULTS["facture_solde_texte"] = ("Bonjour {prenom},\n\nMerci d'avoir approuvé votre plan ! Voici la facture du solde.\n\n"
+                                   "Nous vous enverrons votre plan final dans un délai d'un jour ouvrable après la réception de votre paiement.")
 
 # Modèles du bouton « Envoyer un courriel » : nom affiché -> (clé de l'objet, clé du texte),
 # dans l'ordre du parcours client
@@ -210,7 +223,10 @@ LABELS = {
     "modele_merci_objet": "Modèle « Remerciement » : objet",
     "modele_merci": "Modèle « Remerciement » : texte",
     "contrat_paiement": "Contrat et facture : comment payer",
-    "contrat_conditions": "Contrat : les 12 articles ({delai} = délai selon le forfait)",
+    "contrat_conditions": "Contrat : les articles ({delai} = délai selon le forfait)",
+    "facture_objet": "Facture : objet du courriel",
+    "facture_texte": "Facture du dépôt (part toute seule après la signature)",
+    "facture_solde_texte": "Facture du solde (après l'approbation du plan)",
 }
 
 MAX_LENGTH = 12000

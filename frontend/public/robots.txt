@@ -5,6 +5,7 @@ Disallow: /espace-employe
 Disallow: /connexion-employe
 Disallow: /suivi/
 Disallow: /contrat/
+Disallow: /facture/
 Disallow: /reponse/
 
 # Photo de la fondatrice : visible sur le site, jamais dans Google Images
