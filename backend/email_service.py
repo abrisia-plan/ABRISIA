@@ -680,9 +680,9 @@ class EmailService:
                 {email_texts.as_html(email_texts.get('confirmation_rappel'), prenom=devis_data.get('prenom'))}
                 <p>Vous avez oublié un détail ou un fichier ? Répondez simplement à ce courriel.</p>
                 {self._suivi_block(devis_data, 'questionnaire',
-                    'Avant votre soumission : le questionnaire de votre projet',
-                    'Répondez à ce que vous savez déjà et joignez vos photos, croquis, certificat de localisation, PDF ou DWG, directement depuis votre téléphone. Vos réponses s\'ajoutent à votre demande.',
-                    'Remplir mon questionnaire',
+                    'Nos guides et votre dossier',
+                    'Voici nos guides pour bien préparer la suite. Un fichier oublié (photo, croquis, certificat de localisation, PDF ou DWG) ou une précision à ajouter ? Déposez-le directement dans votre dossier, même depuis votre téléphone.',
+                    'Ajouter un fichier ou une précision',
                     [GUIDE_1] + ([] if fichiers else [GUIDE_CROQUIS]))}
                 <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
             """

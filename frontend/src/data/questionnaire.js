@@ -78,8 +78,8 @@ export const VERIFICATION = [
 export const ETAPES = {
   questionnaire: {
     sections: QUESTIONNAIRE,
-    titre: 'Questionnaire de votre projet',
-    intro: 'Répondez à ce que vous savez déjà et joignez vos photos, croquis, certificat de localisation, PDF ou DWG. Nous nous en servons pour préparer votre soumission.',
+    titre: 'Votre dossier',
+    intro: 'Complétez ce qui manque et joignez vos photos, croquis, certificat de localisation, PDF ou DWG. Tout s\'ajoute à votre demande.',
     guides: [
       ['Abrisia — Guide 1 : Avant la soumission', '/guides/guide-1-avant-la-soumission.pdf'],
       ['Guide de croquis — Abrisia Plan', '/guides/guide-de-croquis.pdf'],

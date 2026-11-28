@@ -11,7 +11,7 @@ import { useToast } from '../hooks/use-toast';
 import SEO from '../components/SEO';
 import { devisService, handleApiError } from '../services/api';
 import QuestionFields from '../components/QuestionFields';
-import { NOTE_CHAUFFAGE, answersToList, sectionDuType, PIECES_SUGGEREES, ETAGES_PIECE, piecesToList } from '../data/questionnaire';
+import { NOTE_CHAUFFAGE, QUESTIONNAIRE, answersToList, sectionDuType, PIECES_SUGGEREES, ETAGES_PIECE, piecesToList } from '../data/questionnaire';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -342,7 +342,7 @@ const Devis = () => {
         calcFloors: calcEstimate ? calcFloors : null,
         calcSurface: calcEstimate ? calcEstimate.surface : null,
         calcEstimate: calcEstimate ? calcEstimate.price : null,
-        questionnaire: [...answersToList(sectionDuType(calcType), answers), ...piecesToList(pieces)],
+        questionnaire: [...answersToList(sectionDuType(calcType), answers), ...piecesToList(pieces), ...answersToList(QUESTIONNAIRE, answers)],
       };
       const response = files.length
         ? await devisService.submitWithFiles(payload, files)
@@ -779,12 +779,14 @@ const Devis = () => {
 
                 </div>
 
-                {/* Questionnaire du projet : plus dans le formulaire (trop long d'un coup).
-                    Le client le reçoit dans son courriel de confirmation, avec son lien personnel. */}
-                <p className="text-sm text-slate-600 bg-teal-50/60 border border-teal-100 rounded-lg p-4">
-                  📋 Après votre demande, vous recevrez par courriel un <strong>court questionnaire sur votre projet</strong>
-                  (terrain, budget, échéancier), à remplir quand vous voulez. Pas besoin de tout savoir aujourd'hui !
-                </p>
+                {/* Questionnaire du projet : dans le formulaire, tout est envoyé en une fois (facultatif) */}
+                <div className="bg-white border border-teal-100 rounded-lg p-5 space-y-3" data-testid="devis-questionnaire">
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-800">Quelques questions sur votre projet</h3>
+                    <p className="text-sm text-slate-500">Facultatif : répondez seulement à ce que vous savez déjà. Ça nous aide à vous faire une offre juste.</p>
+                  </div>
+                  <QuestionFields sections={QUESTIONNAIRE} answers={answers} onChange={setAnswer} />
+                </div>
 
                 {/* Zone de notes */}
                 <div className="space-y-2">

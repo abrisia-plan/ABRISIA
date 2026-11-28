@@ -7,6 +7,7 @@ import { Textarea } from '../../components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { FileText, User, Home, Check, Loader2, Mail } from 'lucide-react';
+import NotesEtRobot from './NotesEtRobot';
 
 // L'équipe (rôle « editor ») ne voit pas les prix : seule la propriétaire fixe le forfait et le budget
 const estAdmin = () => {
@@ -210,7 +211,7 @@ const DevisDetailModal = ({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Assigner a un dessinateur</Label>
+                <Label>Dessinatrice assignée</Label>
                 <Select
                   value={updateForm.assigned_designer}
                   onValueChange={(value) => setUpdateForm(prev => ({ ...prev, assigned_designer: value }))}
@@ -219,11 +220,10 @@ const DevisDetailModal = ({
                     <SelectValue placeholder="Selectionner..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="non-assigne">Non assigne</SelectItem>
-                    {employees.map((emp) => (
-                      <SelectItem key={emp.id} value={emp.name}>
-                        {emp.name}
-                      </SelectItem>
+                    <SelectItem value="non-assigne">Personne pour l'instant</SelectItem>
+                    {/* Les dessinatrices d'Abrisia, puis les autres membres de l'équipe */}
+                    {['Noémie', 'Claudia', ...employees.map(e => e.name).filter(n => n && !['Noémie', 'Claudia'].includes(n))].map((nom) => (
+                      <SelectItem key={nom} value={nom}>{nom}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -243,7 +243,7 @@ const DevisDetailModal = ({
             </div>
 
             <div>
-              <Label>Notes admin</Label>
+              <Label>Note principale (résumé)</Label>
               <Textarea
                 value={updateForm.admin_notes}
                 onChange={(e) => setUpdateForm(prev => ({ ...prev, admin_notes: e.target.value }))}
@@ -252,6 +252,10 @@ const DevisDetailModal = ({
                 rows={3}
               />
             </div>
+          </div>
+
+          <div className="border-t pt-4">
+            <NotesEtRobot key={selectedDevis.id} devisId={selectedDevis.id} notesInitiales={selectedDevis.notesCrm || []} />
           </div>
 
           {selectedDevis.historique && selectedDevis.historique.length > 0 && (

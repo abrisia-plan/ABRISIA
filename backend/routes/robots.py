@@ -32,7 +32,7 @@ DELAI_RELANCE = timedelta(days=3)
 RELANCES_MAX = 2
 NOMS_FORFAITS = {"permis": "Plan pour permis", "complet": "Plan complet", "sur_mesure": "Sur mesure"}
 _dernier_tour = {"quand": None}
-LIBELLES = {"soumission": "Soumission préparée", "premier_contact": "Premier contact préparé",
+LIBELLES = {"demande": "Courriel préparé à votre demande", "soumission": "Soumission préparée", "premier_contact": "Premier contact préparé",
             "relance": "Relance préparée", "contrat": "Contrat préparé"}
 
 
@@ -399,6 +399,85 @@ async def faire_tour_robot_devis(db, force: bool = False):
         logger.error(f"Robot Devis : tour interrompu : {e}")
 
 
+CONSIGNES_ROBOT = (
+    "Tu es le Robot Devis d'Abrisia Plan, une petite entreprise de plans résidentiels au Saguenay–Lac-Saint-Jean "
+    "(dessinatrices : Noémie et Claudia). Tu écris en français québécois simple, chaleureux et courtois, en vouvoyant le client. "
+    "Tu ne promets jamais un prix, un rabais ou un délai qui ne sont pas dans le texte ou la demande de Noémie. "
+    "Tu gardes les montants exacts du texte, sauf si Noémie demande de les changer. Pas de signature à la fin (elle est ajoutée). "
+    "Réponds seulement avec le nouveau courriel : la première ligne est l'objet, précédée de « Objet : », puis une ligne vide, puis le texte.")
+
+
+async def demander_a_l_ia(consigne: str, demande: str) -> str:
+    """Le texte écrit par l'IA (Claude, sinon Gemini), ou "" si aucune n'est disponible."""
+    import asyncio
+    try:
+        from routes import chatbot as c
+    except Exception:
+        return ""
+    if c.ANTHROPIC_API_KEY:
+        try:
+            return await asyncio.wait_for(c._ask_claude([], demande, consigne, 40), timeout=45)
+        except Exception as e:
+            logger.warning(f"Robot : Claude indisponible : {e}")
+    if c._gemini:
+        try:
+            rep = await asyncio.wait_for(c._gemini.aio.models.generate_content(
+                model=c.GEMINI_MODEL, contents=demande, config=c._gemini_config(c.GEMINI_MODEL, consigne)), timeout=45)
+            return (rep.text or "").strip()
+        except Exception as e:
+            logger.warning(f"Robot : Gemini indisponible : {e}")
+    return ""
+
+
+def _objet_et_texte(reponse: str, objet_defaut: str):
+    lignes = reponse.strip().split("\n")
+    if lignes and lignes[0].lower().startswith("objet"):
+        return lignes[0].split(":", 1)[-1].strip() or objet_defaut, "\n".join(lignes[1:]).strip()
+    return objet_defaut, reponse.strip()
+
+
+async def _contexte_client(db, devis: dict) -> str:
+    from routes.devis import _recap_demande
+    lignes = [f"{a} : {b}" for a, b in _recap_demande(devis)]
+    lignes += [f"{q.get('question')} : {q.get('reponse')}" for q in devis.get("questionnaire") or []][:30]
+    if devis.get("estimated_budget"):
+        lignes.append(f"Prix convenu : {_montant(devis['estimated_budget'])}")
+    notes = [n.get("texte", "") for n in (devis.get("notes_crm") or [])[-8:]]
+    if notes:
+        lignes.append("Notes de l'équipe : " + " / ".join(notes))
+    return "\n".join(lignes)
+
+
+async def ajouter_note(db, devis_id, texte: str, par: str):
+    """Une note de plus dans le dossier du client (les notes s'accumulent, rien n'est effacé)"""
+    if not texte.strip() or not ObjectId.is_valid(str(devis_id)):
+        return
+    await db.devis.update_one({"_id": ObjectId(str(devis_id))}, {"$push": {"notes_crm": {
+        "date": datetime.utcnow(), "par": par, "texte": texte.strip()[:3000]}}})
+
+
+async def reviser_action(db, action: dict, instruction: str, par: str) -> dict:
+    """Le robot réécrit son courriel selon la demande de Noémie. Retourne la nouvelle version (à approuver)."""
+    devis = await db.devis.find_one({"_id": ObjectId(action["devis_id"])}) if ObjectId.is_valid(action.get("devis_id", "")) else None
+    contexte = await _contexte_client(db, devis) if devis else ""
+    demande = (f"Le dossier du client :\n{contexte}\n\nTon courriel actuel :\nObjet : {action.get('objet')}\n\n{action.get('texte')}"
+               f"\n\nCe que Noémie demande de changer : {instruction}\n\nÉcris la nouvelle version du courriel.")
+    reponse = await demander_a_l_ia(CONSIGNES_ROBOT, demande)
+    if reponse:
+        objet, texte = _objet_et_texte(reponse, action.get("objet", ""))
+        note = f"Nouvelle version selon votre demande : « {instruction} ». Relisez avant d'approuver."
+    else:
+        objet, texte = action.get("objet", ""), action.get("texte", "")
+        note = f"Je n'ai pas pu réécrire (aucune IA disponible). Votre demande : « {instruction} ». Modifiez le texte à l'écran."
+    versions = (action.get("versions") or []) + [{"date": datetime.utcnow(), "instruction": instruction,
+                                                  "objet": action.get("objet"), "texte": action.get("texte")}]
+    await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
+        "objet": objet, "texte": texte, "note": note, "versions": versions, "statut": "a_approuver"}})
+    await ajouter_note(db, action.get("devis_id"), f"Demande au Robot Devis ({action.get('objet')}) : {instruction}", par)
+    await ecrire_journal(db, ROBOT_DEVIS, f"{action.get('client')} : nouvelle version préparée ({instruction}).", action.get("devis_id"))
+    return _format(await db.robot_actions.find_one({"_id": action["_id"]}))
+
+
 def _format(a: dict) -> dict:
     return {"id": str(a["_id"]), "robot": a.get("robot"), "type": a.get("type"), "devisId": a.get("devis_id"),
             "client": a.get("client"), "email": a.get("email"), "objet": a.get("objet"), "texte": a.get("texte"),
@@ -461,8 +540,59 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
     return {"success": True, "message": "Approuvé et envoyé au client"}
 
 
+@router.post("/admin/robots/actions/{action_id}/reviser")
+async def reviser(action_id: str, data: dict, current_user: dict = Depends(require_equipe)):
+    """« Demander au robot » : il réécrit son courriel selon la consigne (rien n'est envoyé)."""
+    db = get_database()
+    instruction = str(data.get("instruction") or "").strip()[:1500]
+    if not instruction or not ObjectId.is_valid(action_id):
+        raise HTTPException(status_code=400, detail="Écrivez ce que le robot doit changer.")
+    action = await db.robot_actions.find_one({"_id": ObjectId(action_id), "statut": "a_approuver"})
+    if not action:
+        raise HTTPException(status_code=404, detail="Déjà traité ou introuvable")
+    return {"success": True, "data": await reviser_action(db, action, instruction, current_user.get("name", ""))}
+
+
+@router.post("/admin/robots/demander")
+async def demander(data: dict, current_user: dict = Depends(require_equipe)):
+    """Demander au Robot Devis d'écrire au client (relance, réponse, nouvelle offre…). Le courriel va dans « Mes robots »."""
+    db = get_database()
+    devis_id = str(data.get("devis_id") or "")
+    instruction = str(data.get("instruction") or "").strip()[:1500]
+    if not instruction or not ObjectId.is_valid(devis_id):
+        raise HTTPException(status_code=400, detail="Écrivez ce que le robot doit faire.")
+    devis = await db.devis.find_one({"_id": ObjectId(devis_id)})
+    if not devis:
+        raise HTTPException(status_code=404, detail="Client introuvable")
+    v = _valeurs(devis)
+    contexte = await _contexte_client(db, devis)
+    reponse = await demander_a_l_ia(CONSIGNES_ROBOT, f"Le dossier du client {v['prenom']} :\n{contexte}\n\n"
+                                    f"Ce que Noémie te demande : {instruction}\n\nÉcris ce courriel au client.")
+    if reponse:
+        objet, texte = _objet_et_texte(reponse, f"Votre projet avec Abrisia Plan")
+        note = f"Préparé à votre demande : « {instruction} ». Relisez avant d'approuver."
+    else:
+        objet, texte = "Votre projet avec Abrisia Plan", f"Bonjour {v['prenom']},\n\n"
+        note = f"Aucune IA disponible : écrivez le texte à l'écran. Votre demande : « {instruction} »."
+    await _preparer(db, devis, "demande", objet, texte, [], note)
+    await ajouter_note(db, devis_id, f"Demande au Robot Devis : {instruction}", current_user.get("name", ""))
+    return {"success": True, "message": "Le robot a préparé le courriel dans « Mes robots »."}
+
+
+@router.post("/admin/devis/{devis_id}/notes")
+async def nouvelle_note(devis_id: str, data: dict, current_user: dict = Depends(require_equipe)):
+    """Ajouter une note au dossier du client (elles s'accumulent)"""
+    texte = str(data.get("texte") or "").strip()
+    if not texte:
+        raise HTTPException(status_code=400, detail="La note est vide.")
+    await ajouter_note(get_database(), devis_id, texte, current_user.get("name", ""))
+    return {"success": True}
+
+
 @router.post("/admin/robots/actions/{action_id}/refuser")
-async def refuser(action_id: str, current_user: dict = Depends(require_equipe)):
+async def refuser(action_id: str, data: dict = None, current_user: dict = Depends(require_equipe)):
+    """Refuser. Avec une raison, le robot prépare tout de suite une nouvelle version qui en tient compte."""
+    raison = str((data or {}).get("raison") or "").strip()[:1500]
     db = get_database()
     if not ObjectId.is_valid(action_id):
         raise HTTPException(status_code=400, detail="Identifiant invalide")
@@ -472,5 +602,14 @@ async def refuser(action_id: str, current_user: dict = Depends(require_equipe)):
         raise HTTPException(status_code=404, detail="Déjà traité ou introuvable")
     action = await db.robot_actions.find_one({"_id": ObjectId(action_id)})
     await ecrire_journal(db, ROBOT_DEVIS, f"{action.get('client')} : {action.get('objet')} — refusé par "
-                         f"{current_user.get('name', '')} (rien n'a été envoyé).", action.get("devis_id"))
+                         f"{current_user.get('name', '')} (rien n'a été envoyé)." + (f" Raison : {raison}" if raison else ""),
+                         action.get("devis_id"))
+    if raison:
+        # Nouvelle proposition : une copie de l'action, réécrite selon la raison du refus
+        copie = {k: v for k, v in action.items() if k not in ("_id", "decided_at", "decided_by")}
+        copie.update({"statut": "a_approuver", "created_at": datetime.utcnow(), "versions": []})
+        res = await db.robot_actions.insert_one(copie)
+        copie["_id"] = res.inserted_id
+        nouvelle = await reviser_action(db, copie, raison, current_user.get("name", ""))
+        return {"success": True, "message": "Refusé. Le robot a préparé une nouvelle version.", "data": nouvelle}
     return {"success": True}

@@ -740,6 +740,7 @@ async def get_all_devis(
                 "assignedDesigner": devis.get("assigned_to"),
                 "priority": devis.get("priority", "normal"),
                 "estimatedBudget": devis.get("estimated_budget"),
+                "notesCrm": [{"date": n["date"].isoformat() if hasattr(n.get("date"), "isoformat") else n.get("date"), "par": n.get("par", ""), "texte": n.get("texte", "")} for n in devis.get("notes_crm") or []],
                 "adminNotes": devis.get("admin_notes", ""),
                 "historique": [
                     {**h, "date": h["date"].isoformat() if isinstance(h.get("date"), datetime) else h.get("date")}
@@ -843,6 +844,18 @@ async def update_devis_status(
         # Mettre à jour le compteur de projets actifs du dessinateur
         if update_data.assigned_designer:
             await update_designer_active_projects()
+            if update_data.assigned_designer not in ("", "non-assigne"):
+                # La dessinatrice voit le projet dans l'agenda, et la note reste au dossier
+                try:
+                    from routes.agenda import ajouter_rappel
+                    from routes.robots import ajouter_note
+                    d = await db.devis.find_one({"_id": ObjectId(devis_id)}) or {}
+                    client = f"{d.get('prenom', '')} {d.get('nom', '')}".strip()
+                    await ajouter_rappel(db, f"{update_data.assigned_designer} : commencer le projet de {client}",
+                                         datetime.utcnow().date().isoformat(), current_user.get("name", ""), d.get("_id"), pour=update_data.assigned_designer)
+                    await ajouter_note(db, devis_id, f"Projet assigné à {update_data.assigned_designer}.", current_user.get("name", ""))
+                except Exception as e:
+                    logger.warning(f"Assignation : rappel non ajouté : {e}")
         
         logger.info(f"✅ Devis {devis_id} mis à jour par {current_user['name']}")
         

@@ -13,6 +13,7 @@ const TYPES = {
   premier_contact: { label: 'Premier contact', couleur: 'bg-sky-100 text-sky-800' },
   relance: { label: 'Relance', couleur: 'bg-amber-100 text-amber-800' },
   contrat: { label: 'Contrat', couleur: 'bg-emerald-100 text-emerald-800' },
+  demande: { label: 'À votre demande', couleur: 'bg-violet-100 text-violet-800' },
 };
 
 // « À approuver » : ce que les robots ont préparé. Rien ne part sans un clic « Approuver ».
@@ -44,23 +45,41 @@ const AApprouverManager = () => {
   const champ = (a, cle) => (edition[a.id]?.[cle] ?? a[cle]);
   const modifier = (a, cle, valeur) => setEdition(prev => ({ ...prev, [a.id]: { ...prev[a.id], [cle]: valeur } }));
 
-  const decider = async (a, verbe) => {
-    if (verbe === 'refuser' && !window.confirm('Refuser ? Rien ne sera envoyé au client.')) return;
+  // Consigne au robot (réécrire), ou raison du refus (il prépare une nouvelle version)
+  const [consigne, setConsigne] = useState({});
+
+  const envoyer = async (a, verbe, body, titre) => {
     setOccupe(a.id);
     try {
       const res = await fetch(`${BACKEND_URL}/api/admin/robots/actions/${a.id}/${verbe}`, {
-        method: 'POST', headers: headers(),
-        body: JSON.stringify(verbe === 'approuver' ? { objet: champ(a, 'objet'), texte: champ(a, 'texte') } : {}),
+        method: 'POST', headers: headers(), body: JSON.stringify(body),
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.detail || 'Erreur');
-      toast({ title: verbe === 'approuver' ? '✅ Envoyé au client' : 'Refusé', description: a.client });
+      toast({ title: titre, description: data.message || a.client });
+      setEdition(prev => ({ ...prev, [a.id]: undefined }));
+      setConsigne(prev => ({ ...prev, [a.id]: '' }));
       charger();
     } catch (e) {
       toast({ title: 'Erreur', description: e.message, variant: 'destructive' });
     } finally {
       setOccupe(null);
     }
+  };
+
+  const decider = (a, verbe) => {
+    if (verbe === 'approuver') return envoyer(a, 'approuver', { objet: champ(a, 'objet'), texte: champ(a, 'texte') }, '✅ Envoyé au client');
+    const raison = (consigne[a.id] || '').trim();
+    if (!window.confirm(raison
+      ? 'Refuser ? Rien ne sera envoyé. Le robot va préparer une nouvelle version selon ce que vous avez écrit.'
+      : 'Refuser ? Rien ne sera envoyé au client. (Astuce : écrivez d\'abord pourquoi, et le robot fera une nouvelle version.)')) return;
+    return envoyer(a, 'refuser', { raison }, raison ? '🔄 Nouvelle version préparée' : 'Refusé');
+  };
+
+  const reviser = (a) => {
+    const instruction = (consigne[a.id] || '').trim();
+    if (!instruction) return toast({ title: 'Écrivez d\'abord ce que le robot doit changer.' });
+    return envoyer(a, 'reviser', { instruction }, '🤖 Le robot a réécrit le courriel');
   };
 
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-700" /></div>;
@@ -93,6 +112,14 @@ const AApprouverManager = () => {
             <div>
               <label htmlFor={`texte-${a.id}`} className="text-sm font-medium text-gray-700 flex items-center gap-1"><Pencil className="w-3 h-3" /> Texte</label>
               <Textarea id={`texte-${a.id}`} value={champ(a, 'texte')} onChange={e => modifier(a, 'texte', e.target.value)} rows={8} className="mt-1" />
+            </div>
+            <div className="rounded-md border border-violet-200 bg-violet-50/50 p-3 space-y-2">
+              <label htmlFor={`consigne-${a.id}`} className="text-sm font-medium text-violet-900 flex items-center gap-1"><Bot className="w-4 h-4" /> Parler au robot</label>
+              <Textarea id={`consigne-${a.id}`} rows={2} value={consigne[a.id] || ''} onChange={e => setConsigne(prev => ({ ...prev, [a.id]: e.target.value }))}
+                placeholder="Ex. : Mets 1000 $ et dis que c'est un prix spécial premier client. Ajoute qu'on peut se voir mardi." />
+              <Button size="sm" variant="outline" onClick={() => reviser(a)} disabled={occupe === a.id} className="border-violet-300 text-violet-800">
+                {occupe === a.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Bot className="w-4 h-4 mr-2" />} Réécris selon ma demande
+              </Button>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button onClick={() => decider(a, 'approuver')} disabled={occupe === a.id} className="bg-teal-700 hover:bg-teal-800">
