@@ -343,7 +343,7 @@ const AdminPanel = () => {
 const MENU_ADMIN = [
   { titre: null, items: [
     { id: 'dashboard', label: 'Tableau de bord', icone: LayoutDashboard, travail: true },
-    { id: 'a-approuver', label: 'À approuver', icone: Check, travail: true },
+    { id: 'a-approuver', label: '🤖 Mes robots (à approuver)', icone: Check, travail: true },
     { id: 'agenda', label: 'Agenda et rappels', icone: CalendarDays, travail: true },
   ] },
   { titre: 'Clients', items: [
@@ -388,7 +388,7 @@ const MENU_ADMIN = [
 // Onglets en haut de la page quand l'entrée du menu réunit plusieurs pages
 // Menu de l'équipe (rôle « editor ») : le travail de tous les jours, sans prix ni réglages
 const MENU_EQUIPE = [
-  { id: 'a-approuver', label: 'À approuver', icone: Check },
+  { id: 'a-approuver', label: '🤖 Mes robots (à approuver)', icone: Check },
   { id: 'agenda', label: 'Agenda et rappels', icone: CalendarDays },
   { id: 'devis', label: 'Demandes de devis', icone: FileText },
   { id: 'messages', label: 'Messages', icone: MessageSquare },

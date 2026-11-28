@@ -269,6 +269,9 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
         incluses = [o for o in choisies if not est_service(o) and deja_inclus(o, inclus)]
         prix_options = sum(prix_option(o) for o in options)
         total = prix + prix_options
+        if total and not devis.get("estimated_budget"):
+            # Prix proposé gardé dans la fiche (« Prix convenu ») : il sert au contrat et à la facture du dépôt
+            await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"estimated_budget": round(total)}})
         if incluses:
             sans_prix = [re.sub(r"\s*\([^)]*\)\s*$", "", o) for o in incluses]
             texte += "\n\nCompris dans votre forfait, à votre demande (sans frais) :\n" + "\n".join(f"• {o}" for o in sans_prix)
@@ -296,6 +299,8 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
         # À la carte : seulement des plans techniques, sans forfait
         plans = [str(o) for o in devis.get("plans_noms") or [] if o]
         total = sum(prix_option(o) for o in plans)
+        if total and not devis.get("estimated_budget"):
+            await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"estimated_budget": round(total)}})
         paragraphes = email_texts.fill(email_texts.get("modele_soumission"), **v).split("\n\n")
         texte = "\n\n".join(paragraphes[:2])
         compris, conseils, guides_en_plus = analyser_demande(devis)
@@ -328,8 +333,8 @@ async def preparer_contrat(db, devis: dict):
     v = _valeurs(devis)
     await _preparer(db, devis, "contrat", email_texts.fill(email_texts.get("modele_contrat_objet"), **v),
                     email_texts.fill(email_texts.get("modele_contrat"), **v), ["guide_2"],
-                    "Le client a accepté la soumission ! Joignez le contrat et la facture du dépôt (PDF) "
-                    "avec « Envoyer un courriel » ou après l'approbation. Guide 2 ajouté.")
+                    "Le client a accepté la soumission ! Le courriel contient le bouton « Lire et signer mon contrat » "
+                    "(contrat, facture du dépôt et paiement en ligne). Vérifiez le « Prix convenu » dans sa fiche avant d'approuver. Guide 2 ajouté.")
     try:
         from routes.agenda import ajouter_rappel
         await ajouter_rappel(db, f"Envoyer le contrat et la facture du dépôt à {v['prenom'] or devis.get('email', '')}",

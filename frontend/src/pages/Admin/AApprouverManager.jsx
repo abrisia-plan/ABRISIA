@@ -68,7 +68,7 @@ const AApprouverManager = () => {
   return (
     <div className="space-y-8" data-testid="a-approuver">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Check className="w-6 h-6 text-teal-700" /> À approuver</h2>
+        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Check className="w-6 h-6 text-teal-700" /> Mes robots : à approuver</h2>
         <p className="text-gray-600 mt-1">
           Les robots préparent, vous approuvez. Relisez, modifiez si vous voulez, puis cliquez « Approuver et envoyer ».
           Rien ne part chez un client sans votre clic. Les courriels partent de contact@abrisia-plan.ca, signés « Le service des devis ».

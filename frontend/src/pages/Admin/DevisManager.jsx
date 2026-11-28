@@ -194,6 +194,7 @@ const DevisManager = () => {
       'Contacté': { color: 'bg-sky-100 text-sky-800', icon: Mail },
       'Soumission envoyée': { color: 'bg-indigo-100 text-indigo-800', icon: FileText },
       'Soumission acceptée': { color: 'bg-emerald-100 text-emerald-800', icon: Check },
+      'Contrat signé': { color: 'bg-teal-100 text-teal-800', icon: Check },
       'En cours': { color: 'bg-blue-100 text-blue-800', icon: FileText },
       'Dépôt reçu (50 %)': { color: 'bg-teal-100 text-teal-800', icon: Check },
       'Terminé': { color: 'bg-green-100 text-green-800', icon: Check },

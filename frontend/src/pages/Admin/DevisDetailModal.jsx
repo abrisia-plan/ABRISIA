@@ -163,6 +163,7 @@ const DevisDetailModal = ({
                     <SelectItem value="Contacté">Contacté</SelectItem>
                     <SelectItem value="Soumission envoyée">Soumission envoyée</SelectItem>
                     <SelectItem value="Soumission acceptée">Soumission acceptée</SelectItem>
+                    <SelectItem value="Contrat signé">Contrat signé</SelectItem>
                     <SelectItem value="En cours">En cours</SelectItem>
                     <SelectItem value="Dépôt reçu (50 %)">Dépôt reçu (50 %) : envoie le courriel de dépôt</SelectItem>
                     <SelectItem value="Terminé">Terminé</SelectItem>
@@ -229,14 +230,15 @@ const DevisDetailModal = ({
               </div>
               
               <div style={estAdmin() ? undefined : { display: 'none' }}>
-                <Label>Budget estimé ($)</Label>
+                <Label>Prix convenu avec le client ($)</Label>
                 <Input
                   type="number"
                   value={updateForm.estimated_budget}
                   onChange={(e) => setUpdateForm(prev => ({ ...prev, estimated_budget: e.target.value }))}
-                  placeholder="Ex: 5000"
+                  placeholder="Ex: 1000"
                   className="mt-1"
                 />
+                <p className="text-xs text-slate-500 mt-1">Sert au contrat et à la facture du dépôt (50 %).</p>
               </div>
             </div>
 

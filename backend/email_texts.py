@@ -50,11 +50,14 @@ DEFAULTS = {
                    "• retirer certaines options pour l'instant;\n"
                    "• étaler le paiement en plusieurs versements.\n\n"
                    "Seriez-vous disponible pour un court appel afin d'en discuter ? Nous ajusterons la soumission selon ce qui vous convient.",
-    "modele_contrat_objet": "Votre contrat – Abrisia Plan",
-    "modele_contrat": "Bonjour {prenom},\n\nMerci d'avoir accepté notre proposition pour votre projet : {projet}. "
-                      "C'est un plaisir de travailler avec vous.\n\n"
-                      "Vous trouverez votre contrat de services. Prenez le temps de le lire tranquillement. "
-                      "Une fois signé et le dépôt de 50 % reçu, nous commençons vos plans.\n\n"
+    "modele_contrat_objet": "Votre contrat et votre facture – Abrisia Plan",
+    "modele_contrat": "Bonjour {prenom},\n\nMerci d'avoir accepté notre proposition ! C'est un plaisir de travailler avec vous.\n\n"
+                      "Votre contrat est prêt. En cliquant sur le bouton ci-dessous, vous pourrez :\n"
+                      "• le lire tranquillement;\n"
+                      "• le signer en ligne, en quelques secondes;\n"
+                      "• voir votre facture du dépôt et la façon de payer;\n"
+                      "• tout enregistrer en PDF.\n\n"
+                      "Dès que le contrat est signé et le dépôt reçu, nous commençons vos plans. "
                       "Si une clause n'est pas claire, écrivez-nous : nous vous l'expliquerons avec plaisir.",
     # Parcours dessin (après le dépôt) : premier contact, croquis, préliminaires, révisions, pré-final, final
     "modele_bienvenue_objet": "Félicitations, votre projet commence !",
@@ -108,6 +111,26 @@ DEFAULTS = {
                     "nous aiderait énormément. Et pour vos prochains projets, nous serons toujours là.\n\n"
                     "Bonne construction !",
 }
+
+# Contrat en ligne (page /contrat) : conditions et façon de payer, modifiables dans l'admin
+DEFAULTS["contrat_paiement"] = ("Virement Interac à contact@abrisia-plan.ca\n"
+                                "Dans le message du virement, écrivez votre nom et le numéro de la facture.")
+DEFAULTS["contrat_conditions"] = (
+    "1. Les services\nAbrisia Plan prépare les plans décrits plus haut, selon le forfait et les options choisis. "
+    "Les plans sont faits par une dessinatrice en bâtiment : ils ne sont pas scellés par un architecte ni par un ingénieur. "
+    "Si votre municipalité ou votre projet l'exige (structure particulière, grande portée, etc.), un professionnel devra les vérifier ou les sceller, à vos frais.\n\n"
+    "2. Le prix et les paiements\nUn dépôt de 50 % est payé à la signature : les dessins commencent à sa réception. "
+    "Le solde de 50 % est payé à l'approbation de la version pré-finale, avant la remise des plans finaux.\n\n"
+    "3. Les révisions\nDeux séries de révisions sont comprises. Les révisions de plus, ou un changement important du projet "
+    "(superficie, nombre d'étages, type de construction), sont facturés au taux horaire de 60 $, avec votre accord avant de commencer.\n\n"
+    "4. Les délais\nLes délais indiqués commencent à la réception du dépôt et des informations nécessaires (dimensions, croquis, règles de la municipalité). "
+    "Ils sont approximatifs et peuvent changer selon vos réponses et vos révisions.\n\n"
+    "5. Vos responsabilités\nVous fournissez des informations exactes et vous vérifiez les règles de votre municipalité (zonage, marges, hauteur). "
+    "Le chauffage et la ventilation ne sont pas calculés : nous n'en choisissons ni le modèle ni la puissance.\n\n"
+    "6. Les plans\nLes plans servent à une seule construction, à l'adresse prévue. Abrisia Plan en garde les droits d'auteur : "
+    "ils ne peuvent pas être revendus ni réutilisés pour une autre construction sans notre accord.\n\n"
+    "7. Annulation\nVous pouvez annuler en tout temps par écrit. Le travail déjà fait est payable, et le dépôt n'est pas remboursable une fois les dessins commencés.\n\n"
+    "8. Signature électronique\nEn signant en ligne, vous acceptez ce contrat : votre signature électronique a la même valeur qu'une signature à la main.")
 
 # Modèles du bouton « Envoyer un courriel » : nom affiché -> (clé de l'objet, clé du texte),
 # dans l'ordre du parcours client
@@ -164,9 +187,11 @@ LABELS = {
     "modele_paiement": "Modèle « Rappel de paiement » : texte",
     "modele_merci_objet": "Modèle « Remerciement » : objet",
     "modele_merci": "Modèle « Remerciement » : texte",
+    "contrat_paiement": "Contrat et facture : comment payer",
+    "contrat_conditions": "Contrat : conditions",
 }
 
-MAX_LENGTH = 5000
+MAX_LENGTH = 12000
 _current = dict(DEFAULTS)
 
 

@@ -84,3 +84,9 @@ code {
     @apply bg-background text-foreground;
     }
 }
+
+/* Contrat et facture : à l'impression (PDF), seulement le document */
+@media print {
+  header.fixed, nav, footer, .fixed.bottom-4, .fixed.bottom-6, .fixed.bottom-24 { display: none !important; }
+  body { background: #fff !important; }
+}

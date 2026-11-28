@@ -530,7 +530,19 @@ class EmailService:
             return ''
         return f"{self.app_url}/reponse/{devis_data['_id']}?t={devis_data['client_token']}&choix={choix}"
 
+    def lien_contrat(self, devis_data):
+        if not devis_data.get('_id') or not devis_data.get('client_token'):
+            return ''
+        return f"{self.app_url}/contrat/{devis_data['_id']}?t={devis_data['client_token']}"
+
     def _bloc_boutons(self, devis_data, modele):
+        # Contrat : un seul bouton, vers la page du contrat et de la facture du dépôt (lecture, signature, PDF)
+        if modele == 'contrat' and devis_data.get('client_token'):
+            return (f'<div style="margin: 22px 0;"><a href="{html.escape(self.lien_contrat(devis_data))}" '
+                    f'style="display: inline-block; background: #0f766e; color: #ffffff; text-decoration: none; '
+                    f'padding: 12px 20px; border-radius: 999px; font-weight: bold;">Lire et signer mon contrat</a>'
+                    f'<p style="margin: 8px 0 0 0; color: #64748b; font-size: 13px;">Votre contrat et la facture du dépôt, '
+                    f'à lire, signer en ligne et enregistrer en PDF.</p></div>')
         if modele not in self.BOUTONS_REPONSE or not devis_data.get('client_token'):
             return ''
         titre, boutons = self.BOUTONS_REPONSE[modele]
@@ -576,8 +588,9 @@ class EmailService:
         try:
             recipient_email = os.getenv('ADMIN_EMAIL', 'abrisia0plan@gmail.com')
             client = html.escape(f"{devis_data.get('prenom', '')} {devis_data.get('nom', '')}".strip() or 'Un client')
-            emoji = {'accepte': '🎉', 'refuse': '🙁', 'question': '❓', 'satisfait': '⭐', 'insatisfait': '⚠️'}.get(choix, '🔔')
+            emoji = {'contrat_signe': '✍️', 'accepte': '🎉', 'refuse': '🙁', 'question': '❓', 'satisfait': '⭐', 'insatisfait': '⚠️'}.get(choix, '🔔')
             suite = {'accepte': "Le Robot Devis a préparé le contrat dans « À approuver » de l'admin.",
+                     'contrat_signe': "Vérifiez la réception du dépôt, puis envoyez le courriel « Dessin 1 · Premier contact ».",
                      'question': "Répondez-lui avec « Envoyer un courriel » dans sa fiche."}.get(choix, '')
             body = f"""
                 <h2 style="color: #0f766e; margin: 0 0 16px 0;">{emoji} {client} {html.escape(phrase)}</h2>

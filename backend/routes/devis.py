@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Depends, status, BackgroundTasks, File, Form, UploadFile
+from fastapi import APIRouter, HTTPException, Depends, status, BackgroundTasks, File, Form, UploadFile, Request
 from pydantic import ValidationError
 from typing import List
 import json
@@ -373,6 +373,94 @@ async def reponse_client(devis_id: str, data: dict):
         "insatisfait": "Merci de votre franchise. Nous allons vous contacter pour en parler.",
     }[choix]
     return SuccessResponse(success=True, message=merci)
+
+
+STATUT_CONTRAT_SIGNE = "Contrat signé"
+
+
+def _taxes_contrat(montant: float) -> dict:
+    """Taxes sur la facture : seulement si Abrisia est inscrite à la TPS/TVQ (CONTRAT_TAXES=oui sur Render)."""
+    if os.getenv("CONTRAT_TAXES", "non").strip().lower() not in ("oui", "true", "1"):
+        return {"tps": 0, "tvq": 0, "total": round(montant, 2), "inscrite": False}
+    tps, tvq = round(montant * 0.05, 2), round(montant * 0.09975, 2)
+    return {"tps": tps, "tvq": tvq, "total": round(montant + tps + tvq, 2), "inscrite": True}
+
+
+async def _numero_facture(db, devis: dict) -> str:
+    """Numéro de la facture du dépôt, donné une seule fois (ex. 2026-0001)"""
+    if devis.get("facture_depot", {}).get("numero"):
+        return devis["facture_depot"]["numero"]
+    annee = datetime.utcnow().year
+    compteur = await db.counters.find_one_and_update({"_id": f"facture_{annee}"}, {"$inc": {"n": 1}},
+                                                     upsert=True, return_document=True)
+    numero = f"{annee}-{int((compteur or {}).get('n', 1)):04d}"
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"facture_depot": {"numero": numero, "date": datetime.utcnow()}}})
+    devis["facture_depot"] = {"numero": numero, "date": datetime.utcnow()}
+    return numero
+
+
+@router.get("/devis/contrat/{devis_id}")
+async def get_contrat(devis_id: str, t: str = ""):
+    """Page du contrat du client (lien personnel) : le projet, ce qui est inclus, le prix, la facture du dépôt."""
+    devis = await _devis_for_client(devis_id, t)
+    db = get_database()
+    from routes.robots import forfait_du_devis, contenu_forfait, NOMS_FORFAITS
+    cle = forfait_du_devis(devis)
+    prix = float(devis.get("estimated_budget") or 0)
+    depot = round(prix / 2, 2)
+    numero = await _numero_facture(db, devis) if prix else ""
+    options = [str(o).split(" (")[0] for o in devis.get("plans_noms") or [] if o and not str(o).lower().startswith("forfait")]
+    signe = devis.get("contrat_signe") or {}
+    return {
+        "client": {"prenom": devis.get("prenom", ""), "nom": devis.get("nom", ""), "email": devis.get("email", ""),
+                   "telephone": devis.get("telephone", "")},
+        "recap": [r for r in _recap_demande(devis) if r[0] != "Votre description"],
+        "forfait": NOMS_FORFAITS.get(cle, ""),
+        "inclus": await contenu_forfait(db, cle) if cle else [],
+        "options": options,
+        "prix": prix, "depot": depot, "taxes_depot": _taxes_contrat(depot), "taxes_total": _taxes_contrat(prix),
+        "facture": {"numero": numero, "date": (devis.get("facture_depot") or {}).get("date")},
+        "conditions": email_texts.get("contrat_conditions"),
+        "paiement": email_texts.get("contrat_paiement"),
+        "signe": {"nom": signe.get("nom"), "date": signe.get("date")} if signe else None,
+        "depot_recu": bool(devis.get("depot_recu") or devis.get("status") in ("Dépôt reçu", "En cours", "Terminé")),
+    }
+
+
+@router.post("/devis/contrat/{devis_id}", response_model=SuccessResponse)
+async def signer_contrat(devis_id: str, data: dict, request: Request):
+    """Signature électronique du contrat : nom écrit + case cochée. Le CRM se met à jour et Noémie est avertie."""
+    devis = await _devis_for_client(devis_id, data.get("t", ""))
+    nom = " ".join(str(data.get("nom") or "").split())[:120]
+    if len(nom) < 3 or not data.get("accepte"):
+        raise HTTPException(status_code=400, detail="Écrivez votre nom complet et cochez la case pour signer.")
+    if not devis.get("estimated_budget"):
+        raise HTTPException(status_code=400, detail="Le prix de ce contrat n'est pas encore confirmé. Écrivez-nous à contact@abrisia-plan.ca.")
+    if devis.get("contrat_signe"):
+        return SuccessResponse(success=True, message="Votre contrat est déjà signé. Merci !")
+    db = get_database()
+    client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
+    maintenant = datetime.utcnow()
+    signature = {"nom": nom, "date": maintenant, "ip": request.client.host if request.client else "",
+                 "prix": devis.get("estimated_budget"), "conditions": email_texts.get("contrat_conditions")}
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"contrat_signe": signature, "status": STATUT_CONTRAT_SIGNE,
+                                                               "updated_at": maintenant},
+                                                      "$push": {"historique": {"date": maintenant, "type": "reponse_client", "par": client,
+                                                                               "objet": "Contrat signé en ligne",
+                                                                               "texte": f"{client} a signé le contrat en ligne (signature : {nom})."}}})
+    try:
+        from routes.robots import ecrire_journal, ROBOT_DEVIS
+        from routes.agenda import ajouter_rappel
+        await ecrire_journal(db, ROBOT_DEVIS, f"{client} a signé son contrat en ligne. En attente du dépôt.", devis["_id"])
+        await ajouter_rappel(db, f"Vérifier le dépôt de {client}, puis envoyer « Dessin 1 · Premier contact »",
+                             maintenant.date().isoformat(), ROBOT_DEVIS, devis["_id"])
+    except Exception as e:
+        logger.warning(f"Contrat signé : journal ou rappel non ajouté : {e}")
+    try:
+        await run_in_threadpool(email_service.send_reponse_client_notification, devis, "contrat_signe", "a signé son contrat", "")
+    except Exception as e:
+        logger.warning(f"Avis de contrat signé non envoyé : {e}")
+    return SuccessResponse(success=True, message="Merci ! Votre contrat est signé. Il ne reste qu'à payer le dépôt pour commencer vos plans.")
 
 
 async def _read_uploads(files: List[UploadFile]):
