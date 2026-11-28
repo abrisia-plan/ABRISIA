@@ -23,7 +23,8 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
   const [sending, setSending] = useState(false);
   const [modeles, setModeles] = useState([]);
   const [guides, setGuides] = useState([]);
-  const [signature, setSignature] = useState('Abrisia Plan');
+  const [expediteurs, setExpediteurs] = useState([]);
+  const [de, setDe] = useState('contact');
   const [modele, setModele] = useState('');
   const [objet, setObjet] = useState('');
   const [texte, setTexte] = useState('');
@@ -43,7 +44,7 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
       .then(data => {
         setModeles(data.data?.modeles || []);
         setGuides(data.data?.guides || []);
-        setSignature(data.data?.signature || 'Abrisia Plan');
+        setExpediteurs(data.data?.expediteurs || []);
       })
       .catch(() => toast({ title: 'Erreur', description: 'Impossible de charger les modèles', variant: 'destructive' }))
       .finally(() => setLoading(false));
@@ -65,7 +66,7 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
       const res = await fetch(`${BACKEND_URL}/api/admin/devis/${devis.id}/courriel`, {
         method: 'POST',
         headers: headers(),
-        body: JSON.stringify({ objet, texte, guides: choisis, modele: modele || null }),
+        body: JSON.stringify({ objet, texte, guides: choisis, modele: modele || null, de }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.detail || "Le courriel n'est pas parti");
@@ -95,6 +96,15 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
           <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-teal-700" /></div>
         ) : (
           <div className="space-y-4">
+            {expediteurs.length > 0 && (
+              <div>
+                <Label htmlFor="courriel-de">De :</Label>
+                <select id="courriel-de" value={de} onChange={e => setDe(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-sm">
+                  {expediteurs.map(x => <option key={x.key} value={x.key}>{x.nom} &lt;{x.adresse}&gt;</option>)}
+                </select>
+              </div>
+            )}
             <div>
               <Label>1. Choisissez un modèle (ou écrivez votre propre courriel)</Label>
               <div className="flex flex-wrap gap-2 mt-2">
@@ -117,7 +127,7 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
             <div>
               <Label htmlFor="courriel-texte">3. Texte (modifiable ; une ligne vide sépare deux paragraphes)</Label>
               <Textarea id="courriel-texte" value={texte} onChange={e => setTexte(e.target.value)} rows={10} className="mt-1" />
-              <p className="text-xs text-gray-500 mt-1">Signature ajoutée à la fin : « Au plaisir, {signature} »</p>
+              <p className="text-xs text-gray-500 mt-1">Signature ajoutée à la fin : « Au plaisir, {(expediteurs.find(x => x.key === de) || {}).signature || 'Abrisia Plan'} »</p>
             </div>
 
             <div>

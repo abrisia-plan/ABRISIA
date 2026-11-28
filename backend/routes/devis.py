@@ -590,13 +590,10 @@ async def get_modeles_courriel(devis_id: str, current_user: dict = Depends(requi
         for key, (label, objet_key, texte_key) in email_texts.MODELES.items()
     ]
     guides = [{"key": key, "nom": nom} for key, (nom, _) in email_service_module.GUIDES_MANUELS.items()]
-    return {"success": True, "data": {"modeles": modeles, "guides": guides, "signature": _signature(current_user)}}
-
-
-def _signature(user: dict) -> str:
-    # Les courriels du site partent de contact@ : ils sont signés au nom de la compagnie.
-    # (Qui a envoyé reste noté dans l'historique de la fiche du client.)
-    return "Abrisia Plan"
+    # Adresses « De : » au choix ; chacune a sa signature (contact@ = la compagnie, noemie@ = Noémie)
+    expediteurs = [{"key": k, "nom": nom, "adresse": adresse, "signature": signature}
+                   for k, (nom, adresse, signature) in email_service_module.EXPEDITEURS.items()]
+    return {"success": True, "data": {"modeles": modeles, "guides": guides, "expediteurs": expediteurs}}
 
 
 @router.post("/admin/devis/{devis_id}/courriel", response_model=SuccessResponse)
@@ -615,7 +612,8 @@ async def envoyer_courriel(devis_id: str, data: dict, current_user: dict = Depen
     if not devis:
         raise HTTPException(status_code=404, detail="Devis non trouvé")
 
-    sent = await run_in_threadpool(email_service.send_manual_email, devis, objet, texte, guides, _signature(current_user))
+    de = data.get("de") if data.get("de") in email_service_module.EXPEDITEURS else "contact"
+    sent = await run_in_threadpool(email_service.send_manual_email, devis, objet, texte, guides, de)
     if not sent:
         raise HTTPException(status_code=502, detail="Le courriel n'a pas pu partir. Réessayez dans un instant.")
 

@@ -37,6 +37,13 @@ GUIDES_MANUELS = {
     'appareils': GUIDE_APPAREILS, 'fiche_choix': GUIDE_FICHE_CHOIX,
 }
 
+# Adresses « De : » qu'on peut choisir dans l'admin : clé -> (nom affiché, adresse, signature).
+# Le domaine abrisia-plan.ca est vérifié chez Resend ; les réponses arrivent dans Gmail par ImprovMX.
+EXPEDITEURS = {
+    'contact': ('Abrisia Plan', 'contact@abrisia-plan.ca', 'Abrisia Plan'),
+    'noemie': ('Noémie – Abrisia', 'noemie@abrisia-plan.ca', 'Noémie – Abrisia'),
+}
+
 # Moyen de communication choisi -> mots du courriel de dépôt
 CONTACT_MOYENS = {'Par téléphone': 'téléphone', 'Par courriel': 'courriel', 'Par texto': 'texto',
                   'telephone': 'téléphone', 'courriel': 'courriel', 'texto': 'texto'}
@@ -111,13 +118,14 @@ class EmailService:
         </body>
         </html>"""
     
-    def _send_email(self, to_email, subject, html_content, attachments=None):
+    def _send_email(self, to_email, subject, html_content, attachments=None, expediteur=None):
         """Méthode interne pour envoyer un email.
 
         attachments : liste de (nom du fichier, contenu en bytes), envoyés en pièces jointes.
+        expediteur : (nom affiché, adresse) choisi dans l'admin ; sinon l'expéditeur habituel du site.
         """
         if self.resend_api_key:
-            return self._send_email_resend(to_email, subject, html_content, attachments)
+            return self._send_email_resend(to_email, subject, html_content, attachments, expediteur)
         try:
             message = MIMEMultipart("mixed")
             message["Subject"] = subject
@@ -142,14 +150,15 @@ class EmailService:
             logger.error(f"❌ Erreur envoi email à {to_email}: {str(e)}")
             return False
 
-    def _send_email_resend(self, to_email, subject, html_content, attachments=None):
+    def _send_email_resend(self, to_email, subject, html_content, attachments=None, expediteur=None):
         """Envoie un email par l'API web de Resend (https://resend.com)"""
         import requests
         import base64
         payload = {
-            "from": self.resend_from,
+            "from": f"{expediteur[0]} <{expediteur[1]}>" if expediteur else self.resend_from,
             "to": [to_email],
-            "reply_to": self.sender_email,
+            # La réponse du client revient à l'adresse choisie (reçue dans Gmail grâce à ImprovMX)
+            "reply_to": expediteur[1] if expediteur else self.sender_email,
             "subject": subject,
             "html": html_content,
         }
@@ -458,13 +467,15 @@ class EmailService:
             """
         return subject, body
 
-    def send_manual_email(self, devis_data, subject, text, guide_keys, signature):
-        """Courriel écrit (ou choisi parmi les modèles) dans l'admin, envoyé au client.
+    def send_manual_email(self, devis_data, subject, text, guide_keys, expediteur_key='contact'):
+        """Courriel écrit (ou choisi parmi les modèles) dans l'admin, envoyé au client
+        depuis l'adresse choisie (contact@ ou noemie@), avec la signature de cette adresse.
         Retourne le texte envoyé (pour l'historique), ou None si l'envoi a échoué."""
         try:
             to = (devis_data.get('email') or '').strip()
             if not to:
                 return None
+            nom, adresse, signature = EXPEDITEURS.get(expediteur_key, EXPEDITEURS['contact'])
             guides = [GUIDES_MANUELS[k] for k in guide_keys if k in GUIDES_MANUELS]
             liens = "".join(
                 f'<p style="margin: 0 0 4px 0;">📄 <a href="{self.app_url}/guides/{fichier}" style="color: #0f766e;">{nom}</a></p>'
@@ -475,9 +486,9 @@ class EmailService:
                 {f'<div style="background: #f0fdfa; border-left: 4px solid #0f766e; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">{liens}</div>' if liens else ''}
                 <p style="margin-top: 24px;">Au plaisir,<br><strong>{html.escape(signature)}</strong></p>
             """
-            if not self._send_email(to, subject, self._wrap_email(body)):
+            if not self._send_email(to, subject, self._wrap_email(body), expediteur=(nom, adresse)):
                 return None
-            return f"Objet : {subject}\n\n{html_to_text(body)}"
+            return f"De : {nom} <{adresse}>\nObjet : {subject}\n\n{html_to_text(body)}"
         except Exception as e:
             logger.error(f"Erreur courriel manuel: {str(e)}")
             return None
