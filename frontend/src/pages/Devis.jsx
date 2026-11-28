@@ -564,25 +564,14 @@ const Devis = () => {
                             En mètres : {(parseFloat(calcWidth) * 0.3048).toLocaleString('fr-CA', { maximumFractionDigits: 1 })} m × {(parseFloat(calcDepth) * 0.3048).toLocaleString('fr-CA', { maximumFractionDigits: 1 })} m
                             {' '}· {Math.round(calcEstimate.surface / 10.7639).toLocaleString('fr-CA')} m² au total
                           </p>
-                          {(!grille || calcForfait) && <p>Tarif approximatif : {calcEstimate.rate} $/pi²</p>}
                           {calcEstimate.tropGrand && <p className="text-amber-700 font-medium">⚠ Un projet « {calcType} » fait au plus {calcEstimate.surfaceMax.toLocaleString('fr-CA')} pi² : vérifiez vos dimensions.</p>}
                           {calcEstimate.supplement > 0 && <p>Supplément pour {calcFloors === '1.5' ? '1 étage et demi' : `${calcFloors} étages`} : +{calcEstimate.supplement} %</p>}
                           {grille && !calcType && <p className="text-amber-700">Choisissez le type de construction pour un prix plus juste.</p>}
                         </div>
-                        <div className="text-right">
-                          {grille && !calcForfait ? (
-                            <p className="text-sm text-teal-800 max-w-[12rem]">Choisissez votre forfait juste en dessous pour voir le prix ↓</p>
-                          ) : (
-                            <>
-                              <p className="text-sm text-slate-500">Estimation approximative</p>
-                              <p className="text-2xl font-bold text-teal-800">~ {calcEstimate.price.toLocaleString('fr-CA')} $</p>
-                            </>
-                          )}
-                        </div>
+
                       </div>
                     )}
 
-                    <p className="text-xs text-slate-400">* Prix indicatif avant taxes, minimum {(calcEstimate?.minimum ?? 1000).toLocaleString('fr-CA')} ${calcEstimate && calcForfait && grille ? ' pour ce forfait' : ' pour un projet complet'}. Le devis final sera ajusté selon la complexité du projet.</p>
 
                     <div className="bg-white/70 border border-teal-100 rounded-lg p-4 space-y-3" data-testid="pieces">
                       <div>
@@ -602,9 +591,6 @@ const Devis = () => {
                         className="text-sm font-medium text-teal-700 hover:text-teal-900" data-testid="ajouter-piece">+ Ajouter une pièce</button>
                     </div>
                   </div>
-                  <p className="text-sm text-slate-600 italic">
-                    <strong>Estimation préliminaire seulement</strong> — Le montant affiché sert à donner un ordre de grandeur. Le prix final sera établi après l'analyse du projet et confirmé dans un devis personnalisé.
-                  </p>
                   {/* Votre forfait : un seul, lié au calculateur ; ce qui est inclus se déroule */}
                   {forfaitsListe.length > 0 && (
                     <div className="space-y-3">
