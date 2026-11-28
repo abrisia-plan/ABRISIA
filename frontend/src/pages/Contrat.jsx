@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Loader2, CheckCircle, Printer, PenLine } from 'lucide-react';
+import { Loader2, CheckCircle, Printer, PenLine, CreditCard } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const argent = (n) => `${Number(n || 0).toLocaleString('fr-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
@@ -30,8 +30,34 @@ const Contrat = () => {
     .then(setData)
     .catch((e) => setErreur(e.message || 'Lien invalide ou expiré.'));
 
+  const sessionPaiement = searchParams.get('paiement') || '';
+  const [paiement, setPaiement] = useState(false);
+
+  // Au retour de la page de paiement Stripe : on vérifie le paiement auprès du serveur, puis on recharge
   // eslint-disable-next-line
-  useEffect(() => { charger(); }, [id, token]);
+  useEffect(() => {
+    const verifier = sessionPaiement
+      ? fetch(`${BACKEND_URL}/api/devis/contrat/${id}/paiement?t=${encodeURIComponent(token)}&session_id=${encodeURIComponent(sessionPaiement)}`)
+        .then(r => r.json()).then(j => { if (j.paye) setMessage('Merci ! Votre dépôt est payé. Nous commençons vos plans et vous écrivons très bientôt.'); })
+        .catch(() => {})
+      : Promise.resolve();
+    verifier.finally(charger);
+  }, [id, token]);
+
+  const payerCarte = async () => {
+    setPaiement(true); setMessage('');
+    try {
+      const r = await fetch(`${BACKEND_URL}/api/devis/contrat/${id}/payer`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: token }),
+      });
+      const j = await r.json();
+      if (!r.ok || !j.url) throw new Error(j.detail || 'Le paiement par carte n\'est pas disponible.');
+      window.location.href = j.url;
+    } catch (err) {
+      setMessage(err.message);
+      setPaiement(false);
+    }
+  };
 
   const signer = async (e) => {
     e.preventDefault();
@@ -243,6 +269,18 @@ const Contrat = () => {
               {!data.taxes_depot.inscrite && <p className="text-xs text-slate-500">Aucune taxe facturée : Abrisia Plan n'est pas inscrite aux fichiers de la TPS et de la TVQ.</p>}
               <div className="rounded-xl bg-amber-50 border border-amber-200 p-5" style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}>
                 <p className="font-semibold text-slate-900 mb-1">Comment payer</p>
+                {data.carte && !data.depot_recu && (
+                  <div className="mb-3 print:hidden">
+                    {signe ? (
+                      <button type="button" onClick={payerCarte} disabled={paiement} data-testid="payer-carte"
+                        className="inline-flex items-center gap-2 rounded-full bg-teal-800 hover:bg-teal-900 disabled:opacity-50 text-white px-6 py-3 font-semibold">
+                        {paiement ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />} Payer le dépôt par carte
+                      </button>
+                    ) : <p className="text-sm text-slate-600">Signez votre contrat plus haut pour pouvoir payer par carte.</p>}
+                    <p className="text-xs text-slate-500 mt-1">Paiement sécurisé par Stripe : votre carte ne passe jamais par notre site.</p>
+                    <p className="text-sm font-medium mt-3">Ou par virement :</p>
+                  </div>
+                )}
                 {data.paiement.split('\n').map(l => <p key={l} className="text-sm">{l.replace('le numéro de la facture', `le numéro ${data.facture.numero}`)}</p>)}
               </div>
               <p className="text-center text-sm text-slate-500">Merci de votre confiance !</p>

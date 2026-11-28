@@ -423,7 +423,8 @@ async def get_contrat(devis_id: str, t: str = ""):
         "conditions": email_texts.get("contrat_conditions"),
         "paiement": email_texts.get("contrat_paiement"),
         "signe": {"nom": signe.get("nom"), "date": signe.get("date")} if signe else None,
-        "depot_recu": bool(devis.get("depot_recu") or devis.get("status") in ("Dépôt reçu", "En cours", "Terminé")),
+        "depot_recu": bool(devis.get("depot_recu") or devis.get("status") in (STATUT_DEPOT, "En cours", "Terminé")),
+        "carte": bool(os.getenv("STRIPE_SECRET_KEY")),
     }
 
 
@@ -461,6 +462,74 @@ async def signer_contrat(devis_id: str, data: dict, request: Request):
     except Exception as e:
         logger.warning(f"Avis de contrat signé non envoyé : {e}")
     return SuccessResponse(success=True, message="Merci ! Votre contrat est signé. Il ne reste qu'à payer le dépôt pour commencer vos plans.")
+
+
+async def marquer_depot_recu(db, devis: dict, mode: str, montant: float, reference: str = ""):
+    """Dépôt payé (carte, ou noté à la main) : statut, historique, journal, avis à Noémie, et
+    courriel au client avec ce qu'il faut vérifier avant les dessins (une seule fois)."""
+    if devis.get("depot_recu"):
+        return
+    maintenant = datetime.utcnow()
+    client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {
+        "depot_recu": {"mode": mode, "montant": montant, "date": maintenant, "reference": reference},
+        "status": STATUT_DEPOT, "updated_at": maintenant},
+        "$push": {"historique": {"date": maintenant, "type": "paiement", "par": client, "objet": "Dépôt payé",
+                                 "texte": f"Dépôt de {montant:.2f} $ payé par {mode}."}}})
+    try:
+        from routes.robots import ecrire_journal, ROBOT_DEVIS
+        await ecrire_journal(db, ROBOT_DEVIS, f"Dépôt de {montant:.2f} $ reçu de {client} ({mode}). Prêt pour « Dessin 1 · Premier contact ».", devis["_id"])
+        await run_in_threadpool(email_service.send_reponse_client_notification, devis, "contrat_signe",
+                                f"a payé son dépôt ({montant:.2f} $ par {mode})", "")
+    except Exception as e:
+        logger.warning(f"Dépôt : journal ou avis non envoyé : {e}")
+    frais = await db.devis.find_one_and_update({"_id": devis["_id"], "verification_envoyee_le": None},
+                                               {"$set": {"verification_envoyee_le": maintenant}})
+    if frais:
+        sent = await run_in_threadpool(email_service.send_verification_request, frais)
+        if not sent:
+            await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"verification_envoyee_le": None}})
+
+
+@router.post("/devis/contrat/{devis_id}/payer")
+async def payer_depot_carte(devis_id: str, data: dict):
+    """Paiement du dépôt par carte : page de paiement sécurisée de Stripe (la carte ne passe jamais par notre site)."""
+    import stripe
+    stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
+    if not stripe.api_key:
+        raise HTTPException(status_code=503, detail="Le paiement par carte n'est pas encore activé. Utilisez le virement Interac.")
+    devis = await _devis_for_client(devis_id, data.get("t", ""))
+    if not devis.get("contrat_signe"):
+        raise HTTPException(status_code=400, detail="Signez d'abord votre contrat.")
+    if devis.get("depot_recu"):
+        raise HTTPException(status_code=400, detail="Votre dépôt est déjà payé. Merci !")
+    montant = _taxes_contrat(round(float(devis.get("estimated_budget") or 0) / 2, 2))["total"]
+    if montant <= 0:
+        raise HTTPException(status_code=400, detail="Le montant n'est pas encore confirmé.")
+    numero = await _numero_facture(get_database(), devis)
+    retour = f"{os.getenv('APP_URL', 'https://abrisia-plan.ca').rstrip('/')}/contrat/{devis_id}?t={devis['client_token']}"
+    session = await run_in_threadpool(lambda: stripe.checkout.Session.create(
+        mode="payment", customer_email=devis.get("email") or None, locale="fr-CA",
+        line_items=[{"quantity": 1, "price_data": {"currency": "cad", "unit_amount": int(round(montant * 100)),
+                                                    "product_data": {"name": f"Dépôt de 50 % – Abrisia Plan (facture {numero})"}}}],
+        metadata={"type": "depot", "devis_id": devis_id},
+        success_url=retour + "&paiement={CHECKOUT_SESSION_ID}", cancel_url=retour))
+    return {"url": session.url}
+
+
+@router.get("/devis/contrat/{devis_id}/paiement")
+async def verifier_paiement_depot(devis_id: str, t: str = "", session_id: str = ""):
+    """Au retour de Stripe : on demande à Stripe si le paiement est fait (on ne croit jamais l'adresse seule)."""
+    import stripe
+    stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
+    devis = await _devis_for_client(devis_id, t)
+    if not stripe.api_key or not session_id:
+        return {"paye": bool(devis.get("depot_recu"))}
+    session = await run_in_threadpool(stripe.checkout.Session.retrieve, session_id)
+    if session.get("payment_status") == "paid" and (session.get("metadata") or {}).get("devis_id") == devis_id:
+        await marquer_depot_recu(get_database(), devis, "carte (Stripe)", (session.get("amount_total") or 0) / 100, session_id)
+        return {"paye": True}
+    return {"paye": bool(devis.get("depot_recu"))}
 
 
 async def _read_uploads(files: List[UploadFile]):

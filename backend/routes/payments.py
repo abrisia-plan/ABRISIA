@@ -250,6 +250,15 @@ async def stripe_webhook(request: Request):
 
     if event["type"] == "checkout.session.completed":
         session = event["data"]["object"]
+        meta = session.get("metadata") or {}
+        # Dépôt d'un contrat (page /contrat)
+        if meta.get("type") == "depot" and ObjectId.is_valid(meta.get("devis_id", "")) and session.get("payment_status") == "paid":
+            from routes.devis import marquer_depot_recu
+            db = get_database()
+            devis = await db.devis.find_one({"_id": ObjectId(meta["devis_id"])})
+            if devis:
+                await marquer_depot_recu(db, devis, "carte (Stripe)", (session.get("amount_total") or 0) / 100, session.get("id", ""))
+            return {"status": "success"}
         order_id = (session.get("metadata") or {}).get("order_id")
         if order_id and ObjectId.is_valid(order_id) and session.get("payment_status") == "paid":
             db = get_database()
