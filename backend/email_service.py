@@ -37,13 +37,16 @@ GUIDES_MANUELS = {
     'appareils': GUIDE_APPAREILS, 'fiche_choix': GUIDE_FICHE_CHOIX,
 }
 
-# Adresses « De : » qu'on peut choisir dans l'admin : clé -> (nom affiché, adresse, signature).
-# Le domaine abrisia-plan.ca est vérifié chez Resend ; les réponses arrivent dans Gmail par ImprovMX.
+# Qui signe le courriel : clé -> (nom affiché, adresse, signature).
+# Une seule adresse pour les clients (contact@) : c'est plus simple pour eux, et toutes les
+# réponses reviennent au même endroit (Gmail, par ImprovMX). Seule la signature change.
 EXPEDITEURS = {
     'contact': ('Abrisia Plan', 'contact@abrisia-plan.ca', 'Abrisia Plan'),
-    'noemie': ('Noémie – Abrisia', 'noemie@abrisia-plan.ca', 'Noémie – Abrisia'),
-    # Adresse du Robot Devis : soumissions, contrats, factures, relances
-    'devis': ('Abrisia Plan – Devis', 'devis@abrisia-plan.ca', 'Le service des devis, Abrisia Plan'),
+    'noemie': ('Noémie – Abrisia Plan', 'contact@abrisia-plan.ca', 'Noémie, dessinatrice – Abrisia Plan'),
+    'claudia': ('Claudia – Abrisia Plan', 'contact@abrisia-plan.ca', 'Claudia, dessinatrice – Abrisia Plan'),
+    # Robot Devis : soumissions, contrats, factures, relances (préparés par l'assistant, vérifiés par l'équipe)
+    'devis': ('Abrisia Plan – Devis', 'contact@abrisia-plan.ca',
+              'Le service des devis, Abrisia Plan\nMessage préparé par notre assistant et vérifié par notre équipe.'),
 }
 
 # Moyen de communication choisi -> mots du courriel de dépôt
@@ -486,7 +489,7 @@ class EmailService:
             body = f"""
                 {email_texts.as_html(text)}
                 {f'<div style="background: #f0fdfa; border-left: 4px solid #0f766e; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">{liens}</div>' if liens else ''}
-                <p style="margin-top: 24px;">Au plaisir,<br><strong>{html.escape(signature)}</strong></p>
+                <p style="margin-top: 24px;">Au plaisir,<br><strong>{html.escape(signature.split(chr(10))[0])}</strong>{''.join(f'<br><span style="color: #64748b; font-size: 12px;">{html.escape(l)}</span>' for l in signature.split(chr(10))[1:])}</p>
             """
             if not self._send_email(to, subject, self._wrap_email(body), expediteur=(nom, adresse)):
                 return None
