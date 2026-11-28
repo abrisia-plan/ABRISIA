@@ -2,8 +2,9 @@
 
 Les textes sont gardés dans la collection `settings` (document `email_texts`) et
 gardés en mémoire pour l'envoi des courriels. Un texte vide reprend sa valeur
-par défaut. Deux mots entre accolades sont remplacés à l'envoi : {prenom} et
-{moyen} (le moyen de communication choisi par le client).
+par défaut. Des mots entre accolades sont remplacés à l'envoi : {prenom},
+{moyen} (le moyen de communication choisi par le client) et, dans les modèles
+envoyés à la main, {projet} (le type de projet).
 """
 import html
 import logging
@@ -25,6 +26,29 @@ DEFAULTS = {
     "depot_permis": "Nous commençons dès maintenant vos plans pour permis, et nous vous revenons très bientôt avec une première version.",
     "depot_complet": _TEXTE_COMPLET,
     "depot_sur_mesure": _TEXTE_COMPLET + "\n\nVous trouverez aussi votre fiche de choix. Nous vous accompagnerons dans le choix de vos appareils.",
+    # Modèles pré-rédigés, envoyés à la main depuis la fiche du client (bouton « Envoyer un courriel »)
+    "modele_contact_objet": "Votre projet avec Abrisia Plan",
+    "modele_contact": "Bonjour {prenom},\n\nMerci pour votre demande de devis pour votre projet : {projet}. "
+                      "Nous l'avons bien lue et nous avons hâte de vous aider.\n\n"
+                      "Pour vous préparer une soumission juste, nous aimerions en discuter quelques minutes avec vous. "
+                      "Quand seriez-vous disponible pour un court appel ?\n\n"
+                      "Vous trouverez ci-dessous un guide qui explique les prochaines étapes.",
+    "modele_soumission_objet": "Votre soumission – Abrisia Plan",
+    "modele_soumission": "Bonjour {prenom},\n\nVoici notre proposition pour votre projet : {projet}.\n\n"
+                         "Pour lancer les plans, nous demandons un dépôt de 50 %. Dès sa réception, nous commençons "
+                         "et vous recevez par courriel les prochaines étapes.\n\n"
+                         "N'hésitez pas à nous écrire si vous avez des questions.",
+    "modele_relance_objet": "Un petit suivi pour votre projet",
+    "modele_relance": "Bonjour {prenom},\n\nNous faisons un petit suivi au sujet de votre projet : {projet}. "
+                      "Avez-vous eu le temps de regarder notre dernier message ?\n\n"
+                      "Nous restons disponibles pour répondre à vos questions ou ajuster la proposition.",
+}
+
+# Modèles du bouton « Envoyer un courriel » : nom affiché -> (clé de l'objet, clé du texte)
+MODELES = {
+    "contact": ("Premier contact", "modele_contact_objet", "modele_contact"),
+    "soumission": ("Soumission", "modele_soumission_objet", "modele_soumission"),
+    "relance": ("Relance", "modele_relance_objet", "modele_relance"),
 }
 
 # Libellés de la page « Courriels » de l'admin, dans l'ordre d'affichage
@@ -35,6 +59,12 @@ LABELS = {
     "depot_permis": "Dépôt reçu : Plan pour permis",
     "depot_complet": "Dépôt reçu : Plan complet",
     "depot_sur_mesure": "Dépôt reçu : Sur mesure",
+    "modele_contact_objet": "Modèle « Premier contact » : objet",
+    "modele_contact": "Modèle « Premier contact » : texte",
+    "modele_soumission_objet": "Modèle « Soumission » : objet",
+    "modele_soumission": "Modèle « Soumission » : texte",
+    "modele_relance_objet": "Modèle « Relance » : objet",
+    "modele_relance": "Modèle « Relance » : texte",
 }
 
 MAX_LENGTH = 5000

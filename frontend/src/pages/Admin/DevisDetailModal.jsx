@@ -6,7 +6,7 @@ import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
-import { FileText, User, Home, Check, Loader2 } from 'lucide-react';
+import { FileText, User, Home, Check, Loader2, Mail } from 'lucide-react';
 
 const DevisDetailModal = ({
   isOpen,
@@ -17,7 +17,8 @@ const DevisDetailModal = ({
   employees,
   onUpdate,
   updating,
-  formatDate
+  formatDate,
+  onEmail
 }) => {
   if (!selectedDevis) return null;
 
@@ -154,6 +155,8 @@ const DevisDetailModal = ({
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="En attente">En attente</SelectItem>
+                    <SelectItem value="Contacté">Contacté</SelectItem>
+                    <SelectItem value="Soumission envoyée">Soumission envoyée</SelectItem>
                     <SelectItem value="En cours">En cours</SelectItem>
                     <SelectItem value="Dépôt reçu (50 %)">Dépôt reçu (50 %) : envoie le courriel de dépôt</SelectItem>
                     <SelectItem value="Terminé">Terminé</SelectItem>
@@ -243,7 +246,28 @@ const DevisDetailModal = ({
             </div>
           </div>
 
+          {selectedDevis.historique && selectedDevis.historique.length > 0 && (
+            <div className="border-t pt-4">
+              <h3 className="font-semibold mb-2 flex items-center gap-2"><Mail className="w-4 h-4" /> Courriels envoyés</h3>
+              <div className="space-y-2">
+                {[...selectedDevis.historique].reverse().map((h, i) => (
+                  <details key={`${h.date}-${i}`} className="bg-gray-50 rounded-md p-2 text-sm">
+                    <summary className="cursor-pointer">
+                      <strong>{h.objet}</strong> — {formatDate(h.date)}{h.par ? ` — par ${h.par}` : ''}
+                    </summary>
+                    <pre className="whitespace-pre-wrap font-sans text-gray-700 mt-2">{h.texte}</pre>
+                  </details>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="flex gap-3 pt-4 border-t">
+            {onEmail && (
+              <Button variant="outline" onClick={onEmail}>
+                <Mail className="w-4 h-4 mr-2" /> Envoyer un courriel
+              </Button>
+            )}
             <Button
               onClick={onUpdate}
               disabled={updating}

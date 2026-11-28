@@ -31,6 +31,12 @@ GUIDE_3 = ('Abrisia — Guide 3 : Votre projet et votre municipalité', 'guide-3
 GUIDE_APPAREILS = ('Abrisia — Guide des appareils', 'guide-des-appareils.pdf')
 GUIDE_FICHE_CHOIX = ('Abrisia — Fiche de choix (sur mesure)', 'fiche-de-choix-sur-mesure.pdf')
 
+# Guides qu'on peut joindre (en liens) à un courriel envoyé à la main depuis l'admin
+GUIDES_MANUELS = {
+    'guide_1': GUIDE_1, 'croquis': GUIDE_CROQUIS, 'guide_2': GUIDE_2, 'guide_3': GUIDE_3,
+    'appareils': GUIDE_APPAREILS, 'fiche_choix': GUIDE_FICHE_CHOIX,
+}
+
 # Moyen de communication choisi -> mots du courriel de dépôt
 CONTACT_MOYENS = {'Par téléphone': 'téléphone', 'Par courriel': 'courriel', 'Par texto': 'texto',
                   'telephone': 'téléphone', 'courriel': 'courriel', 'texto': 'texto'}
@@ -450,6 +456,30 @@ class EmailService:
                 <p style="margin-top: 24px;">Au plaisir,<br><strong>Abrisia Plan</strong></p>
             """
         return subject, body
+
+    def send_manual_email(self, devis_data, subject, text, guide_keys, signature):
+        """Courriel écrit (ou choisi parmi les modèles) dans l'admin, envoyé au client.
+        Retourne le texte envoyé (pour l'historique), ou None si l'envoi a échoué."""
+        try:
+            to = (devis_data.get('email') or '').strip()
+            if not to:
+                return None
+            guides = [GUIDES_MANUELS[k] for k in guide_keys if k in GUIDES_MANUELS]
+            liens = "".join(
+                f'<p style="margin: 0 0 4px 0;">📄 <a href="{self.app_url}/guides/{fichier}" style="color: #0f766e;">{nom}</a></p>'
+                for nom, fichier in guides
+            )
+            body = f"""
+                {email_texts.as_html(text)}
+                {f'<div style="background: #f0fdfa; border-left: 4px solid #0f766e; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">{liens}</div>' if liens else ''}
+                <p style="margin-top: 24px;">Au plaisir,<br><strong>{html.escape(signature)}</strong></p>
+            """
+            if not self._send_email(to, subject, self._wrap_email(body)):
+                return None
+            return f"Objet : {subject}\n\n{html_to_text(body)}"
+        except Exception as e:
+            logger.error(f"Erreur courriel manuel: {str(e)}")
+            return None
 
     def send_verification_request(self, devis_data):
         """Après le dépôt : envoie la confirmation selon le forfait. Retourne le texte envoyé, ou None."""

@@ -64,7 +64,8 @@ const EmailTextsManager = () => {
         <p className="text-gray-600 mt-1">
           Les textes envoyés aux clients par le site. Une ligne vide sépare deux paragraphes.
           Écrivez <strong>{'{prenom}'}</strong> pour le prénom du client et <strong>{'{moyen}'}</strong> pour
-          le moyen de communication qu'il a choisi. Chaque courriel envoyé est aussi noté dans la fiche Zoho du client.
+          le moyen de communication qu'il a choisi. Dans les modèles (bouton « Envoyer un courriel » des devis),
+          <strong>{'{projet}'}</strong> devient le type de projet du client. Chaque courriel envoyé est aussi noté dans la fiche Zoho du client.
         </p>
         <p className="text-gray-600 mt-2 text-sm">
           Les guides sont ajoutés en liens selon le forfait : Guide 1 (et Guide de croquis si le client n'a joint aucun fichier)

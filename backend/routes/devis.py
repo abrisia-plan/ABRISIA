@@ -13,6 +13,7 @@ from models import (
 from database import get_database
 from auth import require_admin
 from email_service import email_service
+import email_service as email_service_module
 import email_texts
 from sms_service import send_sms
 from file_storage import file_size
@@ -453,6 +454,10 @@ async def get_all_devis(
                 "priority": devis.get("priority", "normal"),
                 "estimatedBudget": devis.get("estimated_budget"),
                 "adminNotes": devis.get("admin_notes", ""),
+                "historique": [
+                    {**h, "date": h["date"].isoformat() if isinstance(h.get("date"), datetime) else h.get("date")}
+                    for h in devis.get("historique", [])
+                ],
                 "createdAt": devis["created_at"].isoformat(),
                 "updatedAt": devis["updated_at"].isoformat()
             })
@@ -556,6 +561,74 @@ async def update_devis_status(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Erreur lors de la mise à jour du devis"
         )
+
+# ========== COURRIELS ENVOYÉS À LA MAIN DEPUIS LA FICHE DU CLIENT ==========
+
+STATUT_CONTACTE = "Contacté"
+STATUT_SOUMISSION = "Soumission envoyée"
+
+
+def _valeurs_client(devis: dict) -> dict:
+    return {"prenom": devis.get("prenom") or "", "projet": (devis.get("project_type") or "votre projet").lower()}
+
+
+@router.get("/admin/devis/{devis_id}/courriel/modeles")
+async def get_modeles_courriel(devis_id: str, current_user: dict = Depends(require_admin)):
+    """Modèles pré-rédigés, déjà remplis avec le prénom et le projet du client, et la liste des guides"""
+    if not ObjectId.is_valid(devis_id):
+        raise HTTPException(status_code=400, detail="ID de devis invalide")
+    devis = await get_database().devis.find_one({"_id": ObjectId(devis_id)})
+    if not devis:
+        raise HTTPException(status_code=404, detail="Devis non trouvé")
+    values = _valeurs_client(devis)
+    modeles = [
+        {"key": key, "label": label,
+         "objet": email_texts.fill(email_texts.get(objet_key), **values),
+         "texte": email_texts.fill(email_texts.get(texte_key), **values)}
+        for key, (label, objet_key, texte_key) in email_texts.MODELES.items()
+    ]
+    guides = [{"key": key, "nom": nom} for key, (nom, _) in email_service_module.GUIDES_MANUELS.items()]
+    return {"success": True, "data": {"modeles": modeles, "guides": guides, "signature": _signature(current_user)}}
+
+
+def _signature(user: dict) -> str:
+    name = (user.get("name") or "").strip()
+    return f"{name}, Abrisia Plan" if name and name.lower() not in ("admin", "abrisia", "abrisia plan") else "Abrisia Plan"
+
+
+@router.post("/admin/devis/{devis_id}/courriel", response_model=SuccessResponse)
+async def envoyer_courriel(devis_id: str, data: dict, current_user: dict = Depends(require_admin)):
+    """Envoie au client un courriel écrit ou choisi parmi les modèles, et le garde dans son historique"""
+    if not ObjectId.is_valid(devis_id):
+        raise HTTPException(status_code=400, detail="ID de devis invalide")
+    objet = (data.get("objet") or "").strip()[:200]
+    texte = (data.get("texte") or "").strip()[:email_texts.MAX_LENGTH]
+    guides = [g for g in (data.get("guides") or []) if isinstance(g, str)]
+    modele = data.get("modele") if data.get("modele") in email_texts.MODELES else None
+    if not objet or not texte:
+        raise HTTPException(status_code=400, detail="L'objet et le texte du courriel sont requis.")
+    db = get_database()
+    devis = await db.devis.find_one({"_id": ObjectId(devis_id)})
+    if not devis:
+        raise HTTPException(status_code=404, detail="Devis non trouvé")
+
+    sent = await run_in_threadpool(email_service.send_manual_email, devis, objet, texte, guides, _signature(current_user))
+    if not sent:
+        raise HTTPException(status_code=502, detail="Le courriel n'a pas pu partir. Réessayez dans un instant.")
+
+    update = {"$push": {"historique": {"date": datetime.utcnow(), "type": "courriel", "par": current_user.get("name", ""),
+                                       "objet": objet, "texte": sent}},
+              "$set": {"updated_at": datetime.utcnow()}}
+    # Le statut avance tout seul : premier courriel -> Contacté ; soumission -> Soumission envoyée
+    if modele == "soumission" and devis.get("status") in ("En attente", STATUT_CONTACTE):
+        update["$set"]["status"] = STATUT_SOUMISSION
+    elif devis.get("status") == "En attente":
+        update["$set"]["status"] = STATUT_CONTACTE
+    await db.devis.update_one({"_id": devis["_id"]}, update)
+    await zoho_note(devis, f"Courriel envoyé : {objet}", sent)
+    logger.info(f"✅ Courriel « {objet} » envoyé au client du devis {devis_id} par {current_user.get('name')}")
+    return SuccessResponse(success=True, message="Courriel envoyé au client")
+
 
 @router.delete("/admin/devis/{devis_id}", response_model=SuccessResponse)
 async def delete_devis(

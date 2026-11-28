@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import DevisDetailModal from './DevisDetailModal';
+import CourrielClientModal from './CourrielClientModal';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -42,6 +43,7 @@ const DevisManager = () => {
   const [filterYear, setFilterYear] = useState('all');
   const [employees, setEmployees] = useState([]);
   const [updating, setUpdating] = useState(false);
+  const [courrielDevis, setCourrielDevis] = useState(null);
   
   const [updateForm, setUpdateForm] = useState({
     status: '',
@@ -189,6 +191,8 @@ const DevisManager = () => {
   const getStatusBadge = (status) => {
     const statusConfig = {
       'En attente': { color: 'bg-amber-100 text-amber-800', icon: Clock },
+      'Contacté': { color: 'bg-sky-100 text-sky-800', icon: Mail },
+      'Soumission envoyée': { color: 'bg-indigo-100 text-indigo-800', icon: FileText },
       'En cours': { color: 'bg-blue-100 text-blue-800', icon: FileText },
       'Dépôt reçu (50 %)': { color: 'bg-teal-100 text-teal-800', icon: Check },
       'Terminé': { color: 'bg-green-100 text-green-800', icon: Check },
@@ -440,15 +444,24 @@ const DevisManager = () => {
                         {devisItem.estimatedBudget.toLocaleString()} $
                       </p>
                     )}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => openDevisModal(devisItem)}
-                      className="mt-2"
-                    >
-                      <Eye className="w-4 h-4 mr-1" />
-                      Voir / Modifier
-                    </Button>
+                    <div className="flex flex-wrap justify-end gap-2 mt-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setCourrielDevis(devisItem)}
+                      >
+                        <Mail className="w-4 h-4 mr-1" />
+                        Envoyer un courriel
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openDevisModal(devisItem)}
+                      >
+                        <Eye className="w-4 h-4 mr-1" />
+                        Voir / Modifier
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -468,6 +481,15 @@ const DevisManager = () => {
         onUpdate={handleUpdateDevis}
         updating={updating}
         formatDate={formatDate}
+        onEmail={() => { setIsModalOpen(false); setCourrielDevis(selectedDevis); }}
+      />
+
+      {/* Courriel pré-rédigé au client */}
+      <CourrielClientModal
+        isOpen={!!courrielDevis}
+        onClose={(open) => { if (!open) setCourrielDevis(null); }}
+        devis={courrielDevis}
+        onSent={loadDevis}
       />
     </div>
   );
