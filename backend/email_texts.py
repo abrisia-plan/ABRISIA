@@ -56,16 +56,30 @@ DEFAULTS = {
                       "Vous trouverez votre contrat de services. Prenez le temps de le lire tranquillement. "
                       "Une fois signé et le dépôt de 50 % reçu, nous commençons vos plans.\n\n"
                       "Si une clause n'est pas claire, écrivez-nous : nous vous l'expliquerons avec plaisir.",
-    "modele_bienvenue_objet": "Bienvenue chez Abrisia Plan – vos plans commencent !",
-    "modele_bienvenue": "Bonjour {prenom},\n\nFélicitations, et merci d'avoir choisi Abrisia Plan pour votre projet : {projet} ! "
-                        "Nous sommes très heureuses de travailler avec vous.\n\n"
-                        "Voici comment ça va se passer :\n"
-                        "• votre dessinatrice étudie votre dossier et commence vos plans;\n"
-                        "• nous vous envoyons une première version à regarder tranquillement;\n"
-                        "• vous nous dites ce que vous aimez et ce que vous voulez changer, et nous ajustons.\n\n"
-                        "Pour toute question, écrivez-nous en répondant simplement à ce courriel (contact@abrisia-plan.ca) : "
-                        "votre message nous arrive directement, à Noémie et à Claudia.\n\n"
-                        "Au plaisir de dessiner votre projet avec vous !",
+    # Parcours dessin (après le dépôt) : premier contact, croquis, préliminaires, révisions, pré-final, final
+    "modele_bienvenue_objet": "Félicitations, votre projet commence !",
+    "modele_bienvenue": "Bonjour {prenom},\n\nFélicitations ! Nous avons bien reçu votre dépôt : votre projet ({projet}) "
+                        "est officiellement lancé. Merci de nous avoir choisies, nous sommes prêtes et à votre écoute.\n\n"
+                        "Voici ce que nous avons retenu de vos besoins :\n{resume}\n\n"
+                        "Avez-vous besoin d'autre chose ? Une pièce à ajouter, un détail qui vous tient à cœur ? "
+                        "Écrivez-le-nous simplement en répondant à ce courriel.\n\n"
+                        "Si ce n'est pas déjà fait, envoyez-nous un croquis de votre idée, même à main levée : "
+                        "une photo d'un dessin sur papier suffit. Notre guide de croquis vous montre comment faire.\n\n"
+                        "Ensuite, nous vous préparons un premier croquis pour valider ensemble la disposition.",
+    "modele_croquis_objet": "Votre premier croquis",
+    "modele_croquis": "Bonjour {prenom},\n\nVoici un premier croquis pour votre projet : {projet}.\n\n"
+                      "Prenez le temps de le regarder : est-ce que ça correspond à ce que vous imaginez ? "
+                      "Dites-nous ce que vous aimez et ce que vous voulez changer. C'est le meilleur moment pour tout déplacer, "
+                      "avant de commencer les plans.",
+    "modele_preliminaires_objet": "Vos plans préliminaires sont prêts",
+    "modele_preliminaires": "Bonjour {prenom},\n\nVos plans préliminaires sont prêts pour votre projet : {projet}.\n\n"
+                            "Regardez-les tranquillement et notez vos commentaires (dimensions, portes, fenêtres, rangements…). "
+                            "Envoyez-nous tout en un seul message si possible : nous ferons les révisions d'un coup.",
+    "modele_pre_final_objet": "Version pré-finale de vos plans",
+    "modele_pre_final": "Bonjour {prenom},\n\nVoici la version pré-finale des plans de votre projet : {projet}.\n\n"
+                        "C'est la dernière vérification avant les plans finaux. Si tout est bon, répondez « J'approuve » : "
+                        "nous vous enverrons la facture du dernier paiement, et les plans finaux suivront dès sa réception.\n\n"
+                        "S'il reste un détail à ajuster, c'est le moment de nous le dire.",
     "modele_revision_recue_objet": "Vos demandes de modification sont bien reçues",
     "modele_revision_recue": "Bonjour {prenom},\n\nMerci pour vos commentaires sur les plans de votre projet : {projet}. "
                              "Nous avons bien noté les modifications demandées.\n\n"
@@ -98,15 +112,18 @@ DEFAULTS = {
 # Modèles du bouton « Envoyer un courriel » : nom affiché -> (clé de l'objet, clé du texte),
 # dans l'ordre du parcours client
 MODELES = {
-    "contact": ("Premier contact (devis)", "modele_contact_objet", "modele_contact"),
-    "soumission": ("Soumission", "modele_soumission_objet", "modele_soumission"),
-    "relance": ("Relance", "modele_relance_objet", "modele_relance"),
-    "prix": ("Discuter du prix", "modele_prix_objet", "modele_prix"),
-    "contrat": ("Contrat", "modele_contrat_objet", "modele_contrat"),
-    "bienvenue": ("Premier contact (dessin) : bienvenue", "modele_bienvenue_objet", "modele_bienvenue"),
-    "revision_recue": ("Révision reçue", "modele_revision_recue_objet", "modele_revision_recue"),
-    "revision_prete": ("Plans révisés prêts", "modele_revision_prete_objet", "modele_revision_prete"),
-    "plans_finaux": ("Plans finaux", "modele_plans_finaux_objet", "modele_plans_finaux"),
+    "contact": ("Devis 1 · Premier contact", "modele_contact_objet", "modele_contact"),
+    "soumission": ("Devis 2 · Soumission", "modele_soumission_objet", "modele_soumission"),
+    "relance": ("Devis 3 · Relance", "modele_relance_objet", "modele_relance"),
+    "prix": ("Devis 4 · Discuter du prix", "modele_prix_objet", "modele_prix"),
+    "contrat": ("Devis 5 · Contrat", "modele_contrat_objet", "modele_contrat"),
+    "bienvenue": ("Dessin 1 · Premier contact : félicitations", "modele_bienvenue_objet", "modele_bienvenue"),
+    "croquis": ("Dessin 2 · Premier croquis", "modele_croquis_objet", "modele_croquis"),
+    "preliminaires": ("Dessin 3 · Plans préliminaires", "modele_preliminaires_objet", "modele_preliminaires"),
+    "revision_recue": ("Dessin 4 · Révision reçue", "modele_revision_recue_objet", "modele_revision_recue"),
+    "revision_prete": ("Dessin 5 · Plans révisés prêts", "modele_revision_prete_objet", "modele_revision_prete"),
+    "pre_final": ("Dessin 6 · Pré-final (dernier paiement)", "modele_pre_final_objet", "modele_pre_final"),
+    "plans_finaux": ("Dessin 7 · Plans finaux", "modele_plans_finaux_objet", "modele_plans_finaux"),
     "paiement": ("Rappel de paiement", "modele_paiement_objet", "modele_paiement"),
     "merci": ("Remerciement", "modele_merci_objet", "modele_merci"),
 }
@@ -129,12 +146,18 @@ LABELS = {
     "modele_prix": "Modèle « Discuter du prix » : texte",
     "modele_contrat_objet": "Modèle « Contrat » : objet",
     "modele_contrat": "Modèle « Contrat » : texte",
-    "modele_bienvenue_objet": "Modèle « Premier contact (dessin) : bienvenue » : objet",
-    "modele_bienvenue": "Modèle « Premier contact (dessin) : bienvenue » : texte",
+    "modele_bienvenue_objet": "Dessin 1 « Premier contact » : objet",
+    "modele_bienvenue": "Dessin 1 « Premier contact » : texte ({resume} = résumé des besoins)",
+    "modele_croquis_objet": "Dessin 2 « Premier croquis » : objet",
+    "modele_croquis": "Dessin 2 « Premier croquis » : texte",
+    "modele_preliminaires_objet": "Dessin 3 « Plans préliminaires » : objet",
+    "modele_preliminaires": "Dessin 3 « Plans préliminaires » : texte",
     "modele_revision_recue_objet": "Modèle « Révision reçue » : objet",
     "modele_revision_recue": "Modèle « Révision reçue » : texte",
     "modele_revision_prete_objet": "Modèle « Plans révisés prêts » : objet",
     "modele_revision_prete": "Modèle « Plans révisés prêts » : texte",
+    "modele_pre_final_objet": "Dessin 6 « Pré-final » : objet",
+    "modele_pre_final": "Dessin 6 « Pré-final » : texte",
     "modele_plans_finaux_objet": "Modèle « Plans finaux » : objet",
     "modele_plans_finaux": "Modèle « Plans finaux » : texte",
     "modele_paiement_objet": "Modèle « Rappel de paiement » : objet",

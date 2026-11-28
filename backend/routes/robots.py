@@ -257,6 +257,8 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
         inclus = await contenu_forfait(db, cle_forfait)
         if inclus:
             texte += f"\n\nCe qui est inclus dans votre forfait {forfait} :\n" + "\n".join(f"• {l}" for l in inclus)
+            texte += ("\n\nÀ noter : le chauffage et la ventilation ne sont pas calculés. Nous n'en choisissons ni le modèle "
+                      "ni la puissance : vous les choisirez au moment de vos choix d'appareils.")
         choisies = [str(o) for o in (devis.get("plans_noms") or []) if o and not str(o).lower().startswith("forfait")]
         # Catégorie de chaque option (page Prix du devis) : un service est toujours à part, jamais « inclus »
         categories = {_simple(o.get("name", "")): o.get("category") async for o in db.plan_options.find({}, {"name": 1, "category": 1})}

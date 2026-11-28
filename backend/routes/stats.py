@@ -120,6 +120,8 @@ async def record_page_view(view: PageView, request: Request):
         path = (view.path or "/").split("?")[0][:120] or "/"
         if path.startswith("/suivi/"):
             path = "/suivi"  # le lien personnel d'un client n'est jamais gardé
+        elif path.startswith("/reponse/"):
+            path = "/reponse"  # page Accepter / Refuser d'une soumission : même règle
         source = re.sub(r"[^\w .-]", "", (view.source or ""))[:40]
         doc = {"day": datetime.utcnow().strftime("%Y-%m-%d"), "path": path, "created_at": datetime.utcnow()}
         if source:

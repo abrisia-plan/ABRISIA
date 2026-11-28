@@ -91,7 +91,7 @@ const SuiviProjet = () => {
   };
 
   return (
-    <div className="min-h-screen pt-20 bg-slate-50">
+    <div className="min-h-screen pt-20 bg-gradient-to-b from-amber-50 to-stone-50">
       <Helmet>
         <title>{config ? config.titre : 'Suivi de projet'} | Abrisia Plan</title>
         <meta name="robots" content="noindex, nofollow" />

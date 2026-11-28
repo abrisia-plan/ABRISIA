@@ -169,7 +169,13 @@ export const listToAnswers = (sections, list) => {
 // Pièces souhaitées (formulaire de devis) : le client ajoute les pièces au besoin, avec la grandeur s'il la connaît
 export const PIECES_SUGGEREES = ['Chambre', 'Salle de bain', 'Salle d\'eau', 'Cuisine', 'Salon', 'Salle à manger', 'Bureau',
   'Salle de lavage', 'Garde-manger', 'Rangement', 'Atelier', 'Salle mécanique', 'Garage', 'Mezzanine', 'Salle de jeux', 'Vestibule'];
+export const ETAGES_PIECE = ['Sous-sol', 'Rez-de-chaussée', 'Étage', 'Mezzanine'];
 export const piecesToList = (pieces) => (pieces || [])
   .filter(p => String(p.nom || '').trim())
-  .map(p => ({ section: 'Vos pièces', question: String(p.nom).trim(), reponse: String(p.grandeur || '').trim() || 'Grandeur à discuter' }));
+  .map(p => ({ section: 'Vos pièces', question: String(p.nom).trim(),
+    reponse: [p.etage, String(p.grandeur || '').trim() || 'grandeur à discuter'].filter(Boolean).join(' · ') }));
 
+
+// À préciser partout où l'on parle de ce qui est inclus (devis, soumission, guides)
+export const NOTE_CHAUFFAGE = "Le chauffage et la ventilation ne sont pas calculés : nous n'en choisissons ni le modèle ni la puissance. "
+  + 'Vous les choisirez au moment de vos choix d\'appareils.';

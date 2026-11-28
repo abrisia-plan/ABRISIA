@@ -677,8 +677,20 @@ STATUT_CONTACTE = "Contacté"
 STATUT_SOUMISSION = "Soumission envoyée"
 
 
+def _resume_besoins(devis: dict) -> str:
+    """Résumé des besoins du client (sa demande + ses réponses), pour les courriels de la dessinatrice"""
+    lignes = [f"• {label} : {valeur}" for label, valeur in _recap_demande(devis) if label != "Votre description"]
+    for q in devis.get("questionnaire") or []:
+        rep = str(q.get("reponse") or "").strip()
+        if not rep or rep.lower() in ("non", "aucun", "à discuter"):
+            continue
+        lignes.append(f"• {q.get('question')} : {rep}")
+    return "\n".join(lignes[:25]) or "• (à compléter ensemble)"
+
+
 def _valeurs_client(devis: dict) -> dict:
-    return {"prenom": devis.get("prenom") or "", "projet": (devis.get("project_type") or "votre projet").lower()}
+    return {"prenom": devis.get("prenom") or "", "projet": (devis.get("project_type") or "votre projet").lower(),
+            "resume": _resume_besoins(devis)}
 
 
 @router.get("/admin/devis/{devis_id}/courriel/modeles")

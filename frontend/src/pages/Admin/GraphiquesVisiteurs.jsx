@@ -8,9 +8,10 @@ const NOMS_PAGES = {
   '/kit': 'Collection (modèle)', '/espace-pro': 'Espace pro', '/faq': 'FAQ', '/carrieres': 'Carrières',
   '/plans-maison-saguenay-lac-saint-jean': 'Plans maison Saguenay–Lac-Saint-Jean', '/plan-de-chalet': 'Plan de chalet',
   '/mentions-legales': 'Mentions légales', '/politique-confidentialite': 'Politique de confidentialité',
-  '/suivi': 'Suivi client (lien personnel)', '/feedback': 'Commentaires',
+  '/suivi': 'Questionnaire client (lien personnel)', '/feedback': 'Commentaires',
+  '/reponse': 'Client : accepter / refuser une soumission',
 };
-const nomPage = (p) => NOMS_PAGES[p] || p.replace(/^\//, '').replace(/[-/]/g, ' ') || 'Accueil';
+const nomPage = (p) => NOMS_PAGES[p] || NOMS_PAGES[`/${String(p).split('/')[1]}`] || p.replace(/^\//, '').replace(/[-/]/g, ' ') || 'Accueil';
 
 const Barres = ({ lignes, couleur }) => {
   const max = Math.max(1, ...lignes.map(l => l.n));
