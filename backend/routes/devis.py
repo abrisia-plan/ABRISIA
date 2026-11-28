@@ -445,6 +445,7 @@ async def get_contrat(devis_id: str, t: str = ""):
         "signe": {"nom": signe.get("nom"), "date": signe.get("date")} if signe else None,
         "depot_recu": bool(devis.get("depot_recu") or devis.get("status") in (STATUT_DEPOT, "En cours", "Terminé")),
         "carte": bool(os.getenv("STRIPE_SECRET_KEY")),
+        "tout_paye": bool(devis.get("solde_paye")),
     }
 
 
@@ -491,11 +492,14 @@ async def marquer_depot_recu(db, devis: dict, mode: str, montant: float, referen
         return
     maintenant = datetime.utcnow()
     client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
-    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {
-        "depot_recu": {"mode": mode, "montant": montant, "date": maintenant, "reference": reference},
-        "status": STATUT_DEPOT, "updated_at": maintenant},
+    complet = montant >= float(devis.get("estimated_budget") or 0) > 0
+    maj = {"depot_recu": {"mode": mode, "montant": montant, "date": maintenant, "reference": reference},
+           "status": STATUT_DEPOT, "updated_at": maintenant}
+    if complet:
+        maj["solde_paye"] = {"mode": mode, "montant": montant, "date": maintenant, "reference": reference}
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": maj,
         "$push": {"historique": {"date": maintenant, "type": "paiement", "par": client, "objet": "Dépôt payé",
-                                 "texte": f"Dépôt de {montant:.2f} $ payé par {mode}."}}})
+                                 "texte": f"{'Paiement complet' if complet else 'Dépôt'} de {montant:.2f} $ payé par {mode}."}}})
     try:
         from routes.robots import ecrire_journal, ROBOT_DEVIS
         await ecrire_journal(db, ROBOT_DEVIS, f"Dépôt de {montant:.2f} $ reçu de {client} ({mode}). Prêt pour « Dessin 1 · Premier contact ».", devis["_id"])
@@ -523,7 +527,10 @@ async def payer_depot_carte(devis_id: str, data: dict):
         raise HTTPException(status_code=400, detail="Signez d'abord votre contrat.")
     if devis.get("depot_recu"):
         raise HTTPException(status_code=400, detail="Votre dépôt est déjà payé. Merci !")
-    montant = _taxes_contrat(round(float(devis.get("estimated_budget") or 0) / 2, 2))["total"]
+    # Le client choisit : le dépôt de 50 % ou le prix complet en une fois
+    complet = data.get("choix") == "complet"
+    prix = float(devis.get("estimated_budget") or 0)
+    montant = _taxes_contrat(prix if complet else round(prix / 2, 2))["total"]
     if montant <= 0:
         raise HTTPException(status_code=400, detail="Le montant n'est pas encore confirmé.")
     numero = await _numero_facture(get_database(), devis)
@@ -531,8 +538,9 @@ async def payer_depot_carte(devis_id: str, data: dict):
     session = await run_in_threadpool(lambda: stripe.checkout.Session.create(
         mode="payment", customer_email=devis.get("email") or None, locale="fr-CA",
         line_items=[{"quantity": 1, "price_data": {"currency": "cad", "unit_amount": int(round(montant * 100)),
-                                                    "product_data": {"name": f"Dépôt de 50 % – Abrisia Plan (facture {numero})"}}}],
-        metadata={"type": "depot", "devis_id": devis_id},
+                                                    "product_data": {"name": (f"Paiement complet – Abrisia Plan (facture {numero})" if complet
+                                                                              else f"Dépôt de 50 % – Abrisia Plan (facture {numero})")}}}],
+        metadata={"type": "depot", "devis_id": devis_id, "choix": "complet" if complet else "depot"},
         success_url=retour + "&paiement={CHECKOUT_SESSION_ID}", cancel_url=retour))
     return {"url": session.url}
 

@@ -44,11 +44,11 @@ const Contrat = () => {
     verifier.finally(charger);
   }, [id, token]);
 
-  const payerCarte = async () => {
+  const payerCarte = async (choix) => {
     setPaiement(true); setMessage('');
     try {
       const r = await fetch(`${BACKEND_URL}/api/devis/contrat/${id}/payer`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: token }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: token, choix }),
       });
       const j = await r.json();
       if (!r.ok || !j.url) throw new Error(j.detail || 'Le paiement par carte n\'est pas disponible.');
@@ -279,7 +279,9 @@ const Contrat = () => {
                 <div className="sm:text-right">
                   <Titre>Date</Titre>
                   <p>{dateFr(data.facture.date)}</p>
-                  {data.depot_recu
+                  {data.tout_paye
+                    ? <p className="inline-block mt-2 rounded-full bg-teal-100 text-teal-900 px-3 py-1 font-semibold">PAYÉE EN ENTIER</p>
+                    : data.depot_recu
                     ? <p className="inline-block mt-2 rounded-full bg-teal-100 text-teal-900 px-3 py-1 font-semibold">PAYÉE</p>
                     : <p className="inline-block mt-2 rounded-full bg-amber-100 text-amber-900 px-3 py-1 font-semibold">À payer</p>}
                 </div>
@@ -301,16 +303,23 @@ const Contrat = () => {
                 {data.carte && !data.depot_recu && (
                   <div className="mb-3 print:hidden">
                     {signe ? (
-                      <button type="button" onClick={payerCarte} disabled={paiement} data-testid="payer-carte"
-                        className="inline-flex items-center gap-2 rounded-full bg-teal-800 hover:bg-teal-900 disabled:opacity-50 text-white px-6 py-3 font-semibold">
-                        {paiement ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />} Payer le dépôt par carte
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={() => payerCarte('depot')} disabled={paiement} data-testid="payer-carte"
+                          className="inline-flex items-center gap-2 rounded-full bg-teal-800 hover:bg-teal-900 disabled:opacity-50 text-white px-5 py-3 font-semibold">
+                          {paiement ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />} Payer le dépôt · {argent(data.taxes_depot.total)}
+                        </button>
+                        <button type="button" onClick={() => payerCarte('complet')} disabled={paiement} data-testid="payer-complet"
+                          className="inline-flex items-center gap-2 rounded-full border-2 border-teal-800 text-teal-900 hover:bg-teal-50 disabled:opacity-50 px-5 py-3 font-semibold">
+                          <CreditCard className="h-5 w-5" /> Payer le total · {argent(data.taxes_total.total)}
+                        </button>
+                      </div>
                     ) : <p className="text-sm text-slate-600">Signez votre contrat plus haut pour pouvoir payer par carte.</p>}
                     <p className="text-xs text-slate-500 mt-1">Paiement sécurisé par Stripe : votre carte ne passe jamais par notre site.</p>
                     <p className="text-sm font-medium mt-3">Ou par virement :</p>
                   </div>
                 )}
                 {data.paiement.split('\n').map(l => <p key={l} className="text-sm">{l.replace('le numéro de la facture', `le numéro ${data.facture.numero}`)}</p>)}
+                <p className="text-sm mt-2 text-slate-700">Montant : <strong>{argent(data.taxes_depot.total)}</strong> pour le dépôt, ou <strong>{argent(data.taxes_total.total)}</strong> si vous préférez tout payer en une fois.</p>
               </div>
               <p className="text-center text-sm text-slate-500">Merci de votre confiance !</p>
             </div>

@@ -129,7 +129,7 @@ DEFAULTS["contrat_conditions"] = (
     "exigé, ses frais sont à la charge du Client et Abrisia collabore avec le professionnel choisi.\n\n"
     "4. Prix et paiement\nLe prix total est indiqué plus haut. TPS et TVQ : non facturées tant qu'Abrisia n'est pas inscrite à ces taxes ; "
     "si elle le devient, les taxes applicables s'ajouteront aux paiements à venir, avec avis au Client. Dépôt de 50 % à la signature ; "
-    "solde de 50 % à l'approbation de la version pré-finale. Paiement par carte de crédit (lien sécurisé ; Abrisia ne conserve aucun "
+    "solde de 50 % à l'approbation de la version pré-finale. Le Client peut aussi payer le prix complet à la signature. Paiement par carte de crédit (lien sécurisé ; Abrisia ne conserve aucun "
     "renseignement de carte) ou par virement Interac. Les plans finaux sont remis une fois le solde payé.\n\n"
     "5. Échéancier\nLes travaux commencent à la réception du dépôt et des informations demandées. Délai estimé : {delai}. "
     "Les délais dépendent aussi des réponses du Client ; Abrisia avise le Client de tout retard prévisible.\n\n"
