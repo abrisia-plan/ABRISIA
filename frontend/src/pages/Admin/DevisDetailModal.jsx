@@ -59,6 +59,24 @@ const DevisDetailModal = ({
                 <span className="text-gray-500">Telephone:</span>
                 <p className="font-medium">{selectedDevis.telephone || '-'}</p>
               </div>
+              {selectedDevis.adresseProjet && (
+                <div>
+                  <span className="text-gray-500">Adresse du projet :</span>
+                  <p className="font-medium">{selectedDevis.adresseProjet}</p>
+                </div>
+              )}
+              {selectedDevis.representationType && (
+                <div>
+                  <span className="text-gray-500">Ce qu'il veut recevoir :</span>
+                  <p className="font-medium">{selectedDevis.representationType}</p>
+                </div>
+              )}
+              {selectedDevis.contactPreference && (
+                <div>
+                  <span className="text-gray-500">Moyen de communication :</span>
+                  <p className="font-medium">{selectedDevis.contactPreference}</p>
+                </div>
+              )}
               <div>
                 <span className="text-gray-500">Date demande:</span>
                 <p className="font-medium">{formatDate(selectedDevis.createdAt)}</p>

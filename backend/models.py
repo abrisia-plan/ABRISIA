@@ -636,6 +636,8 @@ class DevisCreate(BaseModel):
     nom: str
     email: EmailStr
     telephone: Optional[str] = ""
+    # Adresse du projet (sert aussi pour la facture)
+    adresseProjet: Optional[str] = ""
     projectType: Optional[str] = ""
     plansChoisis: List[str] = []
     notes: str = ""

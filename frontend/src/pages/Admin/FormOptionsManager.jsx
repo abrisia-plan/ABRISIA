@@ -21,17 +21,29 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const FormOptionsManager = () => {
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState('plan_types');
+  const [activeTab, setActiveTab] = useState('types_projet');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   
   const [options, setOptions] = useState({
+    types_projet: [],
+    fondations: [],
     plan_types: [],
     contact_methods: [],
     architectural_styles: []
   });
 
   const tabConfig = {
+    types_projet: {
+      title: "Type de projet",
+      icon: FileText,
+      description: "Les types proposés dans le carré bleu (ceux de la Grille de prix s'affichent aussi, avec leur prix)"
+    },
+    fondations: {
+      title: "Fondation",
+      icon: FileText,
+      description: "Les choix de fondation du carré bleu"
+    },
     plan_types: {
       title: "Que recherchez-vous principalement ?",
       icon: FileText,
@@ -156,7 +168,15 @@ const FormOptionsManager = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto">
+          <TabsTrigger value="types_projet" className="flex items-center gap-2">
+            <FileText className="w-4 h-4" />
+            Types de projet
+          </TabsTrigger>
+          <TabsTrigger value="fondations" className="flex items-center gap-2">
+            <FileText className="w-4 h-4" />
+            Fondations
+          </TabsTrigger>
           <TabsTrigger value="plan_types" className="flex items-center gap-2">
             <FileText className="w-4 h-4" />
             Types de plans

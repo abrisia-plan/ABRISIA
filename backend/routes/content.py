@@ -279,6 +279,12 @@ DEFAULT_FORM_OPTIONS = {
         {"id": "3", "label": "Par texto", "description": "Un message texte à votre numéro de téléphone", "is_active": True, "order": 3},
         {"id": "4", "label": "Peu importe", "description": "Nous choisirons le moyen le plus pratique", "is_active": True, "order": 4},
     ],
+    # Choix du carré bleu du formulaire de devis (modifiables dans l'admin)
+    "types_projet": [{"id": str(i + 1), "label": n, "description": "", "is_active": True, "order": i + 1} for i, n in enumerate(
+        ["Maison", "Chalet", "Mini-maison", "Mini-maison dans la cour (UHA)", "Multilogement", "Agrandissement",
+         "Garage", "Camp de chasse", "Cabane à pêche"])],
+    "fondations": [{"id": str(i + 1), "label": n, "description": "", "is_active": True, "order": i + 1} for i, n in enumerate(
+        ["Sous-sol", "Sous-sol aménagé", "Dalle sur sol", "Vide sanitaire", "Pieux", "À discuter"])],
     "architectural_styles": [
         {"id": "1", "label": "Moderne/Contemporain", "description": "", "is_active": True, "order": 1},
         {"id": "2", "label": "Traditionnel québécois", "description": "", "is_active": True, "order": 2},
@@ -297,7 +303,7 @@ async def get_form_options():
         db = get_database()
         
         result = {}
-        for option_type in ["plan_types", "contact_methods", "architectural_styles"]:
+        for option_type in ["plan_types", "contact_methods", "architectural_styles", "types_projet", "fondations"]:
             options = await db.form_options.find({
                 "option_type": option_type, 
                 "is_active": True

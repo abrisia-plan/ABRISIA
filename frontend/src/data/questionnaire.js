@@ -18,13 +18,6 @@ export const QUESTIONNAIRE = [
     ],
   },
   {
-    section: 'Vos besoins',
-    questions: [
-      { id: 'fondation', label: 'Fondation', options: ['Sous-sol', 'Dalle sur sol', 'Vide sanitaire', 'Pieux', 'À discuter'] },
-      { id: 'particuliers', label: 'Besoins particuliers', placeholder: 'Ex. : plain-pied pour vieillir chez soi, logement pour un proche' },
-    ],
-  },
-  {
     section: 'Votre budget et votre échéancier',
     questions: [
       { id: 'budget', label: 'Budget total de construction (approximatif)', options: ['Moins de 100 000 $', '100 000 à 250 000 $', '250 000 à 400 000 $', '400 000 à 600 000 $', 'Plus de 600 000 $', 'À déterminer'] },
@@ -134,12 +127,14 @@ export const QUESTIONS_PAR_TYPE = [
     { id: 'a_plans', label: 'Avez-vous les plans de la maison existante ?', options: ['Oui, je les joins', 'Oui, mais pas sous la main', 'Non'] },
     { id: 'a_annee', label: 'Année de construction de la maison', placeholder: 'Ex. : 1985' },
   ] },
-  { mot: 'maison', section: 'Votre maison', questions: [
-    { id: 'h_soussol', label: 'Sous-sol', options: ['Oui, aménagé', 'Oui, non aménagé', 'Non', 'À discuter'] },
-    { id: 'h_garage', label: 'Garage attaché ?', options: OUI_NON },
-    { id: 'h_cuisine', label: 'Cuisine', options: ['Aire ouverte', 'Fermée', 'À discuter'] },
-  ] },
 ];
+
+// Dans le carré bleu (avec le type et les dimensions) : la fondation, les besoins particuliers et le croquis
+export const QUESTIONS_PROJET = [{ section: 'Votre projet', questions: [
+  { id: 'fondation', label: 'Fondation', options: ['Sous-sol', 'Sous-sol aménagé', 'Dalle sur sol', 'Vide sanitaire', 'Pieux', 'À discuter'] },
+  { id: 'particuliers', label: 'Besoins particuliers', placeholder: 'Ex. : plain-pied pour vieillir chez soi, logement pour un proche' },
+  { id: 'croquis', label: 'Avez-vous un croquis de votre idée ?', options: ['Oui', 'Non'] },
+] }];
 
 export const sectionDuType = (typeProjet) => {
   const t = String(typeProjet || '').toLowerCase();

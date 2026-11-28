@@ -732,7 +732,10 @@ class EmailService:
                     'Nos guides et votre dossier',
                     'Voici nos guides pour bien préparer la suite. Un fichier oublié (photo, croquis, certificat de localisation, PDF ou DWG) ou une précision à ajouter ? Déposez-le directement dans votre dossier, même depuis votre téléphone.',
                     'Ajouter un fichier ou une précision',
-                    [GUIDE_1] + ([] if fichiers else [GUIDE_CROQUIS]))}
+                    # Guide de croquis : pour le client qui n'a pas encore de croquis (ou qui n'a joint aucun fichier)
+                    [GUIDE_1] + ([] if fichiers and not any(
+                        'croquis' in str(q.get('question', '')).lower() and str(q.get('reponse', '')).lower().startswith('non')
+                        for q in devis_data.get('questionnaire') or []) else [GUIDE_CROQUIS]))}
                 <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
             """
             subject = "Nous avons bien reçu votre demande de devis – Abrisia Plan"
