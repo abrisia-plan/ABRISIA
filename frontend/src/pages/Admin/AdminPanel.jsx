@@ -57,6 +57,18 @@ const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   // Sur téléphone, la liste des sections est repliée sous un bouton
   const [menuOuvert, setMenuOuvert] = useState(false);
+  // Mode travail : seulement l'essentiel de tous les jours (clients, tableau de bord, rapports).
+  // « Tout afficher » ouvre les réglages du site, les prix et l'équipe.
+  const [modeTravail, setModeTravail] = useState(() => {
+    try { return localStorage.getItem('abrisia_mode_admin') !== 'complet'; } catch { return true; }
+  });
+  const changerMode = (travail) => {
+    setModeTravail(travail);
+    try { localStorage.setItem('abrisia_mode_admin', travail ? 'travail' : 'complet'); } catch { /* navigation privée */ }
+    if (travail && !menuVisible(true).some(i => i.id === activeTab || (i.sous || []).some(s => s.id === activeTab))) {
+      setActiveTab('dashboard');
+    }
+  };
   useEffect(() => { setMenuOuvert(false); }, [activeTab]);
   // Les demandes reçues arrivent par courriel (et dans Zoho) : ici, seulement des copies de sauvegarde
 
@@ -170,7 +182,16 @@ const AdminPanel = () => {
           </nav>
           ) : (
           <nav className="space-y-1">
-            {MENU_ADMIN.map((groupe, gi) => (
+            <div className="flex rounded-full bg-stone-100 p-1 mb-3 text-sm" role="group" aria-label="Mode de l'admin">
+              {[[true, 'Mode travail'], [false, 'Tout afficher']].map(([travail, nom]) => (
+                <button key={nom} type="button" onClick={() => changerMode(travail)}
+                  className={`flex-1 rounded-full px-3 py-1.5 ${modeTravail === travail ? 'bg-white shadow text-teal-800 font-semibold' : 'text-slate-600'}`}>
+                  {nom}
+                </button>
+              ))}
+            </div>
+            {MENU_ADMIN.map(g => (modeTravail ? { ...g, items: g.items.filter(i => i.travail) } : g))
+              .filter(g => g.items.length > 0).map((groupe, gi) => (
               <div key={groupe.titre || gi} className={gi > 0 ? 'pt-3' : ''}>
                 {groupe.titre && (
                   <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">{groupe.titre}</p>
@@ -298,13 +319,13 @@ const AdminPanel = () => {
 // avec des onglets en haut (sous) : rien n'est enlevé, chaque page garde ses fonctions.
 const MENU_ADMIN = [
   { titre: null, items: [
-    { id: 'dashboard', label: 'Tableau de bord', icone: LayoutDashboard },
+    { id: 'dashboard', label: 'Tableau de bord', icone: LayoutDashboard, travail: true },
   ] },
   { titre: 'Clients', items: [
-    { id: 'devis', label: 'Demandes de devis', icone: FileText },
-    { id: 'kit-orders', label: 'Commandes Collection', icone: ShoppingCart },
-    { id: 'messages', label: 'Messages', icone: MessageSquare },
-    { id: 'courriels', label: 'Courriels et modèles', icone: Mail },
+    { id: 'devis', label: 'Demandes de devis', icone: FileText, travail: true },
+    { id: 'kit-orders', label: 'Commandes Collection', icone: ShoppingCart, travail: true },
+    { id: 'messages', label: 'Messages', icone: MessageSquare, travail: true },
+    { id: 'courriels', label: 'Courriels et modèles', icone: Mail, travail: true },
   ] },
   { titre: 'Apparence du site', items: [
     { id: 'groupe-pages', label: 'Pages du site', icone: Navigation, sous: [
@@ -324,7 +345,7 @@ const MENU_ADMIN = [
     ] },
   ] },
   { titre: 'Comptabilité', items: [
-    { id: 'reports', label: 'Rapports et comptable', icone: BarChart3 },
+    { id: 'reports', label: 'Rapports et comptable', icone: BarChart3, travail: true },
     { id: 'groupe-prix', label: 'Prix et tarifs', icone: DollarSign, sous: [
       { id: 'plan-options', label: 'Prix du devis' },
       { id: 'grille-prix', label: 'Grille de prix (type × forfait)' },
@@ -340,6 +361,9 @@ const MENU_ADMIN = [
 ];
 
 // Onglets en haut de la page quand l'entrée du menu réunit plusieurs pages
+// Entrées du menu visibles selon le mode (travail = seulement celles marquées « travail »)
+const menuVisible = (travail) => MENU_ADMIN.flatMap(g => g.items).filter(i => !travail || i.travail);
+
 const SousOnglets = ({ activeTab, onChange }) => {
   const groupe = MENU_ADMIN.flatMap(g => g.items).find(i => i.sous && i.sous.some(s => s.id === activeTab));
   if (!groupe) return null;
