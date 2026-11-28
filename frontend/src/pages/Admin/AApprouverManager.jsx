@@ -12,6 +12,7 @@ const TYPES = {
   soumission: { label: 'Soumission', couleur: 'bg-indigo-100 text-indigo-800' },
   premier_contact: { label: 'Premier contact', couleur: 'bg-sky-100 text-sky-800' },
   relance: { label: 'Relance', couleur: 'bg-amber-100 text-amber-800' },
+  contrat: { label: 'Contrat', couleur: 'bg-emerald-100 text-emerald-800' },
 };
 
 // « À approuver » : ce que les robots ont préparé. Rien ne part sans un clic « Approuver ».

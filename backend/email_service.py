@@ -73,6 +73,8 @@ class EmailService:
         self.sender_email = os.getenv('SENDER_EMAIL', 'abrisia0plan@gmail.com')
         self.sender_password = os.getenv('SENDER_PASSWORD')
         self.app_url = os.getenv('APP_URL', 'https://abrisia-plan.ca')
+        # Adresse montrée aux clients (bas de chaque courriel) : une seule, celle de la compagnie
+        self.contact_public = os.getenv('CONTACT_EMAIL', 'contact@abrisia-plan.ca')
         # Envoi via l'API web de Resend (Render gratuit bloque le SMTP)
         self.resend_api_key = os.getenv('RESEND_API_KEY')
         # Tant que le domaine abrisia-plan.ca n'est pas vérifié chez Resend,
@@ -103,7 +105,7 @@ class EmailService:
             <div style="border-top: 1px solid #334155; padding-top: 12px; margin-top: 4px;">
                 <a href="{self.app_url}" style="color: #5eead4; text-decoration: none; font-size: 12px; margin: 0 10px;">abrisia-plan.ca</a>
                 <span style="color: #475569;">|</span>
-                <a href="mailto:{self.sender_email}" style="color: #5eead4; text-decoration: none; font-size: 12px; margin: 0 10px;">{self.sender_email}</a>
+                <a href="mailto:{self.contact_public}" style="color: #5eead4; text-decoration: none; font-size: 12px; margin: 0 10px;">{self.contact_public}</a>
             </div>
             <p style="color: #475569; font-size: 11px; margin: 10px 0 0 0;">© {_now_qc().year} Abrisia Plan. Tous droits réservés.</p>
         </div>"""
@@ -472,9 +474,78 @@ class EmailService:
             """
         return subject, body
 
-    def send_manual_email(self, devis_data, subject, text, guide_keys, expediteur_key='contact', attachments=None):
+    @staticmethod
+    def texte_riche(text):
+        """Le texte d'un courriel, mis en page aux couleurs d'Abrisia :
+        - « Titre :» suivi de lignes « • … » → encadré avec une liste (✓ pour ce qui est inclus) ;
+        - lignes « Libellé : 1 234 $ » → tableau de prix (Total en gras, Dépôt en vert) ;
+        - le reste → paragraphes normaux."""
+        import re
+        blocs = []
+        for para in [p.strip() for p in str(text).split("\n\n") if p.strip()]:
+            lignes = [l.strip() for l in para.split("\n") if l.strip()]
+            puces = [l for l in lignes[1:] if l.startswith("•")]
+            if len(lignes) > 1 and lignes[0].endswith(":") and len(puces) == len(lignes) - 1:
+                titre = html.escape(lignes[0].rstrip(":").strip())
+                inclus = "inclus" in titre.lower() or "compris" in titre.lower()
+                marque = "✓" if inclus else "•"
+                items = "".join(
+                    f'<li style="margin: 0 0 6px 0; padding-left: 22px; position: relative;">'
+                    f'<span style="position: absolute; left: 0; color: #0f766e; font-weight: bold;">{marque}</span>'
+                    f'{html.escape(l.lstrip("•").strip())}</li>' for l in puces)
+                fond = "#f0fdfa" if inclus else "#f8fafc"
+                blocs.append(f'<div style="background: {fond}; border-radius: 10px; padding: 14px 18px; margin: 16px 0;">'
+                             f'<p style="margin: 0 0 8px 0; color: #0f766e; font-weight: bold;">{titre}</p>'
+                             f'<ul style="list-style: none; margin: 0; padding: 0;">{items}</ul></div>')
+            elif all(re.search(r"\s:\s.*\d.*\$", l) for l in lignes):
+                rangees = ""
+                for l in lignes:
+                    lib, val = [x.strip() for x in l.split(" : ", 1)]
+                    val = val.rstrip(".")
+                    if lib.lower().startswith("dépôt"):
+                        style = "background: #0f766e; color: #ffffff; font-weight: bold;"
+                    elif lib.lower().startswith(("total", "prix proposé")):
+                        style = "font-weight: bold; font-size: 17px; border-top: 2px solid #0f172a;"
+                    else:
+                        style = "color: #334155;"
+                    rangees += (f'<tr><td style="padding: 9px 14px; {style}">{html.escape(lib)}</td>'
+                                f'<td style="padding: 9px 14px; text-align: right; white-space: nowrap; {style}">{html.escape(val)}</td></tr>')
+                blocs.append(f'<table style="width: 100%; border-collapse: collapse; margin: 18px 0; border: 1px solid #e2e8f0; '
+                             f'border-radius: 10px; overflow: hidden;">{rangees}</table>')
+            else:
+                blocs.append(f'<p style="margin: 0 0 14px 0;">{"<br>".join(html.escape(l) for l in lignes)}</p>')
+        return "".join(blocs)
+
+    # Boutons de réponse ajoutés à certains modèles : (texte du bouton, choix, couleur)
+    BOUTONS_REPONSE = {
+        'soumission': ("Votre réponse en un clic :", [("J'accepte la soumission", 'accepte', '#0f766e'),
+                                                       ("J'ai une question", 'question', '#475569'),
+                                                       ("Non merci", 'refuse', '#94a3b8')]),
+        'merci': ("Êtes-vous satisfait de votre expérience avec nous ?", [("Oui, très satisfait", 'satisfait', '#0f766e'),
+                                                                         ("Pas tout à fait", 'insatisfait', '#94a3b8')]),
+    }
+
+    def lien_reponse(self, devis_data, choix):
+        if not devis_data.get('_id') or not devis_data.get('client_token'):
+            return ''
+        return f"{self.app_url}/reponse/{devis_data['_id']}?t={devis_data['client_token']}&choix={choix}"
+
+    def _bloc_boutons(self, devis_data, modele):
+        if modele not in self.BOUTONS_REPONSE or not devis_data.get('client_token'):
+            return ''
+        titre, boutons = self.BOUTONS_REPONSE[modele]
+        liens = "".join(
+            f'<a href="{html.escape(self.lien_reponse(devis_data, choix))}" style="display: inline-block; margin: 4px 6px 4px 0; '
+            f'background: {couleur}; color: #ffffff; text-decoration: none; padding: 10px 16px; border-radius: 999px; '
+            f'font-weight: bold;">{html.escape(texte)}</a>'
+            for texte, choix, couleur in boutons
+        )
+        return f'<div style="margin: 22px 0;"><p style="margin: 0 0 8px 0;"><strong>{html.escape(titre)}</strong></p>{liens}</div>'
+
+    def send_manual_email(self, devis_data, subject, text, guide_keys, expediteur_key='contact', attachments=None, modele=None):
         """Courriel écrit (ou choisi parmi les modèles) dans l'admin, envoyé au client
         depuis l'adresse choisie (contact@ ou noemie@), avec la signature de cette adresse.
+        Soumission et remerciement : boutons de réponse en un clic (accepte, satisfait…).
         Retourne le texte envoyé (pour l'historique), ou None si l'envoi a échoué."""
         try:
             to = (devis_data.get('email') or '').strip()
@@ -487,7 +558,8 @@ class EmailService:
                 for nom, fichier in guides
             )
             body = f"""
-                {email_texts.as_html(text)}
+                {self.texte_riche(text)}
+                {self._bloc_boutons(devis_data, modele)}
                 {f'<div style="background: #f0fdfa; border-left: 4px solid #0f766e; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">{liens}</div>' if liens else ''}
                 <p style="margin-top: 24px;">Au plaisir,<br><strong>{html.escape(signature.split(chr(10))[0])}</strong>{''.join(f'<br><span style="color: #64748b; font-size: 12px;">{html.escape(l)}</span>' for l in signature.split(chr(10))[1:])}</p>
             """
@@ -498,6 +570,25 @@ class EmailService:
         except Exception as e:
             logger.error(f"Erreur courriel manuel: {str(e)}")
             return None
+
+    def send_reponse_client_notification(self, devis_data, choix, phrase, message=""):
+        """Avertit Abrisia quand un client répond en un clic (accepte, refuse, question, satisfaction)."""
+        try:
+            recipient_email = os.getenv('ADMIN_EMAIL', 'abrisia0plan@gmail.com')
+            client = html.escape(f"{devis_data.get('prenom', '')} {devis_data.get('nom', '')}".strip() or 'Un client')
+            emoji = {'accepte': '🎉', 'refuse': '🙁', 'question': '❓', 'satisfait': '⭐', 'insatisfait': '⚠️'}.get(choix, '🔔')
+            suite = {'accepte': "Le Robot Devis a préparé le contrat dans « À approuver » de l'admin.",
+                     'question': "Répondez-lui avec « Envoyer un courriel » dans sa fiche."}.get(choix, '')
+            body = f"""
+                <h2 style="color: #0f766e; margin: 0 0 16px 0;">{emoji} {client} {html.escape(phrase)}</h2>
+                {f'<p><strong>Son message :</strong><br>{html.escape(message)}</p>' if message else ''}
+                {f'<p>{suite}</p>' if suite else ''}
+                <p><a href="{self.app_url}/admin" style="color: #0f766e;">Ouvrir l'admin</a></p>
+            """
+            return self._send_email(recipient_email, f"{emoji} {client} {phrase}", self._wrap_email(body))
+        except Exception as e:
+            logger.error(f"Erreur avis de réponse client: {str(e)}")
+            return False
 
     def send_verification_request(self, devis_data):
         """Après le dépôt : envoie la confirmation selon le forfait. Retourne le texte envoyé, ou None."""

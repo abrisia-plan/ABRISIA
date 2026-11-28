@@ -312,6 +312,69 @@ async def _devis_for_client(devis_id: str, token: str) -> dict:
     return devis
 
 
+STATUT_ACCEPTEE = "Soumission acceptée"
+STATUT_REFUSEE = "Rejeté"
+REPONSES_CLIENT = {
+    "accepte": "a accepté la soumission",
+    "refuse": "a refusé la soumission",
+    "question": "a une question sur la soumission",
+    "satisfait": "est satisfait de son expérience",
+    "insatisfait": "n'est pas tout à fait satisfait",
+}
+
+
+@router.post("/devis/reponse/{devis_id}", response_model=SuccessResponse)
+async def reponse_client(devis_id: str, data: dict):
+    """Réponse du client en un clic, depuis son courriel (lien personnel avec jeton).
+    Le CRM se met à jour : statut, historique, journal des robots ; Noémie est avertie.
+    Accepte : le Robot Devis prépare le contrat (avec le Guide 2) dans « À approuver »."""
+    choix = data.get("choix")
+    if choix not in REPONSES_CLIENT:
+        raise HTTPException(status_code=400, detail="Réponse inconnue.")
+    devis = await _devis_for_client(devis_id, data.get("t", ""))
+    message = str(data.get("message") or "").strip()[:2000]
+    db = get_database()
+    client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
+    deja = devis.get("reponse_client", {}).get("choix")
+    if choix in ("accepte", "refuse") and deja in ("accepte", "refuse"):
+        return SuccessResponse(success=True, message="Votre réponse a déjà été reçue. Merci !")
+
+    maj = {"updated_at": datetime.utcnow()}
+    if choix == "accepte":
+        maj["status"] = STATUT_ACCEPTEE
+    elif choix == "refuse":
+        maj["status"] = STATUT_REFUSEE  # le client reste dans le CRM, rien n'est supprimé
+    if choix in ("accepte", "refuse"):
+        maj["reponse_client"] = {"choix": choix, "date": datetime.utcnow(), "message": message}
+    if choix in ("satisfait", "insatisfait"):
+        maj["satisfaction"] = {"choix": choix, "date": datetime.utcnow(), "message": message}
+    texte = f"{client} {REPONSES_CLIENT[choix]}." + (f"\nSon message : {message}" if message else "")
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": maj, "$push": {"historique": {
+        "date": datetime.utcnow(), "type": "reponse_client", "par": client, "objet": f"Réponse du client : {REPONSES_CLIENT[choix]}",
+        "texte": texte}}})
+
+    try:
+        from routes.robots import ecrire_journal, ROBOT_DEVIS, preparer_contrat
+        await ecrire_journal(db, ROBOT_DEVIS, texte.replace("\n", " "), devis["_id"])
+        if choix == "accepte":
+            await preparer_contrat(db, devis)
+    except Exception as e:
+        logger.error(f"Robot Devis : réponse du client non traitée : {e}")
+    background = run_in_threadpool(email_service.send_reponse_client_notification, devis, choix, REPONSES_CLIENT[choix], message)
+    try:
+        await background
+    except Exception as e:
+        logger.warning(f"Avis de réponse du client non envoyé : {e}")
+    merci = {
+        "accepte": "Merci ! Nous préparons votre contrat et la facture du dépôt. Vous les recevrez très bientôt par courriel.",
+        "refuse": "Merci de nous avoir répondu. Au plaisir de vous aider pour un prochain projet !",
+        "question": "Merci ! Nous vous répondons très bientôt.",
+        "satisfait": "Merci beaucoup ! Un avis Google nous aiderait énormément.",
+        "insatisfait": "Merci de votre franchise. Nous allons vous contacter pour en parler.",
+    }[choix]
+    return SuccessResponse(success=True, message=merci)
+
+
 async def _read_uploads(files: List[UploadFile]):
     """Vérifie et lit les fichiers envoyés : (pièces jointes, fiches nom + taille)."""
     if len(files) > MAX_FILES:
@@ -674,7 +737,11 @@ async def _envoyer_courriel(devis_id: str, data: dict, current_user: dict, attac
         raise HTTPException(status_code=404, detail="Devis non trouvé")
 
     de = data.get("de") if data.get("de") in email_service_module.EXPEDITEURS else "contact"
-    sent = await run_in_threadpool(email_service.send_manual_email, devis, objet, texte, guides, de, attachments)
+    # Soumission et remerciement : le client répond en un clic avec son lien personnel
+    if modele in email_service_module.EmailService.BOUTONS_REPONSE and not devis.get("client_token"):
+        devis["client_token"] = secrets.token_urlsafe(24)
+        await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"client_token": devis["client_token"]}})
+    sent = await run_in_threadpool(email_service.send_manual_email, devis, objet, texte, guides, de, attachments, modele)
     if not sent:
         raise HTTPException(status_code=502, detail="Le courriel n'a pas pu partir. Réessayez dans un instant.")
 

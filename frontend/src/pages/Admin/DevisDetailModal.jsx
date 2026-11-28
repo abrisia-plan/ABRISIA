@@ -162,6 +162,7 @@ const DevisDetailModal = ({
                     <SelectItem value="En attente">En attente</SelectItem>
                     <SelectItem value="Contacté">Contacté</SelectItem>
                     <SelectItem value="Soumission envoyée">Soumission envoyée</SelectItem>
+                    <SelectItem value="Soumission acceptée">Soumission acceptée</SelectItem>
                     <SelectItem value="En cours">En cours</SelectItem>
                     <SelectItem value="Dépôt reçu (50 %)">Dépôt reçu (50 %) : envoie le courriel de dépôt</SelectItem>
                     <SelectItem value="Terminé">Terminé</SelectItem>

@@ -33,7 +33,7 @@ RELANCES_MAX = 2
 NOMS_FORFAITS = {"permis": "Plan pour permis", "complet": "Plan complet", "sur_mesure": "Sur mesure"}
 _dernier_tour = {"quand": None}
 LIBELLES = {"soumission": "Soumission préparée", "premier_contact": "Premier contact préparé",
-            "relance": "Relance préparée"}
+            "relance": "Relance préparée", "contrat": "Contrat préparé"}
 
 
 async def ecrire_journal(db, robot: str, message: str, devis_id=None):
@@ -191,12 +191,31 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
                 f" ({calc.get('surface')} pi², {calc.get('etages') or 1} étage(s))"
                 + (f" + options {_montant(prix_options)} = {_montant(total)}" if prix_options else "")
                 + ". Vérifiez avant d'approuver.")
+        # Guides : le Guide 1 (les forfaits, les étapes) ; le Guide de croquis s'il n'a joint aucun dessin
+        guides = ["guide_1"] + ([] if devis.get("fichiers") else ["croquis"])
         await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
-                        texte, ["guide_1"], note)
+                        texte, guides, note)
     else:
         note = f"Client {temp}. Pas assez d'informations pour calculer un prix : premier contact pour en savoir plus."
         await _preparer(db, devis, "premier_contact", email_texts.fill(email_texts.get("modele_contact_objet"), **v),
                         email_texts.fill(email_texts.get("modele_contact"), **v), ["guide_1"], note)
+
+
+async def preparer_contrat(db, devis: dict):
+    """Le client a accepté : courriel du contrat (avec le Guide 2) à approuver, et rappel à l'agenda."""
+    if await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": "contrat"}):
+        return
+    v = _valeurs(devis)
+    await _preparer(db, devis, "contrat", email_texts.fill(email_texts.get("modele_contrat_objet"), **v),
+                    email_texts.fill(email_texts.get("modele_contrat"), **v), ["guide_2"],
+                    "Le client a accepté la soumission ! Joignez le contrat et la facture du dépôt (PDF) "
+                    "avec « Envoyer un courriel » ou après l'approbation. Guide 2 ajouté.")
+    try:
+        from routes.agenda import ajouter_rappel
+        await ajouter_rappel(db, f"Envoyer le contrat et la facture du dépôt à {v['prenom'] or devis.get('email', '')}",
+                             datetime.utcnow().date().isoformat(), ROBOT_DEVIS, devis["_id"])
+    except Exception as e:
+        logger.warning(f"Rappel non ajouté : {e}")
 
 
 async def faire_tour_robot_devis(db, force: bool = False):
@@ -269,7 +288,8 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
                                                       {"$set": {"statut": "envoi_en_cours"}})
     if not pris:
         raise HTTPException(status_code=409, detail="Déjà en cours d'envoi")
-    modele = {"soumission": "soumission", "relance": "relance", "premier_contact": "contact"}.get(action.get("type"))
+    modele = {"soumission": "soumission", "relance": "relance", "premier_contact": "contact",
+              "contrat": "contrat"}.get(action.get("type"))
     try:
         await _envoyer_courriel(action["devis_id"], {
             "objet": data.get("objet") or action["objet"], "texte": data.get("texte") or action["texte"],
