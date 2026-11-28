@@ -174,7 +174,13 @@ def confirm_to_client(devis_doc: dict):
 
 
 async def _after_new_devis(devis_doc: dict):
-    """Fiche Zoho d'abord, puis confirmation au client, notée dans cette fiche."""
+    """Fiche Zoho d'abord, puis confirmation au client, notée dans cette fiche.
+    Le Robot Devis prépare ensuite la soumission (ou le premier contact) dans « À approuver »."""
+    try:
+        from routes.robots import preparer_pour_nouvelle_demande
+        await preparer_pour_nouvelle_demande(get_database(), devis_doc)
+    except Exception as e:
+        logger.error(f"Robot Devis : brouillon non préparé : {e}")
     await _create_zoho_lead_from_devis(devis_doc)
     sent_text = await run_in_threadpool(confirm_to_client, devis_doc)
     if sent_text:

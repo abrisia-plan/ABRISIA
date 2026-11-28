@@ -21,7 +21,8 @@ import {
   Navigation,
   Mail,
   Menu,
-  X
+  X,
+  Check
 } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import { devisService, authService, handleApiError } from '../../services/api';
@@ -48,6 +49,7 @@ import TeamManager from './TeamManager';
 import GraphiquesVisiteurs from './GraphiquesVisiteurs';
 import GrillePrixManager from './GrillePrixManager';
 import MonMotDePasse from './MonMotDePasse';
+import AApprouverManager from './AApprouverManager';
 
 const AdminPanel = () => {
   const navigate = useNavigate();
@@ -280,6 +282,10 @@ const AdminPanel = () => {
                 <PlanOptionsManager />
               )}
               
+              {activeTab === 'a-approuver' && (
+                <AApprouverManager />
+              )}
+
               {activeTab === 'grille-prix' && (
                 <GrillePrixManager />
               )}
@@ -331,6 +337,7 @@ const AdminPanel = () => {
 const MENU_ADMIN = [
   { titre: null, items: [
     { id: 'dashboard', label: 'Tableau de bord', icone: LayoutDashboard, travail: true },
+    { id: 'a-approuver', label: 'À approuver', icone: Check, travail: true },
   ] },
   { titre: 'Clients', items: [
     { id: 'devis', label: 'Demandes de devis', icone: FileText, travail: true },
@@ -374,6 +381,7 @@ const MENU_ADMIN = [
 // Onglets en haut de la page quand l'entrée du menu réunit plusieurs pages
 // Menu de l'équipe (rôle « editor ») : le travail de tous les jours, sans prix ni réglages
 const MENU_EQUIPE = [
+  { id: 'a-approuver', label: 'À approuver', icone: Check },
   { id: 'devis', label: 'Demandes de devis', icone: FileText },
   { id: 'messages', label: 'Messages', icone: MessageSquare },
   { id: 'projects', label: 'Inspirations', icone: ImageIcon },

@@ -1,0 +1,213 @@
+"""Les robots d'Abrisia : le Robot Devis et le Journal des robots.
+
+Principe : les robots PRÉPARENT, l'équipe APPROUVE. Rien ne part chez un client sans un clic
+« Approuver » dans la page « À approuver » de l'admin.
+
+- Robot Devis : pour chaque nouvelle demande, prépare la soumission (prix calculé avec la grille
+  de prix quand c'est possible) ou un premier contact ; prépare une relance quand un client n'a
+  pas eu de nouvelles depuis 3 jours ; note si le client est « chaud ».
+- Journal des robots (collection `journal_robots`) : chaque robot y écrit ce qu'il fait ; tous
+  les robots et l'équipe peuvent le lire.
+
+Gratuit : aucun appel à une IA payante. Le robot utilise les modèles de courriel et la grille.
+Le robot travaille quand une demande arrive et quand quelqu'un ouvre « À approuver »
+(le serveur gratuit s'endort : pas de minuterie à payer).
+"""
+from datetime import datetime, timedelta
+import logging
+
+from bson import ObjectId
+from fastapi import APIRouter, Depends, HTTPException
+
+import email_texts
+from auth import require_equipe
+from database import get_database
+
+logger = logging.getLogger(__name__)
+router = APIRouter(tags=["robots"])
+
+ROBOT_DEVIS = "Robot Devis"
+DELAI_RELANCE = timedelta(days=3)
+RELANCES_MAX = 2
+NOMS_FORFAITS = {"permis": "Plan pour permis", "complet": "Plan complet", "sur_mesure": "Sur mesure"}
+_dernier_tour = {"quand": None}
+LIBELLES = {"soumission": "Soumission préparée", "premier_contact": "Premier contact préparé",
+            "relance": "Relance préparée"}
+
+
+async def ecrire_journal(db, robot: str, message: str, devis_id=None):
+    await db.journal_robots.insert_one({"robot": robot, "message": message[:500],
+                                        "devis_id": str(devis_id) if devis_id else None, "date": datetime.utcnow()})
+
+
+def _valeurs(devis: dict) -> dict:
+    return {"prenom": devis.get("prenom") or "", "projet": (devis.get("project_type") or "votre projet").lower()}
+
+
+async def estimer_prix(db, devis: dict):
+    """Prix estimé avec la grille (type × forfait, étages, minimum). None si impossible."""
+    calc = devis.get("calculateur") or {}
+    doc = await db.site_settings.find_one({"key": "grille_prix"})
+    grille = (doc or {}).get("grille")
+    surface = calc.get("surface")
+    if grille and surface and calc.get("type") and calc.get("forfait"):
+        ligne = next((t for t in grille.get("types", []) if t.get("type") == calc["type"]), None)
+        if ligne:
+            rate = float(ligne["tarifs"].get(calc["forfait"]) or 0)
+            etages = int(calc.get("etages") or 1)
+            supp = float(grille.get("etages", {}).get(str(min(etages, 3)), 0)) if etages >= 2 else 0
+            minimum = float(grille.get("minimums", {}).get(calc["forfait"], 0))
+            return max(minimum, round(float(surface) * rate * (1 + supp / 100)))
+    if calc.get("estimation"):
+        return int(calc["estimation"])
+    return None
+
+
+def temperature(devis: dict) -> str:
+    """Client chaud / tiède / froid, selon ce qu'il a déjà donné."""
+    points = 0
+    calc = devis.get("calculateur") or {}
+    points += 2 if calc.get("surface") else 0
+    points += 1 if devis.get("telephone") else 0
+    points += 1 if devis.get("fichiers") else 0
+    points += 1 if (devis.get("notes") or "").strip() else 0
+    points += 1 if devis.get("questionnaire") else 0
+    return "chaud" if points >= 4 else "tiède" if points >= 2 else "froid"
+
+
+def _montant(n) -> str:
+    return f"{int(n):,} $".replace(",", " ")
+
+
+async def _preparer(db, devis: dict, type_: str, objet: str, texte: str, guides: list, note: str):
+    await db.robot_actions.insert_one({
+        "robot": ROBOT_DEVIS, "type": type_, "devis_id": str(devis["_id"]),
+        "client": f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", ""),
+        "email": devis.get("email", ""), "objet": objet, "texte": texte, "guides": guides,
+        "note": note, "statut": "a_approuver", "created_at": datetime.utcnow(),
+    })
+    await ecrire_journal(db, ROBOT_DEVIS, f"{LIBELLES.get(type_, type_)} pour "
+                         f"{devis.get('prenom', '')} {devis.get('nom', '')} → À approuver. {note}", devis["_id"])
+
+
+async def preparer_pour_nouvelle_demande(db, devis: dict):
+    """Nouvelle demande : soumission avec prix si la grille le permet, sinon premier contact."""
+    if await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": {"$in": ["soumission", "premier_contact"]}}):
+        return
+    v = _valeurs(devis)
+    temp = temperature(devis)
+    prix = await estimer_prix(db, devis)
+    calc = devis.get("calculateur") or {}
+    if prix:
+        forfait = NOMS_FORFAITS.get(calc.get("forfait"), "")
+        texte = email_texts.fill(email_texts.get("modele_soumission"), **v)
+        texte += (f"\n\nPrix proposé : {_montant(prix)}" + (f" — forfait {forfait}" if forfait else "") +
+                  f".\nDépôt de 50 % pour commencer : {_montant(prix / 2)}.")
+        note = (f"Client {temp}. Prix calculé avec votre grille : {_montant(prix)}"
+                f" ({calc.get('surface')} pi², {calc.get('etages') or 1} étage(s)). Vérifiez avant d'approuver.")
+        await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
+                        texte, ["guide_1"], note)
+    else:
+        note = f"Client {temp}. Pas assez d'informations pour calculer un prix : premier contact pour en savoir plus."
+        await _preparer(db, devis, "premier_contact", email_texts.fill(email_texts.get("modele_contact_objet"), **v),
+                        email_texts.fill(email_texts.get("modele_contact"), **v), ["guide_1"], note)
+
+
+async def faire_tour_robot_devis(db, force: bool = False):
+    """Le tour du Robot Devis : nouvelles demandes sans brouillon, et relances à préparer."""
+    maintenant = datetime.utcnow()
+    if not force and _dernier_tour["quand"] and maintenant - _dernier_tour["quand"] < timedelta(minutes=10):
+        return
+    _dernier_tour["quand"] = maintenant
+    try:
+        async for devis in db.devis.find({"status": "En attente", "historique": {"$exists": False}}).limit(50):
+            await preparer_pour_nouvelle_demande(db, devis)
+        limite = maintenant - DELAI_RELANCE
+        async for devis in db.devis.find({"status": {"$in": ["Contacté", "Soumission envoyée"]}}).limit(100):
+            courriels = [h for h in devis.get("historique", []) if h.get("type") == "courriel"]
+            if not courriels or courriels[-1].get("date", maintenant) > limite:
+                continue
+            did = str(devis["_id"])
+            if await db.robot_actions.find_one({"devis_id": did, "statut": "a_approuver"}):
+                continue
+            if await db.robot_actions.count_documents({"devis_id": did, "type": "relance"}) >= RELANCES_MAX:
+                continue
+            # Une relance déjà préparée (envoyée ou refusée) depuis le dernier courriel : on n'insiste pas
+            if await db.robot_actions.find_one({"devis_id": did, "type": "relance",
+                                                "created_at": {"$gt": courriels[-1]["date"]}}):
+                continue
+            v = _valeurs(devis)
+            jours = (maintenant - courriels[-1]["date"]).days
+            await _preparer(db, devis, "relance", email_texts.fill(email_texts.get("modele_relance_objet"), **v),
+                            email_texts.fill(email_texts.get("modele_relance"), **v), [],
+                            f"Pas de nouvelles depuis {jours} jours (statut : {devis.get('status')}).")
+    except Exception as e:
+        logger.error(f"Robot Devis : tour interrompu : {e}")
+
+
+def _format(a: dict) -> dict:
+    return {"id": str(a["_id"]), "robot": a.get("robot"), "type": a.get("type"), "devisId": a.get("devis_id"),
+            "client": a.get("client"), "email": a.get("email"), "objet": a.get("objet"), "texte": a.get("texte"),
+            "guides": a.get("guides", []), "note": a.get("note", ""), "statut": a.get("statut"),
+            "date": a["created_at"].isoformat() if a.get("created_at") else None}
+
+
+@router.get("/admin/robots/a-approuver")
+async def a_approuver(current_user: dict = Depends(require_equipe)):
+    """Ce que les robots ont préparé, et le journal récent. Lance aussi le tour du Robot Devis."""
+    db = get_database()
+    await faire_tour_robot_devis(db)
+    filtre = {"statut": "a_approuver"}
+    if current_user.get("role") != "admin":
+        filtre["type"] = {"$ne": "soumission"}  # les prix : seulement la propriétaire
+    actions = [_format(a) async for a in db.robot_actions.find(filtre).sort("created_at", -1).limit(50)]
+    journal = [{"robot": j.get("robot"), "message": j.get("message"), "devisId": j.get("devis_id"),
+                "date": j["date"].isoformat()} async for j in db.journal_robots.find().sort("date", -1).limit(30)]
+    return {"success": True, "data": {"actions": actions, "journal": journal}}
+
+
+@router.post("/admin/robots/actions/{action_id}/approuver")
+async def approuver(action_id: str, data: dict, current_user: dict = Depends(require_equipe)):
+    """Approuver (avec les modifications faites à l'écran) : le courriel part au client."""
+    from routes.devis import _envoyer_courriel
+    db = get_database()
+    if not ObjectId.is_valid(action_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    action = await db.robot_actions.find_one({"_id": ObjectId(action_id), "statut": "a_approuver"})
+    if not action:
+        raise HTTPException(status_code=404, detail="Déjà traité ou introuvable")
+    if action.get("type") == "soumission" and current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Les soumissions avec prix sont approuvées par Noémie.")
+    # Verrou : une seule approbation, même avec deux clics
+    pris = await db.robot_actions.find_one_and_update({"_id": action["_id"], "statut": "a_approuver"},
+                                                      {"$set": {"statut": "envoi_en_cours"}})
+    if not pris:
+        raise HTTPException(status_code=409, detail="Déjà en cours d'envoi")
+    modele = {"soumission": "soumission", "relance": "relance", "premier_contact": "contact"}.get(action.get("type"))
+    try:
+        await _envoyer_courriel(action["devis_id"], {
+            "objet": data.get("objet") or action["objet"], "texte": data.get("texte") or action["texte"],
+            "guides": action.get("guides", []), "modele": modele, "de": "devis"}, current_user)
+    except Exception:
+        await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {"statut": "a_approuver"}})
+        raise
+    await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
+        "statut": "envoye", "decided_at": datetime.utcnow(), "decided_by": current_user.get("name", "")}})
+    await ecrire_journal(db, ROBOT_DEVIS, f"{action['client']} : {action['objet']} — approuvé par "
+                         f"{current_user.get('name', '')} et envoyé.", action["devis_id"])
+    return {"success": True, "message": "Approuvé et envoyé au client"}
+
+
+@router.post("/admin/robots/actions/{action_id}/refuser")
+async def refuser(action_id: str, current_user: dict = Depends(require_equipe)):
+    db = get_database()
+    if not ObjectId.is_valid(action_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    res = await db.robot_actions.update_one({"_id": ObjectId(action_id), "statut": "a_approuver"}, {"$set": {
+        "statut": "refuse", "decided_at": datetime.utcnow(), "decided_by": current_user.get("name", "")}})
+    if not res.modified_count:
+        raise HTTPException(status_code=404, detail="Déjà traité ou introuvable")
+    action = await db.robot_actions.find_one({"_id": ObjectId(action_id)})
+    await ecrire_journal(db, ROBOT_DEVIS, f"{action.get('client')} : {action.get('objet')} — refusé par "
+                         f"{current_user.get('name', '')} (rien n'a été envoyé).", action.get("devis_id"))
+    return {"success": True}

@@ -1,0 +1,125 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { Card, CardContent } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Badge } from '../../components/ui/badge';
+import { Textarea } from '../../components/ui/textarea';
+import { Input } from '../../components/ui/input';
+import { Loader2, Check, X, Bot, Pencil } from 'lucide-react';
+import { useToast } from '../../hooks/use-toast';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const TYPES = {
+  soumission: { label: 'Soumission', couleur: 'bg-indigo-100 text-indigo-800' },
+  premier_contact: { label: 'Premier contact', couleur: 'bg-sky-100 text-sky-800' },
+  relance: { label: 'Relance', couleur: 'bg-amber-100 text-amber-800' },
+};
+
+// « À approuver » : ce que les robots ont préparé. Rien ne part sans un clic « Approuver ».
+const AApprouverManager = () => {
+  const { toast } = useToast();
+  const [actions, setActions] = useState([]);
+  const [journal, setJournal] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [occupe, setOccupe] = useState(null);
+  const [edition, setEdition] = useState({});
+
+  const headers = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` });
+
+  const charger = useCallback(async () => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/robots/a-approuver`, { headers: headers() });
+      const data = await res.json();
+      setActions(data.data?.actions || []);
+      setJournal(data.data?.journal || []);
+    } catch {
+      toast({ title: 'Erreur', description: 'Impossible de charger. Le serveur se réveille peut-être : réessayez dans une minute.', variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { charger(); }, [charger]);
+
+  const champ = (a, cle) => (edition[a.id]?.[cle] ?? a[cle]);
+  const modifier = (a, cle, valeur) => setEdition(prev => ({ ...prev, [a.id]: { ...prev[a.id], [cle]: valeur } }));
+
+  const decider = async (a, verbe) => {
+    if (verbe === 'refuser' && !window.confirm('Refuser ? Rien ne sera envoyé au client.')) return;
+    setOccupe(a.id);
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/robots/actions/${a.id}/${verbe}`, {
+        method: 'POST', headers: headers(),
+        body: JSON.stringify(verbe === 'approuver' ? { objet: champ(a, 'objet'), texte: champ(a, 'texte') } : {}),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.detail || 'Erreur');
+      toast({ title: verbe === 'approuver' ? '✅ Envoyé au client' : 'Refusé', description: a.client });
+      charger();
+    } catch (e) {
+      toast({ title: 'Erreur', description: e.message, variant: 'destructive' });
+    } finally {
+      setOccupe(null);
+    }
+  };
+
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-700" /></div>;
+
+  return (
+    <div className="space-y-8" data-testid="a-approuver">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Check className="w-6 h-6 text-teal-700" /> À approuver</h2>
+        <p className="text-gray-600 mt-1">
+          Les robots préparent, vous approuvez. Relisez, modifiez si vous voulez, puis cliquez « Approuver et envoyer ».
+          Rien ne part chez un client sans votre clic. Les courriels partent de contact@abrisia-plan.ca, signés « Le service des devis ».
+        </p>
+      </div>
+
+      {actions.length === 0 ? (
+        <Card><CardContent className="p-8 text-center text-gray-600">🎉 Rien à approuver pour l'instant. Les robots vous préviennent ici dès qu'ils ont préparé quelque chose.</CardContent></Card>
+      ) : actions.map(a => (
+        <Card key={a.id} className="border-teal-200">
+          <CardContent className="p-5 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className={(TYPES[a.type] || {}).couleur}>{(TYPES[a.type] || {}).label || a.type}</Badge>
+              <span className="font-semibold">{a.client}</span>
+              <span className="text-sm text-gray-500">{a.email}</span>
+            </div>
+            <p className="text-sm bg-gray-50 rounded-md p-2 flex gap-2"><Bot className="w-4 h-4 mt-0.5 shrink-0 text-teal-700" /><span>{a.robot} : {a.note}</span></p>
+            <div>
+              <label htmlFor={`objet-${a.id}`} className="text-sm font-medium text-gray-700 flex items-center gap-1"><Pencil className="w-3 h-3" /> Objet</label>
+              <Input id={`objet-${a.id}`} value={champ(a, 'objet')} onChange={e => modifier(a, 'objet', e.target.value)} className="mt-1" />
+            </div>
+            <div>
+              <label htmlFor={`texte-${a.id}`} className="text-sm font-medium text-gray-700 flex items-center gap-1"><Pencil className="w-3 h-3" /> Texte</label>
+              <Textarea id={`texte-${a.id}`} value={champ(a, 'texte')} onChange={e => modifier(a, 'texte', e.target.value)} rows={8} className="mt-1" />
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button onClick={() => decider(a, 'approuver')} disabled={occupe === a.id} className="bg-teal-700 hover:bg-teal-800">
+                {occupe === a.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Check className="w-4 h-4 mr-2" />} Approuver et envoyer
+              </Button>
+              <Button variant="outline" onClick={() => decider(a, 'refuser')} disabled={occupe === a.id} className="border-red-300 text-red-700">
+                <X className="w-4 h-4 mr-2" /> Refuser
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+
+      <section className="space-y-2">
+        <h3 className="text-lg font-semibold flex items-center gap-2"><Bot className="w-5 h-5 text-teal-700" /> Journal des robots</h3>
+        {journal.length === 0 ? <p className="text-gray-500 text-sm">Pas encore d'activité.</p> : (
+          <ul className="space-y-1 text-sm">
+            {journal.map((j, i) => (
+              <li key={`${j.date}-${i}`} className="flex gap-2 border-b border-gray-100 py-1">
+                <span className="text-gray-500 whitespace-nowrap">{new Date(j.date).toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                <span><strong>{j.robot}</strong> — {j.message}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+};
+
+export default AApprouverManager;
