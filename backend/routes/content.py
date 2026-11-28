@@ -964,6 +964,7 @@ async def _grille_par_defaut(db) -> dict:
         "etages": {"2": 0, "3": 0},
         "minimums": {f: 1000 for f in FORFAITS_GRILLE},
         "bases": {f: 0 for f in FORFAITS_GRILLE},
+        "maximums": {f: 0 for f in FORFAITS_GRILLE},
     }
 
 
@@ -987,6 +988,7 @@ class GrillePrix(BaseModel):
     etages: dict = {}
     minimums: dict = {}
     bases: dict = {}
+    maximums: dict = {}
 
 
 def _montant(value, maximum) -> float:
@@ -1016,6 +1018,8 @@ async def update_grille_prix(grille: GrillePrix):
         "minimums": {f: _montant(grille.minimums.get(f, 0), 100000) for f in FORFAITS_GRILLE},
         # Prix de base du forfait, ajouté au prix au pied carré
         "bases": {f: _montant(grille.bases.get(f, 0), 100000) for f in FORFAITS_GRILLE},
+        # Prix maximum du forfait (0 = pas de maximum)
+        "maximums": {f: _montant(grille.maximums.get(f, 0), 100000) for f in FORFAITS_GRILLE},
     }
     await get_database().site_settings.update_one(
         {"key": "grille_prix"}, {"$set": {"key": "grille_prix", "grille": data}}, upsert=True)

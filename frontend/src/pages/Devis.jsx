@@ -131,7 +131,7 @@ const Devis = () => {
   const [grille, setGrille] = useState(null);
   const [calcType, setCalcType] = useState('');
   const [calcForfait, setCalcForfait] = useState('');
-  const [calcUnit, setCalcUnit] = useState('pi'); // 'pi' ou 'm'
+  const calcUnit = 'pi'; // Abrisia dessine en pieds ; l'équivalent en mètres est affiché sous le résultat
 
   useEffect(() => {
     fetch(`${process.env.REACT_APP_BACKEND_URL}/api/grille-prix`)
@@ -176,7 +176,9 @@ const Devis = () => {
       const minimum = Number(grille.minimums[calcForfait]) || 0;
       // Prix de base du forfait + (pieds carrés × prix au pi² du type de construction), supplément d'étages
       const base = Number((grille.bases || {})[calcForfait]) || 0;
-      const price = Math.max(minimum, Math.round(base + surface * rate * (1 + supplement / 100)));
+      const maximum = Number((grille.maximums || {})[calcForfait]) || 0; // 0 = pas de maximum
+      let price = Math.max(minimum, Math.round(base + surface * rate * (1 + supplement / 100)));
+      if (maximum > 0) price = Math.min(price, maximum);
       return { surface: Math.round(surface), price, rate, supplement, minimum };
     }
     // Prix minimum d'un projet complet : les petits projets demandent autant de travail
@@ -446,19 +448,10 @@ const Devis = () => {
                       </div>
                     )}
 
-                    <div className="flex items-center gap-2 text-sm" role="group" aria-label="Unité des dimensions">
-                      <span className="text-slate-600">Dimensions en :</span>
-                      {[['pi', 'pieds'], ['m', 'mètres']].map(([u, nom]) => (
-                        <button key={u} type="button" onClick={() => setCalcUnit(u)}
-                          className={`px-3 py-1 rounded-full border ${calcUnit === u ? 'bg-teal-700 text-white border-teal-700' : 'bg-white border-stone-300 text-slate-700'}`}>
-                          {nom}
-                        </button>
-                      ))}
-                    </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div>
-                        <Label className="text-sm">Largeur ({calcUnit})</Label>
+                        <Label className="text-sm">Largeur (pi)</Label>
                         <Input
                           type="number"
                           min="1"
@@ -470,7 +463,7 @@ const Devis = () => {
                         />
                       </div>
                       <div>
-                        <Label className="text-sm">Profondeur ({calcUnit})</Label>
+                        <Label className="text-sm">Profondeur (pi)</Label>
                         <Input
                           type="number"
                           min="1"
@@ -499,8 +492,12 @@ const Devis = () => {
                     {calcEstimate && (
                       <div className="bg-white rounded-lg p-4 border border-teal-200 flex items-center justify-between" data-testid="calc-result">
                         <div className="text-sm text-slate-600">
-                          <p>Surface totale : <strong>{calcEstimate.surface} pi²</strong> ({Math.round(calcEstimate.surface / 10.7639)} m²)</p>
-                          <p>Tarif approximatif : {calcEstimate.rate} $/pi² ({(calcEstimate.rate * 10.7639).toFixed(2)} $/m²)</p>
+                          <p>Surface totale : <strong>{calcEstimate.surface.toLocaleString('fr-CA')} pi²</strong></p>
+                          <p className="text-xs text-slate-500">
+                            En mètres : {(parseFloat(calcWidth) * 0.3048).toLocaleString('fr-CA', { maximumFractionDigits: 1 })} m × {(parseFloat(calcDepth) * 0.3048).toLocaleString('fr-CA', { maximumFractionDigits: 1 })} m
+                            {' '}· {Math.round(calcEstimate.surface / 10.7639).toLocaleString('fr-CA')} m² au total
+                          </p>
+                          <p>Tarif approximatif : {calcEstimate.rate} $/pi²</p>
                           {calcEstimate.supplement > 0 && <p>Supplément pour {calcFloors} étages : +{calcEstimate.supplement} %</p>}
                           {grille && (!calcType || !calcForfait) && <p className="text-amber-700">Choisissez le type et le forfait pour un prix plus juste.</p>}
                         </div>

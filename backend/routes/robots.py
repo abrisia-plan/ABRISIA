@@ -72,7 +72,9 @@ async def estimer_prix(db, devis: dict):
             supp = float(grille.get("etages", {}).get(str(min(etages, 3)), 0)) if etages >= 2 else 0
             minimum = float(grille.get("minimums", {}).get(forfait, 0))
             base = float(grille.get("bases", {}).get(forfait, 0))
-            return max(minimum, round(base + float(surface) * rate * (1 + supp / 100)))
+            prix = max(minimum, round(base + float(surface) * rate * (1 + supp / 100)))
+            maximum = float(grille.get("maximums", {}).get(forfait, 0) or 0)  # 0 = pas de maximum
+            return min(prix, round(maximum)) if maximum > 0 else prix
     if calc.get("estimation"):
         return int(calc["estimation"])
     return None

@@ -46,7 +46,7 @@ const GrillePrixManager = () => {
       const res = await fetch(`${BACKEND_URL}/api/admin/grille-prix`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` },
-        body: JSON.stringify({ types: grille.types, etages: grille.etages, minimums: grille.minimums, bases: grille.bases || {} }),
+        body: JSON.stringify({ types: grille.types, etages: grille.etages, minimums: grille.minimums, bases: grille.bases || {}, maximums: grille.maximums || {} }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.detail || 'Erreur');
@@ -156,14 +156,18 @@ const GrillePrixManager = () => {
         </Card>
         <Card>
           <CardContent className="p-4 space-y-3">
-            <h3 className="font-semibold">Prix minimum par forfait</h3>
-            <p className="text-xs text-slate-500">Les petits projets demandent quand même beaucoup de travail.</p>
+            <h3 className="font-semibold">Prix minimum et maximum par forfait</h3>
+            <p className="text-xs text-slate-500">Minimum : les petits projets demandent quand même beaucoup de travail. Maximum : le prix ne dépasse jamais ce montant (0 = pas de maximum).</p>
             {FORFAITS_GRILLE.map(([f, nom]) => (
               <label key={f} className="flex items-center justify-between gap-3 text-sm">
                 {nom}
                 <span className="flex items-center gap-1">
-                  <Input type="number" min="0" step="50" className={champ} value={grille.minimums[f] ?? 0}
+                  <span className="text-xs text-slate-500">min.</span>
+                  <Input type="number" min="0" step="50" className={champ} value={grille.minimums[f] ?? 0} aria-label={`${nom} : minimum`}
                     onChange={ev => setGrille(g => ({ ...g, minimums: { ...g.minimums, [f]: ev.target.value } }))} /> $
+                  <span className="text-xs text-slate-500 ml-2">max.</span>
+                  <Input type="number" min="0" step="50" className={champ} value={(grille.maximums || {})[f] ?? 0} aria-label={`${nom} : maximum`}
+                    onChange={ev => setGrille(g => ({ ...g, maximums: { ...(g.maximums || {}), [f]: ev.target.value } }))} /> $
                 </span>
               </label>
             ))}
