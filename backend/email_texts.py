@@ -64,7 +64,7 @@ DEFAULTS = {
     # Parcours dessin (après le dépôt) : premier contact, croquis, préliminaires, révisions, pré-final, final
     "modele_bienvenue_objet": "Félicitations, votre projet commence !",
     "modele_bienvenue": "Bonjour {prenom},\n\nFélicitations ! Nous avons bien reçu votre dépôt : votre projet ({projet}) "
-                        "est officiellement lancé. Merci de nous avoir choisies, nous sommes prêtes et à votre écoute.\n\n"
+                        "est officiellement lancé. Merci de nous avoir choisis, nous sommes prêts et à votre écoute.\n\n"
                         "Voici ce que nous avons retenu de vos besoins :\n{resume}\n\n"
                         "Avez-vous besoin d'autre chose ? Une pièce à ajouter, un détail qui vous tient à cœur ? "
                         "Écrivez-le-nous simplement en répondant à ce courriel.\n\n"
@@ -161,7 +161,7 @@ DEFAULTS["contrat_conditions"] = (
 
 # Facture (envoyée toute seule après la signature, puis pour le solde)
 DEFAULTS["facture_objet"] = "Votre facture – Abrisia Plan"
-DEFAULTS["facture_texte"] = ("Bonjour {prenom},\n\nMerci d'avoir signé votre contrat ! Nous sommes heureuses de commencer votre projet.\n\n"
+DEFAULTS["facture_texte"] = ("Bonjour {prenom},\n\nMerci d'avoir signé votre contrat ! Nous sommes heureux de commencer votre projet.\n\n"
                              "Voici votre facture. Vous pouvez payer le dépôt de 50 % ou le prix complet, par carte ou par virement Interac.\n\n"
                              "Dès la réception de votre paiement, votre dessinatrice communique avec vous.")
 DEFAULTS["facture_solde_texte"] = ("Bonjour {prenom},\n\nMerci d'avoir approuvé votre plan ! Voici la facture du solde.\n\n"

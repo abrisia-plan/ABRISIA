@@ -52,14 +52,14 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4">
             <div className="flex items-center space-x-3">
-              <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0 bg-white">
+              <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0 bg-white">
                 <img 
                   src={site.logo_url || "/logo-abrisia.jpg"} 
                   alt="Logo Abrisia" 
                   className="w-full h-full object-contain"
                 />
               </div>
-              <span className="text-3xl md:text-2xl font-bold whitespace-nowrap">ABRISIA PLAN</span>
+              <span className="text-2xl md:text-xl lg:text-2xl font-bold leading-tight">ABRISIA<br className="hidden md:inline lg:hidden" /> PLAN</span>
             </div>
             <p className="text-slate-300 leading-relaxed">
               Plans résidentiels conçus au Saguenay–Lac-Saint-Jean. Service de plans à distance pour tout le Québec et le Canada, en français.

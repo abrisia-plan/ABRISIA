@@ -183,7 +183,7 @@ const Contrat = () => {
               <div className="grid sm:grid-cols-2 gap-4 text-sm">
                 <div className="rounded-xl border border-stone-200 p-4">
                   <p className="text-slate-500">Pour Abrisia Plan</p>
-                  <p className="text-xl italic text-slate-900 mt-2" style={{ fontFamily: 'cursive' }}>Noémie, pour Abrisia Plan</p>
+                  <p className="text-xl italic text-slate-900 mt-2" style={{ fontFamily: 'cursive' }}>Noémie DG, pour Abrisia Plan</p>
                   <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500">Dessinatrice en bâtiment · {dateFr(data.date)}</div>
                 </div>
                 <div className={`rounded-xl border p-4 ${signe ? 'border-teal-300 bg-teal-50/60' : 'border-dashed border-teal-400 bg-teal-50/40'}`}>
