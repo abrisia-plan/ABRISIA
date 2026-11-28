@@ -717,6 +717,7 @@ const Devis = () => {
                         <span className="text-2xl font-bold text-teal-800">{(calcEstimate && forfaitChoisi) || totalOptions > 0 ? `~ ${(((calcEstimate && forfaitChoisi && !alaCarte) ? calcEstimate.price : 0) + totalOptions).toLocaleString('fr-CA')} $` : '—'}</span>
                       </div>
                       <p className="text-sm text-teal-700 mt-1">Estimation préliminaire — le prix final sera confirmé dans votre soumission personnalisée.</p>
+                      <p className="text-xs text-slate-500">Prix en dollars canadiens. Aucune taxe à ajouter : Abrisia Plan n'est pas inscrite à la TPS et à la TVQ.</p>
                       <p className="text-xs text-slate-500">{NOTE_CHAUFFAGE}</p>
                     </div>
                   )}
