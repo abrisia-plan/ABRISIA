@@ -139,6 +139,9 @@ const Footer = () => {
               <Link to="/politique-confidentialite" onClick={scrollTop} className="hover:text-teal-400 transition-colors">
                 Politique de confidentialité
               </Link>
+              <Link to="/conditions-de-vente" onClick={scrollTop} className="hover:text-teal-400 transition-colors">
+                Conditions de vente
+              </Link>
               <Link 
                 to="/admin"
                 rel="nofollow"

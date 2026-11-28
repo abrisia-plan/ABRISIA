@@ -12,7 +12,9 @@ import useSiteSettings from '../hooks/useSiteSettings';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const Contact = () => {
+  // Un seul courriel public partout : contact@ (il redirige vers la boîte de Noémie)
   const site = useSiteSettings();
+  const courrielPublic = site.contact_email && !site.contact_email.includes("gmail") ? site.contact_email : "contact@abrisia-plan.ca";
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('message');
   const [formData, setFormData] = useState({ nom: '', email: '', telephone: '', sujet: '', message: '' });
@@ -125,7 +127,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-slate-800">Courriel</h3>
-                    <a href={`mailto:${site.contact_email || "abrisia0plan@gmail.com"}`} className="text-teal-700 hover:underline">{site.contact_email || "abrisia0plan@gmail.com"}</a>{site.contact_phone && <p><a href={`tel:${site.contact_phone}`} className="text-teal-700 hover:underline">{site.contact_phone}</a></p>}
+                    <a href={`mailto:${courrielPublic}`} className="text-teal-700 hover:underline">{courrielPublic}</a>{site.contact_phone && <p><a href={`tel:${site.contact_phone}`} className="text-teal-700 hover:underline">{site.contact_phone}</a></p>}
                   </div>
                 </div>
 

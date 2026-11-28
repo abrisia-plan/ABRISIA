@@ -54,11 +54,11 @@ module.exports = [
   },
   {
     path: '/a-propos',
-    title: 'À propos : Noémie et le studio ABRISIA-PLAN | Abrisia Plan',
-    description: "ABRISIA-PLAN est un studio indépendant de conception et de dessin de plans sur mesure fondé par Noémie, au Québec : maisons, chalets, mini-maisons, rénovations, aménagements et mobilier.",
+    title: 'À propos : le studio ABRISIA-PLAN | Abrisia Plan',
+    description: "ABRISIA-PLAN est un studio indépendant de conception et de dessin de plans sur mesure, au Québec : maisons, chalets, mini-maisons, rénovations, aménagements et mobilier.",
     h1: 'Chaque grand projet commence par une idée.',
     sections: [
-      { h2: 'Qui sommes-nous ?', p: ["ABRISIA-PLAN est un studio indépendant de conception et de dessin de plans sur mesure, fondé par Noémie et établi au Saguenay–Lac-Saint-Jean.", "Maisons, chalets, mini-maisons, rénovations, aménagements intérieurs et mobilier : nous donnons forme à vos projets, une étape à la fois."] },
+      { h2: 'Qui sommes-nous ?', p: ["ABRISIA-PLAN est un studio indépendant de conception et de dessin de plans sur mesure établi au Saguenay–Lac-Saint-Jean.", "Maisons, chalets, mini-maisons, rénovations, aménagements intérieurs et mobilier : nous donnons forme à vos projets, une étape à la fois."] },
     ],
     links: [{ href: '/devis', text: 'Parlez-nous de votre projet' }],
   },
@@ -121,7 +121,7 @@ module.exports = [
     title: 'Contact | Abrisia Plan',
     description: 'Contactez Abrisia Plan pour vos projets de plans de maison, chalet ou mini-maison. Établie au Saguenay–Lac-Saint-Jean, services partout au Québec.',
     h1: 'Contactez-nous',
-    sections: [{ p: ['Courriel : abrisia0plan@gmail.com. Établie au Saguenay–Lac-Saint-Jean, nous travaillons à distance partout au Québec.'] }],
+    sections: [{ p: ['Courriel : contact@abrisia-plan.ca. Établie au Saguenay–Lac-Saint-Jean, nous travaillons à distance partout au Québec.'] }],
     links: [DEVIS],
   },
   {

@@ -891,7 +891,7 @@ const Devis = () => {
             </div>
             <div className="max-w-3xl mx-auto space-y-4 text-slate-600">
               <p className="text-lg">
-                <strong>Contact :</strong> abrisia0plan@gmail.com
+                <strong>Contact :</strong> contact@abrisia-plan.ca
               </p>
               <p>
                 Nous étudions votre projet et vous proposons un devis détaillé 

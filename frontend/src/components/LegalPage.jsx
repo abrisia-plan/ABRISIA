@@ -30,7 +30,7 @@ const LegalPage = ({ pageId, defaultTitle, path }) => {
               <SimpleMarkdown text={page.content} skipTitle={title} />
             ) : error ? (
               <p className="text-center text-slate-600">
-                Cette page n'a pas pu être chargée. Écrivez-nous à abrisia0plan@gmail.com pour toute question.
+                Cette page n'a pas pu être chargée. Écrivez-nous à contact@abrisia-plan.ca pour toute question.
               </p>
             ) : (
               <div className="flex justify-center py-10"><Loader2 className="w-8 h-8 animate-spin text-teal-700" /></div>

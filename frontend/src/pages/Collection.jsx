@@ -58,6 +58,8 @@ const Collection = () => {
   const [showCheckout, setShowCheckout] = useState(false);
   const [checkoutForm, setCheckoutForm] = useState({ name: '', email: '', phone: '' });
   const [checkoutLoading, setCheckoutLoading] = useState(false);
+  // Case obligatoire avant de payer ou de commander
+  const [conditionsAcceptees, setConditionsAcceptees] = useState(false);
 
   // Gallery
   const [galleryIndex, setGalleryIndex] = useState(0);
@@ -84,6 +86,10 @@ const Collection = () => {
   const sendOrderRequest = async () => {
     if (!checkoutForm.name || !checkoutForm.email) {
       toast({ title: "Champs requis", description: "Nom et courriel sont requis", variant: "destructive" });
+      return;
+    }
+    if (!conditionsAcceptees) {
+      toast({ title: "Conditions de vente", description: "Cochez « J'accepte les conditions de vente » pour continuer.", variant: "destructive" });
       return;
     }
     setCheckoutLoading(true);
@@ -281,6 +287,10 @@ const Collection = () => {
       toast({ title: "Champs requis", description: "Nom et courriel sont requis", variant: "destructive" });
       return;
     }
+    if (!conditionsAcceptees) {
+      toast({ title: "Conditions de vente", description: "Cochez « J'accepte les conditions de vente » pour continuer.", variant: "destructive" });
+      return;
+    }
     setCheckoutLoading(true);
     try {
       // Tout le panier est payé : le serveur recalcule les prix (variantes, options, taxes)
@@ -313,6 +323,10 @@ const Collection = () => {
   const payWithPaypal = () => {
     if (!checkoutForm.name || !checkoutForm.email) {
       toast({ title: "Champs requis", description: "Nom et courriel sont requis", variant: "destructive" });
+      return;
+    }
+    if (!conditionsAcceptees) {
+      toast({ title: "Conditions de vente", description: "Cochez « J'accepte les conditions de vente » pour continuer.", variant: "destructive" });
       return;
     }
     // Zoho lead pour l'achat PayPal
@@ -960,6 +974,11 @@ const Collection = () => {
               />
             </div>
 
+            <label className="flex items-start gap-2 text-sm text-slate-700" data-testid="checkout-conditions">
+              <input type="checkbox" className="mt-1" checked={conditionsAcceptees} onChange={(e) => setConditionsAcceptees(e.target.checked)} />
+              <span>J'accepte les <a href="/conditions-de-vente" target="_blank" rel="noopener noreferrer" className="text-teal-700 underline">conditions de vente</a>.</span>
+            </label>
+
             {/* Boutons de paiement */}
             {onlinePayment ? (
               <>
@@ -967,7 +986,7 @@ const Collection = () => {
               <Button
                 className="w-full bg-[#635BFF] hover:bg-[#5348db] text-white"
                 onClick={payWithStripe}
-                disabled={checkoutLoading}
+                disabled={checkoutLoading || !conditionsAcceptees}
                 data-testid="pay-stripe-btn"
               >
                 {checkoutLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CreditCard className="w-4 h-4 mr-2" />}
@@ -1005,7 +1024,7 @@ const Collection = () => {
                 <Button
                   className="w-full bg-teal-700 hover:bg-teal-800 text-white"
                   onClick={sendOrderRequest}
-                  disabled={checkoutLoading}
+                  disabled={checkoutLoading || !conditionsAcceptees}
                   data-testid="order-request-btn"
                 >
                   {checkoutLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}

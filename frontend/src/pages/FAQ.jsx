@@ -44,7 +44,7 @@ const FAQS = [
   },
   {
     q: "Offrez-vous vos services en anglais ?",
-    a: "Nos services sont offerts en français. Noémie comprend l'anglais : si vous préférez écrire en anglais, elle peut correspondre avec vous par courriel.",
+    a: "Nos services sont offerts en français. Nous comprenons l'anglais : si vous préférez écrire en anglais, nous pouvons correspondre avec vous par courriel.",
   },
   {
     q: "Travaillez-vous à distance ? Dans quelles régions ?",

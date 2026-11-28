@@ -312,7 +312,7 @@ const EspacePro = () => {
 
           <div className="mt-8 flex items-center justify-center gap-6 text-sm text-slate-500">
             <span className="flex items-center gap-1"><Phone className="w-4 h-4" /> 418-XXX-XXXX</span>
-            <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> abrisia0plan@gmail.com</span>
+            <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> contact@abrisia-plan.ca</span>
           </div>
         </div>
       </section>

@@ -12,7 +12,12 @@ const load = () => {
   if (!pending) {
     pending = fetch(`${BACKEND_URL}/api/site-settings`)
       .then(res => (res.ok ? res.json() : null))
-      .then(data => { cache = data?.settings || {}; return cache; })
+      .then(data => {
+        cache = data?.settings || {};
+        // Un seul courriel public partout : contact@abrisia-plan.ca (il redirige vers la boîte de Noémie)
+        if (!cache.contact_email || cache.contact_email.includes('gmail')) cache.contact_email = 'contact@abrisia-plan.ca';
+        return cache;
+      })
       .catch(() => { pending = null; return {}; });
   }
   return pending;

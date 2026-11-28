@@ -2,7 +2,7 @@
 
 Une entreprise doit percevoir ces taxes seulement si elle est inscrite à la TPS/TVQ
 (obligatoire au-delà de 30 000 $ de ventes par année ; facultatif avant).
-Sur Render : CHARGE_SALES_TAX=false pour ne pas facturer de taxes.
+Par défaut : aucune taxe (Abrisia n'est pas inscrite). Sur Render : CHARGE_SALES_TAX=true une fois inscrite.
 """
 import os
 
@@ -11,7 +11,7 @@ TVQ_RATE = 0.09975
 
 
 def taxes_enabled() -> bool:
-    return os.getenv("CHARGE_SALES_TAX", "true").strip().lower() not in ("false", "0", "non", "no")
+    return os.getenv("CHARGE_SALES_TAX", "false").strip().lower() not in ("false", "0", "non", "no")
 
 
 def compute_taxes(subtotal: float) -> dict:

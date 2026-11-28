@@ -1,0 +1,8 @@
+{
+  "headers": [
+    {
+      "source": "/images/a-propos/noemie.jpg",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, noimageindex" }]
+    }
+  ]
+}

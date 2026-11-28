@@ -536,33 +536,71 @@ async def delete_testimonial(testimonial_id: str, current_user: dict = Depends(r
 
 # ============ PAGES LÉGALES ============
 
+# Mots remplacés à l'affichage par les Paramètres du site (admin) :
+# {nom_legal}, {neq}, {adresse}, {telephone}, {courriel}
 DEFAULT_LEGAL_PAGES = {
     "mentions-legales": {
         "title": "Mentions légales",
         "content": """
 ## Propriétaire du site
 **Nom commercial :** Abrisia Plan
+**Exploité par :** {nom_legal}
+**NEQ :** {neq}
+**Adresse postale :** {adresse}
+**Téléphone :** {telephone}
+**Courriel :** {courriel}
 **Domaine :** abrisia-plan.ca
-**Activité :** dessin en bâtiment et conception de plans résidentiels
-**Localisation :** Saguenay–Lac-Saint-Jean, Québec, Canada
-**Courriel :** abrisia0plan@gmail.com
+**Activité :** dessin en bâtiment et conception de plans résidentiels, Saguenay–Lac-Saint-Jean, Québec
 
 ## Propriété intellectuelle
-L'ensemble du contenu de ce site (textes, images, plans, logos, design) est la propriété d'Abrisia Plan ou de ses partenaires. Toute reproduction, totale ou partielle, est interdite sans autorisation écrite préalable.
+L'ensemble du contenu de ce site (textes, images, plans, logos, design) est la propriété d'Abrisia Plan. Toute reproduction, totale ou partielle, est interdite sans autorisation écrite préalable.
 
 ## Nature des services
-Abrisia Plan offre un service de dessin en bâtiment. Les plans fournis sont des documents de conception destinés notamment à la demande de permis de construction. Abrisia Plan n'est pas une firme d'ingénieurs ni un bureau d'architectes ; lorsque la loi l'exige, l'intervention d'un ingénieur ou d'un architecte est requise.
+Abrisia Plan offre un service de dessin en bâtiment. Abrisia Plan n'est pas une firme d'architectes et n'utilise pas ce titre, et n'est pas une firme d'ingénieurs. Nos plans visent les bâtiments que la Loi sur les architectes permet de concevoir sans architecte ; lorsque la loi ou la municipalité l'exige, l'intervention d'un architecte, d'un ingénieur ou d'un technologue professionnel est requise.
 
-## Limitation de responsabilité
-Abrisia Plan prépare les plans selon les informations transmises par le client. Le client est responsable de vérifier la conformité de son projet avec les règlements municipaux applicables à son terrain.
-L'obtention du permis de construction relève du client ; l'approbation des plans par la municipalité n'est pas garantie.
-
-## Paiements et remboursements
-Les plans numériques étant livrés électroniquement, aucun remboursement n'est accordé après la livraison des fichiers, sauf en cas d'erreur attribuable à Abrisia Plan.
-Pour les projets sur devis, les modalités de paiement sont précisées dans le devis accepté par le client.
+## Vente et paiement
+Les conditions de vente (prix, paiement, livraison, annulation, licence des plans) sont décrites à la page Conditions de vente.
 
 ## Loi applicable
 Les présentes mentions légales sont régies par les lois du Québec et les lois fédérales du Canada qui s'y appliquent.
+"""
+    },
+    "conditions-de-vente": {
+        "title": "Conditions de vente",
+        "content": """
+## 1. Qui nous sommes
+Le site abrisia-plan.ca est exploité par {nom_legal} (NEQ {neq}), {adresse}, {courriel}, {telephone}.
+
+## 2. Ce que nous vendons
+Abrisia Plan conçoit et vend des plans de construction résidentielle : plans de modèles existants (Collection) et plans adaptés à un projet (sur mesure). Le contenu de chaque forfait est décrit sur sa page avant l'achat, et dans la soumission pour un projet sur mesure.
+
+Abrisia Plan n'est pas une firme d'architectes et n'utilise pas ce titre. Nos plans visent les bâtiments que la Loi sur les architectes permet de concevoir sans architecte. Si votre projet dépasse ces seuils, ou si votre municipalité exige des plans scellés (architecte, ingénieur ou technologue professionnel), ces services ne sont pas inclus.
+
+## 3. Prix et paiement
+Les prix sont en dollars canadiens. Abrisia Plan n'est pas inscrite aux fichiers de la TPS et de la TVQ : aucune taxe n'est facturée. Si elle le devient, les taxes applicables seront affichées avant le paiement.
+Le paiement se fait par carte de crédit (page de paiement sécurisée ; Abrisia Plan ne voit et ne conserve jamais votre numéro de carte) ou par virement Interac. Pour la Collection, le paiement se fait au moment de la commande. Pour un plan sur mesure, un dépôt de 50 % (ou le prix complet) est payé à la signature du contrat, et le solde à l'approbation du plan, avant la remise des plans finaux. Une confirmation écrite vous est envoyée par courriel.
+
+## 4. Livraison
+Les plans sont livrés en format numérique (PDF) à l'adresse courriel fournie. Pour un plan sur mesure, les plans finaux sont envoyés dans un délai d'un jour ouvrable après la réception du paiement du solde. En cas de retard, nous vous avisons par courriel.
+
+## 5. Annulation et remboursement
+**Plan sur mesure :** vous pouvez annuler sans frais avant le début de la conception. Après, nous remboursons le montant payé moins la valeur du travail déjà fait (Code civil du Québec, art. 2125 et 2129). Une fois les plans finaux livrés, aucun remboursement n'est possible.
+**Modèles de la Collection :** les plans d'un modèle existant sont des fichiers numériques ; ils ne sont pas remboursables une fois envoyés, sauf erreur de notre part.
+Dans tous les cas, vos droits prévus à la Loi sur la protection du consommateur demeurent.
+
+## 6. Licence d'utilisation des plans
+Abrisia Plan demeure propriétaire des droits d'auteur sur tous ses plans. L'achat vous donne le droit de construire **une seule** habitation, à une seule adresse. Vous pouvez faire des copies pour votre entrepreneur, votre municipalité et vos fournisseurs, pour ce projet seulement.
+Il est interdit de revendre, partager, publier ou réutiliser les plans pour un autre bâtiment sans une nouvelle licence.
+
+## 7. Votre responsabilité et la nôtre
+Avant de construire, vous devez faire vérifier les plans par votre municipalité et obtenir le permis de construction. Vous êtes responsable de vérifier leur conformité avec le règlement municipal, les caractéristiques du terrain (sol, pente, marges) et les exigences de votre entrepreneur.
+Les structures, fondations et calculs de charge peuvent exiger un ingénieur. Dans la mesure permise par la loi, Abrisia Plan n'est pas responsable des dommages causés par une modification des plans faite par un tiers ou par une construction non conforme aux plans. Les plans préliminaires ne peuvent pas être utilisés pour une construction.
+
+## 8. Renseignements personnels
+Nous traitons vos renseignements selon notre Politique de confidentialité.
+
+## 9. Lois applicables
+Ces conditions sont régies par les lois du Québec. Pour toute question ou plainte, écrivez à {courriel}.
 """
     },
     "politique-confidentialite": {
@@ -573,37 +611,39 @@ Les présentes mentions légales sont régies par les lois du Québec et les loi
 Abrisia Plan respecte la Loi sur la protection des renseignements personnels dans le secteur privé du Québec (Loi 25).
 
 ## Responsable de la protection des renseignements personnels
-La propriétaire d'Abrisia Plan est responsable de la protection de vos renseignements personnels. Vous pouvez la joindre à abrisia0plan@gmail.com ou par le formulaire de contact du site.
+La responsable de la protection de vos renseignements personnels est **la propriétaire d'Abrisia Plan**. Vous pouvez la joindre à {courriel} ou par le formulaire de contact du site.
 
 ## Renseignements recueillis
 Nous recueillons seulement les renseignements que vous nous donnez dans nos formulaires (demande de devis, contact, Espace Pro, commande, candidature) ou à notre assistant virtuel :
 - nom et prénom;
 - adresse courriel et numéro de téléphone;
-- description de votre projet et fichiers que vous joignez (photos, croquis, plans);
+- adresse du projet et description de votre projet;
+- fichiers que vous joignez (photos, croquis, plans, certificat de localisation);
 - pour une candidature : votre CV.
 
 ## Utilisation
 Vos renseignements servent uniquement à :
-- répondre à votre demande et préparer votre devis;
-- vous contacter au sujet de votre projet ou de votre commande;
+- répondre à votre demande et préparer votre soumission;
+- réaliser vos plans, vous contacter au sujet de votre projet ou de votre commande, et vous facturer;
 - assurer le suivi de nos clients.
 
-Nous ne vendons jamais vos renseignements.
+Nous ne vendons jamais vos renseignements. Nous ne voyons jamais votre numéro de carte : le paiement par carte est traité par Stripe.
 
 ## Fournisseurs de services
 Pour faire fonctionner le site, vos renseignements sont traités par des fournisseurs de confiance, uniquement pour les besoins décrits ci-dessus :
-- hébergement du site et de ses données;
-- envoi des courriels;
-- gestion de la relation client;
+- hébergement du site et de ses données (Vercel, Render, MongoDB);
+- stockage des fichiers joints (Cloudflare R2);
+- envoi des courriels (Resend);
+- paiement par carte (Stripe);
 - assistant virtuel du site (service d'intelligence artificielle) : les messages écrits à l'assistant, y compris les coordonnées que vous choisissez de lui donner, lui sont transmis. Ne lui confiez pas de renseignements sensibles.
 
-Certains de ces fournisseurs conservent les données à l'extérieur du Québec, notamment aux États-Unis. Nous choisissons des fournisseurs qui offrent une protection adéquate des renseignements.
+Certains de ces fournisseurs conservent les données à l'extérieur du Québec, notamment aux États-Unis. Nous avons évalué qu'ils offrent une protection adéquate des renseignements.
 
 ## Fichiers joints aux demandes de devis
-Les fichiers joints à une demande de devis nous sont transmis par courriel et ne sont pas conservés sur le site.
+Les fichiers joints à une demande de devis sont conservés de façon sécurisée (Cloudflare R2 ou notre base de données MongoDB), avec votre dossier, le temps de réaliser votre projet. Seules les personnes qui travaillent sur votre dossier y ont accès.
 
 ## Conservation
-Nous conservons vos renseignements le temps nécessaire pour traiter votre demande et assurer le suivi de votre projet, puis nous les supprimons.
+Nous conservons vos renseignements le temps nécessaire pour réaliser votre projet et assurer son suivi. Les factures et documents de facturation sont conservés 6 ans, comme l'exigent les lois fiscales. Le reste est ensuite supprimé ou anonymisé.
 
 ## Témoins (cookies)
 Ce site utilise des témoins pour son bon fonctionnement. Vous pouvez les désactiver dans les paramètres de votre navigateur.
@@ -612,13 +652,39 @@ Ce site utilise des témoins pour son bon fonctionnement. Vous pouvez les désac
 Nous mesurons la fréquentation du site de façon anonyme (pages vues, provenance des visites, type d'appareil, pays), sans témoin et sans vous identifier. Ces statistiques servent uniquement à améliorer le site.
 
 ## Vos droits
-Vous pouvez en tout temps demander d'accéder à vos renseignements, de les corriger ou de les supprimer, ou retirer votre consentement. Écrivez à abrisia0plan@gmail.com : nous vous répondrons dans un délai de 30 jours.
+Vous pouvez en tout temps demander d'accéder à vos renseignements, de les corriger ou de les supprimer, ou retirer votre consentement. Écrivez à {courriel} : nous vous répondrons dans un délai de 30 jours. Si notre réponse ne vous satisfait pas, vous pouvez vous adresser à la Commission d'accès à l'information du Québec.
+
+## En cas d'incident
+Si un incident de confidentialité présente un risque de préjudice sérieux, nous avisons les personnes touchées et la Commission d'accès à l'information.
 
 ## Contact
-Pour toute question concernant cette politique, écrivez à abrisia0plan@gmail.com ou utilisez le formulaire de contact.
+Pour toute question concernant cette politique, écrivez à {courriel} ou utilisez le formulaire de contact.
 """
     }
 }
+
+
+async def _remplir_legal(db, texte: str) -> str:
+    """Remplace {nom_legal}, {neq}, {adresse}, {telephone} et {courriel} par les Paramètres du site."""
+    try:
+        from routes.cms import _load_site_settings
+        reglages = await _load_site_settings(db) or {}
+    except Exception:
+        reglages = {}
+    courriel = reglages.get("contact_email") or ""
+    if not courriel or "gmail" in courriel:
+        courriel = "contact@abrisia-plan.ca"  # un seul courriel public partout
+    valeurs = {
+        "nom_legal": reglages.get("legal_name") or "Abrisia Plan, entreprise individuelle",
+        "neq": reglages.get("neq") or "immatriculation en cours",
+        "adresse": reglages.get("postal_address") or "Saguenay–Lac-Saint-Jean, Québec",
+        "telephone": reglages.get("contact_phone") or "par courriel",
+        "courriel": courriel,
+    }
+    for cle, valeur in valeurs.items():
+        texte = texte.replace("{" + cle + "}", str(valeur))
+    return texte.replace("abrisia0plan@gmail.com", courriel)
+
 
 @router.get("/content/legal/{page_id}")
 async def get_legal_page(page_id: str):
@@ -628,12 +694,10 @@ async def get_legal_page(page_id: str):
         page = await db.legal_pages.find_one({"page_id": page_id})
         
         if not page and page_id in DEFAULT_LEGAL_PAGES:
-            return {"success": True, "data": DEFAULT_LEGAL_PAGES[page_id]}
-        
+            page = DEFAULT_LEGAL_PAGES[page_id]
         if not page:
             raise HTTPException(status_code=404, detail="Page non trouvée")
-        
-        return {"success": True, "data": {"title": page["title"], "content": page["content"]}}
+        return {"success": True, "data": {"title": page["title"], "content": await _remplir_legal(db, page["content"])}}
     except HTTPException:
         raise
     except Exception as e:

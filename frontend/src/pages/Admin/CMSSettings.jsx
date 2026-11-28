@@ -33,6 +33,9 @@ const CMSSettings = () => {
     contact_email: '',
     contact_phone: '',
     contact_address: '',
+    legal_name: '',
+    neq: '',
+    postal_address: '',
     facebook_url: '',
     business_hours: '',
     meta_title: '',
@@ -342,6 +345,25 @@ const CMSSettings = () => {
                     onChange={(e) => handleChange('contact_phone', e.target.value)}
                     placeholder="418-555-0123"
                   />
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-4 space-y-3">
+                <p className="text-sm font-semibold text-slate-800">Pour les pages légales (Mentions légales, Conditions de vente)</p>
+                <p className="text-xs text-slate-600">Ces renseignements s'affichent tout seuls dans les pages légales. Le téléphone est celui ci-dessus.</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <Label htmlFor="legal_name">Nom légal</Label>
+                    <Input id="legal_name" value={settings.legal_name || ''} onChange={(e) => handleChange('legal_name', e.target.value)} placeholder="Noémie Dion Gaudreault" />
+                  </div>
+                  <div>
+                    <Label htmlFor="neq">NEQ</Label>
+                    <Input id="neq" value={settings.neq || ''} onChange={(e) => handleChange('neq', e.target.value)} placeholder="Après l'immatriculation" />
+                  </div>
+                  <div>
+                    <Label htmlFor="postal_address">Adresse postale</Label>
+                    <Input id="postal_address" value={settings.postal_address || ''} onChange={(e) => handleChange('postal_address', e.target.value)} placeholder="Une case postale est acceptée" />
+                  </div>
                 </div>
               </div>
 

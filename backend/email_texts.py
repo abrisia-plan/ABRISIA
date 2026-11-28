@@ -116,7 +116,7 @@ DEFAULTS = {
 DEFAULTS["contrat_paiement"] = ("Virement Interac à contact@abrisia-plan.ca\n"
                                 "Dans le message du virement, écrivez votre nom et le numéro de la facture.")
 DEFAULTS["contrat_conditions"] = (
-    "1. Objet du contrat\nAbrisia Plan, entreprise individuelle exploitée par Noémie Dion Gaudreault (ci-après « Abrisia »), "
+    "1. Objet du contrat\nAbrisia Plan, entreprise individuelle (ci-après « Abrisia »), "
     "s'engage à concevoir et dessiner les plans du projet décrit plus haut, selon le forfait et les options indiqués dans ce contrat "
     "(soumission acceptée par le Client).\n\n"
     "2. Ce qui est inclus et ce qui ne l'est pas\nInclus : les plans décrits au forfait choisi, en format PDF, ainsi que les guides Abrisia utiles au projet. "
@@ -149,7 +149,7 @@ DEFAULTS["contrat_conditions"] = (
     "son entrepreneur vérifie les mesures sur place avant de construire et respecte le Code de construction du Québec et les règlements municipaux.\n\n"
     "11. Renseignements personnels\nLes renseignements du Client servent uniquement à réaliser son projet et à la facturation. Ils ne sont "
     "ni vendus ni partagés, sauf avec un professionnel ou une autorité quand le projet l'exige, avec l'accord du Client. Responsable de la "
-    "protection des renseignements personnels : Noémie Dion Gaudreault, contact@abrisia-plan.ca. Politique complète : "
+    "protection des renseignements personnels : la propriétaire d'Abrisia Plan, contact@abrisia-plan.ca. Politique complète : "
     "abrisia-plan.ca/politique-confidentialite.\n\n"
     "12. Communications, signature et loi applicable\nLes avis et approbations par courriel sont valides. Le contrat peut être signé "
     "électroniquement ; la signature électronique a la même valeur qu'une signature à la main. Le contrat est régi par les lois du Québec.")

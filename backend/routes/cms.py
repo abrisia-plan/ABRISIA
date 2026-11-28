@@ -206,7 +206,7 @@ async def get_site_settings(current_user: dict = Depends(require_admin)):
                 "site_name": "Abrisia Plan",
                 "hero_image": HERO_IMAGE_DEFAULT,
                 "logo_url": "/logo-abrisia.jpg",
-                "contact_email": "abrisia0plan@gmail.com",
+                "contact_email": "contact@abrisia-plan.ca",
                 "contact_phone": "",
                 "contact_address": "Saguenay–Lac-Saint-Jean, Québec",
                 "business_hours": "",

@@ -26,6 +26,7 @@ import ServicePage from "./pages/ServicePage";
 import SERVICE_PAGES from "./data/servicePages.json";
 import MentionsLegales from "./pages/Legal/MentionsLegales";
 import PolitiqueConfidentialite from "./pages/Legal/PolitiqueConfidentialite";
+import ConditionsVente from "./pages/Legal/ConditionsVente";
 import Login from "./pages/Admin/Login";
 import AdminPanel from "./pages/Admin/AdminPanel";
 import { EmployeePortal } from "./pages/EmployeePortal";
@@ -65,6 +66,7 @@ function App() {
                 ))}
                 <Route path="/mentions-legales" element={<MentionsLegales />} />
                 <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
+                <Route path="/conditions-de-vente" element={<ConditionsVente />} />
               </Routes>
               <Footer />
               <CookieBanner />

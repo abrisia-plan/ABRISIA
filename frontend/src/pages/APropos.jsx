@@ -60,8 +60,8 @@ const APropos = () => {
   return (
   <div className="min-h-screen pt-20 bg-stone-50" data-testid="a-propos-page">
     <SEO
-      title="À propos : Noémie et le studio ABRISIA-PLAN"
-      description="ABRISIA-PLAN est un studio indépendant de conception et de dessin de plans sur mesure fondé par Noémie, au Québec : maisons, chalets, mini-maisons, rénovations, aménagements et mobilier."
+      title="À propos : le studio ABRISIA-PLAN"
+      description="ABRISIA-PLAN est un studio indépendant de conception et de dessin de plans sur mesure, au Québec : maisons, chalets, mini-maisons, rénovations, aménagements et mobilier."
       path="/a-propos"
     />
 
@@ -123,13 +123,13 @@ const APropos = () => {
         <div className="mx-auto md:mx-0 text-center">
           <div className="w-56 h-56 rounded-full overflow-hidden bg-stone-100 border-4 border-teal-100 shadow-lg flex items-center justify-center">
             {FOUNDER_PHOTO ? (
-              <img src={FOUNDER_PHOTO} alt="Noémie, fondatrice d'ABRISIA-PLAN" className="w-full h-full object-cover" />
+              <img src={FOUNDER_PHOTO} alt="La fondatrice d'ABRISIA-PLAN" className="w-full h-full object-cover" />
             ) : (
               <img src="/logo-abrisia.jpg" alt="Logo ABRISIA-PLAN" className="w-40 h-40 object-contain" />
             )}
           </div>
-          <p className="mt-4 text-xl font-bold text-slate-900">Noémie</p>
-          <p className="text-teal-700 font-medium">Fondatrice d'ABRISIA-PLAN</p>
+          <p className="mt-4 text-xl font-bold text-slate-900">La fondatrice</p>
+          <p className="text-teal-700 font-medium">ABRISIA-PLAN</p>
         </div>
 
         <div>
@@ -137,7 +137,7 @@ const APropos = () => {
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-6">Une passion devenue entreprise</h2>
           <div className="space-y-4 text-lg text-slate-700 leading-relaxed">
             <p>
-              ABRISIA-PLAN a été fondée par Noémie, passionnée par le dessin de plans, la conception
+              ABRISIA-PLAN a été fondée par une dessinatrice passionnée par le dessin de plans, la conception
               et l'aménagement des espaces.
             </p>
             <p>
@@ -186,7 +186,7 @@ const APropos = () => {
           <p className="text-2xl font-semibold text-teal-900 leading-snug">
             « Mon inspiration vient du patrimoine, mais ma créativité reste ouverte à toutes les possibilités. »
           </p>
-          <footer className="mt-2 text-slate-600">Noémie, fondatrice d'ABRISIA-PLAN</footer>
+          <footer className="mt-2 text-slate-600">La fondatrice d'ABRISIA-PLAN</footer>
         </blockquote>
         <div className="grid grid-cols-3 gap-3 mt-10">
           {[
@@ -197,7 +197,7 @@ const APropos = () => {
             <img key={src} src={src} alt={alt} loading="lazy" className="w-full h-48 sm:h-80 object-cover rounded-xl shadow-sm" />
           ))}
         </div>
-        <p className="mt-3 text-sm text-slate-500">Patrimoine bâti du Québec, détails qui m'inspirent. Photos : Noémie</p>
+        <p className="mt-3 text-sm text-slate-500">Patrimoine bâti du Québec, détails qui m'inspirent. Photos : ABRISIA-PLAN</p>
       </div>
     </section>
 
@@ -225,7 +225,7 @@ const APropos = () => {
               className={`w-full h-56 sm:h-80 rounded-2xl object-cover shadow-md ${pos}`} />
           ))}
         </div>
-        <p className="mt-3 text-sm text-slate-500">Photos : Noémie, ABRISIA-PLAN</p>
+        <p className="mt-3 text-sm text-slate-500">Photos : ABRISIA-PLAN</p>
       </div>
     </section>
 

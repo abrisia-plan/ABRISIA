@@ -179,6 +179,10 @@ class SiteSettingsUpdate(BaseModel):
     contact_phone: Optional[str] = None
     contact_address: Optional[str] = None
     business_hours: Optional[str] = None
+    # Mentions légales : nom légal, NEQ, adresse postale (le téléphone est contact_phone)
+    legal_name: Optional[str] = None
+    neq: Optional[str] = None
+    postal_address: Optional[str] = None
     facebook_url: Optional[str] = None
     instagram_url: Optional[str] = None
     linkedin_url: Optional[str] = None
@@ -533,7 +537,7 @@ class SiteSettings(BaseDocument):
     background_color: str = "#fefbf4"
     
     # Contact Saguenay
-    contact_email: str = "abrisia0plan@gmail.com"
+    contact_email: str = "contact@abrisia-plan.ca"
     contact_phone: str = ""
     contact_address: str = "Saguenay, QC, Canada"
     business_hours: str = "Lundi-Vendredi 8h-18h, Weekends sur rendez-vous"

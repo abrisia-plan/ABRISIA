@@ -4,5 +4,11 @@ Disallow: /admin
 Disallow: /espace-employe
 Disallow: /connexion-employe
 Disallow: /suivi/
+Disallow: /contrat/
+Disallow: /reponse/
+
+# Photo de la fondatrice : visible sur le site, jamais dans Google Images
+User-agent: Googlebot-Image
+Disallow: /images/a-propos/noemie.jpg
 
 Sitemap: https://abrisia-plan.ca/sitemap.xml
