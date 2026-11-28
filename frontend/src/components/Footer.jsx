@@ -62,7 +62,7 @@ const Footer = () => {
               <span className="text-3xl md:text-2xl font-bold whitespace-nowrap">ABRISIA PLAN</span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              Plans résidentiels conçus au Saguenay–Lac-Saint-Jean, selon le Code de construction du Québec.
+              Plans résidentiels conçus au Saguenay–Lac-Saint-Jean, pour tout le Québec et le Canada. Service en français.
             </p>
           </div>
 
@@ -140,7 +140,6 @@ const Footer = () => {
           <div className="flex flex-col items-center text-center space-y-4">
             <div>
               <p className="text-slate-400">&copy; {new Date().getFullYear()} Abrisia Plan. Tous droits réservés.</p>
-              <p className="text-slate-400 text-sm mt-1">Services offerts en français.</p>
             </div>
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-400">
               <Link to="/mentions-legales" onClick={scrollTop} className="hover:text-teal-400 transition-colors">
