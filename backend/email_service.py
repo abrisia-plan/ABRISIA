@@ -42,6 +42,8 @@ GUIDES_MANUELS = {
 EXPEDITEURS = {
     'contact': ('Abrisia Plan', 'contact@abrisia-plan.ca', 'Abrisia Plan'),
     'noemie': ('Noémie – Abrisia', 'noemie@abrisia-plan.ca', 'Noémie – Abrisia'),
+    # Adresse du Robot Devis : soumissions, contrats, factures, relances
+    'devis': ('Abrisia Plan – Devis', 'devis@abrisia-plan.ca', 'Le service des devis, Abrisia Plan'),
 }
 
 # Moyen de communication choisi -> mots du courriel de dépôt
