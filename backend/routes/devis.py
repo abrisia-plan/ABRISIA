@@ -400,6 +400,18 @@ async def _numero_facture(db, devis: dict) -> str:
     return numero
 
 
+async def _delai_forfait(db, cle: str) -> str:
+    """« environ 1 mois et demi » : le délai écrit dans la description du forfait (page Prix du devis)"""
+    from routes.robots import NOMS_FORFAITS
+    nom = NOMS_FORFAITS.get(cle)
+    if nom:
+        opt = await db.plan_options.find_one({"name": {"$regex": nom, "$options": "i"}})
+        m = re.search(r"(environ[^.;]*)", str((opt or {}).get("description", "")), re.I)
+        if m:
+            return m.group(1).strip().lower()
+    return "à confirmer avec vous selon le projet"
+
+
 @router.get("/devis/contrat/{devis_id}")
 async def get_contrat(devis_id: str, t: str = ""):
     """Page du contrat du client (lien personnel) : le projet, ce qui est inclus, le prix, la facture du dépôt."""
@@ -428,7 +440,7 @@ async def get_contrat(devis_id: str, t: str = ""):
         "options": options,
         "prix": prix, "depot": depot, "taxes_depot": _taxes_contrat(depot), "taxes_total": _taxes_contrat(prix),
         "facture": {"numero": numero, "date": (devis.get("facture_depot") or {}).get("date")},
-        "conditions": email_texts.get("contrat_conditions"),
+        "conditions": email_texts.get("contrat_conditions").replace("{delai}", await _delai_forfait(db, cle)),
         "paiement": email_texts.get("contrat_paiement"),
         "signe": {"nom": signe.get("nom"), "date": signe.get("date")} if signe else None,
         "depot_recu": bool(devis.get("depot_recu") or devis.get("status") in (STATUT_DEPOT, "En cours", "Terminé")),

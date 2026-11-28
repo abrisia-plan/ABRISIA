@@ -137,7 +137,7 @@ const Contrat = () => {
               <div>
                 <Titre>Le prestataire</Titre>
                 <p className="font-medium">Abrisia Plan</p>
-                <p>Noémie, dessinatrice en bâtiment</p>
+                <p>Entreprise individuelle de Noémie Dion Gaudreault, dessinatrice en bâtiment</p>
                 <p>contact@abrisia-plan.ca</p>
               </div>
             </section>
@@ -213,8 +213,8 @@ const Contrat = () => {
               <div className="grid sm:grid-cols-2 gap-4 text-sm">
                 <div className="rounded-xl border border-stone-200 p-4">
                   <p className="text-slate-500">Pour Abrisia Plan</p>
-                  <p className="text-xl italic text-slate-900 mt-2" style={{ fontFamily: 'cursive' }}>Noémie</p>
-                  <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500">Noémie, dessinatrice en bâtiment · {dateFr(data.facture.date)}</div>
+                  <p className="text-xl italic text-slate-900 mt-2" style={{ fontFamily: 'cursive' }}>Noémie Dion Gaudreault</p>
+                  <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500">Dessinatrice en bâtiment · {dateFr(data.facture.date)}</div>
                 </div>
                 <div className={`rounded-xl border p-4 ${signe ? 'border-teal-300 bg-teal-50/60' : 'border-dashed border-teal-400 bg-teal-50/40'}`}>
                   <p className="text-slate-500">Le client</p>

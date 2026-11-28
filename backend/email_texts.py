@@ -116,21 +116,43 @@ DEFAULTS = {
 DEFAULTS["contrat_paiement"] = ("Virement Interac à contact@abrisia-plan.ca\n"
                                 "Dans le message du virement, écrivez votre nom et le numéro de la facture.")
 DEFAULTS["contrat_conditions"] = (
-    "1. Les services\nAbrisia Plan prépare les plans décrits plus haut, selon le forfait et les options choisis. "
-    "Les plans sont faits par une dessinatrice en bâtiment : ils ne sont pas scellés par un architecte ni par un ingénieur. "
-    "Si votre municipalité ou votre projet l'exige (structure particulière, grande portée, etc.), un professionnel devra les vérifier ou les sceller, à vos frais.\n\n"
-    "2. Le prix et les paiements\nUn dépôt de 50 % est payé à la signature : les dessins commencent à sa réception. "
-    "Le solde de 50 % est payé à l'approbation de la version pré-finale, avant la remise des plans finaux.\n\n"
-    "3. Les révisions\nDeux séries de révisions sont comprises. Les révisions de plus, ou un changement important du projet "
-    "(superficie, nombre d'étages, type de construction), sont facturés au taux horaire de 60 $, avec votre accord avant de commencer.\n\n"
-    "4. Les délais\nLes délais indiqués commencent à la réception du dépôt et des informations nécessaires (dimensions, croquis, règles de la municipalité). "
-    "Ils sont approximatifs et peuvent changer selon vos réponses et vos révisions.\n\n"
-    "5. Vos responsabilités\nVous fournissez des informations exactes et vous vérifiez les règles de votre municipalité (zonage, marges, hauteur). "
-    "Le chauffage et la ventilation ne sont pas calculés : nous n'en choisissons ni le modèle ni la puissance.\n\n"
-    "6. Les plans\nLes plans servent à une seule construction, à l'adresse prévue. Abrisia Plan en garde les droits d'auteur : "
-    "ils ne peuvent pas être revendus ni réutilisés pour une autre construction sans notre accord.\n\n"
-    "7. Annulation\nVous pouvez annuler en tout temps par écrit. Le travail déjà fait est payable, et le dépôt n'est pas remboursable une fois les dessins commencés.\n\n"
-    "8. Signature électronique\nEn signant en ligne, vous acceptez ce contrat : votre signature électronique a la même valeur qu'une signature à la main.")
+    "1. Objet du contrat\nAbrisia Plan, entreprise individuelle exploitée par Noémie Dion Gaudreault (ci-après « Abrisia »), "
+    "s'engage à concevoir et dessiner les plans du projet décrit plus haut, selon le forfait et les options indiqués dans ce contrat "
+    "(soumission acceptée par le Client).\n\n"
+    "2. Ce qui est inclus et ce qui ne l'est pas\nInclus : les plans décrits au forfait choisi, en format PDF, ainsi que les guides Abrisia utiles au projet. "
+    "Non inclus, sauf entente écrite : le sceau d'un architecte ou d'un ingénieur, les calculs de structure, le calcul et le choix du chauffage "
+    "et de la ventilation, le certificat de localisation, l'arpentage, les études de sol, les frais de permis municipaux, la surveillance des "
+    "travaux et les fichiers modifiables (DWG) si le forfait ne les prévoit pas.\n\n"
+    "3. Statut d'Abrisia et rôle du Client auprès de la municipalité\nAbrisia n'est membre ni de l'Ordre des architectes du Québec ni de "
+    "l'Ordre des ingénieurs du Québec. Les plans sont réalisés pour des bâtiments résidentiels qui, selon la loi, peuvent être conçus sans le "
+    "sceau d'un architecte. Le Client vérifie auprès de sa municipalité les exigences applicables à son projet. Si un sceau professionnel est "
+    "exigé, ses frais sont à la charge du Client et Abrisia collabore avec le professionnel choisi.\n\n"
+    "4. Prix et paiement\nLe prix total est indiqué plus haut. TPS et TVQ : non facturées tant qu'Abrisia n'est pas inscrite à ces taxes ; "
+    "si elle le devient, les taxes applicables s'ajouteront aux paiements à venir, avec avis au Client. Dépôt de 50 % à la signature ; "
+    "solde de 50 % à l'approbation de la version pré-finale. Paiement par carte de crédit (lien sécurisé ; Abrisia ne conserve aucun "
+    "renseignement de carte) ou par virement Interac. Les plans finaux sont remis une fois le solde payé.\n\n"
+    "5. Échéancier\nLes travaux commencent à la réception du dépôt et des informations demandées. Délai estimé : {delai}. "
+    "Les délais dépendent aussi des réponses du Client ; Abrisia avise le Client de tout retard prévisible.\n\n"
+    "6. Révisions\nLe prix comprend 2 séries de révisions. Une révision est l'ensemble des changements demandés en une seule fois, par écrit. "
+    "Les révisions supplémentaires ou les changements majeurs (dimensions, nombre d'étages, emplacement) sont facturés à 60 $ l'heure, "
+    "avec l'accord écrit du Client avant le début du travail.\n\n"
+    "7. Engagements du Client\nLe Client fournit des informations exactes et complètes (dimensions, terrain, croquis, règlements de sa "
+    "municipalité), répond dans un délai raisonnable et vérifie chaque version reçue. Abrisia n'est pas responsable d'une erreur provenant "
+    "d'une information inexacte fournie par le Client.\n\n"
+    "8. Droits d'auteur\nAbrisia demeure titulaire des droits d'auteur sur les plans. Une fois le prix payé en entier, le Client obtient le "
+    "droit de les utiliser pour une seule construction, à l'adresse du projet. Toute reproduction pour un autre terrain ou une revente des "
+    "plans exige l'accord écrit d'Abrisia.\n\n"
+    "9. Fin du contrat\nLe Client peut mettre fin au contrat en tout temps par écrit ; il paie alors le travail fait et les frais engagés "
+    "jusqu'à l'avis, et reçoit le remboursement de toute somme payée en trop (Code civil du Québec, art. 2125 et 2129). Abrisia peut y "
+    "mettre fin pour un motif sérieux, sans préjudice pour le Client (art. 2126).\n\n"
+    "10. Responsabilité\nAbrisia exécute son travail avec soin et selon les règles de l'art, dans la mesure prévue par la loi. Le Client ou "
+    "son entrepreneur vérifie les mesures sur place avant de construire et respecte le Code de construction du Québec et les règlements municipaux.\n\n"
+    "11. Renseignements personnels\nLes renseignements du Client servent uniquement à réaliser son projet et à la facturation. Ils ne sont "
+    "ni vendus ni partagés, sauf avec un professionnel ou une autorité quand le projet l'exige, avec l'accord du Client. Responsable de la "
+    "protection des renseignements personnels : Noémie Dion Gaudreault, contact@abrisia-plan.ca. Politique complète : "
+    "abrisia-plan.ca/politique-confidentialite.\n\n"
+    "12. Communications, signature et loi applicable\nLes avis et approbations par courriel sont valides. Le contrat peut être signé "
+    "électroniquement ; la signature électronique a la même valeur qu'une signature à la main. Le contrat est régi par les lois du Québec.")
 
 # Modèles du bouton « Envoyer un courriel » : nom affiché -> (clé de l'objet, clé du texte),
 # dans l'ordre du parcours client
@@ -188,7 +210,7 @@ LABELS = {
     "modele_merci_objet": "Modèle « Remerciement » : objet",
     "modele_merci": "Modèle « Remerciement » : texte",
     "contrat_paiement": "Contrat et facture : comment payer",
-    "contrat_conditions": "Contrat : conditions",
+    "contrat_conditions": "Contrat : les 12 articles ({delai} = délai selon le forfait)",
 }
 
 MAX_LENGTH = 12000
