@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 # Imports des modules
 from database import connect_to_mongo, close_mongo_connection, get_database
-from routes import auth, devis, designers, projects, cms, ecommerce, employees, reviews, content, payments, collection, chatbot, zoho, pro_contact, fichiers, contact, stats, robots, agenda
+from routes import auth, devis, designers, projects, cms, ecommerce, employees, reviews, content, payments, collection, chatbot, zoho, pro_contact, fichiers, contact, stats, robots, agenda, branchements
 
 # Lifespan manager pour la DB
 @asynccontextmanager
@@ -96,6 +96,7 @@ api_router.include_router(chatbot.router, prefix="/chatbot")
 
 # Routes Zoho CRM
 api_router.include_router(zoho.router, prefix="/zoho")
+api_router.include_router(branchements.router)
 
 # Téléchargement des fichiers stockés (pièces jointes, etc.)
 api_router.include_router(fichiers.router)

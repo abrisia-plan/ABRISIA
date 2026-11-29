@@ -225,6 +225,27 @@ async def dashboard(current_user: dict = Depends(require_admin)):
     }
 
 
+@router.get("/admin/reports/{year}/csv")
+async def report_csv(year: int, current_user: dict = Depends(require_admin)):
+    """Le même rapport en CSV, encodé UTF-8 avec BOM et séparé par des points-virgules :
+    Excel (français) l'ouvre directement, avec les accents."""
+    import csv, io
+    db = get_database()
+    emails = await _test_emails(db)
+    start, end = datetime(year, 1, 1), datetime(year + 1, 1, 1)
+    out = io.StringIO()
+    w = csv.writer(out, delimiter=";")
+    w.writerow(["Date", "Prénom", "Nom", "Courriel", "Type de projet", "Statut", "Prix convenu ($)", "Dépôt payé ($)", "Solde payé ($)"])
+    async for d in db.devis.find({**_not_test("email", emails), "created_at": {"$gte": start, "$lt": end}}).sort("created_at", 1):
+        dt = _as_date(d.get("created_at"))
+        w.writerow([dt.strftime("%Y-%m-%d") if dt else "", d.get("prenom", ""), d.get("nom", ""), d.get("email", ""),
+                    d.get("project_type", ""), d.get("status", ""), d.get("estimated_budget") or "",
+                    (d.get("depot_recu") or {}).get("montant", ""), (d.get("solde_paye") or {}).get("montant", "")])
+    contenu = "﻿" + out.getvalue()
+    return StreamingResponse(iter([contenu.encode("utf-8")]), media_type="text/csv; charset=utf-8",
+                             headers={"Content-Disposition": f'attachment; filename="Abrisia-rapport-{year}.csv"'})
+
+
 @router.get("/admin/reports/{year}")
 async def yearly_report(year: int, current_user: dict = Depends(require_admin)):
     """Rapport Excel d'une année : résumé par mois, devis, commandes."""

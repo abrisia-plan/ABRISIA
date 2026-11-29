@@ -37,6 +37,7 @@ const MessagesManager = () => {
   const [leads, setLeads] = useState([]);
   const [zoho, setZoho] = useState(null);
   const [retrying, setRetrying] = useState(null);
+  const [ouvert, setOuvert] = useState(null);
 
   const load = async () => {
     setLoading(true);
@@ -159,7 +160,8 @@ const MessagesManager = () => {
                 {leads.map(l => {
                   const st = ZOHO_STATUS[l.zoho_status] || ZOHO_STATUS.pending;
                   return (
-                    <tr key={l.id} className="border-b align-top">
+                    <React.Fragment key={l.id}>
+                    <tr className="border-b align-top cursor-pointer hover:bg-gray-50" onClick={() => setOuvert(ouvert === l.id ? null : l.id)} title="Cliquer pour voir le message complet">
                       <td className="py-2 pr-3 whitespace-nowrap">{formatDate(l.created_at)}</td>
                       <td className="py-2 pr-3">{KIND_LABELS[l.kind] || l.kind}</td>
                       <td className="py-2 pr-3">
@@ -174,13 +176,25 @@ const MessagesManager = () => {
                       </td>
                       <td className="py-2 text-right">
                         {l.zoho_status !== 'sent' && (
-                          <Button size="sm" variant="outline" disabled={retrying === l.id || !zoho?.connected} onClick={() => retryLead(l.id)}>
+                          <Button size="sm" variant="outline" disabled={retrying === l.id || !zoho?.connected} onClick={(e) => { e.stopPropagation(); retryLead(l.id); }}>
                             {retrying === l.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-1" />}
                             Renvoyer
                           </Button>
                         )}
                       </td>
                     </tr>
+                    {ouvert === l.id && (
+                      <tr className="bg-gray-50 border-b">
+                        <td colSpan={5} className="p-3 text-sm">
+                          <dl className="grid grid-cols-1 sm:grid-cols-[10rem_1fr] gap-x-3 gap-y-1">
+                            {Object.entries(l.data || {}).filter(([, v]) => v !== null && v !== '' && typeof v !== 'object').map(([k, v]) => (
+                              <React.Fragment key={k}><dt className="text-gray-500">{k.replace(/_/g, ' ')}</dt><dd className="whitespace-pre-wrap break-words">{String(v)}</dd></React.Fragment>
+                            ))}
+                          </dl>
+                        </td>
+                      </tr>
+                    )}
+                    </React.Fragment>
                   );
                 })}
               </tbody>

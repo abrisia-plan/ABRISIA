@@ -468,6 +468,23 @@ async def _contexte_client(db, devis: dict) -> str:
     return "\n".join(lignes)
 
 
+def _etape_suivante(devis: dict):
+    """Le prochain courriel selon l'étape du client : (clé du modèle, guides)."""
+    statut = devis.get("status", "")
+    if devis.get("solde_paye"):
+        return "plans_finaux", ["guide_3"]
+    if devis.get("plan_approuve"):
+        return "pre_final", []
+    if devis.get("depot_recu"):
+        return "bienvenue", ["croquis"]
+    if devis.get("contrat_signe"):
+        return "paiement", []
+    return {"En attente": ("contact", ["guide_1"]), "Contacté": ("soumission", ["guide_1"]),
+            "Soumission envoyée": ("relance", []), "Réponse non : à lire": ("prix", []),
+            "Soumission à réviser": ("prix", []), "À relancer": ("relance", []),
+            "Soumission acceptée": ("contrat", ["guide_2"])}.get(statut, ("relance", []))
+
+
 async def ajouter_note(db, devis_id, texte: str, par: str):
     """Une note de plus dans le dossier du client (les notes s'accumulent, rien n'est effacé)"""
     if not texte.strip() or not ObjectId.is_valid(str(devis_id)):
@@ -592,16 +609,27 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
     if not devis:
         raise HTTPException(status_code=404, detail="Client introuvable")
     v = _valeurs(devis)
+    # L'étape où le client est rendu : le robot part toujours du courriel prérédigé de cette étape
+    cle_modele, guides = _etape_suivante(devis)
+    _label, cle_objet, cle_texte = email_texts.MODELES[cle_modele]
+    objet_base = email_texts.fill(email_texts.get(cle_objet), **v)
+    texte_base = email_texts.fill(email_texts.get(cle_texte), **v)
     contexte = await _contexte_client(db, devis)
     reponse = await demander_a_l_ia(CONSIGNES_ROBOT, f"Le dossier du client {v['prenom']} :\n{contexte}\n\n"
-                                    f"Ce que Noémie te demande : {instruction}\n\nÉcris ce courriel au client.")
+                                    f"Étape du client : {_label}. Courriel prérédigé de Noémie pour cette étape :\n"
+                                    f"Objet : {objet_base}\n\n{texte_base}\n\n"
+                                    f"Ce que Noémie te demande (écrit vite, à reformuler de façon professionnelle) : {instruction}\n\n"
+                                    "Écris le courriel final en partant du courriel prérédigé et en ajoutant ce que Noémie demande.")
     if reponse:
-        objet, texte = _objet_et_texte(reponse, f"Votre projet avec Abrisia Plan")
-        note = f"Préparé à votre demande : « {instruction} ». Relisez avant d'approuver."
+        objet, texte = _objet_et_texte(reponse, objet_base)
+        note = f"Étape : {_label}. Préparé à votre demande : « {instruction} ». Relisez avant d'approuver."
     else:
-        objet, texte = "Votre projet avec Abrisia Plan", f"Bonjour {v['prenom']},\n\n"
-        note = f"Aucune IA disponible : écrivez le texte à l'écran. Votre demande : « {instruction} »."
-    await _preparer(db, devis, "demande", objet, texte, [], note)
+        objet, texte = objet_base, texte_base
+        note = (f"Étape : {_label}. L'IA n'a pas répondu : voici votre courriel prérédigé. Ajoutez vous-même votre demande "
+                f"« {instruction} » dans le texte, ou cliquez « Réécris selon ma demande ».")
+    await _preparer(db, devis, "demande", objet, texte, guides, note)
+    await db.robot_actions.update_one({"devis_id": devis_id, "type": "demande", "statut": "a_approuver", "objet": objet},
+                                      {"$set": {"modele": cle_modele}})
     await ajouter_note(db, devis_id, f"Demande au Robot Devis : {instruction}", current_user.get("name", ""))
     return {"success": True, "message": "Le robot a préparé le courriel dans « Mes robots »."}
 

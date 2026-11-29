@@ -20,6 +20,7 @@ const jourLisible = (j) => new Date(`${j}T12:00`).toLocaleDateString('fr-CA', { 
 const AgendaManager = () => {
   const { toast } = useToast();
   const [items, setItems] = useState([]);
+  const [ouvertId, setOuvertId] = useState(null);
   const [aujourdhui, setAujourdhui] = useState(new Date().toISOString().slice(0, 10));
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ titre: '', jour: new Date().toISOString().slice(0, 10), heure: '', type: 'rappel', pour: "Toute l'équipe" });
@@ -81,21 +82,35 @@ const AgendaManager = () => {
   ];
   const faits = items.filter(i => i.fait);
 
-  const Ligne = ({ it }) => (
-    <li className="flex items-start gap-3 py-2 border-b border-gray-100">
-      <input type="checkbox" checked={it.fait} onChange={() => basculer(it)} aria-label={`Marquer « ${it.titre} » comme fait`} className="mt-1 w-5 h-5 accent-teal-700" />
-      <div className="flex-1 min-w-0">
-        <p className={`font-medium ${it.fait ? 'line-through text-gray-400' : ''}`}>{it.titre}</p>
-        <p className="text-xs text-gray-500 flex flex-wrap gap-2 items-center mt-0.5">
-          <Badge className={(TYPES[it.type] || TYPES.rappel).couleur}>{(TYPES[it.type] || TYPES.rappel).label}</Badge>
-          <span className="capitalize">{jourLisible(it.jour)}{it.heure ? ` à ${it.heure}` : ''}</span>
-          <span>· Pour : {it.pour}</span>
-          {it.creePar && <span>· Ajouté par {it.creePar}</span>}
-        </p>
-      </div>
-      <Button variant="ghost" size="sm" onClick={() => effacer(it)} aria-label={`Effacer « ${it.titre} »`}><Trash2 className="w-4 h-4 text-red-600" /></Button>
-    </li>
-  );
+  // Un clic sur le rappel l'ouvre (détails) ; seul le bouton « Fait » le marque comme fait
+  const Ligne = ({ it }) => {
+    const ouvert = ouvertId === it.id;
+    return (
+      <li className="py-2 border-b border-gray-100">
+        <div className="flex items-start gap-3">
+          <button type="button" onClick={() => setOuvertId(ouvert ? null : it.id)} className="flex-1 min-w-0 text-left" aria-expanded={ouvert}>
+            <p className={`font-medium ${it.fait ? 'line-through text-gray-400' : ''}`}>{it.titre}</p>
+            <p className="text-xs text-gray-500 flex flex-wrap gap-2 items-center mt-0.5">
+              <Badge className={(TYPES[it.type] || TYPES.rappel).couleur}>{(TYPES[it.type] || TYPES.rappel).label}</Badge>
+              <span className="capitalize">{jourLisible(it.jour)}{it.heure ? ` à ${it.heure}` : ''}</span>
+              <span>· Pour : {it.pour}</span>
+              {it.creePar && <span>· Ajouté par {it.creePar}</span>}
+            </p>
+          </button>
+          <Button variant="outline" size="sm" onClick={() => basculer(it)} className={it.fait ? '' : 'border-teal-300 text-teal-800'}>
+            {it.fait ? 'Remettre à faire' : 'Fait ✓'}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => effacer(it)} aria-label={`Effacer « ${it.titre} »`}><Trash2 className="w-4 h-4 text-red-600" /></Button>
+        </div>
+        {ouvert && (
+          <div className="mt-2 ml-1 text-sm text-gray-700 bg-gray-50 rounded-md p-3 space-y-1">
+            {it.notes ? <p className="whitespace-pre-line">{it.notes}</p> : <p className="text-gray-500">Pas de note.</p>}
+            {it.devisId && <p className="text-xs text-gray-500">Ce rappel est lié à une demande de devis : ouvrez « Demandes de devis » pour voir la fiche du client.</p>}
+          </div>
+        )}
+      </li>
+    );
+  };
 
   return (
     <div className="space-y-6" data-testid="agenda">

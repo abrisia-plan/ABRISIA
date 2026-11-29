@@ -31,6 +31,10 @@ import CourrielClientModal from './CourrielClientModal';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
+// Toutes les étapes d'un client, dans l'ordre du parcours (pour le filtre)
+const STATUTS_FILTRE = ['En attente', 'Contacté', 'Soumission envoyée', 'Réponse non : à lire', 'Soumission à réviser', 'À relancer',
+  'Soumission acceptée', 'Contrat signé', 'Dépôt reçu (50 %)', 'En cours', 'Solde payé', 'Terminé', 'Rejeté'];
+
 const DevisManager = () => {
   const { toast } = useToast();
   const [devis, setDevis] = useState([]);
@@ -352,31 +356,12 @@ const DevisManager = () => {
           >
             Tous
           </Button>
-          <Button
-            variant={filterStatus === 'En attente' ? 'default' : 'outline'}
-            onClick={() => setFilterStatus('En attente')}
-            size="sm"
-            className={filterStatus === 'En attente' ? 'bg-beige0' : ''}
-          >
-            En attente
-          </Button>
-          <Button
-            variant={filterStatus === 'En cours' ? 'default' : 'outline'}
-            onClick={() => setFilterStatus('En cours')}
-            size="sm"
-            className={filterStatus === 'En cours' ? 'bg-blue-500' : ''}
-          >
-            En cours
-          </Button>
-          <Button
-            variant={filterStatus === 'Terminé' ? 'default' : 'outline'}
-            onClick={() => setFilterStatus('Terminé')}
-            size="sm"
-            className={filterStatus === 'Terminé' ? 'bg-green-500' : ''}
-          >
-            Termines
-          </Button>
-          <span className="text-sm text-slate-500 ml-2 self-center">{filteredDevis.length} devis affiche(s)</span>
+          <select value={filterStatus === 'all' ? '' : filterStatus} onChange={(e) => setFilterStatus(e.target.value || 'all')}
+            className="rounded-md border border-input bg-white px-3 py-1.5 text-sm" data-testid="devis-status-select" aria-label="Filtrer par étape">
+            <option value="">Toutes les étapes…</option>
+            {STATUTS_FILTRE.map(st => <option key={st} value={st}>{st}</option>)}
+          </select>
+          <span className="text-sm text-slate-500 ml-2 self-center">{filteredDevis.length} demande(s) affichée(s)</span>
         </div>
 
       {/* Liste des devis */}

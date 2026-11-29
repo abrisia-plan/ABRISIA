@@ -52,6 +52,7 @@ import GrillePrixManager from './GrillePrixManager';
 import MonMotDePasse from './MonMotDePasse';
 import AApprouverManager from './AApprouverManager';
 import AgendaManager from './AgendaManager';
+import BranchementsManager from './BranchementsManager';
 
 const AdminPanel = () => {
   const navigate = useNavigate();
@@ -316,6 +317,7 @@ const AdminPanel = () => {
                 <MessagesManager />
               )}
               
+              {activeTab === 'branchements' && <BranchementsManager />}
               {activeTab === 'assistant' && (
                 <ChatbotNotesManager />
               )}
@@ -382,6 +384,7 @@ const MENU_ADMIN = [
     { id: 'team', label: 'Équipe', icone: Users },
     { id: 'candidatures', label: 'Candidatures CV', icone: FileText },
     { id: 'assistant', label: 'Assistant du site', icone: Settings },
+    { id: 'branchements', label: 'État des branchements', icone: Settings },
   ] },
 ];
 
@@ -507,15 +510,17 @@ const ReportsTab = () => {
       .catch(() => {});
   }, []);
 
-  const telecharger = async () => {
-    setBusy(true);
+  // Excel (.xlsx) ou CSV (s'ouvre partout, accents compris). On vérifie que c'est bien un fichier, pas une page d'erreur.
+  const telecharger = async (format = 'xlsx') => {
+    setBusy(format);
     try {
-      const res = await fetch(`${DASHBOARD_URL}/api/admin/reports/${year}`, { headers: authHeaders() });
-      if (!res.ok) throw new Error();
+      const res = await fetch(`${DASHBOARD_URL}/api/admin/reports/${year}${format === 'csv' ? '/csv' : ''}`, { headers: authHeaders() });
+      const type = res.headers.get('content-type') || '';
+      if (!res.ok || type.includes('json') || type.includes('html')) throw new Error();
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Abrisia-rapport-${year}.xlsx`;
+      a.download = `Abrisia-rapport-${year}.${format}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch {
@@ -552,9 +557,13 @@ const ReportsTab = () => {
                 {years.map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
             </div>
-            <Button onClick={telecharger} disabled={busy} className="bg-foret hover:bg-bois">
-              {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
-              Télécharger le rapport Excel
+            <Button onClick={() => telecharger('xlsx')} disabled={!!busy} className="bg-foret hover:bg-bois">
+              {busy === 'xlsx' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
+              Rapport Excel (.xlsx)
+            </Button>
+            <Button variant="outline" onClick={() => telecharger('csv')} disabled={!!busy}>
+              {busy === 'csv' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
+              Version CSV (s'ouvre partout)
             </Button>
           </div>
           <ul className="text-sm text-slate-600 list-disc pl-5 space-y-1">
@@ -562,7 +571,7 @@ const ReportsTab = () => {
             <li><strong>Devis</strong> : chaque demande avec le client, les services choisis et le statut.</li>
             <li><strong>Commandes</strong> : chaque vente de la Collection avec les montants et les taxes.</li>
           </ul>
-          <p className="text-xs text-slate-500">Vos devis et commandes de test ne sont pas inclus. Pour un PDF, ouvrez le fichier dans Excel puis Fichier &gt; Enregistrer sous &gt; PDF.</p>
+          <p className="text-xs text-slate-500">Si le fichier Excel s'affiche en signes bizarres, c'est qu'il s'est ouvert dans un éditeur de texte : ouvrez-le avec Excel, ou prenez la version CSV. Vos devis et commandes de test ne sont pas inclus. Pour un PDF, ouvrez le fichier dans Excel puis Fichier &gt; Enregistrer sous &gt; PDF.</p>
         </CardContent>
       </Card>
     </div>
