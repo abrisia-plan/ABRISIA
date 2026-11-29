@@ -546,7 +546,7 @@ async def signer_contrat(devis_id: str, data: dict, request: Request):
     await ecrire_journal(db, ROBOT_DEVIS, f"{client} a accepté la soumission et signé son contrat. Facture envoyée.", devis["_id"])
     try:
         from routes.agenda import ajouter_rappel
-        await ajouter_rappel(db, f"Vérifier le paiement de {client}, puis envoyer « Dessin 1 · Premier contact »",
+        await ajouter_rappel(db, f"Vérifier le paiement de {client} (le premier contact de dessin part tout seul au paiement)",
                              maintenant.date().isoformat(), ROBOT_DEVIS, devis["_id"])
     except Exception as e:
         logger.warning(f"Rappel non ajouté : {e}")
@@ -655,7 +655,8 @@ async def marquer_depot_recu(db, devis: dict, mode: str, montant: float, referen
         "texte": f"{quoi} de {montant:.2f} $ payé par {mode}."}}})
     try:
         from routes.robots import ecrire_journal, ROBOT_DEVIS
-        suite = "Envoyez les plans finaux (dans un jour ouvrable)." if quoi == "Solde" else "Prêt pour « Dessin 1 · Premier contact »."
+        suite = ("Envoyez les plans finaux (dans un jour ouvrable)." if quoi == "Solde"
+                 else "Le courriel « Dessin 1 · Premier contact » est parti tout seul. Commencez le plan préliminaire.")
         await ecrire_journal(db, ROBOT_DEVIS, f"{quoi} de {montant:.2f} $ reçu de {client} ({mode}). {suite}", devis["_id"])
         deja = float((devis.get("depot_recu") or {}).get("montant") or 0) if quoi == "Solde" else 0
         reste = max(0.0, round(prix - montant - deja, 2)) if prix else 0

@@ -19,8 +19,11 @@ def _ligne(nom, ok, message, aide=""):
 async def _courriels():
     cle = os.getenv("RESEND_API_KEY")
     if not cle:
-        return _ligne("Courriels (Resend)", False, "Clé RESEND_API_KEY absente : les courriels ne partent pas.",
-                      "Render → abrisia-plan.ca → Environment : ajouter RESEND_API_KEY.")
+        if os.getenv("SENDER_PASSWORD"):
+            return _ligne("Courriels", True, "Envoyés par Gmail (mot de passe d'application). Cliquez « Envoyer un courriel test » pour vérifier.",
+                          "")
+        return _ligne("Courriels", False, "Aucune façon d'envoyer configurée (ni Resend, ni Gmail) : les courriels ne partent pas.",
+                      "Render → abrisia-plan.ca → Environment : ajouter RESEND_API_KEY (Resend, conseillé).")
     try:
         import httpx
         async with httpx.AsyncClient(timeout=8) as http:
@@ -112,3 +115,15 @@ async def etat_des_branchements(current_user: dict = Depends(require_admin)):
     lignes = await asyncio.gather(_base(), _courriels(), _stripe(), _zoho())
     return {"success": True, "data": [lignes[0], lignes[1], lignes[2], _webhook(), _ia(), _fichiers(), lignes[3], _taxes()],
             "destinataire": os.getenv("ADMIN_EMAIL", "votre Gmail")}
+
+
+@router.post("/admin/branchements/test-courriel")
+async def courriel_test(current_user: dict = Depends(require_admin)):
+    """Envoie un vrai courriel de test à la boîte de Noémie (ADMIN_EMAIL) : la seule vraie preuve que les courriels partent."""
+    from email_service import email_service
+    corps = email_service._wrap_email("<h2 style='color:#0d4f4f'>Test réussi ✅</h2><p>Si vous lisez ceci, les courriels du site arrivent bien dans votre boîte.</p>")
+    destinataire = os.getenv("ADMIN_EMAIL", "")
+    ok = await run_in_threadpool(email_service._send_email, destinataire or email_service.sender_email,
+                                 "Test des courriels – Abrisia Plan", corps)
+    return {"success": bool(ok), "message": "Courriel test envoyé : regardez votre boîte (et les indésirables)." if ok
+            else "Le courriel n'est pas parti : la configuration des courriels ne fonctionne pas."}

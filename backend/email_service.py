@@ -112,10 +112,26 @@ class EmailService:
 
     def _wrap_email(self, body_content):
         """Enveloppe le contenu dans le template brandé"""
+        # Mode sombre : on déclare que le courriel supporte les deux modes, et on donne nos propres couleurs sombres
+        # (Gmail et les téléphones assombrissent sinon les couleurs tout seuls, parfois mal)
         return f"""
         <html>
-        <body style="font-family: 'Segoe UI', Arial, sans-serif; color: #333; line-height: 1.6; background: #f1f5f9; padding: 20px; margin: 0;">
-            <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+        <head>
+        <meta name="color-scheme" content="light dark">
+        <meta name="supported-color-schemes" content="light dark">
+        <style>
+          :root {{ color-scheme: light dark; supported-color-schemes: light dark; }}
+          @media (prefers-color-scheme: dark) {{
+            .abr-fond {{ background: #0b1f1f !important; }}
+            .abr-carte {{ background: #102a2a !important; color: #e6f2f1 !important; }}
+            .abr-carte p, .abr-carte li, .abr-carte td, .abr-carte strong {{ color: #e6f2f1 !important; }}
+            .abr-carte a {{ color: #5eead4 !important; }}
+          }}
+          [data-ogsc] .abr-carte, [data-ogsc] .abr-carte p {{ color: #e6f2f1 !important; }}
+        </style>
+        </head>
+        <body class="abr-fond" style="font-family: 'Segoe UI', Arial, sans-serif; color: #333; line-height: 1.6; background: #f1f5f9; padding: 20px; margin: 0;">
+            <div class="abr-carte" style="max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
                 {self._branded_header()}
                 <div style="padding: 30px;">
                     {body_content}
@@ -441,9 +457,9 @@ class EmailService:
 
     def build_depot_email(self, devis_data):
         """Courriel de confirmation du dépôt, selon le forfait : (objet, html), ou None sans forfait."""
-        forfait = devis_data.get('forfait')
+        forfait = devis_data.get('forfait') or (devis_data.get('calculateur') or {}).get('forfait')
         if forfait not in FORFAITS:
-            return None
+            forfait = None
         values = {
             'prenom': devis_data.get('prenom') or '',
             'moyen': CONTACT_MOYENS.get((devis_data.get('contact_preference') or '').strip(),
@@ -461,11 +477,18 @@ class EmailService:
         link = self.client_link(devis_data, 'verification')
         bouton = (f'<p style="margin: 20px 0;"><a href="{html.escape(link)}" style="display: inline-block; background: #0f766e; color: #ffffff; '
                   f'text-decoration: none; padding: 10px 18px; border-radius: 999px; font-weight: bold;">Ouvrir ma liste de vérification</a></p>') if link else ''
-        subject = email_texts.fill(email_texts.get('depot_objet'), **values)
+        # Un seul courriel au paiement : « Dessin 1 · Premier contact » (félicitations, ce qui a été approuvé,
+        # on commence le plan préliminaire), avec les guides et la liste de vérification
+        try:
+            from routes.devis import _resume_besoins
+            values['resume'] = _resume_besoins(devis_data)
+        except Exception:
+            values['resume'] = ''
+        values['projet'] = (devis_data.get('project_type') or 'votre projet').lower()
+        subject = email_texts.fill(email_texts.get('modele_bienvenue_objet'), **values)
         body = f"""
-                <h2 style="color: #0f766e; margin: 0 0 16px 0;">{html.escape(subject)}</h2>
-                {email_texts.as_html(email_texts.get('depot_intro'), **values)}
-                {email_texts.as_html(email_texts.get('depot_' + forfait), **values)}
+                <h2 style="color: #0d4f4f; margin: 0 0 16px 0;">{html.escape(subject)}</h2>
+                {self.texte_riche(email_texts.fill(email_texts.get('modele_bienvenue'), **values))}
                 <div style="background: #f0fdfa; border-left: 4px solid #0f766e; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">
                     {liens}
                 </div>

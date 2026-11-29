@@ -476,7 +476,7 @@ def _etape_suivante(devis: dict):
     if devis.get("plan_approuve"):
         return "pre_final", []
     if devis.get("depot_recu"):
-        return "bienvenue", ["croquis"]
+        return "preliminaires", []  # le premier contact de dessin part tout seul au paiement
     if devis.get("contrat_signe"):
         return "paiement", []
     return {"En attente": ("contact", ["guide_1"]), "Contacté": ("soumission", ["guide_1"]),

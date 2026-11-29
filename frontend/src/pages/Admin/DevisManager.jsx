@@ -31,6 +31,10 @@ import CourrielClientModal from './CourrielClientModal';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
+// Les étapes du dessin (après la signature) ; toutes les autres sont celles du vendeur
+const ETAPES_DESSIN = ['Contrat signé', 'Dépôt reçu (50 %)', 'En cours', 'Plan approuvé', 'Solde payé', 'Terminé'];
+const phaseDe = (statut) => (ETAPES_DESSIN.includes(statut) ? 'dessin' : 'vendeur');
+
 // Toutes les étapes d'un client, dans l'ordre du parcours (pour le filtre)
 const STATUTS_FILTRE = ['En attente', 'Contacté', 'Soumission envoyée', 'Réponse non : à lire', 'Soumission à réviser', 'À relancer',
   'Soumission acceptée', 'Contrat signé', 'Dépôt reçu (50 %)', 'En cours', 'Plan approuvé', 'Solde payé', 'Terminé', 'Rejeté'];
@@ -42,6 +46,7 @@ const DevisManager = () => {
   const [selectedDevis, setSelectedDevis] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [filterStatus, setFilterStatus] = useState('all');
+  const [phase, setPhase] = useState('tous');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterMonth, setFilterMonth] = useState('all');
   const [filterYear, setFilterYear] = useState('all');
@@ -229,6 +234,8 @@ const DevisManager = () => {
   };
 
   const filteredDevis = devis.filter(d => {
+    // Onglet Vendeur (avant la signature) ou Dessin (après la signature)
+    if (phase !== 'tous' && phaseDe(d.status) !== phase) return false;
     // Filtre recherche
     if (searchTerm) {
       const search = searchTerm.toLowerCase();
@@ -348,6 +355,14 @@ const DevisManager = () => {
           <option value="all">Tous les mois</option>
           {monthNames.map((m, i) => <option key={`month-${i}`} value={i}>{m}</option>)}
         </select>
+      </div>
+      <div className="flex flex-wrap gap-2" role="tablist" data-testid="devis-phases">
+        {[['tous', 'Tous les clients'], ['vendeur', 'Vendeur (avant la signature)'], ['dessin', 'Dessin (après la signature)']].map(([cle, nom]) => (
+          <button key={cle} type="button" role="tab" aria-selected={phase === cle} onClick={() => setPhase(cle)}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold border ${phase === cle ? 'bg-[#0d4f4f] text-white border-[#0d4f4f]' : 'bg-white text-slate-700 border-stone-300 hover:bg-stone-50'}`}>
+            {nom} <span className="font-normal opacity-75">({cle === 'tous' ? devis.length : devis.filter(d => phaseDe(d.status) === cle).length})</span>
+          </button>
+        ))}
       </div>
       <div className="flex gap-2 flex-wrap" data-testid="devis-status-filters">
           <Button

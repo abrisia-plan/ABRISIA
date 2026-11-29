@@ -9,6 +9,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const BranchementsManager = () => {
   const [lignes, setLignes] = useState(null);
   const [erreur, setErreur] = useState('');
+  const [test, setTest] = useState('');
 
   const charger = useCallback(() => {
     setLignes(null); setErreur('');
@@ -20,6 +21,13 @@ const BranchementsManager = () => {
 
   useEffect(() => { charger(); }, [charger]);
 
+  const envoyerTest = () => {
+    setTest('envoi');
+    fetch(`${BACKEND_URL}/api/admin/branchements/test-courriel`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` } })
+      .then(r => r.json()).then(d => setTest(d.message || 'Erreur'))
+      .catch(() => setTest('Le serveur ne répond pas.'));
+  };
+
   return (
     <div className="space-y-6" data-testid="branchements">
       <div className="flex items-start justify-between gap-3">
@@ -27,8 +35,12 @@ const BranchementsManager = () => {
           <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><PlugZap className="w-6 h-6 text-teal-700" /> État des branchements</h2>
           <p className="text-gray-600 mt-1">Vert : le service fonctionne. Rouge : il manque quelque chose, et on vous dit quoi faire. Les clés ne sont jamais affichées.</p>
         </div>
-        <Button variant="outline" onClick={charger}><RefreshCw className="w-4 h-4 mr-2" /> Vérifier</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={envoyerTest} disabled={test === 'envoi'}>{test === 'envoi' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null} Envoyer un courriel test</Button>
+          <Button variant="outline" onClick={charger}><RefreshCw className="w-4 h-4 mr-2" /> Vérifier</Button>
+        </div>
       </div>
+      {test && test !== 'envoi' && <p className="rounded-md bg-teal-50 border border-teal-200 p-3 text-sm text-teal-900">{test}</p>}
       {erreur && <p className="text-red-700">{erreur}</p>}
       {!lignes && !erreur ? <div className="flex justify-center py-10"><Loader2 className="w-8 h-8 animate-spin text-teal-700" /></div> : (
         <div className="space-y-3">
