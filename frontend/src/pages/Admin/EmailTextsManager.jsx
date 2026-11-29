@@ -6,60 +6,73 @@ import { useToast } from '../../hooks/use-toast';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
-// La page en deux parties claires : ce que le site envoie tout seul, et vos modèles.
-// Chaque courriel = une carte, avec quand il part, puis son objet et ses textes.
-const SECTIONS = [
+// La page des courriels : deux grands onglets (Vendeur, Dessinatrices) + les envois automatiques.
+// Dans chacun, une rangée d'onglets, un par étape : on clique et on voit seulement ce courriel.
+const GROUPES = [
   {
-    titre: '1. Envoyés automatiquement par le site',
-    aide: 'Vous n\'avez rien à faire : le site les envoie au bon moment.',
-    courriels: [
-      { titre: 'Confirmation de demande de devis', quand: 'Part tout seul quand un client remplit le formulaire de devis.',
-        champs: [['confirmation_rappel', 'Phrase sur le moyen de communication']] },
-      { titre: 'Dépôt reçu', quand: 'Part tout seul quand vous mettez le statut « Dépôt reçu (50 %) » dans une demande de devis.',
-        champs: [['depot_objet', 'Objet'], ['depot_intro', 'Début (pour tous)'],
-          ['depot_permis', 'Suite si forfait « Plan pour permis »'], ['depot_complet', 'Suite si forfait « Plan complet »'],
-          ['depot_sur_mesure', 'Suite si forfait « Sur mesure »']] },
+    id: 'vendeur', titre: 'Vendeur', aide: 'Du premier contact jusqu\'au contrat. Le Robot Devis part de ces textes.',
+    etapes: [
+      { titre: '1 · Premier contact', quand: 'Pour répondre à une nouvelle demande. Boutons : « Oui, envoyez ma soumission » / « Non merci ».', objet: 'modele_contact_objet', texte: 'modele_contact' },
+      { titre: '2 · Soumission', quand: 'Quand le client veut sa soumission. Bouton : « Voir ma soumission » (soumission + contrat sur une page).', objet: 'modele_soumission_objet', texte: 'modele_soumission' },
+      { titre: '3 · Relance', quand: 'Quand le client ne répond pas.', objet: 'modele_relance_objet', texte: 'modele_relance' },
+      { titre: '4 · Discuter du prix', quand: 'Quand le client trouve le prix trop élevé.', objet: 'modele_prix_objet', texte: 'modele_prix' },
+      { titre: '5 · Contrat', quand: 'Pour renvoyer le lien de la soumission et du contrat.', objet: 'modele_contrat_objet', texte: 'modele_contrat' },
     ],
   },
   {
-    titre: '2. Vos modèles pour écrire aux clients',
-    aide: 'Ils apparaissent dans le bouton « Envoyer un courriel » d\'une demande de devis. Vous pouvez toujours les modifier avant d\'envoyer.',
-    courriels: [
-      { titre: 'Premier contact', quand: 'Pour répondre à une nouvelle demande.',
-        champs: [['modele_contact_objet', 'Objet'], ['modele_contact', 'Texte']] },
-      { titre: 'Soumission', quand: 'Pour envoyer votre prix.',
-        champs: [['modele_soumission_objet', 'Objet'], ['modele_soumission', 'Texte']] },
-      { titre: 'Relance', quand: 'Quand le client ne répond pas.',
-        champs: [['modele_relance_objet', 'Objet'], ['modele_relance', 'Texte']] },
-      { titre: 'Discuter du prix', quand: 'Quand le client trouve le prix trop élevé : on propose des options pour s\'entendre.',
-        champs: [['modele_prix_objet', 'Objet'], ['modele_prix', 'Texte']] },
-      { titre: 'Contrat', quand: 'Quand le client accepte la soumission.',
-        champs: [['modele_contrat_objet', 'Objet'], ['modele_contrat', 'Texte']] },
-      { titre: 'Révision reçue', quand: 'Quand le client demande des modifications aux plans.',
-        champs: [['modele_revision_recue_objet', 'Objet'], ['modele_revision_recue', 'Texte']] },
-      { titre: 'Plans révisés prêts', quand: 'Quand vous envoyez la nouvelle version.',
-        champs: [['modele_revision_prete_objet', 'Objet'], ['modele_revision_prete', 'Texte']] },
-      { titre: 'Plans finaux', quand: 'Quand les plans sont terminés et prêts pour la ville.',
-        champs: [['modele_plans_finaux_objet', 'Objet'], ['modele_plans_finaux', 'Texte']] },
-      { titre: 'Rappel de paiement', quand: 'Quand une facture n\'est pas encore payée.',
-        champs: [['modele_paiement_objet', 'Objet'], ['modele_paiement', 'Texte']] },
-      { titre: 'Remerciement', quand: 'À la fin du projet, avec la demande d\'avis Google.',
-        champs: [['modele_merci_objet', 'Objet'], ['modele_merci', 'Texte']] },
+    id: 'dessin', titre: 'Dessinatrices', aide: 'Après le paiement, jusqu\'aux plans finaux. Joignez vos PDF avec « Envoyer un courriel » dans la fiche du client.',
+    etapes: [
+      { titre: '1 · Premier contact', quand: 'Après le paiement : félicitations, ce qui a été approuvé, on commence le plan préliminaire.', objet: 'modele_bienvenue_objet', texte: 'modele_bienvenue' },
+      { titre: '2 · Plan préliminaire', quand: 'Avec le PDF « PRÉLIMINAIRE ». Boutons : « J\'approuve » / « J\'ai des changements ».', objet: 'modele_preliminaires_objet', texte: 'modele_preliminaires' },
+      { titre: '3 · Mise à jour', quand: 'À chaque avancement. Bouton : « Je suis prêt à passer en mode approbation ».', objet: 'modele_mise_a_jour_objet', texte: 'modele_mise_a_jour' },
+      { titre: '4 · Révision reçue', quand: 'Quand le client demande des changements.', objet: 'modele_revision_recue_objet', texte: 'modele_revision_recue' },
+      { titre: '5 · Révision prête', quand: 'Avec la nouvelle version (révisions incluses jusqu\'à l\'approbation).', objet: 'modele_revision_prete_objet', texte: 'modele_revision_prete' },
+      { titre: '6 · Plan d\'approbation', quand: 'Boutons : « Oui, il me convient » (la facture du solde part toute seule) / « Non, il manque quelque chose ».', objet: 'modele_pre_final_objet', texte: 'modele_pre_final' },
+      { titre: '7 · Plans finaux', quand: 'Après le paiement du solde, sans la mention PRÉLIMINAIRE.', objet: 'modele_plans_finaux_objet', texte: 'modele_plans_finaux' },
+      { titre: '8 · Remerciement', quand: 'À la fin. Bouton vers la page Témoignage du site.', objet: 'modele_merci_objet', texte: 'modele_merci' },
+    ],
+  },
+  {
+    id: 'auto', titre: 'Automatiques et facture', aide: 'Ils partent tout seuls, au bon moment.',
+    etapes: [
+      { titre: 'Confirmation de demande', quand: 'Quand un client remplit le formulaire de devis.', champs: [['confirmation_rappel', 'Phrase sur le moyen de communication']] },
+      { titre: 'Facture', quand: 'Après la signature (dépôt ou 100 %), puis le solde après l\'approbation.', champs: [['facture_objet', 'Objet'], ['facture_texte', 'Facture du dépôt'], ['facture_solde_texte', 'Facture du solde']] },
+      { titre: 'Paiement', quand: 'La façon de payer, sur la facture et dans le courriel.', champs: [['contrat_paiement', 'Comment payer']] },
+      { titre: 'Contrat', quand: 'Les articles du contrat ({delai} = délai selon le forfait).', champs: [['contrat_conditions', 'Les articles du contrat']] },
+      { titre: 'Dépôt reçu', quand: 'Quand le paiement est reçu.', champs: [['depot_objet', 'Objet'], ['depot_intro', 'Début (pour tous)'], ['depot_permis', 'Plan pour permis'], ['depot_complet', 'Plan complet'], ['depot_sur_mesure', 'Sur mesure']] },
+      { titre: 'Rappel de paiement', quand: 'Quand une facture n\'est pas encore payée.', objet: 'modele_paiement_objet', texte: 'modele_paiement' },
     ],
   },
 ];
+
+const champsDe = (etape) => etape.champs || [[etape.objet, 'Objet'], [etape.texte, 'Texte']];
+
+// Aperçu simple, aux couleurs d'Abrisia
+const Apercu = ({ objet, texte }) => (
+  <div className="rounded-xl overflow-hidden border border-stone-200 shadow-sm">
+    <div className="bg-[#0d4f4f] text-white px-5 py-4 flex items-center gap-3">
+      <img src="/logo-abrisia.jpg" alt="" className="h-9 w-9 rounded-full bg-white object-contain" />
+      <span className="font-bold tracking-wide">ABRISIA PLAN</span>
+    </div>
+    <div className="bg-white px-5 py-4 space-y-3 text-sm text-slate-800">
+      {objet && <p className="text-xs text-slate-500">Objet : {objet}</p>}
+      {(texte || '').replace(/\{prenom\}/g, 'Marie').replace(/\{projet\}/g, 'garage').replace(/\{resume\}/g, '• Type de projet : Garage\n• Dimensions : 30 × 28 pi')
+        .split('\n\n').map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}
+    </div>
+  </div>
+);
 
 const EmailTextsManager = () => {
   const { toast } = useToast();
   const [texts, setTexts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [groupe, setGroupe] = useState('vendeur');
+  const [etapeIdx, setEtapeIdx] = useState(0);
 
-  const headers = () => ({
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-  });
+  const headers = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` });
 
+  // eslint-disable-next-line
   useEffect(() => {
     fetch(`${BACKEND_URL}/api/admin/email-texts`, { headers: headers() })
       .then(res => res.json())
@@ -68,15 +81,14 @@ const EmailTextsManager = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  const setValue = (key, value) => setTexts(prev => prev.map(t => (t.key === key ? { ...t, value } : t)));
+  const t = (key) => texts.find(x => x.key === key);
+  const setValue = (key, value) => setTexts(prev => prev.map(x => (x.key === key ? { ...x, value } : x)));
 
   const save = async () => {
     setSaving(true);
     try {
       const res = await fetch(`${BACKEND_URL}/api/admin/email-texts`, {
-        method: 'PUT',
-        headers: headers(),
-        body: JSON.stringify(Object.fromEntries(texts.map(t => [t.key, t.value]))),
+        method: 'PUT', headers: headers(), body: JSON.stringify(Object.fromEntries(texts.map(x => [x.key, x.value]))),
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error();
@@ -89,78 +101,85 @@ const EmailTextsManager = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-teal-700" />
-      </div>
-    );
-  }
+  if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-700" /></div>;
+
+  const g = GROUPES.find(x => x.id === groupe);
+  const etape = g.etapes[Math.min(etapeIdx, g.etapes.length - 1)];
+  const champs = champsDe(etape);
+  const objet = etape.objet ? t(etape.objet)?.value : (champs.find(([k]) => k.endsWith('_objet')) ? t(champs.find(([k]) => k.endsWith('_objet'))[0])?.value : '');
+  const texteApercu = etape.texte ? t(etape.texte)?.value : t(champs[champs.length > 1 && champs[0][0].endsWith('_objet') ? 1 : 0][0])?.value;
 
   return (
     <div className="space-y-6" data-testid="email-texts-manager">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Send className="w-6 h-6 text-teal-700" /> Courriels aux clients
-        </h2>
-        <p className="text-gray-600 mt-1">
-          Tous les textes que vos clients reçoivent, au même endroit. Une ligne vide sépare deux paragraphes.
-        </p>
-        <p className="text-gray-600 mt-2 text-sm">
-          Mots remplacés tout seuls : <strong>{'{prenom}'}</strong> = prénom du client · <strong>{'{moyen}'}</strong> = téléphone,
-          courriel ou texto · <strong>{'{projet}'}</strong> = son type de projet (modèles seulement).
-          Les guides PDF sont ajoutés en liens selon le forfait.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Send className="w-6 h-6 text-teal-700" /> Courriels aux clients</h2>
+          <p className="text-gray-600 mt-1 text-sm">Cliquez sur une étape pour voir et modifier son courriel. Une ligne vide sépare deux paragraphes.
+            Mots remplacés tout seuls : <strong>{'{prenom}'}</strong>, <strong>{'{projet}'}</strong>, <strong>{'{resume}'}</strong>.</p>
+        </div>
+        <Button onClick={save} disabled={saving} className="bg-teal-700 hover:bg-teal-800">
+          {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />} Enregistrer
+        </Button>
       </div>
 
-      {SECTIONS.map((section) => (
-        <section key={section.titre} className="space-y-4">
-          <div className="border-b pb-2">
-            <h3 className="text-xl font-semibold text-gray-900">{section.titre}</h3>
-            <p className="text-sm text-gray-600">{section.aide}</p>
-          </div>
-          {section.courriels.map((c) => (
-            <Card key={c.titre}>
-              <CardContent className="p-4 space-y-3">
-                <div>
-                  <p className="font-semibold text-gray-900">{c.titre}</p>
-                  <p className="text-xs text-gray-500">{c.quand}</p>
-                </div>
-                {c.champs.map(([key, nom]) => {
-                  const t = texts.find(x => x.key === key);
-                  if (!t) return null;
-                  const court = key.endsWith('_objet');
-                  return (
-                    <div key={key} className="space-y-1">
-                      <div className="flex items-center justify-between gap-3">
-                        <label htmlFor={`email-${key}`} className="text-sm font-medium text-gray-700">{nom}</label>
-                        {t.value !== t.default && (
-                          <Button type="button" variant="ghost" size="sm" onClick={() => setValue(key, t.default)}>
-                            <RotateCcw className="w-4 h-4 mr-1" /> Texte d'origine
-                          </Button>
-                        )}
-                      </div>
-                      {court ? (
-                        <input id={`email-${key}`} value={t.value} onChange={(e) => setValue(key, e.target.value)}
-                          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-                      ) : (
-                        <textarea id={`email-${key}`} value={t.value} onChange={(e) => setValue(key, e.target.value)}
-                          rows={Math.min(10, Math.max(3, Math.ceil(t.value.length / 90) + 1))}
-                          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-                      )}
-                    </div>
-                  );
-                })}
-              </CardContent>
-            </Card>
-          ))}
-        </section>
-      ))}
+      {/* Les deux grands onglets (et les envois automatiques) */}
+      <div className="flex flex-wrap gap-2" role="tablist">
+        {GROUPES.map(x => (
+          <button key={x.id} type="button" role="tab" aria-selected={groupe === x.id} onClick={() => { setGroupe(x.id); setEtapeIdx(0); }}
+            className={`rounded-full px-5 py-2 text-sm font-semibold border ${groupe === x.id ? 'bg-[#0d4f4f] text-white border-[#0d4f4f]' : 'bg-white text-slate-700 border-stone-300 hover:bg-stone-50'}`}>
+            {x.titre}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-slate-600 -mt-3">{g.aide}</p>
 
-      <Button onClick={save} disabled={saving} className="bg-teal-700 hover:bg-teal-800">
-        {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-        Enregistrer
-      </Button>
+      {/* Une étape par onglet */}
+      <div className="flex gap-1 overflow-x-auto border-b border-stone-200" role="tablist">
+        {g.etapes.map((e, i) => (
+          <button key={e.titre} type="button" role="tab" aria-selected={i === etapeIdx} onClick={() => setEtapeIdx(i)}
+            className={`whitespace-nowrap px-3 py-2 text-sm border-b-2 -mb-px ${i === etapeIdx ? 'border-[#0d9488] text-[#0d4f4f] font-semibold' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+            {e.titre}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        <Card>
+          <CardContent className="p-5 space-y-4">
+            <div>
+              <p className="font-semibold text-gray-900">{etape.titre}</p>
+              <p className="text-xs text-gray-500">{etape.quand}</p>
+            </div>
+            {champs.map(([key, nom]) => {
+              const x = t(key);
+              if (!x) return null;
+              const court = key.endsWith('_objet');
+              return (
+                <div key={key} className="space-y-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <label htmlFor={`email-${key}`} className="text-sm font-medium text-gray-700">{nom}</label>
+                    {x.value !== x.default && (
+                      <Button type="button" variant="ghost" size="sm" onClick={() => setValue(key, x.default)}><RotateCcw className="w-4 h-4 mr-1" /> Texte d'origine</Button>
+                    )}
+                  </div>
+                  {court ? (
+                    <input id={`email-${key}`} value={x.value} onChange={(e) => setValue(key, e.target.value)}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                  ) : (
+                    <textarea id={`email-${key}`} value={x.value} onChange={(e) => setValue(key, e.target.value)}
+                      rows={Math.min(16, Math.max(4, Math.ceil(x.value.length / 70) + 2))}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                  )}
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-slate-600">Aperçu</p>
+          <Apercu objet={objet} texte={texteApercu} />
+        </div>
+      </div>
     </div>
   );
 };
