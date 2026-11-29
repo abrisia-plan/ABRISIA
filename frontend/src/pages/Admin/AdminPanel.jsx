@@ -511,6 +511,24 @@ const ReportsTab = () => {
   }, []);
 
   // Excel (.xlsx) ou CSV (s'ouvre partout, accents compris). On vérifie que c'est bien un fichier, pas une page d'erreur.
+  const [question, setQuestion] = useState('');
+  const [reponse, setReponse] = useState('');
+  const demanderComptable = async () => {
+    setBusy('question'); setReponse('');
+    try {
+      const res = await fetch(`${DASHBOARD_URL}/api/admin/comptable/demander`, {
+        method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ question, annee: year }),
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.detail || 'Erreur');
+      setReponse(d.reponse);
+    } catch (e) {
+      setReponse("L'assistant n'a pas pu répondre. Réessayez dans une minute.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const telecharger = async (format = 'xlsx') => {
     setBusy(format);
     try {
@@ -546,6 +564,19 @@ const ReportsTab = () => {
           <p className="text-xs text-teal-800">
             Pour qu'il fonctionne : Zoho Books au forfait gratuit et le compte bancaire d'entreprise branché à Zoho Books.
           </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="p-6 space-y-3">
+          <h3 className="font-semibold text-gray-900">💬 Écrire à l'assistant comptable</h3>
+          <p className="text-sm text-slate-600">Il répond avec les vrais chiffres du site : paiements reçus, montants à recevoir, demandes.</p>
+          <textarea value={question} onChange={(e) => setQuestion(e.target.value)} rows={2}
+            className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm placeholder:text-slate-400"
+            placeholder="Ex. : Combien j'ai gagné cette année ? Combien je devrais mettre de côté pour l'impôt ?" />
+          <Button onClick={demanderComptable} disabled={!!busy || !question.trim()} className="bg-teal-700 hover:bg-teal-800">
+            {busy === 'question' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Demander
+          </Button>
+          {reponse && <div className="rounded-md bg-teal-50 border border-teal-200 p-3 text-sm text-teal-950 whitespace-pre-line">{reponse}</div>}
         </CardContent>
       </Card>
       <Card>

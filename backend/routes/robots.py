@@ -21,7 +21,7 @@ from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException
 
 import email_texts
-from auth import require_equipe
+from auth import require_equipe, require_admin
 from database import get_database
 
 logger = logging.getLogger(__name__)
@@ -339,6 +339,19 @@ async def preparer_soumission(db, devis: dict):
         guides = ["guide_1"] + ([] if devis.get("fichiers") else ["croquis"]) + guides_en_plus
         await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
                         texte, guides, note)
+        # Projet simple et réglage activé : le robot envoie la soumission tout seul (sinon elle attend l'approbation)
+        reglages = await reglages_robots(db)
+        simple = (forfait_du_devis(devis) in ("permis", "complet") and not conseils and calc.get("surface")
+                  and str(calc.get("type") or "").lower() not in ("", "autre"))
+        if reglages.get("envoi_auto_simple") and simple:
+            action = await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": "soumission", "statut": "a_approuver"},
+                                                     sort=[("created_at", -1)])
+            if action:
+                try:
+                    await approuver(str(action["_id"]), {}, {"name": ROBOT_DEVIS, "role": "admin"})
+                    await ecrire_journal(db, ROBOT_DEVIS, f"Projet simple : soumission envoyée toute seule à {v['prenom']} ({_montant(total)}).", devis["_id"])
+                except Exception as e:
+                    logger.warning(f"Envoi automatique non fait, la soumission attend votre approbation : {e}")
     elif not forfait_du_devis(devis) and any(prix_option(o) for o in (devis.get("plans_noms") or [])):
         # À la carte : seulement des plans techniques, sans forfait
         plans = [str(o) for o in devis.get("plans_noms") or [] if o]
@@ -553,6 +566,13 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
     action = await db.robot_actions.find_one({"_id": ObjectId(action_id), "statut": "a_approuver"})
     if not action:
         raise HTTPException(status_code=404, detail="Déjà traité ou introuvable")
+    if action.get("type") == "marketing":
+        # Une publication ne part pas par courriel : Noémie la copie sur Facebook
+        await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
+            "statut": "publie", "texte": data.get("texte") or action["texte"], "decided_at": datetime.utcnow(),
+            "decided_by": current_user.get("name", "")}})
+        await ecrire_journal(db, ROBOT_MARKETING, f"Publication marquée publiée par {current_user.get('name', '')}.")
+        return {"success": True, "message": "Publication marquée comme publiée"}
     if action.get("type") == "soumission" and current_user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Les soumissions avec prix sont approuvées par Noémie.")
     # Verrou : une seule approbation, même avec deux clics
@@ -632,6 +652,50 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
                                       {"$set": {"modele": cle_modele}})
     await ajouter_note(db, devis_id, f"Demande au Robot Devis : {instruction}", current_user.get("name", ""))
     return {"success": True, "message": "Le robot a préparé le courriel dans « Mes robots »."}
+
+
+ROBOT_MARKETING = "Robot Marketing"
+CONSIGNES_MARKETING = (
+    "Tu es le Robot Marketing d'Abrisia Plan : plans résidentiels sur mesure (maisons, chalets, mini-maisons, UHA, garages, "
+    "camps de chasse), service à distance partout au Québec, basé au Saguenay–Lac-Saint-Jean. Tu écris une publication "
+    "Facebook en français québécois, chaleureuse et simple : une accroche, 2 à 4 phrases utiles, un appel à l'action vers "
+    "abrisia-plan.ca/devis, 3 à 5 mots-clics. Pas de prix inventé, pas de promesse de délai. Réponds seulement avec la publication.")
+
+
+@router.post("/admin/robots/marketing")
+async def demander_marketing(data: dict, current_user: dict = Depends(require_admin)):
+    """Le Robot Marketing écrit une publication Facebook ; elle va dans « Mes robots » pour être copiée."""
+    sujet = str(data.get("sujet") or "").strip()[:800] or "une idée de publication pour faire connaître Abrisia Plan"
+    db = get_database()
+    texte = await demander_a_l_ia(CONSIGNES_MARKETING, f"Sujet demandé par Noémie : {sujet}")
+    note = f"Publication Facebook sur : « {sujet} ». Copiez-la sur votre page, puis cliquez « C'est publié »."
+    if not texte:
+        texte = (f"🏡 {sujet}\n\nChez Abrisia Plan, on dessine des plans pensés pour votre réalité, partout au Québec.\n\n"
+                 "Parlez-nous de votre projet : abrisia-plan.ca/devis\n\n#AbrisiaPlan #PlanDeMaison #Saguenay #LacSaintJean")
+        note = "L'IA n'a pas répondu : voici une publication de base à adapter. " + note
+    await db.robot_actions.insert_one({"robot": ROBOT_MARKETING, "type": "marketing", "devis_id": "", "client": "Page Facebook",
+                                       "email": "", "objet": f"Publication : {sujet[:80]}", "texte": texte, "guides": [],
+                                       "note": note, "statut": "a_approuver", "created_at": datetime.utcnow()})
+    await ecrire_journal(db, ROBOT_MARKETING, f"Publication Facebook préparée : {sujet[:80]}")
+    return {"success": True, "message": "Le Robot Marketing a préparé la publication dans « Mes robots »."}
+
+
+async def reglages_robots(db) -> dict:
+    doc = await db.site_settings.find_one({"key": "robots_reglages"}) or {}
+    return {"envoi_auto_simple": bool(doc.get("envoi_auto_simple", False))}
+
+
+@router.get("/admin/robots/reglages")
+async def lire_reglages(current_user: dict = Depends(require_admin)):
+    return {"success": True, "data": await reglages_robots(get_database())}
+
+
+@router.put("/admin/robots/reglages")
+async def changer_reglages(data: dict, current_user: dict = Depends(require_admin)):
+    """Envoi automatique de la soumission pour un projet simple (forfait permis ou complet, prix de la grille, rien de compliqué)."""
+    await get_database().site_settings.update_one({"key": "robots_reglages"},
+                                                  {"$set": {"envoi_auto_simple": bool(data.get("envoi_auto_simple"))}}, upsert=True)
+    return {"success": True}
 
 
 @router.post("/admin/devis/{devis_id}/notes")

@@ -14,6 +14,7 @@ const TYPES = {
   relance: { label: 'Relance', couleur: 'bg-amber-100 text-amber-800' },
   contrat: { label: 'Contrat', couleur: 'bg-emerald-100 text-emerald-800' },
   demande: { label: 'À votre demande', couleur: 'bg-violet-100 text-violet-800' },
+  marketing: { label: 'Publication Facebook', couleur: 'bg-pink-100 text-pink-800' },
 };
 
 // « À approuver » : ce que les robots ont préparé. Rien ne part sans un clic « Approuver ».
@@ -41,6 +42,34 @@ const AApprouverManager = () => {
   }, []);
 
   useEffect(() => { charger(); }, [charger]);
+
+  const [sujetMarketing, setSujetMarketing] = useState('');
+  // Réglage : le robot envoie lui-même la soumission d'un projet simple
+  const [auto, setAuto] = useState(null);
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/admin/robots/reglages`, { headers: headers() }).then(r => (r.ok ? r.json() : null))
+      .then(d => d && setAuto(!!d.data?.envoi_auto_simple)).catch(() => {});
+  }, []); // eslint-disable-line
+  const changerAuto = async (valeur) => {
+    setAuto(valeur);
+    await fetch(`${BACKEND_URL}/api/admin/robots/reglages`, { method: 'PUT', headers: headers(), body: JSON.stringify({ envoi_auto_simple: valeur }) }).catch(() => {});
+    toast({ title: valeur ? 'Envoi automatique activé pour les projets simples' : 'Tout attendra votre approbation' });
+  };
+  const demanderMarketing = async () => {
+    setOccupe('marketing');
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/robots/marketing`, { method: 'POST', headers: headers(), body: JSON.stringify({ sujet: sujetMarketing }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Erreur');
+      toast({ title: '📣 ' + data.message });
+      setSujetMarketing('');
+      charger();
+    } catch (e) {
+      toast({ title: 'Erreur', description: e.message, variant: 'destructive' });
+    } finally {
+      setOccupe(null);
+    }
+  };
 
   const champ = (a, cle) => (edition[a.id]?.[cle] ?? a[cle]);
   const modifier = (a, cle, valeur) => setEdition(prev => ({ ...prev, [a.id]: { ...prev[a.id], [cle]: valeur } }));
@@ -94,6 +123,27 @@ const AApprouverManager = () => {
         </p>
       </div>
 
+      {auto !== null && (
+        <label className="flex items-start gap-3 rounded-lg border border-teal-200 bg-teal-50/40 p-4 text-sm cursor-pointer">
+          <input type="checkbox" checked={auto} onChange={e => changerAuto(e.target.checked)} className="mt-1 w-4 h-4 accent-teal-700" />
+          <span><strong>Projet simple : le Robot Devis envoie la soumission tout seul.</strong>
+            <span className="block text-slate-600">Seulement pour le Plan pour permis ou le Plan complet, avec un prix de votre grille et rien de compliqué. Les projets sur mesure ou compliqués attendent toujours votre approbation (appel avant).</span></span>
+        </label>
+      )}
+
+      <Card className="border-pink-200 bg-pink-50/40">
+        <CardContent className="p-4 space-y-2">
+          <p className="font-semibold text-slate-800">📣 Robot Marketing : une publication Facebook</p>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Input value={sujetMarketing} onChange={e => setSujetMarketing(e.target.value)} className="bg-white"
+              placeholder="Ex. : nos plans de garage avec étage, ou : l'hiver, c'est le temps de planifier son chalet" />
+            <Button onClick={demanderMarketing} disabled={occupe === 'marketing'} className="bg-pink-700 hover:bg-pink-800 whitespace-nowrap">
+              {occupe === 'marketing' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Préparer la publication
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       {actions.length === 0 ? (
         <Card><CardContent className="p-8 text-center text-gray-600">🎉 Rien à approuver pour l'instant. Les robots vous préviennent ici dès qu'ils ont préparé quelque chose.</CardContent></Card>
       ) : actions.map(a => (
@@ -138,9 +188,16 @@ const AApprouverManager = () => {
               </Button>
             </div>
             <div className="flex flex-wrap gap-3">
+              {a.type === 'marketing' ? (
+                <>
+                  <Button variant="outline" onClick={() => { navigator.clipboard?.writeText(champ(a, 'texte')); toast({ title: 'Texte copié : collez-le sur votre page Facebook' }); }}>Copier le texte</Button>
+                  <Button onClick={() => envoyer(a, 'approuver', { texte: champ(a, 'texte') }, '✅ Marquée comme publiée')} disabled={occupe === a.id} className="bg-teal-700 hover:bg-teal-800">C'est publié</Button>
+                </>
+              ) : (
               <Button onClick={() => decider(a, 'approuver')} disabled={occupe === a.id} className="bg-teal-700 hover:bg-teal-800">
                 {occupe === a.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Check className="w-4 h-4 mr-2" />} Approuver et envoyer
               </Button>
+              )}
               <Button variant="outline" onClick={() => decider(a, 'refuser')} disabled={occupe === a.id} className="border-red-300 text-red-700">
                 <X className="w-4 h-4 mr-2" /> Refuser
               </Button>

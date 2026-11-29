@@ -126,6 +126,10 @@ class EmailService:
             .abr-carte {{ background: #102a2a !important; color: #e6f2f1 !important; }}
             .abr-carte p, .abr-carte li, .abr-carte td, .abr-carte strong {{ color: #e6f2f1 !important; }}
             .abr-carte a {{ color: #5eead4 !important; }}
+            .abr-carte h1, .abr-carte h2, .abr-carte h3 {{ color: #5eead4 !important; }}
+            .abr-carte div[style*="background: #f"], .abr-carte div[style*="background:#f"],
+            .abr-carte div[style*="background: white"], .abr-carte table[style*="border-top"] {{ background: #163838 !important; }}
+            .abr-carte a[style*="background"] {{ color: #ffffff !important; }}
           }}
           [data-ogsc] .abr-carte, [data-ogsc] .abr-carte p {{ color: #e6f2f1 !important; }}
         </style>
