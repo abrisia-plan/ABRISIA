@@ -33,7 +33,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 // Toutes les étapes d'un client, dans l'ordre du parcours (pour le filtre)
 const STATUTS_FILTRE = ['En attente', 'Contacté', 'Soumission envoyée', 'Réponse non : à lire', 'Soumission à réviser', 'À relancer',
-  'Soumission acceptée', 'Contrat signé', 'Dépôt reçu (50 %)', 'En cours', 'Solde payé', 'Terminé', 'Rejeté'];
+  'Soumission acceptée', 'Contrat signé', 'Dépôt reçu (50 %)', 'En cours', 'Plan approuvé', 'Solde payé', 'Terminé', 'Rejeté'];
 
 const DevisManager = () => {
   const { toast } = useToast();
@@ -202,6 +202,7 @@ const DevisManager = () => {
       'Soumission à réviser': { color: 'bg-amber-100 text-amber-800', icon: Clock },
       'Réponse non : à lire': { color: 'bg-orange-100 text-orange-800', icon: Clock },
       'À relancer': { color: 'bg-sky-100 text-sky-800', icon: Clock },
+      'Plan approuvé': { color: 'bg-teal-100 text-teal-800', icon: Check },
       'Solde payé': { color: 'bg-emerald-100 text-emerald-800', icon: Check },
       'En cours': { color: 'bg-blue-100 text-blue-800', icon: FileText },
       'Dépôt reçu (50 %)': { color: 'bg-teal-100 text-teal-800', icon: Check },

@@ -520,8 +520,12 @@ class EmailService:
     BOUTONS_REPONSE = {
         'contact': ("Votre réponse en un clic :", [("Oui, envoyez ma soumission", 'envoyer_soumission', '#0d9488'),
                                                     ("Non merci", 'pas_interesse', '#94a3b8')]),
-        'merci': ("Êtes-vous satisfait de votre expérience avec nous ?", [("Oui, très satisfait", 'satisfait', '#0f766e'),
-                                                                         ("Pas tout à fait", 'insatisfait', '#94a3b8')]),
+        'preliminaires': ("Votre réponse en un clic :", [("J'approuve", 'preliminaire_ok', '#0d9488'),
+                                                          ("J'ai des changements", 'preliminaire_changements', '#475569')]),
+        'mise_a_jour': ("Votre réponse en un clic :", [("Je suis prêt à passer en mode approbation pour mon plan final", 'pret_approbation', '#0d9488'),
+                                                        ("J'ai d'autres changements", 'preliminaire_changements', '#475569')]),
+        'pre_final': ("Votre plan vous convient-il ?", [("Oui, il me convient", 'approbation_oui', '#0d9488'),
+                                                         ("Non, il manque quelque chose", 'approbation_non', '#475569')]),
     }
 
     def lien_reponse(self, devis_data, choix):
@@ -554,6 +558,9 @@ class EmailService:
             return self._gros_bouton(self.lien_contrat(devis_data), 'Voir ma soumission',
                                      'Votre forfait, ce qu\'il comprend, le prix et le contrat, sur une seule page. '
                                      'Vous pouvez y revenir quand vous voulez.')
+        # Remerciement : un bouton vers la page Témoignage du site
+        if modele == 'merci':
+            return self._gros_bouton(f"{self.app_url}/temoignage", 'Laisser un témoignage', 'Quelques mots sur votre expérience nous aideraient beaucoup.')
         if modele not in self.BOUTONS_REPONSE or not devis_data.get('client_token'):
             return ''
         titre, boutons = self.BOUTONS_REPONSE[modele]

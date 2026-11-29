@@ -318,6 +318,11 @@ STATUT_ACCEPTEE = "Soumission acceptée"
 STATUT_REFUSEE = "Rejeté"
 REPONSES_CLIENT = {
     "envoyer_soumission": "souhaite recevoir sa soumission",
+    "preliminaire_ok": "approuve le plan préliminaire",
+    "preliminaire_changements": "a des changements au plan préliminaire",
+    "pret_approbation": "est prêt à passer en mode approbation",
+    "approbation_oui": "approuve son plan (le solde est facturé)",
+    "approbation_non": "dit qu'il manque quelque chose au plan d'approbation",
     "pas_interesse": "n'est plus intéressé pour l'instant",
     "accepte": "a accepté la soumission",
     "refuse": "a refusé la soumission",
@@ -348,6 +353,14 @@ async def reponse_client(devis_id: str, data: dict):
     maj = {"updated_at": datetime.utcnow()}
     if choix == "envoyer_soumission":
         maj["status"] = "Contacté"
+    elif choix in ("preliminaire_ok", "preliminaire_changements", "pret_approbation", "approbation_non"):
+        maj["status"] = "En cours"
+        maj["reponse_dessin"] = {"choix": choix, "date": datetime.utcnow(), "message": message}
+    elif choix == "approbation_oui":
+        if devis.get("plan_approuve"):
+            return SuccessResponse(success=True, message="Votre plan est déjà approuvé. Merci !")
+        maj["status"] = "Plan approuvé"
+        maj["plan_approuve"] = {"date": datetime.utcnow(), "message": message}
     elif choix == "pas_interesse":
         maj["status"] = STATUT_REFUSEE  # le client reste dans le CRM, rien n'est supprimé
     if choix == "accepte":
@@ -368,6 +381,16 @@ async def reponse_client(devis_id: str, data: dict):
         await ecrire_journal(db, ROBOT_DEVIS, texte.replace("\n", " "), devis["_id"])
         if choix == "accepte":
             await preparer_contrat(db, devis)
+        if choix in ("preliminaire_ok", "preliminaire_changements", "pret_approbation", "approbation_non", "approbation_oui"):
+            from routes.robots import ajouter_note
+            await ajouter_note(db, devis["_id"], texte, client)
+            from routes.agenda import ajouter_rappel
+            suite = {"preliminaire_ok": "préparer la suite du plan", "preliminaire_changements": "faire les changements demandés",
+                     "pret_approbation": "envoyer le plan d'approbation (Dessin 6)", "approbation_non": "compléter le plan",
+                     "approbation_oui": "attendre le solde, puis envoyer les plans finaux"}[choix]
+            await ajouter_rappel(db, f"{client} : {suite}", datetime.utcnow().date().isoformat(), "Robot Devis", devis["_id"])
+        if choix == "approbation_oui" and devis.get("depot_recu") and not devis.get("solde_paye"):
+            await envoyer_facture(db, await db.devis.find_one({"_id": devis["_id"]}), "solde")
         if choix == "envoyer_soumission":
             from routes.robots import preparer_soumission, ajouter_note
             if message:
@@ -381,6 +404,11 @@ async def reponse_client(devis_id: str, data: dict):
     except Exception as e:
         logger.warning(f"Avis de réponse du client non envoyé : {e}")
     merci = {
+        "preliminaire_ok": "Merci ! Nous continuons votre plan et vous revenons très bientôt.",
+        "preliminaire_changements": "Merci ! Nous faisons vos changements et vous envoyons une mise à jour.",
+        "pret_approbation": "Merci ! Nous préparons votre plan d'approbation.",
+        "approbation_oui": "Merci ! Votre plan est approuvé. La facture du solde vient de vous être envoyée par courriel.",
+        "approbation_non": "Merci ! Nous complétons votre plan et vous envoyons une mise à jour.",
         "envoyer_soumission": "Merci ! Nous préparons votre soumission et vous l'envoyons très bientôt par courriel.",
         "pas_interesse": "Merci de nous avoir répondu. Au plaisir de vous aider pour un prochain projet !",
         "accepte": "Merci ! Nous préparons votre contrat et la facture du dépôt. Vous les recevrez très bientôt par courriel.",

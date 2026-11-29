@@ -188,6 +188,7 @@ const DevisDetailModal = ({
                     <SelectItem value="À relancer">À relancer</SelectItem>
                     <SelectItem value="Contrat signé">Contrat signé</SelectItem>
                     <SelectItem value="En cours">En cours</SelectItem>
+                    <SelectItem value="Plan approuvé">Plan approuvé</SelectItem>
                     <SelectItem value="Solde payé">Solde payé</SelectItem>
                     <SelectItem value="Dépôt reçu (50 %)">Dépôt reçu (50 %) : envoie le courriel de dépôt</SelectItem>
                     <SelectItem value="Terminé">Terminé</SelectItem>

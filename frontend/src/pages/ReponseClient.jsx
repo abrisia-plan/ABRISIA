@@ -12,6 +12,12 @@ const TEXTES = {
   envoyer_soumission: { titre: 'Oui, envoyez-moi ma soumission', bouton: 'Confirmer', aide: 'Un changement à nous signaler, ou un autre besoin ? (facultatif)',
     exemple: 'Ex. : J\'aimerais aussi un plan électrique. Le garage pourrait faire 30 pieds de large.' },
   pas_interesse: { titre: 'Non merci, pas pour l\'instant', bouton: 'Envoyer ma réponse', aide: 'Un commentaire ? (facultatif)' },
+  preliminaire_ok: { titre: 'Vous approuvez le plan préliminaire', bouton: 'Confirmer', aide: 'Un commentaire ? (facultatif)', exemple: 'Ex. : Tout me convient, merci !' },
+  preliminaire_changements: { titre: 'Vous avez des changements', bouton: 'Envoyer mes changements', aide: 'Vos changements',
+    exemple: 'Ex. : Agrandir la chambre principale de 2 pieds. Déplacer la porte d\'entrée à gauche.' },
+  pret_approbation: { titre: 'Vous êtes prêt à passer en mode approbation', bouton: 'Confirmer', aide: 'Un commentaire ? (facultatif)', exemple: '' },
+  approbation_oui: { titre: 'Votre plan vous convient', bouton: 'Oui, j\'approuve mon plan', aide: 'Un commentaire ? (facultatif)', exemple: '' },
+  approbation_non: { titre: 'Il manque quelque chose', bouton: 'Envoyer', aide: 'Qu\'est-ce qui manque ?', exemple: 'Ex. : Il manque une fenêtre dans la salle de bain.' },
   accepte: { titre: 'Vous acceptez la soumission', bouton: "Oui, j'accepte", aide: 'Un mot pour nous ? (facultatif)' },
   refuse: { titre: 'Vous ne donnez pas suite pour l\'instant', bouton: 'Confirmer', aide: 'Pouvez-vous nous dire pourquoi ? (facultatif, ça nous aide beaucoup)' },
   question: { titre: 'Vous avez une question', bouton: 'Envoyer ma question', aide: 'Votre question' },
@@ -69,7 +75,7 @@ const ReponseClient = () => {
                 placeholder={choix === 'pas_interesse' ? "Ex. : Vous pouvez fermer mon dossier. Ou : relancez-moi au printemps. Ou : il me faudrait plutôt un plan de garage." : info.exemple || ''} />
             </div>
             {etat === 'erreur' && <p className="text-sm text-red-700">{retour}</p>}
-            <Button onClick={envoyer} disabled={etat === 'envoi' || (choix === 'question' && !message.trim())} className="w-full bg-teal-700 hover:bg-teal-800">
+            <Button onClick={envoyer} disabled={etat === 'envoi' || (['question', 'preliminaire_changements', 'approbation_non'].includes(choix) && !message.trim())} className="w-full bg-teal-700 hover:bg-teal-800">
               {etat === 'envoi' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}{info.bouton}
             </Button>
           </>
