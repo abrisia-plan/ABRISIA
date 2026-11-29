@@ -133,7 +133,6 @@ export const QUESTIONS_PAR_TYPE = [
 export const QUESTIONS_PROJET = [{ section: 'Votre projet', questions: [
   { id: 'fondation', label: 'Fondation', options: ['Sous-sol', 'Sous-sol aménagé', 'Dalle sur sol', 'Vide sanitaire', 'Pieux', 'À discuter'] },
   { id: 'particuliers', label: 'Besoins particuliers', placeholder: 'Ex. : plain-pied pour vieillir chez soi, logement pour un proche' },
-  { id: 'croquis', label: 'Avez-vous un croquis de votre idée ?', options: ['Oui', 'Non'] },
 ] }];
 
 export const sectionDuType = (typeProjet) => {

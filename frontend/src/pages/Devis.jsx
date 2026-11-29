@@ -355,7 +355,7 @@ const Devis = () => {
         calcFloors: calcEstimate ? calcFloors : null,
         calcSurface: calcEstimate ? calcEstimate.surface : null,
         calcEstimate: calcEstimate ? calcEstimate.price : null,
-        questionnaire: [...answersToList(questionsProjet, answers), ...answersToList(sectionDuType(calcType), answers), ...piecesToList(pieces), ...answersToList(QUESTIONNAIRE, answers)],
+        questionnaire: [...answersToList(questionsProjet, answers), ...piecesToList(pieces), ...answersToList(QUESTIONNAIRE, answers)],
       };
       const response = files.length
         ? await devisService.submitWithFiles(payload, files)
@@ -536,12 +536,6 @@ const Devis = () => {
                       </div>
                     )}
 
-                    {sectionDuType(calcType).length > 0 && (
-                      <div className="bg-white/70 border border-teal-100 rounded-lg p-4" data-testid="questions-type">
-                        <p className="text-xs text-slate-500 mb-3">Facultatif : répondez à ce que vous savez déjà.</p>
-                        <QuestionFields sections={sectionDuType(calcType)} answers={answers} onChange={setAnswer} />
-                      </div>
-                    )}
 
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -585,9 +579,6 @@ const Devis = () => {
                       </div>
                     </div>
 
-                    <div data-testid="questions-projet">
-                      <QuestionFields sections={questionsProjet} answers={answers} onChange={setAnswer} />
-                    </div>
 
                     {calcEstimate && (
                       <div className="bg-white rounded-lg p-4 border border-teal-200 flex items-center justify-between" data-testid="calc-result">
@@ -784,8 +775,8 @@ const Devis = () => {
                     <QuestionFields sections={QUESTIONNAIRE.slice(0, 1)} answers={answers} onChange={setAnswer} />
                     <div className="space-y-3" data-testid="pieces">
                       <div>
-                        <h4 className="text-sm font-semibold uppercase tracking-wide text-teal-800 border-b border-teal-200 pb-1">Vos besoins : vos pièces <span className="normal-case font-normal text-slate-500">(au besoin)</span></h4>
-                        <p className="text-xs text-slate-500">Ajoutez les pièces que vous voulez, l'étage et la grandeur si vous les connaissez. Vous pouvez aussi tout écrire dans la description.</p>
+                        <h4 className="text-sm font-semibold uppercase tracking-wide text-teal-800 border-b border-teal-200 pb-1">Vos besoins</h4>
+                        <p className="text-xs text-slate-500">Les pièces importantes que vous aimeriez avoir : choisissez à peu près la grandeur et l'étage.</p>
                       </div>
                       <datalist id="pieces-suggerees">{PIECES_SUGGEREES.map(n => <option key={n} value={n} />)}</datalist>
                       {pieces.map((p, i) => (
@@ -803,6 +794,21 @@ const Devis = () => {
                       ))}
                       <button type="button" onClick={() => setPieces(prev => [...prev, { nom: '', etage: '', grandeur: '' }])}
                         className="text-sm font-medium text-teal-700 hover:text-teal-900" data-testid="ajouter-piece">+ Ajouter une pièce</button>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div>
+                          <Label htmlFor="q-fondation" className="text-sm text-slate-700">Fondation</Label>
+                          <select id="q-fondation" value={answers.fondation || ''} onChange={(e) => setAnswer('fondation', e.target.value)}
+                            className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+                            <option value="">Choisir…</option>
+                            {formOptions.fondations.map(o => <option key={o.label} value={o.label}>{o.label}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <Label htmlFor="q-particuliers" className="text-sm text-slate-700">Besoins particuliers</Label>
+                          <Input id="q-particuliers" value={answers.particuliers || ''} onChange={(e) => setAnswer('particuliers', e.target.value)}
+                            className="mt-1 border-stone-300" placeholder="Ex. : plain-pied pour vieillir chez soi, logement pour un proche" />
+                        </div>
+                      </div>
                     </div>
                     <QuestionFields sections={QUESTIONNAIRE.slice(1)} answers={answers} onChange={setAnswer} />
                   </div>
