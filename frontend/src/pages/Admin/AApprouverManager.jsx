@@ -222,7 +222,7 @@ const AApprouverManager = () => {
           <CardContent className="p-4 text-sm text-slate-700 space-y-1">
             <p className="font-semibold">🕗 Approuvés, ils partiront aux heures correctes (8 h à 20 h)</p>
             {programmes.map((p, i) => (
-              <div key={i} className="flex flex-wrap items-center justify-between gap-6 py-3 border-t border-amber-200">
+              <div key={i} className="flex flex-wrap items-center justify-between gap-2">
                 <p>{p.client} — {p.objet} : <strong>{p.quand}</strong></p>
                 <Button size="sm" variant="outline" onClick={() => annulerEnvoi(p)} disabled={occupe === p.id} className="border-red-300 text-red-700" data-testid="annuler-envoi">
                   <X className="w-4 h-4 mr-1" /> Annuler l'envoi
