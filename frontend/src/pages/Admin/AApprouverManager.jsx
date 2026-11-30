@@ -54,16 +54,26 @@ const AApprouverManager = () => {
   useEffect(() => { charger(); }, [charger]);
 
   const [sujetMarketing, setSujetMarketing] = useState('');
-  // Réglage : le robot envoie lui-même la soumission d'un projet simple
-  const [auto, setAuto] = useState(null);
+  // Réglages des robots : on coche, puis on clique « Enregistrer »
+  const [reglages, setReglages] = useState(null);
+  const [reglagesSauves, setReglagesSauves] = useState(null);
   useEffect(() => {
     fetch(`${BACKEND_URL}/api/admin/robots/reglages`, { headers: headers() }).then(r => (r.ok ? r.json() : null))
-      .then(d => d && setAuto(!!d.data?.envoi_auto_simple)).catch(() => {});
+      .then(d => { if (d) { const r = { envoi_auto_simple: !!d.data?.envoi_auto_simple, reponses_auto: !!d.data?.reponses_auto }; setReglages(r); setReglagesSauves(r); } })
+      .catch(() => {});
   }, []); // eslint-disable-line
-  const changerAuto = async (valeur) => {
-    setAuto(valeur);
-    await fetch(`${BACKEND_URL}/api/admin/robots/reglages`, { method: 'PUT', headers: headers(), body: JSON.stringify({ envoi_auto_simple: valeur }) }).catch(() => {});
-    toast({ title: valeur ? 'Envoi automatique activé pour les projets simples' : 'Tout attendra votre approbation' });
+  const enregistrerReglages = async () => {
+    setOccupe('reglages');
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/robots/reglages`, { method: 'PUT', headers: headers(), body: JSON.stringify(reglages) });
+      if (!res.ok) throw new Error();
+      setReglagesSauves(reglages);
+      toast({ title: '✅ Réglages enregistrés' });
+    } catch {
+      toast({ title: 'Erreur', description: 'Réessayez dans une minute.', variant: 'destructive' });
+    } finally {
+      setOccupe(null);
+    }
   };
   // Robot Vendeur : Noémie choisit le client et dit ce qu'elle veut ; il prépare le courriel ici
   const [clients, setClients] = useState([]);
@@ -197,12 +207,25 @@ const AApprouverManager = () => {
         </p>
       </div>
 
-      {auto !== null && (
-        <label className="flex items-start gap-3 rounded-lg border border-teal-200 bg-teal-50/40 p-4 text-sm cursor-pointer">
-          <input type="checkbox" checked={auto} onChange={e => changerAuto(e.target.checked)} className="mt-1 w-4 h-4 accent-teal-700" />
-          <span><strong>Projet simple : le Robot Vendeur envoie la soumission tout seul.</strong>
-            <span className="block text-slate-600">Seulement pour le Plan pour permis ou le Plan complet, avec un prix de votre grille et rien de compliqué. Les projets sur mesure ou compliqués attendent toujours votre approbation (appel avant).</span></span>
-        </label>
+      {reglages && (
+        <div className="rounded-lg border border-teal-200 bg-teal-50/40 p-4 text-sm space-y-3" data-testid="reglages-robots">
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" checked={reglages.reponses_auto} onChange={e => setReglages(r => ({ ...r, reponses_auto: e.target.checked }))} className="mt-1 w-4 h-4 accent-teal-700" data-testid="reponses-auto" />
+            <span><strong>Réponses automatiques : le Robot Vendeur envoie ses courriels tout seul.</strong>
+              <span className="block text-slate-600">Le premier contact, les relances et le courriel du contrat partent sans attendre votre clic, entre 8 h et 20 h. Décoché : tout attend votre approbation.</span></span>
+          </label>
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" checked={reglages.envoi_auto_simple} onChange={e => setReglages(r => ({ ...r, envoi_auto_simple: e.target.checked }))} className="mt-1 w-4 h-4 accent-teal-700" />
+            <span><strong>Projet simple : le Robot Vendeur envoie la soumission tout seul.</strong>
+              <span className="block text-slate-600">Seulement pour le Plan pour permis ou le Plan complet, avec un prix de votre grille et rien de compliqué. Les projets sur mesure ou compliqués attendent toujours votre approbation (appel avant).</span></span>
+          </label>
+          <div className="flex items-center gap-3">
+            <Button size="sm" onClick={enregistrerReglages} disabled={occupe === 'reglages' || JSON.stringify(reglages) === JSON.stringify(reglagesSauves)} className="bg-teal-700 hover:bg-teal-800" data-testid="enregistrer-reglages">
+              {occupe === 'reglages' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Enregistrer
+            </Button>
+            {JSON.stringify(reglages) !== JSON.stringify(reglagesSauves) && <span className="text-xs text-amber-700">Pas encore enregistré</span>}
+          </div>
+        </div>
       )}
 
       <Card className="border-teal-200 bg-teal-50/60" data-testid="robot-vendeur">

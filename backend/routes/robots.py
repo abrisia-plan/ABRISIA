@@ -300,6 +300,19 @@ async def _preparer(db, devis: dict, type_: str, objet: str, texte: str, guides:
     })
     await ecrire_journal(db, ROBOT_DEVIS, f"{LIBELLES.get(type_, type_)} pour "
                          f"{devis.get('prenom', '')} {devis.get('nom', '')} → À approuver. {note}", devis["_id"])
+    # Réponses automatiques activées : le premier contact, les relances et le courriel du contrat partent tout seuls
+    # (aux heures correctes). Les soumissions avec prix suivent leur propre réglage.
+    if type_ in TYPES_AUTOMATIQUES and (await reglages_robots(db)).get("reponses_auto"):
+        action = await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": type_, "statut": "a_approuver"},
+                                                 sort=[("created_at", -1)])
+        if action:
+            try:
+                await approuver(str(action["_id"]), {}, {"name": ROBOT_DEVIS, "role": "admin"})
+            except Exception as e:
+                logger.warning(f"Réponse automatique non envoyée, elle attend votre approbation : {e}")
+
+
+TYPES_AUTOMATIQUES = ("premier_contact", "relance", "contrat")
 
 
 async def preparer_pour_nouvelle_demande(db, devis: dict):
@@ -1015,7 +1028,7 @@ async def preparer_publication(db, sujet: str, tout_seul: bool = False):
 
 async def reglages_robots(db) -> dict:
     doc = await db.site_settings.find_one({"key": "robots_reglages"}) or {}
-    return {"envoi_auto_simple": bool(doc.get("envoi_auto_simple", False))}
+    return {"envoi_auto_simple": bool(doc.get("envoi_auto_simple", False)), "reponses_auto": bool(doc.get("reponses_auto", False))}
 
 
 @router.get("/admin/robots/reglages")
@@ -1027,7 +1040,8 @@ async def lire_reglages(current_user: dict = Depends(require_admin)):
 async def changer_reglages(data: dict, current_user: dict = Depends(require_admin)):
     """Envoi automatique de la soumission pour un projet simple (forfait permis ou complet, prix de la grille, rien de compliqué)."""
     await get_database().site_settings.update_one({"key": "robots_reglages"},
-                                                  {"$set": {"envoi_auto_simple": bool(data.get("envoi_auto_simple"))}}, upsert=True)
+                                                  {"$set": {"envoi_auto_simple": bool(data.get("envoi_auto_simple")),
+                                                            "reponses_auto": bool(data.get("reponses_auto"))}}, upsert=True)
     return {"success": True}
 
 
