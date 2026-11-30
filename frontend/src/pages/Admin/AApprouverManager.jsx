@@ -13,8 +13,8 @@ const TYPES = {
   premier_contact: { label: 'Premier contact', couleur: 'bg-sky-100 text-sky-800' },
   relance: { label: 'Relance', couleur: 'bg-amber-100 text-amber-800' },
   contrat: { label: 'Contrat', couleur: 'bg-emerald-100 text-emerald-800' },
-  demande: { label: 'À votre demande', couleur: 'bg-violet-100 text-violet-800' },
-  marketing: { label: 'Publication Facebook', couleur: 'bg-pink-100 text-pink-800' },
+  demande: { label: 'À votre demande', couleur: 'bg-teal-100 text-teal-800' },
+  marketing: { label: 'Publication Facebook', couleur: 'bg-amber-100 text-amber-900' },
 };
 
 // « À approuver » : ce que les robots ont préparé. Rien ne part sans un clic « Approuver ».
@@ -159,7 +159,7 @@ const AApprouverManager = () => {
         </label>
       )}
 
-      <Card className="border-violet-200 bg-violet-50/50" data-testid="robot-vendeur">
+      <Card className="border-teal-200 bg-teal-50/60" data-testid="robot-vendeur">
         <CardContent className="p-4 space-y-2">
           <p className="font-semibold text-slate-800">🤖 Robot Vendeur : dites-lui quoi écrire</p>
           <p className="text-xs text-slate-600">Choisissez le client : il sait où il est rendu, part de votre courriel de base, le personnalise avec son profil (sa demande, ses messages, vos notes, vos prix) et fait ses propositions de vendeur. Vos précisions sont facultatives.</p>
@@ -169,19 +169,19 @@ const AApprouverManager = () => {
           </select>
           <Textarea value={demandeVendeur} onChange={e => setDemandeVendeur(e.target.value)} rows={3} className="bg-white" data-testid="vendeur-demande"
             placeholder="Vos précisions (facultatif). Ex. : Réponds-lui qu'on peut faire son garage 34x28 avec comble habitable et salle de bain, et envoie-lui sa soumission." />
-          <Button onClick={demanderVendeur} disabled={occupe === 'vendeur' || !clientVendeur} className="bg-violet-700 hover:bg-violet-800">
+          <Button onClick={demanderVendeur} disabled={occupe === 'vendeur' || !clientVendeur} className="bg-teal-700 hover:bg-teal-800">
             {occupe === 'vendeur' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Bot className="w-4 h-4 mr-2" />} Préparer le courriel
           </Button>
         </CardContent>
       </Card>
 
-      <Card className="border-pink-200 bg-pink-50/40">
+      <Card className="border-amber-200 bg-amber-50/60">
         <CardContent className="p-4 space-y-2">
           <p className="font-semibold text-slate-800">📣 Robot Marketing : une publication Facebook</p>
           <div className="flex flex-col sm:flex-row gap-2">
             <Input value={sujetMarketing} onChange={e => setSujetMarketing(e.target.value)} className="bg-white"
               placeholder="Un sujet (facultatif). Laissez vide : il choisit lui-même le meilleur sujet du moment." />
-            <Button onClick={demanderMarketing} disabled={occupe === 'marketing'} className="bg-pink-700 hover:bg-pink-800 whitespace-nowrap">
+            <Button onClick={demanderMarketing} disabled={occupe === 'marketing'} className="bg-amber-700 hover:bg-amber-800 whitespace-nowrap">
               {occupe === 'marketing' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Préparer la publication
             </Button>
           </div>
@@ -232,11 +232,11 @@ const AApprouverManager = () => {
               <label htmlFor={`texte-${a.id}`} className="text-sm font-medium text-gray-700 flex items-center gap-1"><Pencil className="w-3 h-3" /> Texte</label>
               <Textarea id={`texte-${a.id}`} value={champ(a, 'texte')} onChange={e => modifier(a, 'texte', e.target.value)} rows={8} className="mt-1" />
             </div>
-            <div className="rounded-md border border-violet-200 bg-violet-50/50 p-3 space-y-2">
-              <label htmlFor={`consigne-${a.id}`} className="text-sm font-medium text-violet-900 flex items-center gap-1"><Bot className="w-4 h-4" /> Parler au robot</label>
+            <div className="rounded-md border border-teal-200 bg-teal-50/60 p-3 space-y-2">
+              <label htmlFor={`consigne-${a.id}`} className="text-sm font-medium text-teal-900 flex items-center gap-1"><Bot className="w-4 h-4" /> Parler au robot</label>
               <Textarea id={`consigne-${a.id}`} rows={2} value={consigne[a.id] || ''} onChange={e => setConsigne(prev => ({ ...prev, [a.id]: e.target.value }))}
                 placeholder="Ex. : Mets 1000 $ et dis que c'est un prix spécial premier client. Ajoute qu'on peut se voir mardi." />
-              <Button size="sm" variant="outline" onClick={() => reviser(a)} disabled={occupe === a.id} className="border-violet-300 text-violet-800">
+              <Button size="sm" variant="outline" onClick={() => reviser(a)} disabled={occupe === a.id} className="border-teal-300 text-teal-800">
                 {occupe === a.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Bot className="w-4 h-4 mr-2" />} Réécris selon ma demande
               </Button>
             </div>

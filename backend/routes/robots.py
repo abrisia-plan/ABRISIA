@@ -756,6 +756,11 @@ async def reveil_robots(db):
     except Exception as e:
         logger.error(f"Envoi des courriels programmés : {e}")
     await faire_tour_robot_devis(db)
+    if heure_correcte():
+        try:
+            await tour_marketing(db)
+        except Exception as e:
+            logger.error(f"Robot Marketing : tour interrompu : {e}")
 
 
 @router.get("/robots/reveil")
@@ -868,8 +873,21 @@ CONSIGNES_MARKETING = (
 @router.post("/admin/robots/marketing")
 async def demander_marketing(data: dict, current_user: dict = Depends(require_admin)):
     """Le Robot Marketing écrit une publication Facebook ; elle va dans « Mes robots » pour être copiée."""
-    sujet = str(data.get("sujet") or "").strip()[:800]
-    db = get_database()
+    await preparer_publication(get_database(), str(data.get("sujet") or "").strip()[:800])
+    return {"success": True, "message": "Le Robot Marketing a préparé la publication dans « Mes robots »."}
+
+
+async def tour_marketing(db):
+    """Le Robot Marketing travaille tout seul : une publication prête chaque semaine (s'il n'y en a pas déjà une à approuver)."""
+    if await db.robot_actions.find_one({"type": "marketing", "statut": "a_approuver"}):
+        return
+    derniere = await db.robot_actions.find_one({"type": "marketing"}, sort=[("created_at", -1)])
+    if derniere and datetime.utcnow() - derniere["created_at"] < timedelta(days=7):
+        return
+    await preparer_publication(db, "", tout_seul=True)
+
+
+async def preparer_publication(db, sujet: str, tout_seul: bool = False):
     mois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][datetime.utcnow().month - 1]
     # Les dernières publications : pour ne pas se répéter
     anciennes = [a.get("objet", "") async for a in db.robot_actions.find({"type": "marketing"}).sort("created_at", -1).limit(8)]
@@ -878,9 +896,12 @@ async def demander_marketing(data: dict, current_user: dict = Depends(require_ad
                   "Noémie ne t'a pas donné de sujet : choisis toi-même le meilleur sujet pour attirer des clients en ce moment, "
                   "en entrepreneure (saison, type de client, problème à régler).")
                + (" Tes dernières publications (ne les répète pas) : " + " / ".join(anciennes) if anciennes else ""))
-    sujet = sujet or f"idée du robot ({mois})"
     texte = await demander_a_l_ia(CONSIGNES_MARKETING, demande)
+    # Sans sujet donné : le titre est la première ligne de la publication (son accroche)
+    sujet = sujet or (texte.strip().split("\n")[0][:80] if texte else f"idée du robot ({mois})")
     note = f"Publication Facebook sur : « {sujet} ». Copiez-la sur votre page, puis cliquez « C'est publié »."
+    if not texte and tout_seul:
+        return  # l'IA ne répond pas : il réessaiera au prochain tour plutôt que de proposer une publication fade
     if not texte:
         texte = (f"🏡 {sujet}\n\nChez Abrisia Plan, on dessine des plans pensés pour votre réalité, partout au Québec.\n\n"
                  "Parlez-nous de votre projet : abrisia-plan.ca/devis\n\n#AbrisiaPlan #PlanDeMaison #Saguenay #LacSaintJean")
@@ -888,8 +909,8 @@ async def demander_marketing(data: dict, current_user: dict = Depends(require_ad
     await db.robot_actions.insert_one({"robot": ROBOT_MARKETING, "type": "marketing", "devis_id": "", "client": "Page Facebook",
                                        "email": "", "objet": f"Publication : {sujet[:80]}", "texte": texte, "guides": [],
                                        "note": note, "statut": "a_approuver", "created_at": datetime.utcnow()})
-    await ecrire_journal(db, ROBOT_MARKETING, f"Publication Facebook préparée : {sujet[:80]}")
-    return {"success": True, "message": "Le Robot Marketing a préparé la publication dans « Mes robots »."}
+    await ecrire_journal(db, ROBOT_MARKETING, ("Publication de la semaine préparée tout seul : " if tout_seul
+                                               else "Publication Facebook préparée : ") + sujet[:80])
 
 
 async def reglages_robots(db) -> dict:

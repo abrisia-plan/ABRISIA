@@ -68,12 +68,12 @@ const NotesEtRobot = ({ devisId, notesInitiales = [] }) => {
         </Button>
       </div>
 
-      <div className="rounded-lg border border-violet-200 bg-violet-50/50 p-4 space-y-3">
-        <h3 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-violet-700" /> Demander au Robot Vendeur</h3>
+      <div className="rounded-lg border border-teal-200 bg-teal-50/60 p-4 space-y-3">
+        <h3 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-teal-700" /> Demander au Robot Vendeur</h3>
         <p className="text-xs text-slate-600">Il écrit le courriel pour ce client et le met dans « Mes robots ». Rien ne part sans votre approbation.</p>
         <Textarea rows={2} value={demande} onChange={e => setDemande(e.target.value)}
           placeholder="Ex. : Fais-lui une nouvelle offre à 900 $ sans le plan de fondation. / Relance-le gentiment. / Dis-lui que ses plans seront prêts vendredi." />
-        <Button size="sm" onClick={demanderAuRobot} disabled={occupe === 'robot'} className="bg-violet-700 hover:bg-violet-800">
+        <Button size="sm" onClick={demanderAuRobot} disabled={occupe === 'robot'} className="bg-teal-700 hover:bg-teal-800">
           {occupe === 'robot' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Bot className="w-4 h-4 mr-2" />} Demander au robot
         </Button>
       </div>
