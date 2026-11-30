@@ -547,6 +547,17 @@ async def get_contrat(devis_id: str, t: str = ""):
     """« Voir ma soumission » : sa soumission (forfait, ce qu'il comprend, prix) puis le contrat, sur une seule page."""
     devis = await _devis_for_client(devis_id, t)
     db = get_database()
+    if not devis.get("estimated_budget") and not devis.get("contrat_signe"):
+        # Pas encore de prix convenu : le prix de la grille (forfait + plans à la carte) s'écrit dans le contrat
+        from routes.robots import estimer_prix, prix_option
+        try:
+            prix = (await estimer_prix(db, devis) or 0) + sum(prix_option(o) for o in devis.get("plans_noms") or []
+                                                                if not str(o).lower().startswith("forfait"))
+        except Exception:
+            prix = 0
+        if prix > 0:
+            await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"estimated_budget": round(prix)}})
+            devis["estimated_budget"] = round(prix)
     data = await _donnees_client(db, devis)
     from routes.robots import forfait_du_devis
     data["conditions"] = email_texts.get("contrat_conditions").replace("{delai}", await _delai_forfait(db, forfait_du_devis(devis)))
