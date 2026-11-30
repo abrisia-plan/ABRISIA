@@ -685,24 +685,6 @@ const Devis = () => {
                     );
                   })}
 
-                  {/* Nos types de projets : à titre d'information (le type se choisit dans le calculateur) */}
-                  {planOptions.some(p => p.category === 'projets') && (
-                    <details className="rounded-lg border border-stone-300 mt-4">
-                      <summary className="cursor-pointer list-none p-4 flex items-center justify-between">
-                        <span className="text-sm font-semibold uppercase tracking-wide text-teal-800">Nos types de projets</span>
-                        <span className="text-sm text-teal-800">Voir ce que comprend chacun ▾</span>
-                      </summary>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 px-4 pb-4">
-                        {planOptions.filter(p => p.category === 'projets').map(p => (
-                          <div key={p.id} className="rounded-lg bg-stone-50 p-3">
-                            <p className="font-medium text-slate-800">{p.name}</p>
-                            {p.description && <p className="text-sm text-slate-600 mt-1">{p.description}</p>}
-                          </div>
-                        ))}
-                      </div>
-                      <p className="px-4 pb-4 text-xs text-slate-500">Le type de votre projet se choisit dans le calculateur, en haut.</p>
-                    </details>
-                  )}
 
                   {/* 4. Récapitulatif : tous les choix au même endroit */}
                   {(calcType || forfaitChoisi || alaCarte || optionsComptees.length > 0) && (
