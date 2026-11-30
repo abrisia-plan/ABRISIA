@@ -341,7 +341,7 @@ TYPES_AUTOMATIQUES = ("premier_contact", "relance", "contrat", "remerciement")
 
 async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bool = False):
     """Nouvelle demande : toujours le premier contact d'abord (résumé de sa demande, guide 1, deux boutons :
-    « Oui, envoyez ma soumission » / « Non merci »). La soumission vient quand le client répond oui."""
+    « Oui, préparez ma soumission » / « Non merci »). La soumission vient quand le client répond oui."""
     if await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": {"$in": ["soumission", "premier_contact"]}}):
         return
     v = _valeurs(devis)
@@ -355,25 +355,19 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
     if comme_confirmation:
         # Il remplace la confirmation de demande : il commence comme elle (bien reçue, ce qu'on a reçu, comment on vous joint)
         objet = "Nous avons bien reçu votre demande de devis – Abrisia Plan"
-        paragraphes = texte.split("\n\n")
-        debut = ("Merci d'avoir pensé à Abrisia Plan pour votre projet. Votre demande de devis nous est bien parvenue "
-                 "et nous l'avons bien lue.")
-        if len(paragraphes) > 1:
-            paragraphes[1] = debut
-        texte = "\n\n".join(paragraphes)
-        texte = re.sub(r"Êtes-vous toujours intéressée? à recevoir votre soumission \?", "Souhaitez-vous que nous préparions votre soumission ?", texte)
         extra = []
         if devis.get("fichiers"):
             extra.append(f"• Fichiers reçus : {len(devis['fichiers'])}")
         if devis.get("contact_preference"):
-            extra.append(f"• Pour en discuter, vous préférez être joint : {devis['contact_preference']}")
+            extra.append(f"• Pour en discuter : {str(devis['contact_preference']).lower()}")
         if extra and v["resume"] in texte:
             texte = texte.replace(v["resume"], v["resume"] + "\n" + "\n".join(extra), 1)
-        rappel = email_texts.get("confirmation_rappel")
-        if rappel:
-            texte += "\n\n" + rappel
+    # Le client a demandé qu'on l'appelle : on le lui confirme
+    if re.search(r"t[ée]l[ée]phone|appel", _simple(devis.get("contact_preference") or "")):
+        texte = texte.replace("Répondez d'un clic ci-dessous.", "Nous vous appellerons pour en discuter. Vous pouvez aussi répondre d'un clic ci-dessous.", 1)
     if devis.get("source") == "contact":
         # Prospect venu du formulaire de contact : il a écrit un message, pas une demande de devis
+        texte = re.sub(r"votre demande de devis nous est bien parvenue", "votre message nous est bien parvenu", texte, flags=re.I)
         texte = re.sub(r"votre demande de devis pour", "votre message concernant", texte, flags=re.I)
         texte = re.sub(r"votre demande de devis", "votre message", texte, flags=re.I)
         texte = re.sub(r"l'avons bien lue", "l'avons bien lu", texte, flags=re.I)

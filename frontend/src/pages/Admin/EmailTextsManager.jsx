@@ -12,7 +12,7 @@ const GROUPES = [
   {
     id: 'vendeur', titre: 'Vendeur', aide: 'Du premier contact jusqu\'au contrat. Le Robot Vendeur part de ces textes.',
     etapes: [
-      { titre: '1 · Premier contact', quand: 'Pour répondre à une nouvelle demande. Boutons : « Oui, envoyez ma soumission » / « Non merci ».', objet: 'modele_contact_objet', texte: 'modele_contact' },
+      { titre: '1 · Premier contact', quand: 'Pour répondre à une nouvelle demande. Boutons : « Oui, préparez ma soumission » / « Non merci ».', objet: 'modele_contact_objet', texte: 'modele_contact' },
       { titre: '2 · Soumission', quand: 'Quand le client veut sa soumission. Bouton : « Voir ma soumission » (soumission + contrat sur une page).', objet: 'modele_soumission_objet', texte: 'modele_soumission' },
       { titre: '3 · Relance', quand: 'Quand le client ne répond pas.', objet: 'modele_relance_objet', texte: 'modele_relance' },
       { titre: '4 · Discuter du prix', quand: 'Quand le client trouve le prix trop élevé.', objet: 'modele_prix_objet', texte: 'modele_prix' },

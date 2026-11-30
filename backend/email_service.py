@@ -45,8 +45,7 @@ EXPEDITEURS = {
     'noemie': ('Noémie – Abrisia Plan', 'contact@abrisia-plan.ca', 'Noémie, dessinatrice – Abrisia Plan'),
     'claudia': ('Claudia – Abrisia Plan', 'contact@abrisia-plan.ca', 'Claudia, dessinatrice – Abrisia Plan'),
     # Robot Vendeur : soumissions, contrats, factures, relances (préparés par l'assistant, vérifiés par l'équipe)
-    'devis': ('Abrisia Plan – Devis', 'contact@abrisia-plan.ca',
-              'Le service des devis, Abrisia Plan\nMessage préparé par notre assistant et vérifié par notre équipe.'),
+    'devis': ('Abrisia Plan', 'contact@abrisia-plan.ca', "L'équipe Abrisia Plan"),
 }
 
 # Moyen de communication choisi -> mots du courriel de dépôt
@@ -545,7 +544,7 @@ class EmailService:
 
     # Boutons de réponse ajoutés à certains modèles : (texte du bouton, choix, couleur)
     BOUTONS_REPONSE = {
-        'contact': ("Votre réponse en un clic :", [("Oui, envoyez ma soumission", 'envoyer_soumission', '#0d9488'),
+        'contact': ("Votre réponse en un clic :", [("Oui, préparez ma soumission", 'envoyer_soumission', '#0d9488'),
                                                     ("Non merci", 'pas_interesse', '#94a3b8')]),
         'preliminaires': ("Votre réponse en un clic :", [("J'approuve", 'preliminaire_ok', '#0d9488'),
                                                           ("J'ai des changements", 'preliminaire_changements', '#475569')]),
