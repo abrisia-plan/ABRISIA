@@ -463,8 +463,8 @@ async def _delai_forfait(db, cle: str) -> str:
 
 # Ce que comprend le Plan pour permis, en détail (la même liste que la page « Plans pour le permis » du site)
 DETAIL_PLAN_PERMIS = [
-    "Plan de fondation (mesures approximatives, déterminées par l'entrepreneur)",
-    "Vue en plan de chaque étage : pièces, murs, portes, fenêtres, appareils et mobilier de base",
+    "Plan de fondation",
+    "Vue en plan de chaque étage",
     "Les 4 élévations des façades",
     "Coupe de mur",
     "Vue en plan du toit",

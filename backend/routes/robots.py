@@ -73,6 +73,24 @@ async def ecrire_journal(db, robot: str, message: str, devis_id=None):
                                         "devis_id": str(devis_id) if devis_id else None, "date": datetime.utcnow()})
 
 
+def _resume_avec_description(devis: dict) -> str:
+    """Le résumé de la demande (comme au premier contact) et la description écrite par le client."""
+    try:
+        from routes.devis import _resume_besoins, _recap_demande
+        resume = _resume_besoins(devis)
+        desc = next((v for l, v in _recap_demande(devis) if l == "Votre description"), "")
+    except Exception:
+        resume, desc = "", ""
+    if desc:
+        resume = (resume + "\n" if resume and "compléter" not in resume else "") + f"• Votre description : {desc}"
+    return resume or "• (à compléter ensemble)"
+
+
+def _nettoyer(texte: str) -> str:
+    """« votre projet : votre projet » quand le client n'a pas choisi de type de projet."""
+    return re.sub(r"votre projet\s*:\s*votre projet", "votre projet", texte, flags=re.I)
+
+
 def _valeurs(devis: dict) -> dict:
     try:
         from routes.devis import _resume_besoins
@@ -294,6 +312,7 @@ def _montant(n) -> str:
 
 
 async def _preparer(db, devis: dict, type_: str, objet: str, texte: str, guides: list, note: str):
+    objet, texte = _nettoyer(objet), _nettoyer(texte)
     await db.robot_actions.insert_one({
         "robot": ROBOT_DEVIS, "type": type_, "devis_id": str(devis["_id"]),
         "client": f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", ""),
@@ -346,11 +365,14 @@ async def preparer_soumission(db, devis: dict):
         paragraphes = email_texts.fill(email_texts.get("modele_soumission"), **v).split("\n\n")
         texte = "\n\n".join(paragraphes[:2])  # « Bonjour… » et « Voici notre proposition… »
         compris, conseils, guides_en_plus = analyser_demande(devis)
-        if compris:
-            texte += "\n\nCe que nous avons compris de votre projet :\n" + "\n".join(f"• {c[0].upper() + c[1:]}" for c in compris)
+        # Ce que nous avons compris : le même résumé que le premier contact, avec la description du client
+        texte += "\n\nCe que nous avons compris de votre projet :\n" + _resume_avec_description(devis)
         inclus = await contenu_forfait(db, cle_forfait)
-        if inclus:
-            texte += f"\n\nCe qui est inclus dans votre forfait {forfait} :\n" + "\n".join(f"• {l}" for l in inclus)
+        from routes.devis import _groupes_du_forfait
+        liste_contrat = [i for g in await _groupes_du_forfait(db, cle_forfait) for i in g["items"]]
+        if liste_contrat or inclus:
+            # La même liste que dans le contrat
+            texte += f"\n\nCe qui est inclus dans votre forfait {forfait} :\n" + "\n".join(f"• {l}" for l in (liste_contrat or inclus))
             texte += ("\n\nÀ noter : le chauffage et la ventilation ne sont pas calculés. Nous n'en choisissons ni le modèle "
                       "ni la puissance : vous les choisirez au moment de vos choix d'appareils.")
         choisies = [str(o) for o in (devis.get("plans_noms") or []) if o and not str(o).lower().startswith("forfait")]
