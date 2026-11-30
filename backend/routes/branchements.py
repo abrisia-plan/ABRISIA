@@ -67,7 +67,7 @@ async def _zoho():
     try:
         from routes.zoho import zoho_configured, get_zoho_token
         if not zoho_configured():
-            return _ligne("Zoho CRM (copie facultative)", False, "Non branché. Votre CRM principal est l'admin : rien n'est perdu.")
+            return _ligne("Zoho CRM (facultatif)", True, "Pas utilisé. Votre CRM, c'est l'admin du site (Demandes de devis) : tout y est.")
         await get_zoho_token()
         return _ligne("Zoho CRM (copie facultative)", True, "Branché.")
     except Exception as e:
