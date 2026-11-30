@@ -7,6 +7,14 @@ import { Input } from '../../components/ui/input';
 import { Loader2, Check, X, Bot, Pencil } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 
+// Heures d'envoi aux clients (heure du Québec) : 8 h à 20 h
+const heureCorrecte = () => {
+  try {
+    const h = Number(new Intl.DateTimeFormat('fr-CA', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Toronto' }).format(new Date()).replace(/\D/g, ''));
+    return h >= 8 && h < 20;
+  } catch { return true; }
+};
+
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const TYPES = {
   soumission: { label: 'Soumission', couleur: 'bg-indigo-100 text-indigo-800' },
@@ -146,7 +154,7 @@ const AApprouverManager = () => {
       <div>
         <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Check className="w-6 h-6 text-teal-700" /> Mes robots : à approuver</h2>
         <p className="text-gray-600 mt-1">
-          Les robots préparent, vous approuvez. Relisez, modifiez si vous voulez, puis cliquez « Approuver et envoyer ».
+          Les robots préparent, vous approuvez. Relisez, modifiez si vous voulez, puis cliquez « Approuver ». Les courriels partent entre 8 h et 20 h : approuvés le soir ou la nuit, ils partent tout seuls à 8 h.
           Rien ne part chez un client sans votre clic. Les courriels partent de contact@abrisia-plan.ca, signés « Le service des devis ».
         </p>
       </div>
@@ -248,7 +256,7 @@ const AApprouverManager = () => {
                 </>
               ) : (
               <Button onClick={() => decider(a, 'approuver')} disabled={occupe === a.id} className="bg-teal-700 hover:bg-teal-800">
-                {occupe === a.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Check className="w-4 h-4 mr-2" />} Approuver et envoyer
+                {occupe === a.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Check className="w-4 h-4 mr-2" />} {heureCorrecte() ? 'Approuver et envoyer' : 'Approuver (part à 8 h)'}
               </Button>
               )}
               <Button variant="outline" onClick={() => decider(a, 'refuser')} disabled={occupe === a.id} className="border-red-300 text-red-700">
