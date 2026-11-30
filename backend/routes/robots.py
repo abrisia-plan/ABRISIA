@@ -339,7 +339,7 @@ async def _preparer(db, devis: dict, type_: str, objet: str, texte: str, guides:
 TYPES_AUTOMATIQUES = ("premier_contact", "relance", "contrat", "remerciement")
 
 
-async def preparer_pour_nouvelle_demande(db, devis: dict):
+async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bool = False):
     """Nouvelle demande : toujours le premier contact d'abord (résumé de sa demande, guide 1, deux boutons :
     « Oui, envoyez ma soumission » / « Non merci »). La soumission vient quand le client répond oui."""
     if await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": {"$in": ["soumission", "premier_contact"]}}):
@@ -351,14 +351,34 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
             + (f"Estimation avec votre grille : {_montant(prix)} (la soumission viendra quand il répondra oui). " if prix else "")
             + (" · ".join(conseils) if conseils else ""))
     texte = email_texts.fill(email_texts.get("modele_contact"), **v)
+    objet = email_texts.fill(email_texts.get("modele_contact_objet"), **v)
+    if comme_confirmation:
+        # Il remplace la confirmation de demande : il commence comme elle (bien reçue, ce qu'on a reçu, comment on vous joint)
+        objet = "Nous avons bien reçu votre demande de devis – Abrisia Plan"
+        paragraphes = texte.split("\n\n")
+        debut = ("Merci d'avoir pensé à Abrisia Plan pour votre projet. Votre demande de devis nous est bien parvenue "
+                 "et nous l'avons bien lue.")
+        if len(paragraphes) > 1:
+            paragraphes[1] = debut
+        texte = "\n\n".join(paragraphes)
+        texte = re.sub(r"toujours intéressée? à recevoir", "prêt à recevoir", texte)
+        extra = []
+        if devis.get("fichiers"):
+            extra.append(f"• Fichiers reçus : {len(devis['fichiers'])}")
+        if devis.get("contact_preference"):
+            extra.append(f"• Pour en discuter, vous préférez être joint : {devis['contact_preference']}")
+        if extra and v["resume"] in texte:
+            texte = texte.replace(v["resume"], v["resume"] + "\n" + "\n".join(extra), 1)
+        rappel = email_texts.get("confirmation_rappel")
+        if rappel:
+            texte += "\n\n" + rappel
     if devis.get("source") == "contact":
         # Prospect venu du formulaire de contact : il a écrit un message, pas une demande de devis
         texte = re.sub(r"votre demande de devis pour", "votre message concernant", texte, flags=re.I)
         texte = re.sub(r"votre demande de devis", "votre message", texte, flags=re.I)
         texte = re.sub(r"l'avons bien lue", "l'avons bien lu", texte, flags=re.I)
         note = "Prospect venu du formulaire de contact. " + note
-    await _preparer(db, devis, "premier_contact", email_texts.fill(email_texts.get("modele_contact_objet"), **v),
-                    texte, ["guide_1"], note.strip())
+    await _preparer(db, devis, "premier_contact", objet, texte, ["guide_1"], note.strip())
 
 
 async def preparer_soumission(db, devis: dict):

@@ -187,7 +187,7 @@ async def _after_new_devis(devis_doc: dict):
         if (await reglages_robots(db)).get("reponses_auto"):
             doc = await db.devis.find_one({"email": devis_doc.get("email"), "created_at": devis_doc.get("created_at")}) or devis_doc
             if doc.get("_id"):
-                await preparer_pour_nouvelle_demande(db, doc)
+                await preparer_pour_nouvelle_demande(db, doc, comme_confirmation=True)
                 return
     except Exception as e:
         logger.warning(f"Premier contact immédiat non fait, confirmation envoyée : {e}")
