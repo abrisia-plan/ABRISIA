@@ -453,12 +453,17 @@ async def demander_a_l_ia(consigne: str, demande: str) -> str:
         except Exception as e:
             logger.warning(f"Robot : Claude indisponible : {e}")
     if c._gemini:
-        try:
-            rep = await asyncio.wait_for(c._gemini.aio.models.generate_content(
-                model=c.GEMINI_MODEL, contents=demande, config=c._gemini_config(c.GEMINI_MODEL, consigne)), timeout=45)
-            return (rep.text or "").strip()
-        except Exception as e:
-            logger.warning(f"Robot : Gemini indisponible : {e}")
+        # Le modèle principal, puis les modèles de secours : quand Google est surchargé (503), un autre répond souvent
+        modeles = [c.GEMINI_MODEL] + [m for m in getattr(c, "GEMINI_BACKUP_MODELS", []) if m != c.GEMINI_MODEL]
+        for modele in modeles:
+            try:
+                rep = await asyncio.wait_for(c._gemini.aio.models.generate_content(
+                    model=modele, contents=demande, config=c._gemini_config(modele, consigne)), timeout=30)
+                texte = (rep.text or "").strip()
+                if texte:
+                    return texte
+            except Exception as e:
+                logger.warning(f"Robot : Gemini {modele} indisponible : {str(e)[:200]}")
     return ""
 
 
