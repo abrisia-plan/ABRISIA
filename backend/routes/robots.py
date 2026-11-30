@@ -160,7 +160,7 @@ async def estimer_prix(db, devis: dict):
             cle = "1.5" if etages == 1.5 else str(int(min(etages, 3)))
             supp = float(grille.get("etages", {}).get(cle, 0)) if etages > 1 else 0
             minimum = float(grille.get("minimums", {}).get(forfait, 0))
-            base = float(grille.get("bases", {}).get(forfait, 0))
+            base = 0.0  # plus de « prix de base » : le minimum du forfait le remplace
             prix = max(minimum, round(base + float(surface) * rate * (1 + supp / 100)))
             maximum = float(grille.get("maximums", {}).get(forfait, 0) or 0)  # 0 = pas de maximum
             return min(prix, round(maximum)) if maximum > 0 else prix

@@ -136,7 +136,7 @@ const CalculatorRatesManager = () => {
 
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">
             <p><strong>Ancienne version.</strong> Ce tarif général sert seulement tant que la <strong>Grille de prix</strong> n'est pas enregistrée.
-            Dès que la grille est enregistrée, le calculateur et le Robot Devis utilisent la grille (prix de base, prix au pi² par type,
+            Dès que la grille est enregistrée, le calculateur et le Robot Devis utilisent la grille (prix au pi² par type,
             supplément pour 1 étage et demi, 2 et 3 étages, minimum et maximum). Les étages se règlent dans la grille.</p>
           </div>
         </CardContent>

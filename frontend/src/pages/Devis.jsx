@@ -196,8 +196,8 @@ const Devis = () => {
       const rate = Number(ligne.tarifs[calcForfait]) || 0;
       const supplement = f > 1 ? Number(grille.etages[String(Math.min(f, 3))]) || 0 : 0;
       const minimum = Number(grille.minimums[calcForfait]) || 0;
-      // Prix de base du forfait + (pieds carrés × prix au pi² du type de construction), supplément d'étages
-      const base = Number((grille.bases || {})[calcForfait]) || 0;
+      // Pieds carrés × prix au pi² du type de construction, supplément d'étages, puis le minimum et le maximum
+      const base = 0;
       const maximum = Number((grille.maximums || {})[calcForfait]) || 0; // 0 = pas de maximum
       let price = Math.max(minimum, Math.round(base + surfacePrix * rate * (1 + supplement / 100)));
       if (maximum > 0) price = Math.min(price, maximum);
