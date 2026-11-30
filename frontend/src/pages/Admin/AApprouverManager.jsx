@@ -149,6 +149,23 @@ const AApprouverManager = () => {
     }
   };
 
+  // Un courriel programmé pour 8 h part tout de suite (ex. un test à soi-même)
+  const envoyerMaintenant = async (p) => {
+    if (!window.confirm(`Envoyer maintenant à ${p.client}, sans attendre 8 h ?`)) return;
+    setOccupe(p.id);
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/robots/actions/${p.id}/envoyer-maintenant`, { method: 'POST', headers: headers() });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Erreur');
+      toast({ title: '✅ Envoyé', description: data.message });
+      charger();
+    } catch (e) {
+      toast({ title: 'Erreur', description: e.message, variant: 'destructive' });
+    } finally {
+      setOccupe(null);
+    }
+  };
+
   const decider = (a, verbe) => {
     if (verbe === 'approuver') {
       // Pour ne jamais envoyer par erreur : on demande une confirmation
@@ -224,9 +241,14 @@ const AApprouverManager = () => {
             {programmes.map((p, i) => (
               <div key={i} className="flex flex-wrap items-center justify-between gap-2">
                 <p>{p.client} — {p.objet} : <strong>{p.quand}</strong></p>
-                <Button size="sm" variant="outline" onClick={() => annulerEnvoi(p)} disabled={occupe === p.id} className="border-red-300 text-red-700" data-testid="annuler-envoi">
-                  <X className="w-4 h-4 mr-1" /> Annuler l'envoi
-                </Button>
+                <div className="flex flex-wrap items-center gap-8">
+                  <Button size="sm" variant="outline" onClick={() => annulerEnvoi(p)} disabled={occupe === p.id} className="border-red-300 text-red-700" data-testid="annuler-envoi">
+                    <X className="w-4 h-4 mr-1" /> Annuler l'envoi
+                  </Button>
+                  <Button size="sm" onClick={() => envoyerMaintenant(p)} disabled={occupe === p.id} className="bg-teal-700 hover:bg-teal-800" data-testid="envoyer-maintenant">
+                    <Check className="w-4 h-4 mr-1" /> Envoyer maintenant
+                  </Button>
+                </div>
               </div>
             ))}
           </CardContent>

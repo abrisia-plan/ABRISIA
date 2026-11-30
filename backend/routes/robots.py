@@ -794,6 +794,20 @@ async def annuler_envoi(action_id: str, current_user: dict = Depends(require_equ
     return {"success": True, "message": "Envoi annulé : le courriel n'est pas parti. Il attend de nouveau votre approbation."}
 
 
+@router.post("/admin/robots/actions/{action_id}/envoyer-maintenant")
+async def envoyer_maintenant(action_id: str, current_user: dict = Depends(require_admin)):
+    """Un courriel programmé pour 8 h part tout de suite (ex. un test envoyé à soi-même)."""
+    db = get_database()
+    if not ObjectId.is_valid(action_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    action = await db.robot_actions.find_one_and_update({"_id": ObjectId(action_id), "statut": "programme"},
+                                                        {"$set": {"statut": "envoi_en_cours"}})
+    if not action:
+        raise HTTPException(status_code=409, detail="Ce courriel est déjà parti (ou n'était pas programmé).")
+    await _envoyer_action(db, action, {}, current_user, remettre="programme")
+    return {"success": True, "message": f"Courriel envoyé à {action.get('client')}."}
+
+
 @router.post("/admin/robots/actions/{action_id}/reviser")
 async def reviser(action_id: str, data: dict, current_user: dict = Depends(require_equipe)):
     """« Demander au robot » : il réécrit son courriel selon la consigne (rien n'est envoyé)."""
@@ -818,6 +832,13 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
     devis = await db.devis.find_one({"_id": ObjectId(devis_id)})
     if not devis:
         raise HTTPException(status_code=404, detail="Client introuvable")
+    # « Mets à jour le dossier : il a choisi le Plan complet, le plan électrique, 5 000 $ » : le robot met la fiche à jour
+    mise_a_jour = ""
+    if instruction and current_user.get("role") == "admin" and _demande_mise_a_jour(instruction):
+        mise_a_jour = await mettre_a_jour_dossier(db, devis, instruction, current_user.get("name", ""))
+        devis = await db.devis.find_one({"_id": devis["_id"]})
+        if mise_a_jour and not re.search(r"\b(courriel|[ée]cri|r[ée]pond|envoi|envoie|message)", _simple(instruction)):
+            return {"success": True, "message": f"Dossier mis à jour : {mise_a_jour}."}
     v = _valeurs(devis)
     # L'étape où le client est rendu : le robot part toujours du courriel prérédigé de cette étape
     cle_modele, guides = _etape_suivante(devis)
@@ -860,7 +881,56 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
     await db.robot_actions.update_one({"devis_id": devis_id, "type": "demande", "statut": "a_approuver", "objet": objet},
                                       {"$set": {"modele": cle_modele}})
     await ajouter_note(db, devis_id, f"Demande au Robot Vendeur : {instruction}", current_user.get("name", ""))
-    return {"success": True, "message": "Le robot a préparé le courriel dans « Mes robots »."}
+    return {"success": True, "message": (f"Dossier mis à jour : {mise_a_jour}. " if mise_a_jour else "")
+            + "Le robot a préparé le courriel dans « Mes robots »."}
+
+
+def _demande_mise_a_jour(instruction: str) -> bool:
+    t = _simple(instruction)
+    return bool(re.search(r"(mets?|mettre|met) a jour|mise a jour|dossier|fiche|a choisi|a pris|il prend|elle prend|"
+                          r"prix convenu|change (le|son) forfait|ajoute .*plan", t))
+
+
+async def mettre_a_jour_dossier(db, devis: dict, instruction: str, par: str) -> str:
+    """Lit la demande de Noémie et met la fiche à jour : forfait accepté, plans à la carte, prix convenu.
+    Retourne ce qui a changé (vide si rien de clair)."""
+    t = _simple(instruction)
+    changements, champs = [], {}
+    for cle, mots in (("sur_mesure", "sur mesure"), ("complet", "plan complet"), ("permis", "permis")):
+        if mots in t:
+            champs["forfait"] = cle
+            changements.append(f"forfait {NOMS_FORFAITS[cle]}")
+            break
+    offerts = [o.get("name") async for o in db.plan_options.find({"category": {"$in": ["plans", "services"]}})
+               if o.get("name") and not str(o.get("name")).lower().startswith("forfait")]
+    choisis = []
+    for nom in offerts:
+        coeur = re.sub(r"^plan (de |d'|du |des )?", "", _simple(nom).split(" (")[0]).strip()
+        if coeur and len(coeur) > 3 and coeur in t:
+            choisis.append(nom)
+    if choisis:
+        actuels = devis.get("plans_contrat")
+        if actuels is None:
+            actuels = [str(n).split(" (")[0] for n in devis.get("plans_noms") or [] if not str(n).lower().startswith("forfait")]
+        champs["plans_contrat"] = list(dict.fromkeys([*actuels, *choisis]))
+        changements.append("plans à la carte : " + ", ".join(choisis))
+    m = re.search(r"(\d[\d\s.,]*)\s*\$", instruction) or re.search(r"prix[^\d]{0,20}(\d[\d\s.,]*)", t)
+    if m:
+        try:
+            prix = float(m.group(1).replace(" ", "").replace("\u202f", "").replace(",", "."))
+            if prix >= 50:
+                champs["estimated_budget"] = round(prix, 2)
+                changements.append(f"prix convenu {_montant(prix)}")
+        except ValueError:
+            pass
+    if not champs:
+        return ""
+    champs["updated_at"] = datetime.utcnow()
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": champs})
+    texte = "Dossier mis à jour par le robot : " + " ; ".join(changements) + "."
+    await ajouter_note(db, devis["_id"], texte, par)
+    await ecrire_journal(db, ROBOT_DEVIS, f"{devis.get('prenom', '')} : {texte}", devis["_id"])
+    return " ; ".join(changements)
 
 
 @router.get("/admin/robots/clients")
