@@ -119,6 +119,13 @@ DEFAULTS = {
 }
 
 # Contrat en ligne (page /contrat) : conditions et façon de payer, modifiables dans l'admin
+DEFAULTS["modele_remerciement_non_objet"] = "Merci de nous avoir répondu – Abrisia Plan"
+DEFAULTS["modele_remerciement_non"] = (
+    "Bonjour {prenom},\n\nMerci d'avoir pris le temps de nous répondre. Nous comprenons tout à fait votre choix "
+    "et nous vous souhaitons beaucoup de succès dans votre projet.\n\n"
+    "Si jamais vos plans changent, ou pour un prochain projet (agrandissement, garage, chalet…), nous serons heureux "
+    "de vous aider. Votre dossier reste ouvert : il suffit de répondre à ce courriel.\n\n"
+    "Merci encore d'avoir pensé à nous !")
 DEFAULTS["contrat_paiement"] = ("Virement Interac à contact@abrisia-plan.ca\n"
                                 "Dans le message du virement, écrivez votre nom et le numéro de la facture.")
 DEFAULTS["contrat_conditions"] = (
@@ -178,6 +185,7 @@ MODELES = {
     "relance": ("Devis 3 · Relance", "modele_relance_objet", "modele_relance"),
     "prix": ("Devis 4 · Discuter du prix", "modele_prix_objet", "modele_prix"),
     "contrat": ("Devis 5 · Contrat", "modele_contrat_objet", "modele_contrat"),
+    "remerciement_non": ("Devis 6 · Remerciement (le client dit non)", "modele_remerciement_non_objet", "modele_remerciement_non"),
     "bienvenue": ("Dessin 1 · Premier contact : félicitations", "modele_bienvenue_objet", "modele_bienvenue"),
     "preliminaires": ("Dessin 2 · Plan préliminaire", "modele_preliminaires_objet", "modele_preliminaires"),
     "mise_a_jour": ("Dessin 3 · Mise à jour du plan préliminaire", "modele_mise_a_jour_objet", "modele_mise_a_jour"),
@@ -207,6 +215,8 @@ LABELS = {
     "modele_prix": "Modèle « Discuter du prix » : texte",
     "modele_contrat_objet": "Modèle « Contrat » : objet",
     "modele_contrat": "Modèle « Contrat » : texte",
+    "modele_remerciement_non_objet": "Modèle « Remerciement (non) » : objet",
+    "modele_remerciement_non": "Modèle « Remerciement (non) » : texte",
     "modele_bienvenue_objet": "Dessin 1 « Premier contact » : objet",
     "modele_bienvenue": "Dessin 1 « Premier contact » : texte ({resume} = ce qui a été approuvé)",
     "modele_preliminaires_objet": "Dessin 2 « Plan préliminaire » : objet",

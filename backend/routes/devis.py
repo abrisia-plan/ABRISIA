@@ -624,6 +624,12 @@ async def _reponse_non(db, devis: dict, client: str, commentaire: str, suite: st
     except Exception as e:
         logger.warning(f"Rappel non ajouté : {e}")
     try:
+        # Le Robot Vendeur prépare un remerciement (porte ouverte)
+        from routes.robots import preparer_remerciement
+        await preparer_remerciement(db, await db.devis.find_one({"_id": devis["_id"]}) or devis, commentaire)
+    except Exception as e:
+        logger.warning(f"Remerciement non préparé : {e}")
+    try:
         await run_in_threadpool(email_service.send_reponse_client_notification, devis, "refuse", f"a répondu non ({etape})", commentaire)
     except Exception as e:
         logger.warning(f"Avis de réponse non envoyé : {e}")
@@ -1295,6 +1301,8 @@ async def delete_devis(
             raise HTTPException(status_code=400, detail="ID de devis invalide")
         
         result = await db.devis.delete_one({"_id": ObjectId(devis_id)})
+        # Les courriels que les robots avaient préparés pour ce dossier ne partiront jamais
+        await db.robot_actions.delete_many({"devis_id": devis_id, "statut": {"$in": ["a_approuver", "programme"]}})
         
         if result.deleted_count == 0:
             raise HTTPException(status_code=404, detail="Devis non trouvé")

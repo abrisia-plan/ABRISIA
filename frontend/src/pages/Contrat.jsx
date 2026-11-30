@@ -206,14 +206,15 @@ const Contrat = () => {
                   Merci ! Votre facture vous a été envoyée par courriel.{' '}
                   <Link to={`/facture/${id}?t=${encodeURIComponent(token)}`} className="underline font-medium">Voir ma facture et payer</Link>
                 </div>
-              ) : !(data.prix > 0) ? (
-                <p className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900 print:hidden" data-testid="contrat-attente-prix">
-                  Vous pourrez accepter et signer ici dès que le prix sera confirmé. Nous vous écrivons très bientôt.
-                </p>
               ) : (
                 <div className="rounded-xl border-2 border-teal-200 bg-teal-50/50 p-5 space-y-4 print:hidden">
                   {data.refus && <p className="text-sm text-amber-800">Vous nous avez répondu non le {dateFr(data.refus.date)}. Vous pouvez quand même accepter la soumission ici.</p>}
-                  {!non && (
+                  {!(data.prix > 0) && (
+                    <p className="text-sm text-amber-900" data-testid="contrat-attente-prix">
+                      Vous pourrez accepter et signer ici dès que le prix sera confirmé. En attendant, vous pouvez nous laisser un commentaire ou nous répondre non.
+                    </p>
+                  )}
+                  {!non && data.prix > 0 && (
                     <>
                       <label className="flex items-start gap-2 text-sm">
                         <input type="checkbox" checked={accepte} onChange={(e) => setAccepte(e.target.checked)} className="mt-1" data-testid="contrat-accepte" />
@@ -234,10 +235,10 @@ const Contrat = () => {
                   </label>
                   {!non ? (
                     <div className="flex flex-wrap gap-3">
-                      <button type="button" onClick={() => repondre('accepte')} disabled={!!envoi || !accepte || nom.trim().length < 3}
+                      {data.prix > 0 && <button type="button" onClick={() => repondre('accepte')} disabled={!!envoi || !accepte || nom.trim().length < 3}
                         className="inline-flex items-center gap-2 rounded-full bg-[#0d9488] hover:bg-teal-700 disabled:opacity-50 text-white px-6 py-3 font-semibold" data-testid="contrat-signer">
                         {envoi === 'accepte' ? <Loader2 className="h-5 w-5 animate-spin" /> : <PenLine className="h-5 w-5" />} Oui, j'accepte la soumission
-                      </button>
+                      </button>}
                       <button type="button" onClick={() => setNon(true)} disabled={!!envoi}
                         className="inline-flex items-center gap-2 rounded-full border-2 border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 px-6 py-3 font-semibold" data-testid="contrat-non">
                         <X className="h-5 w-5" /> Non
@@ -252,7 +253,7 @@ const Contrat = () => {
                       <button type="button" onClick={() => setNon(false)} className="text-sm text-teal-700 underline">Revenir à la signature</button>
                     </div>
                   )}
-                  {!non && <p className="text-xs text-slate-500">« Oui » demande la case cochée et votre nom.</p>}
+                  {!non && data.prix > 0 && <p className="text-xs text-slate-500">« Oui » demande la case cochée et votre nom.</p>}
                 </div>
               )}
               {message && <p className="text-sm text-teal-900" role="status">{message}</p>}

@@ -17,6 +17,7 @@ const heureCorrecte = () => {
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const TYPES = {
+  remerciement: { label: 'Remerciement (non)', couleur: 'bg-slate-100 text-slate-700' },
   soumission: { label: 'Soumission', couleur: 'bg-indigo-100 text-indigo-800' },
   premier_contact: { label: 'Premier contact', couleur: 'bg-sky-100 text-sky-800' },
   relance: { label: 'Relance', couleur: 'bg-amber-100 text-amber-800' },
@@ -75,6 +76,16 @@ const AApprouverManager = () => {
       setOccupe(null);
     }
   };
+  // Ce que le Robot Vendeur a appris des corrections de Noémie
+  const [lecons, setLecons] = useState([]);
+  const chargerLecons = () => fetch(`${BACKEND_URL}/api/admin/robots/lecons`, { headers: headers() })
+    .then(r => (r.ok ? r.json() : null)).then(d => d && setLecons(d.data || [])).catch(() => {});
+  useEffect(() => { chargerLecons(); }, []); // eslint-disable-line
+  const oublierLecon = async (l) => {
+    if (!window.confirm('Le robot oubliera cette consigne. Continuer ?')) return;
+    await fetch(`${BACKEND_URL}/api/admin/robots/lecons/${l.id}`, { method: 'DELETE', headers: headers() }).catch(() => {});
+    setLecons(prev => prev.filter(x => x.id !== l.id));
+  };
   // Robot Vendeur : Noémie choisit le client et dit ce qu'elle veut ; il prépare le courriel ici
   const [clients, setClients] = useState([]);
   const [clientVendeur, setClientVendeur] = useState('');
@@ -132,6 +143,7 @@ const AApprouverManager = () => {
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.detail || 'Erreur');
       toast({ title: data.programme ? '🕗 Approuvé, envoi le matin' : titre, description: data.message || a.client });
+      chargerLecons();
       setEdition(prev => ({ ...prev, [a.id]: undefined }));
       setConsigne(prev => ({ ...prev, [a.id]: '' }));
       charger();
@@ -341,6 +353,21 @@ const AApprouverManager = () => {
           </CardContent>
         </Card>
       ))}
+
+      {lecons.length > 0 && (
+        <Card className="border-teal-200" data-testid="lecons">
+          <CardContent className="p-4 space-y-2 text-sm">
+            <p className="font-semibold text-slate-800">🧠 Ce que le Robot Vendeur a appris de vos corrections</p>
+            <p className="text-xs text-slate-500">Quand vous lui demandez de réécrire, il s'en souvient pour ses prochains courriels. Retirez ce qui ne s'applique qu'à un client.</p>
+            {lecons.map(l => (
+              <div key={l.id} className="flex items-start justify-between gap-6 border-t border-slate-100 pt-2">
+                <span>« {l.texte} »</span>
+                <button type="button" onClick={() => oublierLecon(l)} className="text-xs text-red-700 underline whitespace-nowrap">Oublier</button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <section className="space-y-2">
         <h3 className="text-lg font-semibold flex items-center gap-2"><Bot className="w-5 h-5 text-teal-700" /> Journal des robots</h3>

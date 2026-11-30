@@ -23,7 +23,9 @@ import {
   Search,
   Filter,
   Home,
-  Building
+  Building,
+  Trash2,
+  UserX
 } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import DevisDetailModal from './DevisDetailModal';
@@ -265,7 +267,26 @@ const DevisManager = () => {
     total: devis.length,
     enAttente: devis.filter(d => d.status === 'En attente').length,
     enCours: devis.filter(d => d.status === 'En cours').length,
-    termines: devis.filter(d => d.status === 'Terminé').length
+    termines: devis.filter(d => d.status === 'Terminé').length,
+    // Clients manqués : ils ont dit non ou le dossier est fermé (Rejeté), sans contrat signé
+    manques: devis.filter(d => !d.contratSigne && (d.status === 'Rejeté' || String(d.status || '').startsWith('Réponse non') || d.reponseNon)).length
+  };
+  const estAdminListe = (() => { try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; } })();
+
+  // Supprimer un prospect (test, doublon…) : définitif, après confirmation
+  const supprimerDevis = async (devisItem) => {
+    const nom = `${devisItem.prenom || ''} ${devisItem.nom || ''}`.trim() || devisItem.email;
+    if (!window.confirm(`Supprimer définitivement le dossier de ${nom} ? Ses courriels préparés et ses notes seront perdus.`)) return;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/devis/${devisItem.id}`, {
+        method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` },
+      });
+      if (!res.ok) throw new Error();
+      setDevis(prev => prev.filter(d => d.id !== devisItem.id));
+      toast({ title: '🗑️ Dossier supprimé', description: nom });
+    } catch {
+      toast({ title: 'Erreur', description: 'Le dossier n\'a pas pu être supprimé.', variant: 'destructive' });
+    }
   };
 
   if (loading) {
@@ -286,7 +307,7 @@ const DevisManager = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -328,6 +349,17 @@ const DevisManager = () => {
                 <p className="text-2xl font-bold text-green-600">{stats.termines}</p>
               </div>
               <Check className="w-8 h-8 text-green-500" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card data-testid="stat-manques">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500">Manqués</p>
+                <p className="text-2xl font-bold text-red-600">{stats.manques}</p>
+              </div>
+              <UserX className="w-8 h-8 text-red-400" />
             </div>
           </CardContent>
         </Card>
@@ -454,6 +486,11 @@ const DevisManager = () => {
                       </p>
                     )}
                     <div className="flex flex-wrap justify-end gap-2 mt-2">
+                      {estAdminListe && (
+                        <Button size="sm" variant="ghost" onClick={() => supprimerDevis(devisItem)} className="text-red-700 mr-6" data-testid="supprimer-devis" aria-label="Supprimer ce dossier">
+                          <Trash2 className="w-4 h-4 mr-1" /> Supprimer
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         variant="outline"

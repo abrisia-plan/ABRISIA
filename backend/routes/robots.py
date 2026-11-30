@@ -65,7 +65,9 @@ def _quand_lisible(utc: datetime) -> str:
     aujourdhui = _heure_quebec().date()
     jour = "aujourd'hui" if local.date() == aujourdhui else "demain" if local.date() == aujourdhui + timedelta(days=1) else local.strftime("%d/%m")
     return f"{jour} à {local.hour} h"
-LIBELLES = {"demande": "Courriel préparé à votre demande", "soumission": "Soumission préparée", "premier_contact": "Premier contact préparé",
+LIBELLES = {
+    "remerciement": "Remerciement (le client a dit non)",
+    "demande": "Courriel préparé à votre demande", "soumission": "Soumission préparée", "premier_contact": "Premier contact préparé",
             "relance": "Relance préparée", "contrat": "Contrat préparé"}
 
 
@@ -312,10 +314,10 @@ def _montant(n) -> str:
     return f"{int(n):,} $".replace(",", " ")
 
 
-async def _preparer(db, devis: dict, type_: str, objet: str, texte: str, guides: list, note: str):
+async def _preparer(db, devis: dict, type_: str, objet: str, texte: str, guides: list, note: str, modele: str = None):
     objet, texte = _nettoyer(objet), _nettoyer(texte)
     await db.robot_actions.insert_one({
-        "robot": ROBOT_DEVIS, "type": type_, "devis_id": str(devis["_id"]),
+        "robot": ROBOT_DEVIS, "type": type_, "devis_id": str(devis["_id"]), "modele": modele,
         "client": f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", ""),
         "email": devis.get("email", ""), "objet": objet, "texte": texte, "guides": guides,
         "note": note, "statut": "a_approuver", "created_at": datetime.utcnow(),
@@ -334,7 +336,7 @@ async def _preparer(db, devis: dict, type_: str, objet: str, texte: str, guides:
                 logger.warning(f"Réponse automatique non envoyée, elle attend votre approbation : {e}")
 
 
-TYPES_AUTOMATIQUES = ("premier_contact", "relance", "contrat")
+TYPES_AUTOMATIQUES = ("premier_contact", "relance", "contrat", "remerciement")
 
 
 async def preparer_pour_nouvelle_demande(db, devis: dict):
@@ -463,6 +465,26 @@ async def preparer_soumission(db, devis: dict):
                         email_texts.fill(email_texts.get("modele_soumission"), **v), ["guide_1"], note)
 
 
+async def preparer_remerciement(db, devis: dict, commentaire: str = ""):
+    """Le client a dit non (trouvé ailleurs, plus le bon moment…) : courriel de remerciement, porte ouverte.
+    Il attend l'approbation (ou part tout seul avec les réponses automatiques)."""
+    if await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": "remerciement", "statut": {"$in": ["a_approuver", "programme"]}}):
+        return
+    v = _valeurs(devis)
+    objet = email_texts.fill(email_texts.get("modele_remerciement_non_objet"), **v)
+    texte = email_texts.fill(email_texts.get("modele_remerciement_non"), **v)
+    note = "Le client a répondu non" + (f" : « {commentaire} »" if commentaire else "") + ". Remerciement prêt (porte ouverte)."
+    if commentaire:
+        contexte = await _contexte_client(db, devis)
+        reponse = await demander_a_l_ia(CONSIGNES_ROBOT, f"Le dossier du client :\n{contexte}\n\nLe client a répondu non. Son commentaire : "
+                                        f"{commentaire}\n\nCourriel de remerciement de base :\nObjet : {objet}\n\n{texte}\n\n"
+                                        "Écris un court courriel de remerciement, à partir du courriel de base, qui tient compte "
+                                        "gentiment de son commentaire. Pas de nouveau prix, pas d'insistance, la porte reste ouverte.")
+        if reponse:
+            objet, texte = _objet_et_texte(reponse, objet)
+    await _preparer(db, devis, "remerciement", objet, texte, [], note)
+
+
 async def preparer_contrat(db, devis: dict):
     """Le client a accepté : courriel du contrat (avec le Guide 2) à approuver, et rappel à l'agenda."""
     if await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": "contrat"}):
@@ -522,7 +544,9 @@ async def faire_tour_robot_devis(db, force: bool = False):
                     note += " Relance écrite par le vendeur, personnalisée."
             except Exception as e:
                 logger.warning(f"Relance personnalisée non faite : {e}")
-            await _preparer(db, devis, "relance", objet, texte, [], note)
+            # Les boutons de la relance : « Voir ma soumission » si elle est partie, sinon Oui / Non du premier contact
+            await _preparer(db, devis, "relance", objet, texte, [], note,
+                            modele="soumission" if devis.get("status") == "Soumission envoyée" else "contact")
     except Exception as e:
         logger.error(f"Robot Vendeur : tour interrompu : {e}")
 
@@ -609,6 +633,12 @@ async def _contexte_client(db, devis: dict) -> str:
             lignes.append("Plans à la carte qu'Abrisia offre (avec leurs vrais prix) : " + ", ".join(offre[:15]))
     except Exception:
         pass
+    try:
+        apprises = await lecons_texte(db)
+        if apprises:
+            lignes.append(apprises)
+    except Exception:
+        pass
     notes = [n.get("texte", "") for n in (devis.get("notes_crm") or [])[-8:]]
     if notes:
         lignes.append("Notes de l'équipe : " + " / ".join(notes))
@@ -663,8 +693,32 @@ async def ajouter_note(db, devis_id, texte: str, par: str):
         "date": datetime.utcnow(), "par": par, "texte": texte.strip()[:3000]}}})
 
 
+async def retenir_lecon(db, instruction: str, objet: str = ""):
+    """Ce que Noémie demande de corriger avant d'approuver : le robot s'en souvient pour ses prochains courriels."""
+    instruction = str(instruction or "").strip()
+    if len(instruction) < 4:
+        return
+    if await db.robot_lecons.find_one({"texte": instruction}):
+        return
+    await db.robot_lecons.insert_one({"texte": instruction[:500], "objet": str(objet)[:120], "date": datetime.utcnow()})
+    # On garde les 30 plus récentes
+    vieilles = [l["_id"] async for l in db.robot_lecons.find({}, {"_id": 1}).sort("date", -1).skip(30)]
+    if vieilles:
+        await db.robot_lecons.delete_many({"_id": {"$in": vieilles}})
+
+
+async def lecons_texte(db) -> str:
+    lecons = [l.get("texte", "") async for l in db.robot_lecons.find().sort("date", -1).limit(30)]
+    if not lecons:
+        return ""
+    return ("Ce que Noémie t'a appris en corrigeant tes courriels (applique-le à tous tes courriels, sauf si c'était "
+            "clairement pour un seul client) : " + " / ".join(lecons))
+
+
 async def reviser_action(db, action: dict, instruction: str, par: str) -> dict:
-    """Le robot réécrit son courriel selon la demande de Noémie. Retourne la nouvelle version (à approuver)."""
+    """Le robot réécrit son courriel selon la demande de Noémie. Retourne la nouvelle version (à approuver).
+    La correction est retenue pour les prochains courriels."""
+    await retenir_lecon(db, instruction, action.get("objet", ""))
     devis = await db.devis.find_one({"_id": ObjectId(action["devis_id"])}) if ObjectId.is_valid(action.get("devis_id", "")) else None
     contexte = await _contexte_client(db, devis) if devis else ""
     demande = (f"Le dossier du client :\n{contexte}\n\nTon courriel actuel :\nObjet : {action.get('objet')}\n\n{action.get('texte')}"
@@ -767,7 +821,7 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
 async def _envoyer_action(db, action: dict, data: dict, current_user: dict, remettre: str = "a_approuver"):
     """Envoi réel du courriel approuvé (tout de suite, ou le matin pour un courriel programmé)."""
     from routes.devis import _envoyer_courriel
-    modele = {"soumission": "soumission", "relance": "relance", "premier_contact": "contact",
+    modele = {"soumission": "soumission", "relance": action.get("modele") or "contact", "premier_contact": "contact",
               "contrat": "contrat", "demande": action.get("modele")}.get(action.get("type"))
     try:
         await _envoyer_courriel(action["devis_id"], {
@@ -861,6 +915,22 @@ async def envoyer_maintenant(action_id: str, current_user: dict = Depends(requir
     return {"success": True, "message": f"Courriel envoyé à {action.get('client')}."}
 
 
+@router.get("/admin/robots/lecons")
+async def lire_lecons(current_user: dict = Depends(require_admin)):
+    db = get_database()
+    return {"success": True, "data": [{"id": str(l["_id"]), "texte": l.get("texte", ""),
+                                       "date": l["date"].isoformat() if l.get("date") else None}
+                                      async for l in db.robot_lecons.find().sort("date", -1).limit(30)]}
+
+
+@router.delete("/admin/robots/lecons/{lecon_id}")
+async def oublier_lecon(lecon_id: str, current_user: dict = Depends(require_admin)):
+    if not ObjectId.is_valid(lecon_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    await get_database().robot_lecons.delete_one({"_id": ObjectId(lecon_id)})
+    return {"success": True}
+
+
 @router.post("/admin/robots/actions/{action_id}/reviser")
 async def reviser(action_id: str, data: dict, current_user: dict = Depends(require_equipe)):
     """« Demander au robot » : il réécrit son courriel selon la consigne (rien n'est envoyé)."""
@@ -913,9 +983,7 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
         else:
             objet, texte = objet_base, texte_base
             note = f"Étape : {_label}. L'IA n'a pas répondu : voici votre courriel de base, rempli avec le profil du client."
-        await _preparer(db, devis, "demande", objet, texte, guides, note)
-        await db.robot_actions.update_one({"devis_id": devis_id, "type": "demande", "statut": "a_approuver", "objet": objet},
-                                          {"$set": {"modele": cle_modele}})
+        await _preparer(db, devis, "demande", objet, texte, guides, note, modele=cle_modele)
         return {"success": True, "message": "Le vendeur a préparé son courriel dans « Mes robots »."}
     contexte = await _contexte_client(db, devis)
     reponse = await demander_a_l_ia(CONSIGNES_ROBOT + " " + CONSIGNES_VENDEUR, f"Le dossier du client {v['prenom']} :\n{contexte}\n\n"
@@ -930,9 +998,7 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
         objet, texte = objet_base, phrases_sans_ia(texte_base, instruction)
         note = (f"Étape : {_label}. L'IA n'a pas répondu : voici votre courriel prérédigé. Ajoutez vous-même votre demande "
                 f"« {instruction} » dans le texte, ou cliquez « Réécris selon ma demande ».")
-    await _preparer(db, devis, "demande", objet, texte, guides, note)
-    await db.robot_actions.update_one({"devis_id": devis_id, "type": "demande", "statut": "a_approuver", "objet": objet},
-                                      {"$set": {"modele": cle_modele}})
+    await _preparer(db, devis, "demande", objet, texte, guides, note, modele=cle_modele)
     await ajouter_note(db, devis_id, f"Demande au Robot Vendeur : {instruction}", current_user.get("name", ""))
     return {"success": True, "message": (f"Dossier mis à jour : {mise_a_jour}. " if mise_a_jour else "")
             + "Le robot a préparé le courriel dans « Mes robots »."}

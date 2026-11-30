@@ -17,6 +17,7 @@ const GROUPES = [
       { titre: '3 · Relance', quand: 'Quand le client ne répond pas.', objet: 'modele_relance_objet', texte: 'modele_relance' },
       { titre: '4 · Discuter du prix', quand: 'Quand le client trouve le prix trop élevé.', objet: 'modele_prix_objet', texte: 'modele_prix' },
       { titre: '5 · Contrat', quand: 'Pour renvoyer le lien de la soumission et du contrat.', objet: 'modele_contrat_objet', texte: 'modele_contrat' },
+      { titre: '6 · Remerciement (non)', quand: 'Quand le client dit non (il a trouvé ailleurs, ce n\'est plus le bon moment…). Le Robot Vendeur le prépare tout seul.', objet: 'modele_remerciement_non_objet', texte: 'modele_remerciement_non' },
     ],
   },
   {
