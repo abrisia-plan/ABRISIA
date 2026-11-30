@@ -164,7 +164,10 @@ def analyser_demande(devis: dict):
 
 
 def forfait_du_devis(devis: dict) -> str:
-    """Le forfait choisi : celui du calculateur, sinon celui coché dans la liste du formulaire."""
+    """Le forfait choisi : celui que Noémie a mis dans la fiche (« Forfait accepté »), sinon celui du calculateur,
+    sinon celui coché dans la liste du formulaire."""
+    if devis.get("forfait") in NOMS_FORFAITS:
+        return devis["forfait"]
     calc = devis.get("calculateur") or {}
     if calc.get("forfait") in NOMS_FORFAITS:
         return calc["forfait"]
@@ -485,6 +488,8 @@ CONSIGNES_ROBOT = (
     "Tu ne promets jamais un prix, un rabais ou un délai qui ne sont pas dans le texte ou la demande de Noémie. "
     "Pour les prix, tu utilises seulement le prix convenu ou le prix calculé avec la grille de prix d'Abrisia : tu ne proposes "
     "jamais un prix plus élevé, sauf si Noémie te le demande clairement. Abrisia ne veut pas charger trop cher. "
+    "Les notes de l'équipe dans le dossier sont l'information la plus à jour : si une note dit que le client a choisi "
+    "un autre forfait ou d'autres plans, tu suis la note plutôt que le formulaire. "
     "Tu gardes les montants exacts du texte, sauf si Noémie demande de les changer. Pas de signature à la fin (elle est ajoutée). "
     "Réponds seulement avec le nouveau courriel : la première ligne est l'objet, précédée de « Objet : », puis une ligne vide, puis le texte.")
 

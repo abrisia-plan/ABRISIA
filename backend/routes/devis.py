@@ -511,7 +511,9 @@ async def _contenu_du_forfait(db, devis: dict):
         ligne = re.sub(r"^en plus\s*:\s*", "", ligne, flags=re.I)
         items += [x.strip()[0].upper() + x.strip()[1:] for x in ligne.split(",") if x.strip()]
     categories = {str(o.get("name", "")).strip().lower(): o.get("category") async for o in db.plan_options.find({}, {"name": 1, "category": 1})}
-    noms = [str(o).split(" (")[0] for o in devis.get("plans_noms") or [] if o and not str(o).lower().startswith("forfait")]
+    # Les plans à la carte choisis par Noémie dans la fiche remplacent ceux du formulaire
+    source = devis["plans_contrat"] if devis.get("plans_contrat") is not None else (devis.get("plans_noms") or [])
+    noms = [str(o).split(" (")[0] for o in source if o and not str(o).lower().startswith("forfait")]
     compris = [n for n in noms if categories.get(n.strip().lower()) not in ("services", "projets") and deja_inclus(n, inclus)]
     options = [n for n in noms if n not in compris]
     return cle, NOMS_FORFAITS.get(cle, ""), items, options, compris
@@ -977,6 +979,7 @@ async def get_all_devis(
                 "assignedDesigner": devis.get("assigned_to"),
                 "priority": devis.get("priority", "normal"),
                 "estimatedBudget": devis.get("estimated_budget"),
+                "plansContrat": devis.get("plans_contrat"),
                 "contratSigne": ({"nom": devis["contrat_signe"].get("nom"), "date": devis["contrat_signe"]["date"].isoformat()
                                   if hasattr(devis["contrat_signe"].get("date"), "isoformat") else devis["contrat_signe"].get("date"),
                                   "commentaire": devis["contrat_signe"].get("commentaire", "")} if devis.get("contrat_signe") else None),
@@ -1050,6 +1053,9 @@ async def update_devis_status(
             if update_data.forfait not in FORFAITS:
                 raise HTTPException(status_code=400, detail="Forfait inconnu.")
             update_fields["forfait"] = update_data.forfait
+
+        if update_data.plans_contrat is not None and current_user.get("role") == "admin":
+            update_fields["plans_contrat"] = [str(n).strip()[:120] for n in update_data.plans_contrat if str(n).strip()][:30]
 
         if update_data.status == STATUT_DEPOT and "forfait" not in update_fields:
             existing = await db.devis.find_one({"_id": ObjectId(devis_id)}, {"forfait": 1})

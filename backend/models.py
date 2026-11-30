@@ -667,6 +667,8 @@ class DevisUpdate(BaseModel):
     admin_notes: Optional[str] = None
     # Forfait accepté par le client : permis, complet ou sur_mesure
     forfait: Optional[str] = None
+    # Plans à la carte acceptés (noms), choisis par Noémie dans la fiche : remplacent ceux du formulaire
+    plans_contrat: Optional[List[str]] = None
 
 class DevisResponse(BaseModel):
     success: bool
