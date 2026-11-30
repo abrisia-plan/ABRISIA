@@ -757,8 +757,8 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
     db = get_database()
     devis_id = str(data.get("devis_id") or "")
     instruction = str(data.get("instruction") or "").strip()[:1500]
-    if not instruction or not ObjectId.is_valid(devis_id):
-        raise HTTPException(status_code=400, detail="Écrivez ce que le robot doit faire.")
+    if not ObjectId.is_valid(devis_id):
+        raise HTTPException(status_code=400, detail="Choisissez le client.")
     devis = await db.devis.find_one({"_id": ObjectId(devis_id)})
     if not devis:
         raise HTTPException(status_code=404, detail="Client introuvable")
@@ -768,6 +768,13 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
     _label, cle_objet, cle_texte = email_texts.MODELES[cle_modele]
     objet_base = email_texts.fill(email_texts.get(cle_objet), **v)
     texte_base = email_texts.fill(email_texts.get(cle_texte), **v)
+    if not instruction:
+        # Pas de précision : le courriel de base de l'étape, rempli avec le profil du client (prénom, projet, résumé)
+        await _preparer(db, devis, "demande", objet_base, texte_base, guides,
+                        f"Étape : {_label}. Votre courriel de base, rempli avec le profil du client. Relisez avant d'approuver.")
+        await db.robot_actions.update_one({"devis_id": devis_id, "type": "demande", "statut": "a_approuver", "objet": objet_base},
+                                          {"$set": {"modele": cle_modele}})
+        return {"success": True, "message": "Le robot a préparé le courriel de base dans « Mes robots »."}
     contexte = await _contexte_client(db, devis)
     reponse = await demander_a_l_ia(CONSIGNES_ROBOT, f"Le dossier du client {v['prenom']} :\n{contexte}\n\n"
                                     f"Étape du client : {_label}. Courriel prérédigé de Noémie pour cette étape :\n"

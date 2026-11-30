@@ -162,14 +162,14 @@ const AApprouverManager = () => {
       <Card className="border-violet-200 bg-violet-50/50" data-testid="robot-vendeur">
         <CardContent className="p-4 space-y-2">
           <p className="font-semibold text-slate-800">🤖 Robot Vendeur : dites-lui quoi écrire</p>
-          <p className="text-xs text-slate-600">Choisissez le client et écrivez votre demande comme vous la diriez. Il lit la demande du client, ses messages et vos notes, puis prépare le courriel ici, à approuver.</p>
+          <p className="text-xs text-slate-600">Choisissez le client. Il part du courriel de base de l'étape où le client est rendu, le remplit avec son profil (sa demande, ses messages, vos notes, vos prix) et ajoute vos précisions s'il y en a.</p>
           <select value={clientVendeur} onChange={e => setClientVendeur(e.target.value)} className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm" data-testid="vendeur-client">
             <option value="">Choisir le client…</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.nom}</option>)}
           </select>
           <Textarea value={demandeVendeur} onChange={e => setDemandeVendeur(e.target.value)} rows={3} className="bg-white" data-testid="vendeur-demande"
-            placeholder="Ex. : Réponds-lui qu'on peut faire son garage 34x28 avec comble habitable et salle de bain, et envoie-lui sa soumission." />
-          <Button onClick={demanderVendeur} disabled={occupe === 'vendeur' || !clientVendeur || !demandeVendeur.trim()} className="bg-violet-700 hover:bg-violet-800">
+            placeholder="Vos précisions (facultatif). Ex. : Réponds-lui qu'on peut faire son garage 34x28 avec comble habitable et salle de bain, et envoie-lui sa soumission." />
+          <Button onClick={demanderVendeur} disabled={occupe === 'vendeur' || !clientVendeur} className="bg-violet-700 hover:bg-violet-800">
             {occupe === 'vendeur' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Bot className="w-4 h-4 mr-2" />} Préparer le courriel
           </Button>
         </CardContent>
