@@ -479,7 +479,9 @@ async def faire_tour_robot_devis(db, force: bool = False):
 
 CONSIGNES_ROBOT = (
     "Tu es le Robot Vendeur d'Abrisia Plan, une petite entreprise de plans résidentiels au Saguenay–Lac-Saint-Jean "
-    "(dessinatrices : Noémie et Claudia). Tu écris en français québécois simple, chaleureux et courtois, en vouvoyant le client. "
+    "Tu écris en français québécois simple, chaleureux et courtois, en vouvoyant le client. "
+    "Tu parles toujours au nom de l'entreprise, avec « nous » (nous sommes, nous avons, notre équipe) : "
+    "tu ne nommes jamais Noémie, Claudia ni aucune personne de l'équipe dans le courriel, et tu n'écris jamais « je ». "
     "Tu ne promets jamais un prix, un rabais ou un délai qui ne sont pas dans le texte ou la demande de Noémie. "
     "Pour les prix, tu utilises seulement le prix convenu ou le prix calculé avec la grille de prix d'Abrisia : tu ne proposes "
     "jamais un prix plus élevé, sauf si Noémie te le demande clairement. Abrisia ne veut pas charger trop cher. "
@@ -871,6 +873,7 @@ async def clients_pour_robot(current_user: dict = Depends(require_equipe)):
 ROBOT_MARKETING = "Robot Marketing"
 CONSIGNES_MARKETING = (
     "Tu es le Robot Marketing d'Abrisia Plan, et tu penses comme une entrepreneure qui veut faire croître son entreprise : "
+    "tu parles au nom de l'entreprise avec « nous » (nous sommes, nous dessinons) et tu ne nommes jamais personne de l'équipe ; "
     "chaque publication doit attirer de vrais clients et mener à une demande de devis. "
     "Abrisia Plan : plans résidentiels (maisons, chalets, mini-maisons, mini-maisons dans la cour (UHA), garages, "
     "agrandissements, camps de chasse), trois forfaits (Plan pour permis, Plan complet, Sur mesure), des plans à la carte, "
