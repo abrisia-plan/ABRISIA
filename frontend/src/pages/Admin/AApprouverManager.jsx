@@ -90,6 +90,23 @@ const AApprouverManager = () => {
     await fetch(`${BACKEND_URL}/api/admin/robots/lecons/${l.id}`, { method: 'DELETE', headers: headers() }).catch(() => {});
     setLecons(prev => prev.filter(x => x.id !== l.id));
   };
+  // Aperçu : le courriel exactement comme le client le recevra, avant d'approuver
+  const [apercu, setApercu] = useState(null);
+  const voirApercu = async (a) => {
+    setOccupe(a.id);
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/robots/actions/${a.id}/apercu`, {
+        method: 'POST', headers: headers(), body: JSON.stringify({ objet: champ(a, 'objet'), texte: champ(a, 'texte') }),
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.detail || 'Erreur');
+      setApercu({ ...d, action: a });
+    } catch (e) {
+      toast({ title: 'Erreur', description: e.message, variant: 'destructive' });
+    } finally {
+      setOccupe(null);
+    }
+  };
   // Publications : sauvegarder pour plus tard, marquer publiée, retirer
   const actionPublication = async (id, verbe, body, titre) => {
     setOccupe(id);
@@ -377,6 +394,11 @@ const AApprouverManager = () => {
               </Button>
             </div>
             <div className="flex flex-wrap justify-end items-center gap-12 pt-4 mt-2 border-t border-slate-200">
+              {a.type !== 'marketing' && (
+                <Button variant="outline" onClick={() => voirApercu(a)} disabled={occupe === a.id} className="mr-auto" data-testid="apercu">
+                  👁 Aperçu
+                </Button>
+              )}
               <Button variant="outline" onClick={() => decider(a, 'refuser')} disabled={occupe === a.id} className="border-red-300 text-red-700">
                 <X className="w-4 h-4 mr-2" /> Refuser
               </Button>
@@ -427,6 +449,24 @@ const AApprouverManager = () => {
           </ul>
         )}
       </section>
+      {apercu && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setApercu(null)} data-testid="fenetre-apercu">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+            <div className="p-4 border-b text-sm space-y-1">
+              <p className="font-semibold text-slate-900">Aperçu : ce que le client va recevoir</p>
+              <p><span className="text-slate-500">À : </span>{apercu.a}</p>
+              <p><span className="text-slate-500">Objet : </span><strong>{apercu.objet}</strong></p>
+            </div>
+            <iframe title="Aperçu du courriel" srcDoc={apercu.html} className="flex-1 w-full min-h-[60vh] border-0" />
+            <div className="p-3 border-t flex flex-wrap justify-end gap-6">
+              <Button variant="outline" onClick={() => setApercu(null)}>Fermer</Button>
+              <Button onClick={() => { const a = apercu.action; setApercu(null); decider(a, 'approuver'); }} className="bg-teal-700 hover:bg-teal-800">
+                <Check className="w-4 h-4 mr-2" /> {heureCorrecte() ? 'Approuver et envoyer' : 'Approuver (part à 8 h)'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

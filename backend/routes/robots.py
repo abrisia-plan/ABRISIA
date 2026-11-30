@@ -718,6 +718,38 @@ GUIDES_DEMANDABLES = [
 ]
 
 
+# « Prends le courriel de base de la relance » : le modèle nommé par Noémie, et ses guides habituels
+MODELES_NOMMES = [
+    ("remerciement_non", r"remerciement|remercie"),
+    ("contact", r"premier contact"),
+    ("soumission", r"soumission"),
+    ("relance", r"relance"),
+    ("prix", r"discuter du prix|baisser le prix|prix"),
+    ("contrat", r"contrat"),
+]
+GUIDES_PAR_MODELE = {"contact": ["guide_1"], "soumission": ["guide_1"], "contrat": ["guide_2"]}
+
+
+async def modele_boutons(db, action: dict):
+    """Les boutons du courriel : ceux du modèle, et pour une relance, ceux de l'étape où le client est rendu."""
+    modele = {"soumission": "soumission", "relance": action.get("modele") or "relance", "premier_contact": "contact",
+              "contrat": "contrat", "demande": action.get("modele")}.get(action.get("type"))
+    if modele == "relance":
+        devis = await db.devis.find_one({"_id": ObjectId(action["devis_id"])}, {"status": 1}) if ObjectId.is_valid(action.get("devis_id", "")) else None
+        modele = "soumission" if (devis or {}).get("status") == "Soumission envoyée" else "contact"
+    return modele
+
+
+def modele_nomme(instruction: str):
+    t = _simple(instruction)
+    if not re.search(r"(courriel|modele|base)", t):
+        return None
+    for cle, motif in MODELES_NOMMES:
+        if re.search(motif, t):
+            return cle
+    return None
+
+
 def guides_demandes(instruction: str, guides: list) -> list:
     """« Ajoute le guide 3 » / « enlève le guide de croquis » : les guides joints suivent la demande de Noémie."""
     t = _simple(instruction)
@@ -872,8 +904,7 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
 async def _envoyer_action(db, action: dict, data: dict, current_user: dict, remettre: str = "a_approuver"):
     """Envoi réel du courriel approuvé (tout de suite, ou le matin pour un courriel programmé)."""
     from routes.devis import _envoyer_courriel
-    modele = {"soumission": "soumission", "relance": action.get("modele") or "contact", "premier_contact": "contact",
-              "contrat": "contrat", "demande": action.get("modele")}.get(action.get("type"))
+    modele = await modele_boutons(db, action)
     try:
         await _envoyer_courriel(action["devis_id"], {
             "objet": data.get("objet") or action["objet"], "texte": data.get("texte") or action["texte"],
@@ -1028,6 +1059,25 @@ async def oublier_lecon(lecon_id: str, current_user: dict = Depends(require_admi
     return {"success": True}
 
 
+@router.post("/admin/robots/actions/{action_id}/apercu")
+async def apercu(action_id: str, data: dict = None, current_user: dict = Depends(require_equipe)):
+    """Le courriel exactement comme le client le recevra (avec ce qui est écrit à l'écran), sans l'envoyer."""
+    from email_service import email_service
+    db = get_database()
+    if not ObjectId.is_valid(action_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    action = await db.robot_actions.find_one({"_id": ObjectId(action_id)})
+    if not action:
+        raise HTTPException(status_code=404, detail="Introuvable")
+    devis = await db.devis.find_one({"_id": ObjectId(action["devis_id"])}) if ObjectId.is_valid(action.get("devis_id", "")) else {}
+    modele = await modele_boutons(db, action)
+    data = data or {}
+    html_page = email_service.apercu_courriel_manuel(devis or {}, data.get("objet") or action.get("objet", ""),
+                                                     data.get("texte") or action.get("texte", ""), action.get("guides", []),
+                                                     "devis", modele)
+    return {"success": True, "objet": data.get("objet") or action.get("objet", ""), "a": action.get("email", ""), "html": html_page}
+
+
 @router.post("/admin/robots/actions/{action_id}/reviser")
 async def reviser(action_id: str, data: dict, current_user: dict = Depends(require_equipe)):
     """« Demander au robot » : il réécrit son courriel selon la consigne (rien n'est envoyé)."""
@@ -1060,8 +1110,12 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
         if mise_a_jour and not re.search(r"\b(courriel|[ée]cri|r[ée]pond|envoi|envoie|message)", _simple(instruction)):
             return {"success": True, "message": f"Dossier mis à jour : {mise_a_jour}."}
     v = _valeurs(devis)
-    # L'étape où le client est rendu : le robot part toujours du courriel prérédigé de cette étape
+    # L'étape où le client est rendu : le robot part toujours du courriel prérédigé de cette étape,
+    # sauf si Noémie nomme un autre courriel de base (« prends le courriel de relance »)
     cle_modele, guides = _etape_suivante(devis)
+    nomme = modele_nomme(instruction)
+    if nomme:
+        cle_modele, guides = nomme, GUIDES_PAR_MODELE.get(nomme, [])
     _label, cle_objet, cle_texte = email_texts.MODELES[cle_modele]
     objet_base = email_texts.fill(email_texts.get(cle_objet), **v)
     texte_base = email_texts.fill(email_texts.get(cle_texte), **v)

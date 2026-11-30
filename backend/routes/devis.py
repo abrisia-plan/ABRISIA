@@ -177,9 +177,20 @@ def confirm_to_client(devis_doc: dict):
 
 
 async def _after_new_devis(devis_doc: dict):
-    """Fiche Zoho d'abord, puis confirmation au client, notée dans cette fiche.
-    Le Robot Vendeur prépare le premier contact 30 minutes plus tard (son tour régulier), pas tout de suite."""
+    """Fiche Zoho d'abord. Réponses automatiques activées : pas de confirmation, le premier contact du Robot Vendeur
+    part tout de suite (aux heures correctes) et sert de confirmation. Sinon : confirmation au client, et le premier
+    contact est préparé 30 minutes plus tard, à approuver."""
     await _create_zoho_lead_from_devis(devis_doc)
+    try:
+        from routes.robots import reglages_robots, preparer_pour_nouvelle_demande
+        db = get_database()
+        if (await reglages_robots(db)).get("reponses_auto"):
+            doc = await db.devis.find_one({"email": devis_doc.get("email"), "created_at": devis_doc.get("created_at")}) or devis_doc
+            if doc.get("_id"):
+                await preparer_pour_nouvelle_demande(db, doc)
+                return
+    except Exception as e:
+        logger.warning(f"Premier contact immédiat non fait, confirmation envoyée : {e}")
     sent_text = await run_in_threadpool(confirm_to_client, devis_doc)
     if sent_text:
         await zoho_note(devis_doc, "Courriel envoyé : confirmation de la demande de devis", sent_text)

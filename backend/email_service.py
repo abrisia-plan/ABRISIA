@@ -599,6 +599,25 @@ class EmailService:
         )
         return f'<div style="margin: 22px 0;"><p style="margin: 0 0 8px 0;"><strong>{html.escape(titre)}</strong></p>{liens}</div>'
 
+    def corps_courriel_manuel(self, devis_data, text, guide_keys, expediteur_key='contact', modele=None):
+        """Le contenu du courriel tel que le client le reçoit (texte, boutons, guides, signature) : sert à l'envoi et à l'aperçu."""
+        nom, adresse, signature = EXPEDITEURS.get(expediteur_key, EXPEDITEURS['contact'])
+        guides = [GUIDES_MANUELS[k] for k in guide_keys or [] if k in GUIDES_MANUELS]
+        liens = "".join(
+            f'<p style="margin: 0 0 4px 0;">📄 <a href="{self.app_url}/guides/{fichier}" style="color: #0f766e;">{nom}</a></p>'
+            for nom, fichier in guides
+        )
+        return f"""
+                {self.texte_riche(text)}
+                {self._bloc_boutons(devis_data, modele)}
+                {f'<div style="background: #f0fdfa; border-left: 4px solid #0f766e; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">{liens}</div>' if liens else ''}
+                <p style="margin-top: 24px;">Au plaisir,<br><strong>{html.escape(signature.split(chr(10))[0])}</strong>{''.join(f'<br><span style="color: #64748b; font-size: 12px;">{html.escape(l)}</span>' for l in signature.split(chr(10))[1:])}</p>
+            """
+
+    def apercu_courriel_manuel(self, devis_data, subject, text, guide_keys, expediteur_key='contact', modele=None):
+        """Aperçu exact (HTML complet) d'un courriel, sans l'envoyer."""
+        return self._wrap_email(self.corps_courriel_manuel(devis_data, text, guide_keys, expediteur_key, modele))
+
     def send_manual_email(self, devis_data, subject, text, guide_keys, expediteur_key='contact', attachments=None, modele=None):
         """Courriel écrit (ou choisi parmi les modèles) dans l'admin, envoyé au client
         depuis l'adresse choisie (contact@ ou noemie@), avec la signature de cette adresse.
@@ -609,17 +628,7 @@ class EmailService:
             if not to:
                 return None
             nom, adresse, signature = EXPEDITEURS.get(expediteur_key, EXPEDITEURS['contact'])
-            guides = [GUIDES_MANUELS[k] for k in guide_keys if k in GUIDES_MANUELS]
-            liens = "".join(
-                f'<p style="margin: 0 0 4px 0;">📄 <a href="{self.app_url}/guides/{fichier}" style="color: #0f766e;">{nom}</a></p>'
-                for nom, fichier in guides
-            )
-            body = f"""
-                {self.texte_riche(text)}
-                {self._bloc_boutons(devis_data, modele)}
-                {f'<div style="background: #f0fdfa; border-left: 4px solid #0f766e; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">{liens}</div>' if liens else ''}
-                <p style="margin-top: 24px;">Au plaisir,<br><strong>{html.escape(signature.split(chr(10))[0])}</strong>{''.join(f'<br><span style="color: #64748b; font-size: 12px;">{html.escape(l)}</span>' for l in signature.split(chr(10))[1:])}</p>
-            """
+            body = self.corps_courriel_manuel(devis_data, text, guide_keys, expediteur_key, modele)
             if not self._send_email(to, subject, self._wrap_email(body), attachments=attachments, expediteur=(nom, adresse)):
                 return None
             joints = "".join(f"\n📎 {name}" for name, _ in attachments or [])
