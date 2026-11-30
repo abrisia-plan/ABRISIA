@@ -703,7 +703,7 @@ const Devis = () => {
                         <span className="text-lg font-semibold text-slate-800">Estimation</span>
                         <span className="text-xl sm:text-2xl font-bold text-teal-800 text-right">{(calcEstimate && forfaitChoisi) || totalOptions > 0 ? fourchette(((calcEstimate && forfaitChoisi && !alaCarte) ? calcEstimate.price : 0) + totalOptions) : '—'}</span>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1">Le prix final viendra dans votre soumission. Aucune taxe. Chauffage et ventilation non calculés.</p>
+                      <p className="text-xs text-slate-500 mt-1">Le prix final viendra dans votre soumission. Sans taxes.</p>
                     </div>
                   )}
                 </div>
