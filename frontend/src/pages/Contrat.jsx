@@ -132,15 +132,10 @@ const Contrat = () => {
                 <Titre>Ce que comprend votre forfait{data.forfait ? ` ${data.forfait}` : ''}</Titre>
                 <div className="grid sm:grid-cols-2 gap-4 text-sm">
                   {(data.groupes || []).length > 0 ? (
-                    <div className="rounded-lg border border-stone-200 bg-stone-50/60 p-4 space-y-3 sm:col-span-2">
-                      {data.groupes.map(g => (
-                        <div key={g.titre}>
-                          <p className="font-semibold text-slate-900 mb-1">{g.titre}</p>
-                          <ul className="space-y-1">
-                            {g.items.map(l => <li key={l} className="flex gap-2"><span className="text-teal-700">✓</span><span>{l}</span></li>)}
-                          </ul>
-                        </div>
-                      ))}
+                    <div className="rounded-lg border border-stone-200 bg-stone-50/60 p-4 sm:col-span-2">
+                      <ul className="space-y-1">
+                        {data.groupes.flatMap(g => g.items).map(l => <li key={l} className="flex gap-2"><span className="text-teal-700">✓</span><span>{l}</span></li>)}
+                      </ul>
                     </div>
                   ) : data.inclus.length > 0 && (
                     <div className="rounded-lg border border-stone-200 bg-stone-50/60 p-4">
