@@ -32,6 +32,38 @@ DELAI_RELANCE = timedelta(days=3)
 RELANCES_MAX = 2
 NOMS_FORFAITS = {"permis": "Plan pour permis", "complet": "Plan complet", "sur_mesure": "Sur mesure"}
 _dernier_tour = {"quand": None}
+
+# Heures d'envoi des courriels aux clients (heure du Québec) : jamais la nuit.
+# Approuvé en dehors de ces heures : le courriel est programmé et part le matin à 8 h.
+FUSEAU = "America/Toronto"
+HEURE_DEBUT, HEURE_FIN = 8, 20
+
+
+def _heure_quebec(quand: datetime = None) -> datetime:
+    from zoneinfo import ZoneInfo
+    return (quand or datetime.utcnow()).replace(tzinfo=ZoneInfo("UTC")).astimezone(ZoneInfo(FUSEAU))
+
+
+def heure_correcte(quand: datetime = None) -> bool:
+    return HEURE_DEBUT <= _heure_quebec(quand).hour < HEURE_FIN
+
+
+def prochain_envoi(quand: datetime = None) -> datetime:
+    """Le prochain moment correct pour envoyer (en UTC, sans fuseau, comme le reste de la base)."""
+    from zoneinfo import ZoneInfo
+    local = _heure_quebec(quand)
+    if HEURE_DEBUT <= local.hour < HEURE_FIN:
+        return quand or datetime.utcnow()
+    jour = local.date() if local.hour < HEURE_DEBUT else local.date() + timedelta(days=1)
+    matin = datetime(jour.year, jour.month, jour.day, HEURE_DEBUT, tzinfo=ZoneInfo(FUSEAU))
+    return matin.astimezone(ZoneInfo("UTC")).replace(tzinfo=None)
+
+
+def _quand_lisible(utc: datetime) -> str:
+    local = _heure_quebec(utc)
+    aujourdhui = _heure_quebec().date()
+    jour = "aujourd'hui" if local.date() == aujourdhui else "demain" if local.date() == aujourdhui + timedelta(days=1) else local.strftime("%d/%m")
+    return f"{jour} à {local.hour} h"
 LIBELLES = {"demande": "Courriel préparé à votre demande", "soumission": "Soumission préparée", "premier_contact": "Premier contact préparé",
             "relance": "Relance préparée", "contrat": "Contrat préparé"}
 
@@ -577,7 +609,7 @@ def _format(a: dict) -> dict:
 async def a_approuver(current_user: dict = Depends(require_equipe)):
     """Ce que les robots ont préparé, et le journal récent. Lance aussi le tour du Robot Devis."""
     db = get_database()
-    await faire_tour_robot_devis(db)
+    await reveil_robots(db)
     filtre = {"statut": "a_approuver"}
     if current_user.get("role") != "admin":
         filtre["type"] = {"$ne": "soumission"}  # les prix : seulement la propriétaire
@@ -591,7 +623,9 @@ async def a_approuver(current_user: dict = Depends(require_equipe)):
                 a["paye"] = "tout" if (fiche or {}).get("solde_paye") else "depot" if (fiche or {}).get("depot_recu") else ""
     journal = [{"robot": j.get("robot"), "message": j.get("message"), "devisId": j.get("devis_id"),
                 "date": j["date"].isoformat()} async for j in db.journal_robots.find().sort("date", -1).limit(30)]
-    return {"success": True, "data": {"actions": actions, "journal": journal}}
+    programmes = [{"client": p.get("client"), "objet": p.get("objet"), "quand": _quand_lisible(p["envoyer_a"])}
+                  async for p in db.robot_actions.find({"statut": "programme"}).sort("envoyer_a", 1).limit(30)]
+    return {"success": True, "data": {"actions": actions, "journal": journal, "programmes": programmes}}
 
 
 @router.post("/admin/robots/actions/{action_id}/approuver")
@@ -613,11 +647,30 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
         return {"success": True, "message": "Publication marquée comme publiée"}
     if action.get("type") == "soumission" and current_user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Les soumissions avec prix sont approuvées par Noémie.")
+    if not heure_correcte():
+        # La nuit : approuvé maintenant, envoyé au client le matin (8 h, heure du Québec)
+        quand = prochain_envoi()
+        pris = await db.robot_actions.find_one_and_update({"_id": action["_id"], "statut": "a_approuver"}, {"$set": {
+            "statut": "programme", "envoyer_a": quand, "objet": data.get("objet") or action["objet"],
+            "texte": data.get("texte") or action["texte"], "decided_at": datetime.utcnow(),
+            "decided_by": current_user.get("name", "")}})
+        if not pris:
+            raise HTTPException(status_code=409, detail="Déjà traité")
+        await ecrire_journal(db, ROBOT_DEVIS, f"{action['client']} : {action['objet']} — approuvé par "
+                             f"{current_user.get('name', '')}, partira {_quand_lisible(quand)}.", action["devis_id"])
+        return {"success": True, "programme": True, "message": f"Approuvé. Il partira {_quand_lisible(quand)} (pas de courriel la nuit)."}
     # Verrou : une seule approbation, même avec deux clics
     pris = await db.robot_actions.find_one_and_update({"_id": action["_id"], "statut": "a_approuver"},
                                                       {"$set": {"statut": "envoi_en_cours"}})
     if not pris:
         raise HTTPException(status_code=409, detail="Déjà en cours d'envoi")
+    await _envoyer_action(db, action, data, current_user)
+    return {"success": True, "message": "Approuvé et envoyé au client"}
+
+
+async def _envoyer_action(db, action: dict, data: dict, current_user: dict, remettre: str = "a_approuver"):
+    """Envoi réel du courriel approuvé (tout de suite, ou le matin pour un courriel programmé)."""
+    from routes.devis import _envoyer_courriel
     modele = {"soumission": "soumission", "relance": "relance", "premier_contact": "contact",
               "contrat": "contrat", "demande": action.get("modele")}.get(action.get("type"))
     try:
@@ -625,7 +678,7 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
             "objet": data.get("objet") or action["objet"], "texte": data.get("texte") or action["texte"],
             "guides": action.get("guides", []), "modele": modele, "de": "devis"}, current_user)
     except Exception:
-        await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {"statut": "a_approuver"}})
+        await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {"statut": remettre}})
         raise
     await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
         "statut": "envoye", "decided_at": datetime.utcnow(), "decided_by": current_user.get("name", "")}})
@@ -639,7 +692,42 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
         logger.warning(f"Rappel non ajouté à l'agenda : {e}")
     await ecrire_journal(db, ROBOT_DEVIS, f"{action['client']} : {action['objet']} — approuvé par "
                          f"{current_user.get('name', '')} et envoyé.", action["devis_id"])
-    return {"success": True, "message": "Approuvé et envoyé au client"}
+
+
+async def envoyer_programmes(db) -> int:
+    """Le matin : envoie les courriels approuvés pendant la nuit. Retourne le nombre envoyé."""
+    if not heure_correcte():
+        return 0
+    envoyes = 0
+    async for action in db.robot_actions.find({"statut": "programme", "envoyer_a": {"$lte": datetime.utcnow()}}).limit(20):
+        pris = await db.robot_actions.find_one_and_update({"_id": action["_id"], "statut": "programme"},
+                                                          {"$set": {"statut": "envoi_en_cours"}})
+        if not pris:
+            continue
+        try:
+            await _envoyer_action(db, action, {}, {"name": action.get("decided_by") or ROBOT_DEVIS, "role": "admin"},
+                                  remettre="programme")
+            envoyes += 1
+        except Exception as e:
+            logger.error(f"Courriel programmé non envoyé ({action.get('client')}) : {e}")
+    return envoyes
+
+
+async def reveil_robots(db):
+    """Le tour régulier : courriels programmés du matin, puis le tour du Robot Devis."""
+    try:
+        await envoyer_programmes(db)
+    except Exception as e:
+        logger.error(f"Envoi des courriels programmés : {e}")
+    await faire_tour_robot_devis(db)
+
+
+@router.get("/robots/reveil")
+async def reveil():
+    """Appelé régulièrement (réveil du serveur) : envoie les courriels programmés qui sont dus. Ne montre rien de privé."""
+    db = get_database()
+    await reveil_robots(db)
+    return {"success": True}
 
 
 @router.post("/admin/robots/actions/{action_id}/reviser")

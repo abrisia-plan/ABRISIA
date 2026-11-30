@@ -31,7 +31,19 @@ async def lifespan(app: FastAPI):
     import file_storage
     logger.info(f"Stockage des fichiers : {'Cloudflare R2' if file_storage.USE_R2 else 'MongoDB'} ({file_storage.MAX_FILE_MB} Mo max par fichier)")
     logger.info("Application demarree")
+    # Les robots font leur tour toutes les 5 minutes (courriels programmés du matin, nouvelles demandes)
+    import asyncio
+
+    async def boucle_robots():
+        while True:
+            await asyncio.sleep(300)
+            try:
+                await robots.reveil_robots(get_database())
+            except Exception as e:
+                logger.error(f"Tour des robots : {e}")
+    tache_robots = asyncio.create_task(boucle_robots())
     yield
+    tache_robots.cancel()
     # Shutdown
     await close_mongo_connection()
     logger.info("🛑 Application arrêtée")

@@ -1,0 +1,17 @@
+name: Réveil des robots
+
+# Le serveur gratuit s'endort quand personne ne visite le site.
+# Toutes les 20 minutes, de 8 h à 20 h (heure du Québec), on le réveille :
+# les robots envoient alors les courriels approuvés pendant la nuit.
+on:
+  schedule:
+    - cron: "*/20 12-23 * * *"
+    - cron: "*/20 0-1 * * *"
+  workflow_dispatch:
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Réveiller le serveur
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 https://abrisia-plan-ca.onrender.com/api/robots/reveil || true

@@ -22,6 +22,7 @@ const AApprouverManager = () => {
   const { toast } = useToast();
   const [actions, setActions] = useState([]);
   const [journal, setJournal] = useState([]);
+  const [programmes, setProgrammes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [occupe, setOccupe] = useState(null);
   const [edition, setEdition] = useState({});
@@ -34,6 +35,7 @@ const AApprouverManager = () => {
       const data = await res.json();
       setActions(data.data?.actions || []);
       setJournal(data.data?.journal || []);
+      setProgrammes(data.data?.programmes || []);
     } catch {
       toast({ title: 'Erreur', description: 'Impossible de charger. Le serveur se réveille peut-être : réessayez dans une minute.', variant: 'destructive' });
     } finally {
@@ -85,7 +87,7 @@ const AApprouverManager = () => {
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.detail || 'Erreur');
-      toast({ title: titre, description: data.message || a.client });
+      toast({ title: data.programme ? '🕗 Approuvé, envoi le matin' : titre, description: data.message || a.client });
       setEdition(prev => ({ ...prev, [a.id]: undefined }));
       setConsigne(prev => ({ ...prev, [a.id]: '' }));
       charger();
@@ -143,6 +145,15 @@ const AApprouverManager = () => {
           </div>
         </CardContent>
       </Card>
+
+      {programmes.length > 0 && (
+        <Card className="border-amber-200 bg-amber-50" data-testid="programmes">
+          <CardContent className="p-4 text-sm text-slate-700 space-y-1">
+            <p className="font-semibold">🕗 Approuvés, ils partiront aux heures correctes (8 h à 20 h)</p>
+            {programmes.map((p, i) => <p key={i}>{p.client} — {p.objet} : <strong>{p.quand}</strong></p>)}
+          </CardContent>
+        </Card>
+      )}
 
       {actions.length === 0 ? (
         <Card><CardContent className="p-8 text-center text-gray-600">🎉 Rien à approuver pour l'instant. Les robots vous préviennent ici dès qu'ils ont préparé quelque chose.</CardContent></Card>
