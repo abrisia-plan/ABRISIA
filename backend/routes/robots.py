@@ -524,6 +524,14 @@ async def _contexte_client(db, devis: dict) -> str:
     notes = [n.get("texte", "") for n in (devis.get("notes_crm") or [])[-8:]]
     if notes:
         lignes.append("Notes de l'équipe : " + " / ".join(notes))
+    # Les messages du client par le formulaire de contact (même courriel) : le robot les lit aussi
+    if devis.get("email"):
+        try:
+            async for m in db.contacts.find({"email": {"$regex": f"^{re.escape(devis['email'])}$", "$options": "i"}}).sort("created_at", -1).limit(3):
+                date = m["created_at"].strftime("%d/%m/%Y") if m.get("created_at") else ""
+                lignes.append(f"Message du client (formulaire de contact, {date}) : {str(m.get('message', ''))[:800]}")
+        except Exception as e:
+            logger.warning(f"Messages de contact non lus : {e}")
     return "\n".join(lignes)
 
 
@@ -778,6 +786,18 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
                                       {"$set": {"modele": cle_modele}})
     await ajouter_note(db, devis_id, f"Demande au Robot Devis : {instruction}", current_user.get("name", ""))
     return {"success": True, "message": "Le robot a préparé le courriel dans « Mes robots »."}
+
+
+@router.get("/admin/robots/clients")
+async def clients_pour_robot(current_user: dict = Depends(require_equipe)):
+    """Les clients récents, pour choisir à qui le Robot Vendeur écrit."""
+    db = get_database()
+    clients = []
+    async for d in db.devis.find({}, {"prenom": 1, "nom": 1, "project_type": 1, "status": 1, "created_at": 1}).sort("created_at", -1).limit(100):
+        nom = f"{d.get('prenom', '')} {d.get('nom', '')}".strip() or "(sans nom)"
+        date = d["created_at"].strftime("%d/%m") if d.get("created_at") else ""
+        clients.append({"id": str(d["_id"]), "nom": f"{nom} — {d.get('project_type') or 'projet'} ({date}, {d.get('status', '')})"})
+    return {"success": True, "data": clients}
 
 
 ROBOT_MARKETING = "Robot Marketing"

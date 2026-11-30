@@ -57,6 +57,32 @@ const AApprouverManager = () => {
     await fetch(`${BACKEND_URL}/api/admin/robots/reglages`, { method: 'PUT', headers: headers(), body: JSON.stringify({ envoi_auto_simple: valeur }) }).catch(() => {});
     toast({ title: valeur ? 'Envoi automatique activé pour les projets simples' : 'Tout attendra votre approbation' });
   };
+  // Robot Vendeur : Noémie choisit le client et dit ce qu'elle veut ; il prépare le courriel ici
+  const [clients, setClients] = useState([]);
+  const [clientVendeur, setClientVendeur] = useState('');
+  const [demandeVendeur, setDemandeVendeur] = useState('');
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/admin/robots/clients`, { headers: headers() }).then(r => (r.ok ? r.json() : null))
+      .then(d => d && setClients(d.data || [])).catch(() => {});
+  }, []); // eslint-disable-line
+  const demanderVendeur = async () => {
+    setOccupe('vendeur');
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/robots/demander`, {
+        method: 'POST', headers: headers(), body: JSON.stringify({ devis_id: clientVendeur, instruction: demandeVendeur }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Erreur');
+      toast({ title: '🤖 ' + data.message });
+      setDemandeVendeur('');
+      charger();
+    } catch (e) {
+      toast({ title: 'Erreur', description: e.message, variant: 'destructive' });
+    } finally {
+      setOccupe(null);
+    }
+  };
+
   const demanderMarketing = async () => {
     setOccupe('marketing');
     try {
@@ -132,6 +158,22 @@ const AApprouverManager = () => {
             <span className="block text-slate-600">Seulement pour le Plan pour permis ou le Plan complet, avec un prix de votre grille et rien de compliqué. Les projets sur mesure ou compliqués attendent toujours votre approbation (appel avant).</span></span>
         </label>
       )}
+
+      <Card className="border-violet-200 bg-violet-50/50" data-testid="robot-vendeur">
+        <CardContent className="p-4 space-y-2">
+          <p className="font-semibold text-slate-800">🤖 Robot Vendeur : dites-lui quoi écrire</p>
+          <p className="text-xs text-slate-600">Choisissez le client et écrivez votre demande comme vous la diriez. Il lit la demande du client, ses messages et vos notes, puis prépare le courriel ici, à approuver.</p>
+          <select value={clientVendeur} onChange={e => setClientVendeur(e.target.value)} className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm" data-testid="vendeur-client">
+            <option value="">Choisir le client…</option>
+            {clients.map(c => <option key={c.id} value={c.id}>{c.nom}</option>)}
+          </select>
+          <Textarea value={demandeVendeur} onChange={e => setDemandeVendeur(e.target.value)} rows={3} className="bg-white" data-testid="vendeur-demande"
+            placeholder="Ex. : Réponds-lui qu'on peut faire son garage 34x28 avec comble habitable et salle de bain, et envoie-lui sa soumission." />
+          <Button onClick={demanderVendeur} disabled={occupe === 'vendeur' || !clientVendeur || !demandeVendeur.trim()} className="bg-violet-700 hover:bg-violet-800">
+            {occupe === 'vendeur' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Bot className="w-4 h-4 mr-2" />} Préparer le courriel
+          </Button>
+        </CardContent>
+      </Card>
 
       <Card className="border-pink-200 bg-pink-50/40">
         <CardContent className="p-4 space-y-2">
