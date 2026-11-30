@@ -438,7 +438,8 @@ async def _numero_facture(db, devis: dict, champ: str = "facture_depot") -> str:
     if (devis.get(champ) or {}).get("numero"):
         return devis[champ]["numero"]
     annee = datetime.utcnow().year
-    compteur = await db.counters.find_one_and_update({"_id": f"facture_{annee}"}, {"$inc": {"n": 1}},
+    # Un seul compteur pour toujours : il ne recommence pas en janvier (2026-1051, 2026-1052… puis 2027-1053…)
+    compteur = await db.counters.find_one_and_update({"_id": "facture"}, {"$inc": {"n": 1}},
                                                      upsert=True, return_document=True)
     # Les numéros se suivent sans trou et commencent à 1051 (ex. 2026-1051) : un premier client ne voit pas « 0001 »
     numero = f"{annee}-{1050 + int((compteur or {}).get('n', 1))}"
