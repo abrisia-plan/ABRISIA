@@ -436,6 +436,8 @@ CONSIGNES_ROBOT = (
     "Tu es le Robot Devis d'Abrisia Plan, une petite entreprise de plans résidentiels au Saguenay–Lac-Saint-Jean "
     "(dessinatrices : Noémie et Claudia). Tu écris en français québécois simple, chaleureux et courtois, en vouvoyant le client. "
     "Tu ne promets jamais un prix, un rabais ou un délai qui ne sont pas dans le texte ou la demande de Noémie. "
+    "Pour les prix, tu utilises seulement le prix convenu ou le prix calculé avec la grille de prix d'Abrisia : tu ne proposes "
+    "jamais un prix plus élevé, sauf si Noémie te le demande clairement. Abrisia ne veut pas charger trop cher. "
     "Tu gardes les montants exacts du texte, sauf si Noémie demande de les changer. Pas de signature à la fin (elle est ajoutée). "
     "Réponds seulement avec le nouveau courriel : la première ligne est l'objet, précédée de « Objet : », puis une ligne vide, puis le texte.")
 
@@ -478,6 +480,13 @@ async def _contexte_client(db, devis: dict) -> str:
     from routes.devis import _recap_demande
     lignes = [f"{a} : {b}" for a, b in _recap_demande(devis)]
     lignes += [f"{q.get('question')} : {q.get('reponse')}" for q in devis.get("questionnaire") or []][:30]
+    # Les prix d'Abrisia : le prix calculé avec la grille de Noémie, et le prix convenu s'il y en a un
+    try:
+        prix_grille = await estimer_prix(db, devis)
+    except Exception:
+        prix_grille = None
+    if prix_grille:
+        lignes.append(f"Prix calculé avec la grille de prix d'Abrisia : {_montant(prix_grille)}")
     if devis.get("estimated_budget"):
         lignes.append(f"Prix convenu : {_montant(devis['estimated_budget'])}")
     notes = [n.get("texte", "") for n in (devis.get("notes_crm") or [])[-8:]]
