@@ -900,6 +900,25 @@ class EmailService:
             logger.error(f"Erreur envoi email devis: {str(e)}")
             return False
 
+    def send_contact_confirmation_to_client(self, contact_data):
+        """Remerciement envoyé à la personne qui écrit par le formulaire de contact (pas la confirmation de devis)."""
+        try:
+            to = (contact_data.get('email') or '').strip()
+            if not to:
+                return False
+            prenom = html.escape(str(contact_data.get('nom') or '').strip().split(' ')[0]) or 'bonjour'
+            body = f"""
+                <h2 style="color: #0f766e; margin: 0 0 16px 0;">Merci pour votre message</h2>
+                <p>Bonjour {prenom},</p>
+                <p>Merci d'avoir écrit à Abrisia Plan. Nous avons bien reçu votre message et nous vous répondons très bientôt.</p>
+                <p>Vous voulez ajouter un détail ? Répondez simplement à ce courriel.</p>
+                <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
+            """
+            return self._send_email(to, "Merci pour votre message – Abrisia Plan", self._wrap_email(body))
+        except Exception as e:
+            logger.error(f"Erreur confirmation contact: {str(e)}")
+            return False
+
     def send_contact_notification(self, contact_data):
         """Notification d'un message reçu par le formulaire de contact"""
         try:

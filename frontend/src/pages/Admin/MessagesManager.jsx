@@ -65,6 +65,19 @@ const MessagesManager = () => {
     setContacts(prev => prev.filter(c => c.id !== id));
   };
 
+  // Un ancien message devient un prospect dans « Demandes de devis » (le Robot Vendeur s'en occupe)
+  const creerProspect = async (id) => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/contacts/${id}/prospect`, { method: 'POST', headers: authHeaders() });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.detail || 'Erreur');
+      toast({ title: '✅ ' + d.message });
+      setContacts(prev => prev.map(c => (c.id === id ? { ...c, prospect: true } : c)));
+    } catch (e) {
+      toast({ title: 'Erreur', description: e.message, variant: 'destructive' });
+    }
+  };
+
   const retryLead = async (id) => {
     setRetrying(id);
     try {
@@ -116,6 +129,13 @@ const MessagesManager = () => {
                 {c.telephone && <a href={`tel:${c.telephone}`} className="flex items-center gap-1 text-teal-700"><Phone className="w-4 h-4" />{c.telephone}</a>}
               </div>
               <p className="text-gray-800 whitespace-pre-wrap">{c.message}</p>
+              {c.prospect ? (
+                <p className="text-sm text-teal-700 flex items-center gap-1"><CheckCircle className="w-4 h-4" /> Prospect dans « Demandes de devis »</p>
+              ) : (
+                <Button size="sm" variant="outline" onClick={() => creerProspect(c.id)} className="border-teal-300 text-teal-800" data-testid="creer-prospect">
+                  Créer le prospect
+                </Button>
+              )}
             </CardContent>
           </Card>
         ))}

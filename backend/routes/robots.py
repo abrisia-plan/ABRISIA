@@ -348,8 +348,15 @@ async def preparer_pour_nouvelle_demande(db, devis: dict):
     note = (f"Client {temperature(devis)}. Premier contact : le résumé de sa demande et la question « toujours intéressé ? ». "
             + (f"Estimation avec votre grille : {_montant(prix)} (la soumission viendra quand il répondra oui). " if prix else "")
             + (" · ".join(conseils) if conseils else ""))
+    texte = email_texts.fill(email_texts.get("modele_contact"), **v)
+    if devis.get("source") == "contact":
+        # Prospect venu du formulaire de contact : il a écrit un message, pas une demande de devis
+        texte = re.sub(r"votre demande de devis pour", "votre message concernant", texte, flags=re.I)
+        texte = re.sub(r"votre demande de devis", "votre message", texte, flags=re.I)
+        texte = re.sub(r"l'avons bien lue", "l'avons bien lu", texte, flags=re.I)
+        note = "Prospect venu du formulaire de contact. " + note
     await _preparer(db, devis, "premier_contact", email_texts.fill(email_texts.get("modele_contact_objet"), **v),
-                    email_texts.fill(email_texts.get("modele_contact"), **v), ["guide_1"], note.strip())
+                    texte, ["guide_1"], note.strip())
 
 
 async def preparer_soumission(db, devis: dict):
