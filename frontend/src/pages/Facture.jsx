@@ -143,16 +143,16 @@ const Facture = () => {
                       <button type="button" onClick={() => payerCarte(solde ? 'solde' : 'depot')} disabled={!!paiement} data-testid="payer-carte"
                         className="inline-flex items-center gap-2 rounded-full bg-[#0d9488] hover:bg-teal-700 disabled:opacity-50 text-white px-5 py-3 font-semibold">
                         {paiement && paiement !== 'complet' ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />}
-                        {solde ? `Payer le solde · ${argent(data.taxes_solde.total)}` : `Payer le dépôt · ${argent(data.taxes_depot.total)}`}
+                        {solde ? `Payer par carte · solde ${argent(data.taxes_solde.total)}` : `Payer par carte · dépôt ${argent(data.taxes_depot.total)}`}
                       </button>
                       {!solde && (
                         <button type="button" onClick={() => payerCarte('complet')} disabled={!!paiement} data-testid="payer-complet"
                           className="inline-flex items-center gap-2 rounded-full border-2 border-[#0d4f4f] text-[#0d4f4f] hover:bg-teal-50 disabled:opacity-50 px-5 py-3 font-semibold">
-                          {paiement === 'complet' ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />} Payer le prix complet · {argent(data.taxes_total.total)}
+                          {paiement === 'complet' ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />} Payer par carte · prix complet {argent(data.taxes_total.total)}
                         </button>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">Paiement par carte sécurisé par Stripe : votre carte ne passe jamais par notre site.</p>
+                    <p className="text-xs text-slate-500 mt-1">Paiement par carte sécurisé : votre carte ne passe jamais par notre site.</p>
                     <p className="text-sm font-medium mt-3">Ou :</p>
                   </div>
                 )}
