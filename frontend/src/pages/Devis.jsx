@@ -605,21 +605,14 @@ const Devis = () => {
                       {forfaitsListe.map((plan) => {
                         const choisi = cleForfait(plan) === forfaitChoisi;
                         return (
-                          <details key={plan.id} open={choisi} className={`rounded-lg border ${choisi ? 'border-teal-600 bg-teal-50' : 'border-stone-300'}`}>
-                            <summary className="list-none cursor-pointer p-4 flex items-center justify-between gap-3">
-                              <span className="flex items-center gap-3">
-                                <input type="radio" name="forfait-liste" checked={choisi} aria-label={plan.name}
-                                  onChange={() => handlePlanChange(plan.id, true)} onClick={(e) => e.stopPropagation()}
-                                  className="w-4 h-4 accent-teal-700" />
-                                <span className="font-medium text-slate-800">{plan.name.replace(/^forfait\s*:\s*/i, '')}</span>
-                              </span>
-                              <span className="text-sm text-teal-800 whitespace-nowrap">{choisi ? 'Choisi ✓' : 'Voir ce qui est inclus ▾'}</span>
-                            </summary>
-                            {plan.description && <p className="px-4 pb-2 -mt-1 text-sm text-slate-700">{plan.description}</p>}
-                            {choisi && planOptions.some(o => !cleForfait(o) && o.category !== 'projets' && dejaInclus(o)) && (
-                              <p className="px-4 pb-4 text-sm text-teal-800">Sur demande, sans frais : {planOptions.filter(o => !cleForfait(o) && o.category !== 'projets' && dejaInclus(o)).map(o => o.name).join(', ')} (à cocher plus bas)</p>
-                            )}
-                          </details>
+                          <label key={plan.id} className={`rounded-lg border p-4 flex items-center justify-between gap-3 cursor-pointer ${choisi ? 'border-teal-600 bg-teal-50' : 'border-stone-300'}`}>
+                            <span className="flex items-center gap-3">
+                              <input type="radio" name="forfait-liste" checked={choisi} aria-label={plan.name}
+                                onChange={() => handlePlanChange(plan.id, true)} className="w-4 h-4 accent-teal-700" />
+                              <span className="font-medium text-slate-800">{plan.name.replace(/^forfait\s*:\s*/i, '')}</span>
+                            </span>
+                            {choisi && <span className="text-sm text-teal-800">Choisi ✓</span>}
+                          </label>
                         );
                       })}
                       <div className={`rounded-lg border p-4 ${alaCarte ? 'border-teal-600 bg-teal-50' : 'border-stone-300'}`}>
@@ -631,7 +624,7 @@ const Devis = () => {
                           </span>
                           {alaCarte && <span className="text-sm text-teal-800">Choisi ✓</span>}
                         </label>
-                        <p className="text-sm text-slate-600 mt-2 ml-7">Vous avez seulement besoin d'un plan précis (fondation, plomberie, électricité…) ? Choisissez-le plus bas : seuls les plans cochés sont comptés.</p>
+
                       </div>
                     </div>
                   )}
