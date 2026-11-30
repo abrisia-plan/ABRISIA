@@ -122,7 +122,8 @@ const MessagesManager = () => {
       </section>
 
       {/* Zoho CRM : facultatif. Le CRM principal est l'admin (Demandes de devis) ; Zoho reste une copie
-          de sauvegarde, rangée ici pour ne pas mêler les choses. Rien n'est supprimé. */}
+          de sauvegarde. Caché tant que Zoho n'est pas branché (Noémie ne l'utilise pas). */}
+      {zoho?.connected && (
       <details className="rounded-lg border border-gray-200 bg-white p-4">
         <summary className="cursor-pointer font-medium text-gray-700">
           Zoho CRM (copie facultative) {zoho && !zoho.connected ? '— non branché' : ''}
@@ -204,6 +205,7 @@ const MessagesManager = () => {
       </section>
         </div>
       </details>
+      )}
     </div>
   );
 };
