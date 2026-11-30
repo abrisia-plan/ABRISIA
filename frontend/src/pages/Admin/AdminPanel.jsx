@@ -529,6 +529,23 @@ const ReportsTab = () => {
     }
   };
 
+  // « Est-ce que mes prix fonctionnent ? » : soumissions acceptées, refusées, et ce que les clients disent du prix
+  const [prix, setPrix] = useState(null);
+  const voirPrix = async () => {
+    setBusy('prix');
+    try {
+      const res = await fetch(`${DASHBOARD_URL}/api/admin/comptable/prix?annee=${year}`, { headers: authHeaders() });
+      const d = await res.json();
+      if (!res.ok) throw new Error();
+      setPrix(d.data);
+    } catch {
+      toast({ title: 'Erreur', description: 'Réessayez dans une minute.', variant: 'destructive' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const dollars = (n) => `${Math.round(n || 0).toLocaleString('fr-CA')} $`;
+
   const telecharger = async (format = 'xlsx') => {
     setBusy(format);
     try {
@@ -566,13 +583,42 @@ const ReportsTab = () => {
           </p>
         </CardContent>
       </Card>
+      <Card className="border-amber-200" data-testid="mes-prix">
+        <CardContent className="p-6 space-y-3">
+          <h3 className="font-semibold text-gray-900">💲 Est-ce que mes prix fonctionnent ?</h3>
+          <p className="text-sm text-slate-600">L'assistant regarde vos soumissions de {year} : combien de clients acceptent, refusent, et ce qu'ils disent du prix.</p>
+          <Button onClick={voirPrix} disabled={!!busy} className="bg-teal-700 hover:bg-teal-800">
+            {busy === 'prix' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Vérifier mes prix
+          </Button>
+          {prix && (
+            <div className="space-y-3">
+              <p className="rounded-md bg-amber-50 border border-amber-200 p-3 text-sm font-medium text-slate-900">{prix.verdict}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                {[['Soumissions', prix.soumissions], ['Acceptées', prix.acceptees], ['Refusées', prix.refusees], ['Sans réponse', prix.sans_reponse]].map(([nom, n]) => (
+                  <div key={nom} className="rounded-md border border-stone-200 p-2"><p className="text-xl font-bold text-teal-800">{n}</p><p className="text-xs text-slate-600">{nom}</p></div>
+                ))}
+              </div>
+              {(prix.acceptees > 0 || prix.refusees > 0) && (
+                <p className="text-sm text-slate-700">Prix moyen accepté : <strong>{dollars(prix.prix_moyen_accepte)}</strong>
+                  {prix.refusees > 0 && <> · refusé : <strong>{dollars(prix.prix_moyen_refuse)}</strong></>}</p>
+              )}
+              {prix.commentaires_prix.length > 0 && (
+                <div className="text-sm text-slate-700">
+                  <p className="font-medium">Ce que les clients disent du prix :</p>
+                  {prix.commentaires_prix.map((c, i) => <p key={i} className="italic">« {c} »</p>)}
+                </div>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
       <Card>
         <CardContent className="p-6 space-y-3">
           <h3 className="font-semibold text-gray-900">💬 Écrire à l'assistant comptable</h3>
           <p className="text-sm text-slate-600">Il répond avec les vrais chiffres du site : paiements reçus, montants à recevoir, demandes.</p>
           <textarea value={question} onChange={(e) => setQuestion(e.target.value)} rows={2}
             className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm placeholder:text-slate-400"
-            placeholder="Ex. : Combien j'ai gagné cette année ? Combien je devrais mettre de côté pour l'impôt ?" />
+            placeholder="Ex. : Combien j'ai gagné cette année ? Est-ce que mes prix sont trop bas ?" />
           <Button onClick={demanderComptable} disabled={!!busy || !question.trim()} className="bg-teal-700 hover:bg-teal-800">
             {busy === 'question' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Demander
           </Button>

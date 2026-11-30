@@ -1192,6 +1192,8 @@ async def _envoyer_courriel(devis_id: str, data: dict, current_user: dict, attac
                                        "objet": objet, "texte": sent}},
               "$set": {"updated_at": datetime.utcnow()}}
     # Le statut avance tout seul : premier courriel -> Contacté ; soumission -> Soumission envoyée
+    if modele == "soumission" and not devis.get("soumission_envoyee_le"):
+        update["$set"]["soumission_envoyee_le"] = datetime.utcnow()  # pour savoir si les prix fonctionnent
     if modele == "soumission" and devis.get("status") in ("En attente", STATUT_CONTACTE):
         update["$set"]["status"] = STATUT_SOUMISSION
     elif devis.get("status") == "En attente":
