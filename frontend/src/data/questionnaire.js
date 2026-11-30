@@ -163,7 +163,7 @@ export const listToAnswers = (sections, list) => {
 // Pièces souhaitées (formulaire de devis) : le client ajoute les pièces au besoin, avec la grandeur s'il la connaît
 export const PIECES_SUGGEREES = ['Chambre', 'Salle de bain', 'Salle d\'eau', 'Cuisine', 'Salon', 'Salle à manger', 'Bureau',
   'Salle de lavage', 'Garde-manger', 'Rangement', 'Atelier', 'Salle mécanique', 'Garage', 'Mezzanine', 'Salle de jeux', 'Vestibule'];
-export const ETAGES_PIECE = ['Sous-sol', 'Rez-de-chaussée', 'Étage', 'Mezzanine'];
+export const ETAGES_PIECE = ['Sous-sol', 'Rez-de-chaussée', 'Demi-étage', 'Étage', 'Mezzanine'];
 export const piecesToList = (pieces) => (pieces || [])
   .filter(p => String(p.nom || '').trim())
   .map(p => ({ section: 'Vos pièces', question: String(p.nom).trim(),
