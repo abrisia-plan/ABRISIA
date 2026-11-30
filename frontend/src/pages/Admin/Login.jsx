@@ -4,12 +4,13 @@ import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
-import { Lock, Mail, ArrowLeft, Loader2 } from 'lucide-react';
+import { Lock, Mail, ArrowLeft, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import { authService, handleApiError } from '../../services/api';
 import { marquerAppareilAdmin } from '../../lib/visits';
 
 const Login = () => {
+  const [voirMdp, setVoirMdp] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [credentials, setCredentials] = useState({
@@ -116,14 +117,20 @@ const Login = () => {
                   <Input
                     id="password"
                     name="password"
-                    type="password"
+                    type={voirMdp ? 'text' : 'password'}
                     data-testid="login-password-input"
                     value={credentials.password}
                     onChange={handleInputChange}
                     required
-                    className="pl-10 h-11 border-stone-300 focus:border-teal-600 focus:ring-teal-600"
+                    className="pl-10 pr-11 h-11 border-stone-300 focus:border-teal-600 focus:ring-teal-600"
                     placeholder="Votre mot de passe"
                   />
+                  {/* L'œil : voir ou cacher le mot de passe */}
+                  <button type="button" onClick={() => setVoirMdp(v => !v)} data-testid="voir-mdp"
+                    aria-label={voirMdp ? 'Cacher le mot de passe' : 'Afficher le mot de passe'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-teal-700">
+                    {voirMdp ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
               </div>
 

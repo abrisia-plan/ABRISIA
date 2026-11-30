@@ -775,7 +775,10 @@ async def a_approuver(current_user: dict = Depends(require_equipe)):
                 "date": j["date"].isoformat()} async for j in db.journal_robots.find().sort("date", -1).limit(30)]
     programmes = [{"id": str(p["_id"]), "client": p.get("client"), "objet": p.get("objet"), "quand": _quand_lisible(p["envoyer_a"])}
                   async for p in db.robot_actions.find({"statut": "programme"}).sort("envoyer_a", 1).limit(30)]
-    return {"success": True, "data": {"actions": actions, "journal": journal, "programmes": programmes}}
+    sauvegardes = ([{"id": str(p["_id"]), "objet": p.get("objet", ""), "texte": p.get("texte", "")}
+                    async for p in db.robot_actions.find({"type": "marketing", "statut": "sauvegarde"}).sort("decided_at", -1).limit(50)]
+                   if current_user.get("role") == "admin" else [])
+    return {"success": True, "data": {"actions": actions, "journal": journal, "programmes": programmes, "sauvegardes": sauvegardes}}
 
 
 @router.post("/admin/robots/actions/{action_id}/approuver")
@@ -870,11 +873,6 @@ async def reveil_robots(db):
     except Exception as e:
         logger.error(f"Envoi des courriels programmés : {e}")
     await faire_tour_robot_devis(db)
-    if heure_correcte():
-        try:
-            await tour_marketing(db)
-        except Exception as e:
-            logger.error(f"Robot Marketing : tour interrompu : {e}")
 
 
 @router.get("/robots/reveil")
@@ -913,6 +911,42 @@ async def envoyer_maintenant(action_id: str, current_user: dict = Depends(requir
         raise HTTPException(status_code=409, detail="Ce courriel est déjà parti (ou n'était pas programmé).")
     await _envoyer_action(db, action, {}, current_user, remettre="programme")
     return {"success": True, "message": f"Courriel envoyé à {action.get('client')}."}
+
+
+async def _publication(db, action_id: str, statuts: list):
+    if not ObjectId.is_valid(action_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    action = await db.robot_actions.find_one({"_id": ObjectId(action_id), "type": "marketing", "statut": {"$in": statuts}})
+    if not action:
+        raise HTTPException(status_code=404, detail="Publication introuvable")
+    return action
+
+
+@router.post("/admin/robots/publications/{action_id}/sauvegarder")
+async def sauvegarder_publication(action_id: str, data: dict = None, current_user: dict = Depends(require_admin)):
+    """Garder une publication intéressante pour plus tard (pas publiée maintenant)."""
+    db = get_database()
+    action = await _publication(db, action_id, ["a_approuver"])
+    await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
+        "statut": "sauvegarde", "texte": (data or {}).get("texte") or action["texte"], "decided_at": datetime.utcnow()}})
+    return {"success": True, "message": "Publication sauvegardée pour plus tard."}
+
+
+@router.post("/admin/robots/publications/{action_id}/publiee")
+async def publication_publiee(action_id: str, current_user: dict = Depends(require_admin)):
+    db = get_database()
+    action = await _publication(db, action_id, ["sauvegarde"])
+    await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {"statut": "publie", "decided_at": datetime.utcnow()}})
+    await ecrire_journal(db, ROBOT_MARKETING, f"Publication marquée publiée : {action.get('objet', '')[:80]}")
+    return {"success": True, "message": "Marquée comme publiée."}
+
+
+@router.post("/admin/robots/publications/{action_id}/retirer")
+async def retirer_publication(action_id: str, current_user: dict = Depends(require_admin)):
+    db = get_database()
+    action = await _publication(db, action_id, ["sauvegarde"])
+    await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {"statut": "retire"}})
+    return {"success": True}
 
 
 @router.get("/admin/robots/lecons")

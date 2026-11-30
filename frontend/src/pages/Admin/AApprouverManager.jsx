@@ -32,6 +32,7 @@ const AApprouverManager = () => {
   const [actions, setActions] = useState([]);
   const [journal, setJournal] = useState([]);
   const [programmes, setProgrammes] = useState([]);
+  const [sauvegardes, setSauvegardes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [occupe, setOccupe] = useState(null);
   const [edition, setEdition] = useState({});
@@ -45,6 +46,7 @@ const AApprouverManager = () => {
       setActions(data.data?.actions || []);
       setJournal(data.data?.journal || []);
       setProgrammes(data.data?.programmes || []);
+      setSauvegardes(data.data?.sauvegardes || []);
     } catch {
       toast({ title: 'Erreur', description: 'Impossible de charger. Le serveur se réveille peut-être : réessayez dans une minute.', variant: 'destructive' });
     } finally {
@@ -85,6 +87,21 @@ const AApprouverManager = () => {
     if (!window.confirm('Le robot oubliera cette consigne. Continuer ?')) return;
     await fetch(`${BACKEND_URL}/api/admin/robots/lecons/${l.id}`, { method: 'DELETE', headers: headers() }).catch(() => {});
     setLecons(prev => prev.filter(x => x.id !== l.id));
+  };
+  // Publications : sauvegarder pour plus tard, marquer publiée, retirer
+  const actionPublication = async (id, verbe, body, titre) => {
+    setOccupe(id);
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/robots/publications/${id}/${verbe}`, { method: 'POST', headers: headers(), body: JSON.stringify(body || {}) });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.detail || 'Erreur');
+      toast({ title: titre });
+      charger();
+    } catch (e) {
+      toast({ title: 'Erreur', description: e.message, variant: 'destructive' });
+    } finally {
+      setOccupe(null);
+    }
   };
   // Robot Vendeur : Noémie choisit le client et dit ce qu'elle veut ; il prépare le courriel ici
   const [clients, setClients] = useState([]);
@@ -269,6 +286,25 @@ const AApprouverManager = () => {
         </CardContent>
       </Card>
 
+      {sauvegardes.length > 0 && (
+        <Card className="border-amber-200" data-testid="sauvegardes">
+          <CardContent className="p-4 space-y-3 text-sm">
+            <p className="font-semibold text-slate-800">💾 Mes publications sauvegardées ({sauvegardes.length})</p>
+            {sauvegardes.map(p => (
+              <details key={p.id} className="border-t border-amber-100 pt-2">
+                <summary className="cursor-pointer font-medium text-slate-700">{p.objet.replace(/^Publication : /, '')}</summary>
+                <p className="whitespace-pre-wrap text-slate-700 mt-2">{p.texte}</p>
+                <div className="flex flex-wrap gap-6 mt-2">
+                  <Button size="sm" variant="outline" onClick={() => { navigator.clipboard?.writeText(p.texte); toast({ title: 'Texte copié : collez-le sur votre page Facebook' }); }}>Copier le texte</Button>
+                  <Button size="sm" onClick={() => actionPublication(p.id, 'publiee', null, '✅ Marquée comme publiée')} disabled={occupe === p.id} className="bg-teal-700 hover:bg-teal-800">C'est publié</Button>
+                  <Button size="sm" variant="ghost" onClick={() => { if (window.confirm('Retirer cette publication de vos sauvegardes ?')) actionPublication(p.id, 'retirer', null, 'Publication retirée'); }} disabled={occupe === p.id} className="text-red-700">Retirer</Button>
+                </div>
+              </details>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
       {programmes.length > 0 && (
         <Card className="border-amber-200 bg-amber-50" data-testid="programmes">
           <CardContent className="p-4 text-sm text-slate-700 space-y-1">
@@ -341,6 +377,7 @@ const AApprouverManager = () => {
               {a.type === 'marketing' ? (
                 <>
                   <Button variant="outline" onClick={() => { navigator.clipboard?.writeText(champ(a, 'texte')); toast({ title: 'Texte copié : collez-le sur votre page Facebook' }); }}>Copier le texte</Button>
+                  <Button variant="outline" onClick={() => actionPublication(a.id, 'sauvegarder', { texte: champ(a, 'texte') }, '💾 Sauvegardée pour plus tard')} disabled={occupe === a.id} className="border-amber-300 text-amber-800" data-testid="sauvegarder-publication">💾 Sauvegarder pour plus tard</Button>
                   <Button onClick={() => envoyer(a, 'approuver', { texte: champ(a, 'texte') }, '✅ Marquée comme publiée')} disabled={occupe === a.id} className="bg-teal-700 hover:bg-teal-800">C'est publié</Button>
                 </>
               ) : (

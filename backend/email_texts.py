@@ -119,6 +119,10 @@ DEFAULTS = {
 }
 
 # Contrat en ligne (page /contrat) : conditions et façon de payer, modifiables dans l'admin
+DEFAULTS["contact_confirmation_objet"] = "Merci pour votre message – Abrisia Plan"
+DEFAULTS["contact_confirmation"] = (
+    "Bonjour {prenom},\n\nMerci d'avoir écrit à Abrisia Plan. Nous avons bien reçu votre message et nous vous répondons très bientôt.\n\n"
+    "Vous voulez ajouter un détail ? Répondez simplement à ce courriel.")
 DEFAULTS["modele_remerciement_non_objet"] = "Merci de nous avoir répondu – Abrisia Plan"
 DEFAULTS["modele_remerciement_non"] = (
     "Bonjour {prenom},\n\nMerci d'avoir pris le temps de nous répondre. Nous comprenons tout à fait votre choix "
@@ -200,6 +204,8 @@ MODELES = {
 # Libellés de la page « Courriels » de l'admin, dans l'ordre d'affichage
 LABELS = {
     "confirmation_rappel": "Demande de devis : rappel de communication",
+    "contact_confirmation_objet": "Message de contact : objet du remerciement",
+    "contact_confirmation": "Message de contact : texte du remerciement",
     "depot_objet": "Dépôt reçu : objet du courriel",
     "depot_intro": "Dépôt reçu : début commun",
     "depot_permis": "Dépôt reçu : Plan pour permis",

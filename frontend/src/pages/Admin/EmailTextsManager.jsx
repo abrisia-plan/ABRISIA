@@ -37,6 +37,7 @@ const GROUPES = [
     id: 'auto', titre: 'Automatiques et facture', aide: 'Ils partent tout seuls, au bon moment.',
     etapes: [
       { titre: 'Confirmation de demande', quand: 'Quand un client remplit le formulaire de devis.', champs: [['confirmation_rappel', 'Phrase sur le moyen de communication']] },
+      { titre: 'Confirmation de contact', quand: 'Quand quelqu\'un écrit par le formulaire de contact : un remerciement (pas la confirmation de devis).', objet: 'contact_confirmation_objet', texte: 'contact_confirmation' },
       { titre: 'Facture', quand: 'Après la signature (dépôt ou 100 %), puis le solde après l\'approbation.', champs: [['facture_objet', 'Objet'], ['facture_texte', 'Facture du dépôt'], ['facture_solde_texte', 'Facture du solde']] },
       { titre: 'Paiement', quand: 'La façon de payer, sur la facture et dans le courriel.', champs: [['contrat_paiement', 'Comment payer']] },
       { titre: 'Contrat', quand: 'Les articles du contrat ({delai} = délai selon le forfait).', champs: [['contrat_conditions', 'Les articles du contrat']] },
