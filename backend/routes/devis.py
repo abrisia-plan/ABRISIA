@@ -402,6 +402,14 @@ async def reponse_client(devis_id: str, data: dict):
             from routes.robots import preparer_soumission, ajouter_note
             if message:
                 await ajouter_note(db, devis["_id"], f"Commentaire du client (premier contact) : {message}", client)
+            # Promesse de 48 heures : l'échéance est notée, avec un rappel à l'agenda le jour limite
+            echeance = datetime.utcnow() + timedelta(hours=48)
+            await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"soumission_demandee_le": datetime.utcnow(),
+                                                                      "soumission_echeance": echeance},
+                                                             "$unset": {"rappel_48h_envoye": ""}})
+            from routes.agenda import ajouter_rappel
+            await ajouter_rappel(db, f"⏰ Envoyer la soumission de {client} (promise dans les 48 h)",
+                                 echeance.date().isoformat(), "Robot Vendeur", devis["_id"])
             await preparer_soumission(db, await db.devis.find_one({"_id": devis["_id"]}))
     except Exception as e:
         logger.error(f"Robot Vendeur : réponse du client non traitée : {e}")

@@ -863,6 +863,11 @@ async def a_approuver(current_user: dict = Depends(require_equipe)):
             if ObjectId.is_valid(a.get("devisId") or ""):
                 fiche = await db.devis.find_one({"_id": ObjectId(a["devisId"])}, {"estimated_budget": 1, "depot_recu": 1, "solde_paye": 1})
                 a["prixConvenu"] = (fiche or {}).get("estimated_budget")
+                if a.get("type") == "soumission":
+                    ech = (await db.devis.find_one({"_id": ObjectId(a["devisId"])}, {"soumission_echeance": 1}) or {}).get("soumission_echeance")
+                    if ech:
+                        a["echeance"] = _quand_lisible(ech)
+                        a["enRetard"] = ech < datetime.utcnow()
                 a["paye"] = "tout" if (fiche or {}).get("solde_paye") else "depot" if (fiche or {}).get("depot_recu") else ""
     journal = [{"robot": (j.get("robot") or "").replace("Robot Devis", ROBOT_DEVIS), "message": j.get("message"), "devisId": j.get("devis_id"),
                 "date": j["date"].isoformat()} async for j in db.journal_robots.find().sort("date", -1).limit(30)]
@@ -960,12 +965,58 @@ async def envoyer_programmes(db) -> int:
     return envoyes
 
 
+def _avertir_noemie(sujet: str, html_corps: str):
+    from email_service import email_service
+    import os
+    email_service._send_email(os.getenv("ADMIN_EMAIL", "abrisia0plan@gmail.com"), sujet, email_service._wrap_email(html_corps))
+
+
+async def verifier_promesses_48h(db):
+    """Le filet de sécurité des 48 heures. Une fois par dossier, Noémie reçoit un courriel quand :
+    1) une demande (devis ou contact) attend depuis 24 h sans aucun courriel envoyé au client ;
+    2) une soumission promise dans les 48 h n'est pas encore partie, 24 h avant l'échéance."""
+    maintenant = datetime.utcnow()
+    # 1) Nouvelles demandes sans réponse
+    async for d in db.devis.find({"status": "En attente", "historique": {"$exists": False},
+                                  "created_at": {"$lte": maintenant - timedelta(hours=24)},
+                                  "rappel_reponse_envoye": {"$exists": False}}).limit(20):
+        client = f"{d.get('prenom', '')} {d.get('nom', '')}".strip() or d.get("email", "")
+        sorte = "message de contact" if d.get("source") == "contact" else "demande de devis"
+        try:
+            _avertir_noemie(f"⏰ Pas encore de réponse : {client}",
+                            f"<p><strong>{client}</strong> nous a envoyé un {sorte} il y a plus de 24 heures, "
+                            "et aucun courriel ne lui est encore parti.</p><p>Son premier courriel est prêt dans « Mes robots » : "
+                            "relisez-le et approuvez-le, ou appelez-le.</p>")
+        except Exception as e:
+            logger.warning(f"Rappel de réponse non envoyé : {e}")
+        await db.devis.update_one({"_id": d["_id"]}, {"$set": {"rappel_reponse_envoye": maintenant}})
+        await ecrire_journal(db, ROBOT_DEVIS, f"⏰ {client} : {sorte} sans réponse depuis 24 h. Rappel envoyé à Noémie.", d["_id"])
+    # 2) Soumissions promises
+    async for d in db.devis.find({"soumission_echeance": {"$lte": maintenant + timedelta(hours=24)},
+                                  "soumission_envoyee_le": {"$exists": False}, "rappel_48h_envoye": {"$exists": False},
+                                  "status": {"$ne": "Rejeté"}}).limit(20):
+        client = f"{d.get('prenom', '')} {d.get('nom', '')}".strip() or d.get("email", "")
+        echeance = _quand_lisible(d["soumission_echeance"])
+        try:
+            _avertir_noemie(f"⏰ Soumission promise : {client}",
+                            f"<p><strong>{client}</strong> attend sa soumission : nous lui avons promis une réponse dans les "
+                            f"48 heures (échéance : {echeance}).</p><p>Elle est prête dans « Mes robots » : relisez-la et approuvez-la.</p>")
+        except Exception as e:
+            logger.warning(f"Rappel 48 h non envoyé : {e}")
+        await db.devis.update_one({"_id": d["_id"]}, {"$set": {"rappel_48h_envoye": maintenant}})
+        await ecrire_journal(db, ROBOT_DEVIS, f"⏰ {client} : soumission promise pas encore envoyée (échéance {echeance}). Rappel envoyé.", d["_id"])
+
+
 async def reveil_robots(db):
-    """Le tour régulier : courriels programmés du matin, puis le tour du Robot Vendeur."""
+    """Le tour régulier : courriels programmés du matin, filet de sécurité des 48 h, puis le tour du Robot Vendeur."""
     try:
         await envoyer_programmes(db)
     except Exception as e:
         logger.error(f"Envoi des courriels programmés : {e}")
+    try:
+        await verifier_promesses_48h(db)
+    except Exception as e:
+        logger.error(f"Vérification des 48 h : {e}")
     await faire_tour_robot_devis(db)
 
 

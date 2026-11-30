@@ -357,6 +357,11 @@ const AApprouverManager = () => {
               <span className="text-sm text-gray-500">{a.email}</span>
             </div>
             <p className="text-sm bg-gray-50 rounded-md p-2 flex gap-2"><Bot className="w-4 h-4 mt-0.5 shrink-0 text-teal-700" /><span>{a.robot} : {a.note}</span></p>
+            {a.echeance && (
+              <p className={`text-sm font-semibold ${a.enRetard ? 'text-red-700' : 'text-amber-800'}`} data-testid="echeance">
+                ⏰ {a.enRetard ? 'En retard : promise au client avant' : 'Promise au client : à envoyer avant'} {a.echeance}
+              </p>
+            )}
             {a.type !== 'marketing' && (
               <p className="text-sm text-slate-600" data-testid="guides-joints">📄 Guides joints : {(a.guides || []).length ? a.guides.map(g => NOMS_GUIDES[g] || g).join(', ') : 'aucun'}
                 <span className="block text-xs text-slate-400">Pour en ajouter ou en enlever, écrivez-le dans « Parler au robot » (ex. : « ajoute le guide 3 »).</span></p>
