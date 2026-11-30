@@ -648,7 +648,7 @@ class EmailService:
                 <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 16px 0; border-top: 2px solid #0d4f4f; border-bottom: 2px solid #0d4f4f;">
                   <tr><td style="padding: 6px 0; color: #64748b;">Facture</td><td style="padding: 6px 0; text-align: right; color: #64748b;">No {html.escape(numero)}</td></tr>
                   {lignes}
-                  <tr><td colspan="2" style="padding: 4px 0; color: #64748b; font-size: 12px;">Aucune taxe : Abrisia Plan n'est pas inscrite à la TPS et à la TVQ.</td></tr>
+                  <tr><td colspan="2" style="padding: 4px 0; color: #64748b; font-size: 12px;">Sans taxes.</td></tr>
                 </table>
                 {self._gros_bouton(self.lien_facture(devis_data), 'Voir ma facture et payer par carte', 'Paiement sécurisé. Votre carte ne passe jamais par notre site.')}
                 <div style="background: #f0fdfa; border-left: 4px solid #0d9488; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">

@@ -162,7 +162,7 @@ const Contrat = () => {
               ) : (
                 <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-3">Le prix sera confirmé très bientôt. Vous recevrez un courriel.</p>
               )}
-              {data.prix > 0 && !data.taxes_total.inscrite && <p className="text-xs text-slate-500 mt-1">Aucune taxe : Abrisia Plan n'est pas inscrite à la TPS et à la TVQ.</p>}
+              {data.prix > 0 && !data.taxes_total.inscrite && <p className="text-xs text-slate-500 mt-1">Sans taxes.</p>}
             </section>
 
             <section>

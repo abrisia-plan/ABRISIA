@@ -115,7 +115,7 @@ const Facture = () => {
                 {!solde && !paye && <tr><td className="py-1 text-slate-600">ou le prix complet, en une fois</td><td className="py-1 text-right text-slate-600">{argent(data.taxes_total.total)}</td></tr>}
               </tbody>
             </table>
-            {!data.taxes_total.inscrite && <p className="text-xs text-slate-500">Aucune taxe facturée : Abrisia Plan n'est pas inscrite à la TPS et à la TVQ.</p>}
+            {!data.taxes_total.inscrite && <p className="text-xs text-slate-500">Sans taxes.</p>}
 
             {!data.tout_paye && !paye && (
               <div className="rounded-xl bg-amber-50 border border-amber-200 p-5 space-y-3" style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}>

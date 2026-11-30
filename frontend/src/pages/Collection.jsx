@@ -831,7 +831,7 @@ const Collection = () => {
                     <span>Total</span>
                     <span className="text-teal-700">{formatPrice(cart.total)}</span>
                   </div>
-                  {!(cart.tax_amount > 0) && <p className="text-xs text-gray-500">Prix en dollars canadiens. Aucune taxe à ajouter : Abrisia Plan n'est pas inscrite à la TPS et à la TVQ.</p>}
+                  {!(cart.tax_amount > 0) && <p className="text-xs text-gray-500">Prix en dollars canadiens, sans taxes.</p>}
                 </div>
 
                 <Button className="w-full bg-teal-700 hover:bg-teal-800" data-testid="checkout-btn" onClick={openCheckout}>

@@ -583,7 +583,7 @@ Abrisia Plan conçoit et vend des plans de construction résidentielle : plans d
 Abrisia Plan n'est pas une firme d'architectes et n'utilise pas ce titre. Nos plans visent les bâtiments que la Loi sur les architectes permet de concevoir sans architecte. Si votre projet dépasse ces seuils, ou si votre municipalité exige des plans scellés (architecte, ingénieur ou technologue professionnel), ces services ne sont pas inclus.
 
 ## 3. Prix et paiement
-Les prix sont en dollars canadiens. Abrisia Plan n'est pas inscrite aux fichiers de la TPS et de la TVQ : aucune taxe n'est facturée. Si elle le devient, les taxes applicables seront affichées avant le paiement.
+Les prix sont en dollars canadiens, sans taxes.
 Le paiement se fait par carte de crédit (page de paiement sécurisée ; Abrisia Plan ne voit et ne conserve jamais votre numéro de carte) ou par virement Interac. Pour la Collection, le paiement se fait au moment de la commande. Pour un plan sur mesure, un dépôt de 50 % (ou le prix complet) est payé à la signature du contrat, et le solde à l'approbation du plan, avant la remise des plans finaux. Une confirmation écrite vous est envoyée par courriel.
 
 ## 4. Livraison
