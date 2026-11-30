@@ -276,7 +276,7 @@ const AApprouverManager = () => {
                 {occupe === a.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Bot className="w-4 h-4 mr-2" />} Réécris selon ma demande
               </Button>
             </div>
-            <div className="flex flex-wrap justify-between gap-3 pt-4 mt-2 border-t border-slate-200">
+            <div className="flex flex-wrap justify-end items-center gap-12 pt-4 mt-2 border-t border-slate-200">
               <Button variant="outline" onClick={() => decider(a, 'refuser')} disabled={occupe === a.id} className="border-red-300 text-red-700">
                 <X className="w-4 h-4 mr-2" /> Refuser
               </Button>
