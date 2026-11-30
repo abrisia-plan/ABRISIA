@@ -47,8 +47,8 @@ const ACCEPTED_FILES = '.jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.bmp,.tif,.tiff,.
 
 
 // Estimation affichée : un seul montant (le prix final vient dans la soumission)
-// 1 étage, 1 étage avec mezzanine (1,25), 1 étage et demi (1,5), 2 ou 3 étages
-const etagesTexte = (e) => ({ '1': '1 étage', '1.25': '1 étage avec mezzanine', '1.5': '1 étage et demi' }[String(e)] || `${e} étages`);
+// Le rez-de-chaussée ne compte pas comme un étage
+const etagesTexte = (e) => ({ '1': 'Rez-de-chaussée', '1.25': 'Rez-de-chaussée avec mezzanine', '1.5': 'Rez-de-chaussée et demi-étage', '2': 'Rez-de-chaussée et 1 étage' }[String(e)] || `${e} étages`);
 const arrondi = (n) => Math.round(n / 50) * 50;
 const fourchette = (n) => `~ ${Math.round(n).toLocaleString('fr-CA')} $`;
 
@@ -573,11 +573,10 @@ const Devis = () => {
                           className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-sm"
                           data-testid="calc-floors"
                         >
-                          <option value="1">1 étage</option>
-                          <option value="1.25">1 étage avec mezzanine</option>
-                          <option value="1.5">1 étage et demi</option>
-                          <option value="2">2 étages</option>
-                          <option value="3">3 étages</option>
+                          <option value="1">Rez-de-chaussée</option>
+                          <option value="1.25">Rez-de-chaussée avec mezzanine</option>
+                          <option value="1.5">Rez-de-chaussée et demi-étage</option>
+                          <option value="2">Rez-de-chaussée et 1 étage</option>
                         </select>
                       </div>
                     </div>
