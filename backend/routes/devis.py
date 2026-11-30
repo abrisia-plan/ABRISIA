@@ -434,14 +434,14 @@ def _taxes_contrat(montant: float) -> dict:
 
 
 async def _numero_facture(db, devis: dict, champ: str = "facture_depot") -> str:
-    """Numéro de facture (dépôt ou solde), donné une seule fois (ex. 2026-1001)"""
+    """Numéro de facture (dépôt ou solde), donné une seule fois (ex. 2026-1051)"""
     if (devis.get(champ) or {}).get("numero"):
         return devis[champ]["numero"]
     annee = datetime.utcnow().year
     compteur = await db.counters.find_one_and_update({"_id": f"facture_{annee}"}, {"$inc": {"n": 1}},
                                                      upsert=True, return_document=True)
-    # Les numéros se suivent sans trou et commencent à 1001 (ex. 2026-1001) : un premier client ne voit pas « 0001 »
-    numero = f"{annee}-{1000 + int((compteur or {}).get('n', 1))}"
+    # Les numéros se suivent sans trou et commencent à 1051 (ex. 2026-1051) : un premier client ne voit pas « 0001 »
+    numero = f"{annee}-{1050 + int((compteur or {}).get('n', 1))}"
     await db.devis.update_one({"_id": devis["_id"]}, {"$set": {champ: {"numero": numero, "date": datetime.utcnow()}}})
     devis[champ] = {"numero": numero, "date": datetime.utcnow()}
     return numero
