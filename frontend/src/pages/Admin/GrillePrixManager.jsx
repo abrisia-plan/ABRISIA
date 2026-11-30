@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Loader2, Save, Plus, Trash2, Grid3x3 } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
+import SimulateurPrix from './SimulateurPrix';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const FORFAITS_GRILLE = [
@@ -81,6 +82,8 @@ const GrillePrixManager = () => {
         )}
       </div>
 
+
+      <SimulateurPrix grille={grille} forfaits={FORFAITS_GRILLE} />
 
       <Card>
         <CardContent className="p-4 overflow-x-auto">

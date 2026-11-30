@@ -46,9 +46,9 @@ const formatSize = (bytes) => bytes < 1024 * 1024
 const ACCEPTED_FILES = '.jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.bmp,.tif,.tiff,.pdf,.dwg,.dxf,.skp,.rvt,.ifc,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.rtf,.zip';
 
 
-// Estimation affichée en fourchette (le prix final vient dans la soumission)
+// Estimation affichée : un seul montant (le prix final vient dans la soumission)
 const arrondi = (n) => Math.round(n / 50) * 50;
-const fourchette = (n) => `${arrondi(n * 0.9).toLocaleString('fr-CA')} $ à ${arrondi(n * 1.15).toLocaleString('fr-CA')} $`;
+const fourchette = (n) => `~ ${Math.round(n).toLocaleString('fr-CA')} $`;
 
 const Devis = () => {
   const { toast } = useToast();
