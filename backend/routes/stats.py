@@ -225,6 +225,25 @@ async def dashboard(current_user: dict = Depends(require_admin)):
     }
 
 
+async def registre_factures(db, year: int, emails: list) -> list:
+    """Toutes les factures de l'année (dépôt et solde), en ordre de numéro."""
+    lignes = []
+    async for d in db.devis.find({**_not_test("email", emails),
+                                  "$or": [{"facture_depot.numero": {"$exists": True}}, {"facture_solde.numero": {"$exists": True}}]}):
+        client = f"{d.get('prenom', '')} {d.get('nom', '')}".strip()
+        for sorte, champ, paye in (("Dépôt", "facture_depot", "depot_recu"), ("Solde", "facture_solde", "solde_paye")):
+            f = d.get(champ) or {}
+            dt = _as_date(f.get("date"))
+            if not f.get("numero") or not dt or dt.year != year:
+                continue
+            p = d.get(paye) or {}
+            dp = _as_date(p.get("date"))
+            lignes.append([f["numero"], dt.strftime("%Y-%m-%d"), client, d.get("email", ""), sorte,
+                           d.get("estimated_budget") or "", p.get("montant", "") if p else "",
+                           dp.strftime("%Y-%m-%d") if dp else "", p.get("mode", "") if p else "", p.get("reference", "") if p else ""])
+    return sorted(lignes, key=lambda l: l[0])
+
+
 @router.get("/admin/reports/{year}/csv")
 async def report_csv(year: int, current_user: dict = Depends(require_admin)):
     """Le même rapport en CSV, encodé UTF-8 avec BOM et séparé par des points-virgules :
@@ -309,6 +328,13 @@ async def yearly_report(year: int, current_user: dict = Depends(require_admin)):
         ws.append([dt.strftime("%Y-%m-%d") if dt else "", o.get("order_number", ""), o.get("kit_name", ""),
                    o.get("customer_name", ""), o.get("customer_email", ""), o.get("subtotal") or 0,
                    o.get("tax_amount") or 0, o.get("total_amount") or 0, o.get("status", "")])
+
+    # Factures de l'année (dépôt et solde) : le registre à garder pour la comptabilité
+    ws = wb.create_sheet("Factures")
+    header(ws, ["Numéro", "Date", "Client", "Courriel", "Facture", "Prix du contrat ($)", "Payé ($)", "Date du paiement", "Mode", "Référence"],
+           [12, 12, 24, 28, 10, 16, 12, 16, 16, 24])
+    for ligne in await registre_factures(db, year, emails):
+        ws.append(ligne)
 
     buf = BytesIO()
     wb.save(buf)

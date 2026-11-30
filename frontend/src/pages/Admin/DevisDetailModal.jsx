@@ -291,6 +291,9 @@ const DevisDetailModal = ({
                   <span className="block text-slate-600">Son commentaire : {selectedDevis.reponseNon.commentaire || '(aucun)'}</span>
                   <span className="block text-slate-600">À vous de décider : mettre le statut « Rejeté » (fermer), « À relancer », ou réviser avec « Demander au Robot Vendeur » plus bas.</span></p>
               )}
+              {(selectedDevis.factures || []).map(f => (
+                <p key={f.numero} className="text-slate-700">🧾 Facture <strong>no {f.numero}</strong> ({f.quoi.toLowerCase()}){f.date ? ` envoyée le ${new Date(f.date).toLocaleDateString('fr-CA')}` : ''}</p>
+              ))}
               {(selectedDevis.paiements || []).map(p => (
                 <p key={p.quoi} className="text-teal-800">💳 {p.quoi} payé : {Number(p.montant || 0).toLocaleString('fr-CA')} $ ({p.mode})</p>
               ))}

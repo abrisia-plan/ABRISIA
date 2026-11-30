@@ -940,6 +940,9 @@ async def get_all_devis(
                 "reponseNon": ({"date": devis["soumission_refusee"]["date"].isoformat() if hasattr(devis["soumission_refusee"].get("date"), "isoformat") else None,
                                 "suite": devis["soumission_refusee"].get("suite"), "commentaire": devis["soumission_refusee"].get("commentaire", "")}
                                if devis.get("soumission_refusee") else None),
+                "factures": [{"quoi": q, "numero": devis[c]["numero"],
+                              "date": devis[c]["date"].isoformat() if hasattr(devis[c].get("date"), "isoformat") else devis[c].get("date")}
+                             for q, c in (("Dépôt", "facture_depot"), ("Solde", "facture_solde")) if (devis.get(c) or {}).get("numero")],
                 "paiements": [{"quoi": q, "montant": (devis.get(c) or {}).get("montant"), "mode": (devis.get(c) or {}).get("mode")}
                               for q, c in (("Dépôt", "depot_recu"), ("Solde", "solde_paye")) if devis.get(c)],
                 "notesCrm": [{"date": n["date"].isoformat() if hasattr(n.get("date"), "isoformat") else n.get("date"), "par": n.get("par", ""), "texte": n.get("texte", "")} for n in devis.get("notes_crm") or []],
