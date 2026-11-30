@@ -481,6 +481,21 @@ async def _contexte_client(db, devis: dict) -> str:
     return "\n".join(lignes)
 
 
+def _parle_de_retard(instruction: str) -> bool:
+    t = _simple(instruction)
+    return any(m in t for m in ("excuse", "retard", "delai", "desole"))
+
+
+def phrases_sans_ia(texte: str, instruction: str) -> str:
+    """Sans IA, le robot sait quand même ajouter les phrases les plus demandées (ex. s'excuser du délai)."""
+    if _parle_de_retard(instruction) and "excuser" not in _simple(texte):
+        excuse = ("Veuillez nous excuser pour le délai de notre réponse : nous terminons la mise en place de notre nouveau site. "
+                  "Merci de votre patience !")
+        morceaux = texte.split("\n\n", 1)
+        texte = morceaux[0] + "\n\n" + excuse + ("\n\n" + morceaux[1] if len(morceaux) > 1 else "")
+    return texte
+
+
 def _etape_suivante(devis: dict):
     """Le prochain courriel selon l'étape du client : (clé du modèle, guides)."""
     statut = devis.get("status", "")
@@ -517,8 +532,17 @@ async def reviser_action(db, action: dict, instruction: str, par: str) -> dict:
         objet, texte = _objet_et_texte(reponse, action.get("objet", ""))
         note = f"Nouvelle version selon votre demande : « {instruction} ». Relisez avant d'approuver."
     else:
+        # Sans IA : on repart du courriel prérédigé de l'étape si le texte est presque vide, et on ajoute les phrases connues
         objet, texte = action.get("objet", ""), action.get("texte", "")
-        note = f"Je n'ai pas pu réécrire (aucune IA disponible). Votre demande : « {instruction} ». Modifiez le texte à l'écran."
+        if devis and len(texte.strip()) < 60:
+            cle_modele, _g = _etape_suivante(devis)
+            _l, cle_objet, cle_texte = email_texts.MODELES.get(action.get("modele") or cle_modele, email_texts.MODELES[cle_modele])
+            objet = email_texts.fill(email_texts.get(cle_objet), **_valeurs(devis))
+            texte = email_texts.fill(email_texts.get(cle_texte), **_valeurs(devis))
+        texte = phrases_sans_ia(texte, instruction)
+        note = (f"L'IA n'est pas branchée : je suis reparti de votre courriel prérédigé"
+                f"{' et j’ai ajouté une phrase d’excuse' if _parle_de_retard(instruction) else ''}. Votre demande : « {instruction} ». "
+                "Relisez et complétez à l'écran avant d'approuver.")
     versions = (action.get("versions") or []) + [{"date": datetime.utcnow(), "instruction": instruction,
                                                   "objet": action.get("objet"), "texte": action.get("texte")}]
     await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
@@ -644,7 +668,7 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
         objet, texte = _objet_et_texte(reponse, objet_base)
         note = f"Étape : {_label}. Préparé à votre demande : « {instruction} ». Relisez avant d'approuver."
     else:
-        objet, texte = objet_base, texte_base
+        objet, texte = objet_base, phrases_sans_ia(texte_base, instruction)
         note = (f"Étape : {_label}. L'IA n'a pas répondu : voici votre courriel prérédigé. Ajoutez vous-même votre demande "
                 f"« {instruction} » dans le texte, ou cliquez « Réécris selon ma demande ».")
     await _preparer(db, devis, "demande", objet, texte, guides, note)
