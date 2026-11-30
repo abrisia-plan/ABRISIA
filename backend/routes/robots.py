@@ -1,9 +1,9 @@
-"""Les robots d'Abrisia : le Robot Devis et le Journal des robots.
+"""Les robots d'Abrisia : le Robot Vendeur et le Journal des robots.
 
 Principe : les robots PRÉPARENT, l'équipe APPROUVE. Rien ne part chez un client sans un clic
 « Approuver » dans la page « À approuver » de l'admin.
 
-- Robot Devis : pour chaque nouvelle demande, prépare la soumission (prix calculé avec la grille
+- Robot Vendeur : pour chaque nouvelle demande, prépare la soumission (prix calculé avec la grille
   de prix quand c'est possible) ou un premier contact ; prépare une relance quand un client n'a
   pas eu de nouvelles depuis 3 jours ; note si le client est « chaud ».
 - Journal des robots (collection `journal_robots`) : chaque robot y écrit ce qu'il fait ; tous
@@ -27,7 +27,7 @@ from database import get_database
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["robots"])
 
-ROBOT_DEVIS = "Robot Devis"
+ROBOT_DEVIS = "Robot Vendeur"
 DELAI_RELANCE = timedelta(days=3)
 RELANCES_MAX = 2
 NOMS_FORFAITS = {"permis": "Plan pour permis", "complet": "Plan complet", "sur_mesure": "Sur mesure"}
@@ -433,7 +433,7 @@ async def preparer_contrat(db, devis: dict):
 
 
 async def faire_tour_robot_devis(db, force: bool = False):
-    """Le tour du Robot Devis : nouvelles demandes sans brouillon, et relances à préparer."""
+    """Le tour du Robot Vendeur : nouvelles demandes sans brouillon, et relances à préparer."""
     maintenant = datetime.utcnow()
     if not force and _dernier_tour["quand"] and maintenant - _dernier_tour["quand"] < timedelta(minutes=10):
         return
@@ -457,15 +457,28 @@ async def faire_tour_robot_devis(db, force: bool = False):
                 continue
             v = _valeurs(devis)
             jours = (maintenant - courriels[-1]["date"]).days
-            await _preparer(db, devis, "relance", email_texts.fill(email_texts.get("modele_relance_objet"), **v),
-                            email_texts.fill(email_texts.get("modele_relance"), **v), [],
-                            f"Pas de nouvelles depuis {jours} jours (statut : {devis.get('status')}).")
+            objet = email_texts.fill(email_texts.get("modele_relance_objet"), **v)
+            texte = email_texts.fill(email_texts.get("modele_relance"), **v)
+            note = f"Pas de nouvelles depuis {jours} jours (statut : {devis.get('status')})."
+            # Le vendeur prend les devants : relance personnalisée avec une proposition utile
+            try:
+                contexte = await _contexte_client(db, devis)
+                reponse = await demander_a_l_ia(CONSIGNES_ROBOT + " " + CONSIGNES_VENDEUR,
+                                                f"Le dossier du client {v['prenom']} :\n{contexte}\n\nDernier courriel envoyé il y a {jours} jours "
+                                                f"(« {courriels[-1].get('objet', '')} »), sans réponse. Courriel de relance de base de Noémie :\n"
+                                                f"Objet : {objet}\n\n{texte}\n\nÉcris une relance courte et personnalisée, à partir de la relance de base.")
+                if reponse:
+                    objet, texte = _objet_et_texte(reponse, objet)
+                    note += " Relance écrite par le vendeur, personnalisée."
+            except Exception as e:
+                logger.warning(f"Relance personnalisée non faite : {e}")
+            await _preparer(db, devis, "relance", objet, texte, [], note)
     except Exception as e:
-        logger.error(f"Robot Devis : tour interrompu : {e}")
+        logger.error(f"Robot Vendeur : tour interrompu : {e}")
 
 
 CONSIGNES_ROBOT = (
-    "Tu es le Robot Devis d'Abrisia Plan, une petite entreprise de plans résidentiels au Saguenay–Lac-Saint-Jean "
+    "Tu es le Robot Vendeur d'Abrisia Plan, une petite entreprise de plans résidentiels au Saguenay–Lac-Saint-Jean "
     "(dessinatrices : Noémie et Claudia). Tu écris en français québécois simple, chaleureux et courtois, en vouvoyant le client. "
     "Tu ne promets jamais un prix, un rabais ou un délai qui ne sont pas dans le texte ou la demande de Noémie. "
     "Pour les prix, tu utilises seulement le prix convenu ou le prix calculé avec la grille de prix d'Abrisia : tu ne proposes "
@@ -616,13 +629,13 @@ async def reviser_action(db, action: dict, instruction: str, par: str) -> dict:
                                                   "objet": action.get("objet"), "texte": action.get("texte")}]
     await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
         "objet": objet, "texte": texte, "note": note, "versions": versions, "statut": "a_approuver"}})
-    await ajouter_note(db, action.get("devis_id"), f"Demande au Robot Devis ({action.get('objet')}) : {instruction}", par)
+    await ajouter_note(db, action.get("devis_id"), f"Demande au Robot Vendeur ({action.get('objet')}) : {instruction}", par)
     await ecrire_journal(db, ROBOT_DEVIS, f"{action.get('client')} : nouvelle version préparée ({instruction}).", action.get("devis_id"))
     return _format(await db.robot_actions.find_one({"_id": action["_id"]}))
 
 
 def _format(a: dict) -> dict:
-    return {"id": str(a["_id"]), "robot": a.get("robot"), "type": a.get("type"), "devisId": a.get("devis_id"),
+    return {"id": str(a["_id"]), "robot": (a.get("robot") or "").replace("Robot Devis", ROBOT_DEVIS), "type": a.get("type"), "devisId": a.get("devis_id"),
             "client": a.get("client"), "email": a.get("email"), "objet": a.get("objet"), "texte": a.get("texte"),
             "guides": a.get("guides", []), "note": a.get("note", ""), "statut": a.get("statut"),
             "date": a["created_at"].isoformat() if a.get("created_at") else None}
@@ -630,7 +643,7 @@ def _format(a: dict) -> dict:
 
 @router.get("/admin/robots/a-approuver")
 async def a_approuver(current_user: dict = Depends(require_equipe)):
-    """Ce que les robots ont préparé, et le journal récent. Lance aussi le tour du Robot Devis."""
+    """Ce que les robots ont préparé, et le journal récent. Lance aussi le tour du Robot Vendeur."""
     db = get_database()
     await reveil_robots(db)
     filtre = {"statut": "a_approuver"}
@@ -644,7 +657,7 @@ async def a_approuver(current_user: dict = Depends(require_equipe)):
                 fiche = await db.devis.find_one({"_id": ObjectId(a["devisId"])}, {"estimated_budget": 1, "depot_recu": 1, "solde_paye": 1})
                 a["prixConvenu"] = (fiche or {}).get("estimated_budget")
                 a["paye"] = "tout" if (fiche or {}).get("solde_paye") else "depot" if (fiche or {}).get("depot_recu") else ""
-    journal = [{"robot": j.get("robot"), "message": j.get("message"), "devisId": j.get("devis_id"),
+    journal = [{"robot": (j.get("robot") or "").replace("Robot Devis", ROBOT_DEVIS), "message": j.get("message"), "devisId": j.get("devis_id"),
                 "date": j["date"].isoformat()} async for j in db.journal_robots.find().sort("date", -1).limit(30)]
     programmes = [{"client": p.get("client"), "objet": p.get("objet"), "quand": _quand_lisible(p["envoyer_a"])}
                   async for p in db.robot_actions.find({"statut": "programme"}).sort("envoyer_a", 1).limit(30)]
@@ -737,7 +750,7 @@ async def envoyer_programmes(db) -> int:
 
 
 async def reveil_robots(db):
-    """Le tour régulier : courriels programmés du matin, puis le tour du Robot Devis."""
+    """Le tour régulier : courriels programmés du matin, puis le tour du Robot Vendeur."""
     try:
         await envoyer_programmes(db)
     except Exception as e:
@@ -768,7 +781,7 @@ async def reviser(action_id: str, data: dict, current_user: dict = Depends(requi
 
 @router.post("/admin/robots/demander")
 async def demander(data: dict, current_user: dict = Depends(require_equipe)):
-    """Demander au Robot Devis d'écrire au client (relance, réponse, nouvelle offre…). Le courriel va dans « Mes robots »."""
+    """Demander au Robot Vendeur d'écrire au client (relance, réponse, nouvelle offre…). Le courriel va dans « Mes robots »."""
     db = get_database()
     devis_id = str(data.get("devis_id") or "")
     instruction = str(data.get("instruction") or "").strip()[:1500]
@@ -818,7 +831,7 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
     await _preparer(db, devis, "demande", objet, texte, guides, note)
     await db.robot_actions.update_one({"devis_id": devis_id, "type": "demande", "statut": "a_approuver", "objet": objet},
                                       {"$set": {"modele": cle_modele}})
-    await ajouter_note(db, devis_id, f"Demande au Robot Devis : {instruction}", current_user.get("name", ""))
+    await ajouter_note(db, devis_id, f"Demande au Robot Vendeur : {instruction}", current_user.get("name", ""))
     return {"success": True, "message": "Le robot a préparé le courriel dans « Mes robots »."}
 
 
@@ -836,18 +849,37 @@ async def clients_pour_robot(current_user: dict = Depends(require_equipe)):
 
 ROBOT_MARKETING = "Robot Marketing"
 CONSIGNES_MARKETING = (
-    "Tu es le Robot Marketing d'Abrisia Plan : plans résidentiels sur mesure (maisons, chalets, mini-maisons, UHA, garages, "
-    "camps de chasse), service à distance partout au Québec, basé au Saguenay–Lac-Saint-Jean. Tu écris une publication "
-    "Facebook en français québécois, chaleureuse et simple : une accroche, 2 à 4 phrases utiles, un appel à l'action vers "
-    "abrisia-plan.ca/devis, 3 à 5 mots-clics. Pas de prix inventé, pas de promesse de délai. Réponds seulement avec la publication.")
+    "Tu es le Robot Marketing d'Abrisia Plan, et tu penses comme une entrepreneure qui veut faire croître son entreprise : "
+    "chaque publication doit attirer de vrais clients et mener à une demande de devis. "
+    "Abrisia Plan : plans résidentiels (maisons, chalets, mini-maisons, mini-maisons dans la cour (UHA), garages, "
+    "agrandissements, camps de chasse), trois forfaits (Plan pour permis, Plan complet, Sur mesure), des plans à la carte, "
+    "et la Collection de plans prêts à acheter. Service à distance partout au Québec et au Canada, en français, "
+    "basé au Saguenay–Lac-Saint-Jean. Clients : familles qui construisent, propriétaires qui agrandissent, gens qui "
+    "veulent un chalet, un garage ou une mini-maison, autoconstructeurs. "
+    "Tes règles d'entrepreneure : parle d'UN problème ou d'UN rêve du client à la fois (ex. : le permis refusé faute de "
+    "plans, la peur de dépasser son budget, ne pas savoir par où commencer) ; une accroche forte dans la première ligne ; "
+    "montre la valeur et la preuve (simple, rapide, à distance, plans conformes pour le permis) ; tiens compte de la saison "
+    "(on planifie l'hiver pour construire au printemps) ; un seul appel à l'action clair vers abrisia-plan.ca/devis "
+    "(ou la Collection) ; varie les formats (conseil utile, question qui fait réagir, avant/après, mythe à défaire, "
+    "étapes d'un projet). Français québécois chaleureux et simple, 3 à 5 mots-clics locaux. Jamais de prix, de rabais, "
+    "de délai ou de témoignage inventés. Réponds seulement avec la publication.")
 
 
 @router.post("/admin/robots/marketing")
 async def demander_marketing(data: dict, current_user: dict = Depends(require_admin)):
     """Le Robot Marketing écrit une publication Facebook ; elle va dans « Mes robots » pour être copiée."""
-    sujet = str(data.get("sujet") or "").strip()[:800] or "une idée de publication pour faire connaître Abrisia Plan"
+    sujet = str(data.get("sujet") or "").strip()[:800]
     db = get_database()
-    texte = await demander_a_l_ia(CONSIGNES_MARKETING, f"Sujet demandé par Noémie : {sujet}")
+    mois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][datetime.utcnow().month - 1]
+    # Les dernières publications : pour ne pas se répéter
+    anciennes = [a.get("objet", "") async for a in db.robot_actions.find({"type": "marketing"}).sort("created_at", -1).limit(8)]
+    demande = (f"Nous sommes en {mois}. "
+               + (f"Sujet demandé par Noémie : {sujet}." if sujet else
+                  "Noémie ne t'a pas donné de sujet : choisis toi-même le meilleur sujet pour attirer des clients en ce moment, "
+                  "en entrepreneure (saison, type de client, problème à régler).")
+               + (" Tes dernières publications (ne les répète pas) : " + " / ".join(anciennes) if anciennes else ""))
+    sujet = sujet or f"idée du robot ({mois})"
+    texte = await demander_a_l_ia(CONSIGNES_MARKETING, demande)
     note = f"Publication Facebook sur : « {sujet} ». Copiez-la sur votre page, puis cliquez « C'est publié »."
     if not texte:
         texte = (f"🏡 {sujet}\n\nChez Abrisia Plan, on dessine des plans pensés pour votre réalité, partout au Québec.\n\n"

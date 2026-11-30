@@ -116,7 +116,7 @@ const AgendaManager = () => {
     <div className="space-y-6" data-testid="agenda">
       <div>
         <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><CalendarDays className="w-6 h-6 text-teal-700" /> Agenda et rappels</h2>
-        <p className="text-gray-600 mt-1">Rendez-vous, échéances de plans et rappels de toute l'équipe. Le Robot Devis y ajoute aussi ses rappels.</p>
+        <p className="text-gray-600 mt-1">Rendez-vous, échéances de plans et rappels de toute l'équipe. Le Robot Vendeur y ajoute aussi ses rappels.</p>
       </div>
 
       <Card>

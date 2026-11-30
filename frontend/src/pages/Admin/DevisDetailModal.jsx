@@ -289,7 +289,7 @@ const DevisDetailModal = ({
               {selectedDevis.reponseNon && !selectedDevis.contratSigne && (
                 <p className="text-amber-800">Le client a répondu <strong>non</strong>{selectedDevis.reponseNon.date ? ` le ${new Date(selectedDevis.reponseNon.date).toLocaleDateString('fr-CA')}` : ''}.
                   <span className="block text-slate-600">Son commentaire : {selectedDevis.reponseNon.commentaire || '(aucun)'}</span>
-                  <span className="block text-slate-600">À vous de décider : mettre le statut « Rejeté » (fermer), « À relancer », ou réviser avec « Demander au Robot Devis » plus bas.</span></p>
+                  <span className="block text-slate-600">À vous de décider : mettre le statut « Rejeté » (fermer), « À relancer », ou réviser avec « Demander au Robot Vendeur » plus bas.</span></p>
               )}
               {(selectedDevis.paiements || []).map(p => (
                 <p key={p.quoi} className="text-teal-800">💳 {p.quoi} payé : {Number(p.montant || 0).toLocaleString('fr-CA')} $ ({p.mode})</p>

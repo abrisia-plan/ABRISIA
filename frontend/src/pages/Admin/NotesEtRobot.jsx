@@ -7,7 +7,7 @@ import { useToast } from '../../hooks/use-toast';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const quand = (d) => (d ? new Date(d).toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 
-// Dans la fiche du client : les notes de l'équipe (elles s'accumulent) et « Demander au Robot Devis »
+// Dans la fiche du client : les notes de l'équipe (elles s'accumulent) et « Demander au Robot Vendeur »
 const NotesEtRobot = ({ devisId, notesInitiales = [] }) => {
   const { toast } = useToast();
   const [notes, setNotes] = useState(notesInitiales);
@@ -38,7 +38,7 @@ const NotesEtRobot = ({ devisId, notesInitiales = [] }) => {
       const res = await fetch(`${BACKEND_URL}/api/admin/robots/demander`, { method: 'POST', headers: headers(), body: JSON.stringify({ devis_id: devisId, instruction: demande }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'Erreur');
-      setNotes(prev => [...prev, { date: new Date().toISOString(), par: 'Moi', texte: `Demande au Robot Devis : ${demande.trim()}` }]);
+      setNotes(prev => [...prev, { date: new Date().toISOString(), par: 'Moi', texte: `Demande au Robot Vendeur : ${demande.trim()}` }]);
       setDemande('');
       toast({ title: '🤖 C\'est prêt', description: data.message });
     } catch (e) {
@@ -69,7 +69,7 @@ const NotesEtRobot = ({ devisId, notesInitiales = [] }) => {
       </div>
 
       <div className="rounded-lg border border-violet-200 bg-violet-50/50 p-4 space-y-3">
-        <h3 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-violet-700" /> Demander au Robot Devis</h3>
+        <h3 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-violet-700" /> Demander au Robot Vendeur</h3>
         <p className="text-xs text-slate-600">Il écrit le courriel pour ce client et le met dans « Mes robots ». Rien ne part sans votre approbation.</p>
         <Textarea rows={2} value={demande} onChange={e => setDemande(e.target.value)}
           placeholder="Ex. : Fais-lui une nouvelle offre à 900 $ sans le plan de fondation. / Relance-le gentiment. / Dis-lui que ses plans seront prêts vendredi." />

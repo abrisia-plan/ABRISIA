@@ -8,7 +8,7 @@ const argent = (n) => `${Math.round(n).toLocaleString('fr-CA')} $`;
 const prixNombre = (p) => { const m = String(p || '').replace(/\s/g, '').match(/(\d+(?:[.,]\d+)?)\$?/); return m ? parseFloat(m[1].replace(',', '.')) : 0; };
 
 // Calculateur de Noémie : un projet, et le détail du prix ligne par ligne, avec la grille affichée à l'écran
-// (même pas encore enregistrée). Même formule que le calculateur du site et le Robot Devis.
+// (même pas encore enregistrée). Même formule que le calculateur du site et le Robot Vendeur.
 const SimulateurPrix = ({ grille, forfaits }) => {
   const [type, setType] = useState(grille.types[0]?.type || '');
   const [forfait, setForfait] = useState('complet');

@@ -154,7 +154,7 @@ const AApprouverManager = () => {
       {auto !== null && (
         <label className="flex items-start gap-3 rounded-lg border border-teal-200 bg-teal-50/40 p-4 text-sm cursor-pointer">
           <input type="checkbox" checked={auto} onChange={e => changerAuto(e.target.checked)} className="mt-1 w-4 h-4 accent-teal-700" />
-          <span><strong>Projet simple : le Robot Devis envoie la soumission tout seul.</strong>
+          <span><strong>Projet simple : le Robot Vendeur envoie la soumission tout seul.</strong>
             <span className="block text-slate-600">Seulement pour le Plan pour permis ou le Plan complet, avec un prix de votre grille et rien de compliqué. Les projets sur mesure ou compliqués attendent toujours votre approbation (appel avant).</span></span>
         </label>
       )}
@@ -180,7 +180,7 @@ const AApprouverManager = () => {
           <p className="font-semibold text-slate-800">📣 Robot Marketing : une publication Facebook</p>
           <div className="flex flex-col sm:flex-row gap-2">
             <Input value={sujetMarketing} onChange={e => setSujetMarketing(e.target.value)} className="bg-white"
-              placeholder="Ex. : nos plans de garage avec étage, ou : l'hiver, c'est le temps de planifier son chalet" />
+              placeholder="Un sujet (facultatif). Laissez vide : il choisit lui-même le meilleur sujet du moment." />
             <Button onClick={demanderMarketing} disabled={occupe === 'marketing'} className="bg-pink-700 hover:bg-pink-800 whitespace-nowrap">
               {occupe === 'marketing' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Préparer la publication
             </Button>

@@ -10,7 +10,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 // Dans chacun, une rangée d'onglets, un par étape : on clique et on voit seulement ce courriel.
 const GROUPES = [
   {
-    id: 'vendeur', titre: 'Vendeur', aide: 'Du premier contact jusqu\'au contrat. Le Robot Devis part de ces textes.',
+    id: 'vendeur', titre: 'Vendeur', aide: 'Du premier contact jusqu\'au contrat. Le Robot Vendeur part de ces textes.',
     etapes: [
       { titre: '1 · Premier contact', quand: 'Pour répondre à une nouvelle demande. Boutons : « Oui, envoyez ma soumission » / « Non merci ».', objet: 'modele_contact_objet', texte: 'modele_contact' },
       { titre: '2 · Soumission', quand: 'Quand le client veut sa soumission. Bouton : « Voir ma soumission » (soumission + contrat sur une page).', objet: 'modele_soumission_objet', texte: 'modele_soumission' },

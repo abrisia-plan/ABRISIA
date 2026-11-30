@@ -177,12 +177,12 @@ def confirm_to_client(devis_doc: dict):
 
 async def _after_new_devis(devis_doc: dict):
     """Fiche Zoho d'abord, puis confirmation au client, notée dans cette fiche.
-    Le Robot Devis prépare ensuite la soumission (ou le premier contact) dans « À approuver »."""
+    Le Robot Vendeur prépare ensuite la soumission (ou le premier contact) dans « À approuver »."""
     try:
         from routes.robots import preparer_pour_nouvelle_demande
         await preparer_pour_nouvelle_demande(get_database(), devis_doc)
     except Exception as e:
-        logger.error(f"Robot Devis : brouillon non préparé : {e}")
+        logger.error(f"Robot Vendeur : brouillon non préparé : {e}")
     await _create_zoho_lead_from_devis(devis_doc)
     sent_text = await run_in_threadpool(confirm_to_client, devis_doc)
     if sent_text:
@@ -336,7 +336,7 @@ REPONSES_CLIENT = {
 async def reponse_client(devis_id: str, data: dict):
     """Réponse du client en un clic, depuis son courriel (lien personnel avec jeton).
     Le CRM se met à jour : statut, historique, journal des robots ; Noémie est avertie.
-    Accepte : le Robot Devis prépare le contrat (avec le Guide 2) dans « À approuver »."""
+    Accepte : le Robot Vendeur prépare le contrat (avec le Guide 2) dans « À approuver »."""
     choix = data.get("choix")
     if choix not in REPONSES_CLIENT:
         raise HTTPException(status_code=400, detail="Réponse inconnue.")
@@ -388,7 +388,7 @@ async def reponse_client(devis_id: str, data: dict):
             suite = {"preliminaire_ok": "préparer la suite du plan", "preliminaire_changements": "faire les changements demandés",
                      "pret_approbation": "envoyer le plan d'approbation (Dessin 6)", "approbation_non": "compléter le plan",
                      "approbation_oui": "attendre le solde, puis envoyer les plans finaux"}[choix]
-            await ajouter_rappel(db, f"{client} : {suite}", datetime.utcnow().date().isoformat(), "Robot Devis", devis["_id"])
+            await ajouter_rappel(db, f"{client} : {suite}", datetime.utcnow().date().isoformat(), "Robot Vendeur", devis["_id"])
         if choix == "approbation_oui" and devis.get("depot_recu") and not devis.get("solde_paye"):
             await envoyer_facture(db, await db.devis.find_one({"_id": devis["_id"]}), "solde")
         if choix == "envoyer_soumission":
@@ -397,7 +397,7 @@ async def reponse_client(devis_id: str, data: dict):
                 await ajouter_note(db, devis["_id"], f"Commentaire du client (premier contact) : {message}", client)
             await preparer_soumission(db, await db.devis.find_one({"_id": devis["_id"]}))
     except Exception as e:
-        logger.error(f"Robot Devis : réponse du client non traitée : {e}")
+        logger.error(f"Robot Vendeur : réponse du client non traitée : {e}")
     background = run_in_threadpool(email_service.send_reponse_client_notification, devis, choix, REPONSES_CLIENT[choix], message)
     try:
         await background

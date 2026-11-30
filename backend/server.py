@@ -123,7 +123,7 @@ api_router.include_router(pro_contact.router)
 # Tableau de bord, visiteurs et rapports annuels
 api_router.include_router(stats.router)
 
-# Robots (Robot Devis, journal, À approuver)
+# Robots (Robot Vendeur, journal, À approuver)
 api_router.include_router(robots.router)
 
 # Agenda et rappels de l'équipe

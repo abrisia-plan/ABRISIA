@@ -44,7 +44,7 @@ EXPEDITEURS = {
     'contact': ('Abrisia Plan', 'contact@abrisia-plan.ca', 'Abrisia Plan'),
     'noemie': ('Noémie – Abrisia Plan', 'contact@abrisia-plan.ca', 'Noémie, dessinatrice – Abrisia Plan'),
     'claudia': ('Claudia – Abrisia Plan', 'contact@abrisia-plan.ca', 'Claudia, dessinatrice – Abrisia Plan'),
-    # Robot Devis : soumissions, contrats, factures, relances (préparés par l'assistant, vérifiés par l'équipe)
+    # Robot Vendeur : soumissions, contrats, factures, relances (préparés par l'assistant, vérifiés par l'équipe)
     'devis': ('Abrisia Plan – Devis', 'contact@abrisia-plan.ca',
               'Le service des devis, Abrisia Plan\nMessage préparé par notre assistant et vérifié par notre équipe.'),
 }
@@ -672,7 +672,7 @@ class EmailService:
             recipient_email = os.getenv('ADMIN_EMAIL', 'abrisia0plan@gmail.com')
             client = html.escape(f"{devis_data.get('prenom', '')} {devis_data.get('nom', '')}".strip() or 'Un client')
             emoji = {'contrat_signe': '✍️', 'accepte': '🎉', 'refuse': '🙁', 'question': '❓', 'satisfait': '⭐', 'insatisfait': '⚠️'}.get(choix, '🔔')
-            suite = {'accepte': "Le Robot Devis a préparé le contrat dans « À approuver » de l'admin.",
+            suite = {'accepte': "Le Robot Vendeur a préparé le contrat dans « À approuver » de l'admin.",
                      'contrat_signe': "Vérifiez la réception du dépôt, puis envoyez le courriel « Dessin 1 · Premier contact ».",
                      'question': "Répondez-lui avec « Envoyer un courriel » dans sa fiche."}.get(choix, '')
             body = f"""

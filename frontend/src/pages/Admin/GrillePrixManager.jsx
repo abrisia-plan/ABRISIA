@@ -72,7 +72,7 @@ const GrillePrixManager = () => {
         <p className="text-gray-600 mt-1">
           Prix = <strong>pieds carrés × prix au pi²</strong> du type de construction, + supplément selon les étages.
           Jamais sous le <strong>prix minimum</strong> du forfait, jamais au-dessus du maximum. Le client voit son estimation sur la page de devis,
-          et le Robot Devis utilise la même formule pour ses soumissions.
+          et le Robot Vendeur utilise la même formule pour ses soumissions.
         </p>
         {!grille.configuree && (
           <p className="mt-3 rounded-md bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
