@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../componen
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { FileText, User, Home, Check, Loader2, Mail } from 'lucide-react';
 import NotesEtRobot from './NotesEtRobot';
+import PreparerAppel from './PreparerAppel';
 import PaiementsInterac from './PaiementsInterac';
 
 // L'équipe (rôle « editor ») ne voit pas les prix : seule la propriétaire fixe le forfait et le budget
@@ -304,6 +305,7 @@ const DevisDetailModal = ({
           )}
 
           <div className="border-t pt-4">
+            <PreparerAppel key={`appel-${selectedDevis.id}`} devisId={selectedDevis.id} />
             <NotesEtRobot key={selectedDevis.id} devisId={selectedDevis.id} notesInitiales={selectedDevis.notesCrm || []} />
           </div>
 

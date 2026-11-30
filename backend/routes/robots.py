@@ -1404,3 +1404,82 @@ async def refuser(action_id: str, data: dict = None, current_user: dict = Depend
         nouvelle = await reviser_action(db, copie, raison, current_user.get("name", ""))
         return {"success": True, "message": "Refusé. Le robot a préparé une nouvelle version.", "data": nouvelle}
     return {"success": True}
+
+
+# ---------------------------------------------------------------------------
+# « Préparer l'appel » : le plan d'appel du client, fait tout seul à partir de son dossier
+# ---------------------------------------------------------------------------
+
+QUESTIONS_APPEL = [
+    # (clé, question, mots qui montrent qu'on a déjà la réponse dans le dossier)
+    ("projet", "Racontez-moi votre projet en quelques mots.", ()),
+    ("grandeur", "Environ quelle grandeur aimeriez-vous ? (largeur × profondeur)", ("dimensions",)),
+    ("etages", "Combien d'étages ? Avec un sous-sol ?", ("dimensions",)),
+    ("pieces", "Quelles pièces aimeriez-vous, et environ de quelle grandeur ?", ("piece", "chambre")),
+    ("ouverture", "Où serait l'ouverture avec la maison existante ?", ()),
+    ("certificat", "Avez-vous votre certificat de localisation ? (Sinon : votre notaire, ou un arpenteur-géomètre.)", ("certificat",)),
+    ("plans", "Avez-vous des plans de la maison, des photos ou un croquis ?", ("fichiers",)),
+    ("services", "Égout de la ville, ou fosse septique et puits ?", ("services", "egout", "septique")),
+    ("zonage", "Avez-vous vérifié auprès de l'urbanisme de votre municipalité ce qui est permis ?", ("zonage",)),
+    ("debut", "Quand aimeriez-vous commencer les travaux ?", ("commencer", "travaux")),
+    ("budget", "Avez-vous un budget de construction en tête ?", ("budget",)),
+]
+
+
+@router.get("/admin/devis/{devis_id}/appel")
+async def preparer_appel(devis_id: str, current_user: dict = Depends(require_equipe)):
+    """Le plan d'appel : présentation, questions qui manquent dans le dossier, démarches, prix, fin d'appel."""
+    from routes.devis import _recap_demande
+    db = get_database()
+    if not ObjectId.is_valid(devis_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    d = await db.devis.find_one({"_id": ObjectId(devis_id)})
+    if not d:
+        raise HTTPException(status_code=404, detail="Client introuvable")
+    prenom = d.get("prenom") or ""
+    nom_complet = f"{prenom} {d.get('nom', '')}".strip()
+    projet = (d.get("project_type") or "projet").lower()
+    deja = _simple(" ".join([f"{a} {b}" for a, b in _recap_demande(d)]
+                            + [f"{q.get('question')} {q.get('reponse')}" for q in d.get("questionnaire") or []]
+                            + (["fichiers"] if d.get("fichiers") else [])))
+    agrandissement = "agrandissement" in _simple(projet) or "agrandissement" in _simple(d.get("notes") or "")
+    questions = []
+    for cle, question, indices in QUESTIONS_APPEL:
+        if cle == "ouverture" and not agrandissement:
+            continue
+        if indices and any(i in deja for i in indices):
+            continue
+        questions.append(question)
+    sorte = "votre message" if d.get("source") == "contact" else "votre demande de devis"
+    return {"success": True, "data": {
+        "client": nom_complet, "telephone": d.get("telephone", ""), "email": d.get("email", ""),
+        "ville": d.get("adresse_projet") or "", "projet": d.get("project_type") or "",
+        "dejaRecu": [f"{a} : {b}" for a, b in _recap_demande(d)],
+        "presentation": [f"« Bonjour, est-ce que je parle à {nom_complet or 'la personne'} ? »",
+                         f"« C'est Noémie, d'Abrisia Plan. Je vous appelle à propos de {sorte} pour votre {projet}. Merci de nous avoir écrit. »",
+                         "« Est-ce un bon moment pour en parler quelques minutes ? »"],
+        "questions": questions,
+        "demarches": ["Appeler l'urbanisme de sa municipalité : est-ce permis, et quels documents faut-il ?",
+                      "« Je vous envoie un guide par courriel. »"],
+        "prix": "« Le prix dépend de la grandeur et du forfait. Je vous envoie une soumission détaillée d'ici deux jours, avec tout ce qui est compris. »",
+        "fin": "« Je vous envoie le guide par courriel tout de suite, et votre soumission d'ici deux jours. Avez-vous d'autres questions ? »",
+    }}
+
+
+@router.post("/admin/devis/{devis_id}/appel")
+async def enregistrer_appel(devis_id: str, data: dict, current_user: dict = Depends(require_equipe)):
+    """Les réponses notées pendant l'appel vont dans le dossier : une note, et le questionnaire (section « Appel »)."""
+    db = get_database()
+    if not ObjectId.is_valid(devis_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    reponses = [{"question": str(r.get("question", ""))[:200], "reponse": str(r.get("reponse", "")).strip()[:1000]}
+                for r in (data.get("reponses") or []) if str(r.get("reponse", "")).strip()]
+    autres = str(data.get("notes") or "").strip()[:2000]
+    if not reponses and not autres:
+        raise HTTPException(status_code=400, detail="Aucune réponse à enregistrer.")
+    texte = "Appel : " + " / ".join(f"{r['question']} → {r['reponse']}" for r in reponses) + (f" / Autres notes : {autres}" if autres else "")
+    await db.devis.update_one({"_id": ObjectId(devis_id)}, {"$push": {"questionnaire": {"$each": [
+        {"section": "Appel", "question": r["question"], "reponse": r["reponse"]} for r in reponses]}}})
+    await ajouter_note(db, devis_id, texte, current_user.get("name", ""))
+    await ecrire_journal(db, ROBOT_DEVIS, f"Appel noté dans le dossier ({len(reponses)} réponses).", devis_id)
+    return {"success": True, "message": "Réponses enregistrées dans le dossier. Le Robot Vendeur s'en servira pour la soumission."}
