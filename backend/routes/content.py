@@ -1031,7 +1031,7 @@ async def _grille_par_defaut(db) -> dict:
     return {
         "configuree": False,
         "types": [{"type": t, "tarifs": {f: general for f in FORFAITS_GRILLE}} for t in TYPES_GRILLE_DEFAUT],
-        "etages": {"1.25": 0, "1.5": 0, "2": 0, "3": 0},
+        "etages": {"1.25": 0, "1.5": 0, "2": 0, "3": 0, "sous_sol": 0},
         "minimums": {f: 1000 for f in FORFAITS_GRILLE},
         "bases": {f: 0 for f in FORFAITS_GRILLE},
         "maximums": {f: 0 for f in FORFAITS_GRILLE},
@@ -1088,7 +1088,7 @@ async def update_grille_prix(grille: GrillePrix):
         types.append(ligne)
     data = {
         "types": types,
-        "etages": {e: _montant(grille.etages.get(e, 0), 200) for e in ("1.25", "1.5", "2", "3")},
+        "etages": {e: _montant(grille.etages.get(e, 0), 200) for e in ("1.25", "1.5", "2", "3", "sous_sol")},
         "minimums": {f: _montant(grille.minimums.get(f, 0), 100000) for f in FORFAITS_GRILLE},
         # Prix de base du forfait, ajouté au prix au pied carré
         "bases": {f: _montant(grille.bases.get(f, 0), 100000) for f in FORFAITS_GRILLE},

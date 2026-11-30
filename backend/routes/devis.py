@@ -135,6 +135,7 @@ def _build_devis_doc(devis_data: DevisCreate, fichiers: list, source: str = "for
             "largeur": devis_data.calcWidth,
             "profondeur": devis_data.calcDepth,
             "etages": devis_data.calcFloors,
+            "sous_sol": bool(devis_data.calcSousSol),
             "surface": devis_data.calcSurface,
             "estimation": int(devis_data.calcEstimate) if devis_data.calcEstimate else None,
             "type": (devis_data.calcType or "")[:80] or None,
@@ -853,6 +854,8 @@ def _recap_demande(devis: dict, exclure: list = None) -> list:
             etages = {1.25: "1 étage avec mezzanine", 1.5: "1 étage et demi", 1: "1 étage"}.get(et) or f"{int(et)} étages"
         except (TypeError, ValueError):
             etages = ""
+        if calc.get("sous_sol"):
+            etages = (etages + ", avec sous-sol") if etages else "avec sous-sol"
         dims = f"{calc['largeur']:g} × {calc['profondeur']:g} pi" if isinstance(calc["largeur"], (int, float)) and isinstance(calc["profondeur"], (int, float)) else f"{calc['largeur']} × {calc['profondeur']} pi"
         lignes.append(["Dimensions", " · ".join(x for x in [dims, etages] if x)])
     noms = [str(n).split(" (")[0] for n in devis.get("plans_noms") or [] if n]

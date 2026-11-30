@@ -143,6 +143,7 @@ const Devis = () => {
   const [calcWidth, setCalcWidth] = useState('');
   const [calcDepth, setCalcDepth] = useState('');
   const [calcFloors, setCalcFloors] = useState('1');
+  const [calcSousSol, setCalcSousSol] = useState('non');
   const [baseRate, setBaseRate] = useState(3.50);
   // Grille de prix (type de construction × forfait), réglée dans l'admin
   const [grille, setGrille] = useState(null);
@@ -196,7 +197,8 @@ const Devis = () => {
     if (ligne && calcForfait) {
       // Grille : prix du type et du forfait, supplément selon les étages, minimum du forfait
       const rate = Number(ligne.tarifs[calcForfait]) || 0;
-      const supplement = f > 1 ? Number(grille.etages[f < 2 ? String(f) : String(Math.min(f, 3))]) || 0 : 0;
+      const supplement = (f > 1 ? Number(grille.etages[f < 2 ? String(f) : String(Math.min(f, 3))]) || 0 : 0)
+        + (calcSousSol === 'oui' ? Number(grille.etages.sous_sol) || 0 : 0); // le sous-sol ajoute son % comme les étages
       const minimum = Number(grille.minimums[calcForfait]) || 0;
       // Pieds carrés × prix au pi² du type de construction, supplément d'étages, puis le minimum et le maximum
       const base = 0;
@@ -209,7 +211,7 @@ const Devis = () => {
     // (optimisation de l'espace, mobilier, mécanique du bâtiment).
     const price = Math.max(1000, Math.round(surface * baseRate));
     return { surface: Math.round(surface), price, rate: baseRate, supplement: 0, minimum: 1000 };
-  }, [calcWidth, calcDepth, calcFloors, baseRate, grille, calcType, calcForfait, calcUnit, alaCarte]);
+  }, [calcWidth, calcDepth, calcFloors, calcSousSol, baseRate, grille, calcType, calcForfait, calcUnit, alaCarte]);
 
   useEffect(() => {
     // Pré-sélectionner la catégorie depuis l'URL ?service=Mini-maison
@@ -355,6 +357,7 @@ const Devis = () => {
         calcType: calcEstimate && calcType ? calcType : null,
         calcForfait: calcEstimate && calcForfait ? calcForfait : null,
         calcFloors: calcEstimate ? calcFloors : null,
+        calcSousSol: calcEstimate ? calcSousSol === 'oui' : null,
         calcSurface: calcEstimate ? calcEstimate.surface : null,
         calcEstimate: calcEstimate ? calcEstimate.price : null,
         questionnaire: [...answersToList(questionsProjet, answers), ...piecesToList(pieces), ...answersToList(QUESTIONNAIRE, answers)],
@@ -540,7 +543,7 @@ const Devis = () => {
 
 
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                       <div>
                         <Label className="text-sm">Largeur (pi)</Label>
                         <Input
@@ -579,6 +582,14 @@ const Devis = () => {
                           <option value="2">Rez-de-chaussée et 1 étage</option>
                         </select>
                       </div>
+                      <div>
+                        <Label className="text-sm">Sous-sol</Label>
+                        <select value={calcSousSol} onChange={(e) => setCalcSousSol(e.target.value)}
+                          className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-sm" data-testid="calc-sous-sol">
+                          <option value="non">Sans sous-sol</option>
+                          <option value="oui">Avec sous-sol</option>
+                        </select>
+                      </div>
                     </div>
 
 
@@ -591,7 +602,7 @@ const Devis = () => {
                             {' '}· {Math.round(calcEstimate.surface / 10.7639).toLocaleString('fr-CA')} m² au total
                           </p>
                           {calcEstimate.tropGrand && <p className="text-amber-700 font-medium">⚠ Un projet « {calcType} » fait au plus {calcEstimate.surfaceMax.toLocaleString('fr-CA')} pi² : vérifiez vos dimensions.</p>}
-                          {calcEstimate.supplement > 0 && <p>Supplément pour {etagesTexte(calcFloors)} : +{calcEstimate.supplement} %</p>}
+                          {calcEstimate.supplement > 0 && <p>Supplément pour {etagesTexte(calcFloors)}{calcSousSol === 'oui' ? ' avec sous-sol' : ''} : +{calcEstimate.supplement} %</p>}
                           {grille && !calcType && <p className="text-amber-700">Choisissez le type de construction pour un prix plus juste.</p>}
                         </div>
 
@@ -686,7 +697,7 @@ const Devis = () => {
                     <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mt-6 space-y-1 text-slate-700" data-testid="total-estime">
                       <h4 className="text-sm font-semibold uppercase tracking-wide text-teal-800 mb-2">4. Récapitulatif</h4>
                       {calcType && <div className="flex justify-between gap-3"><span>Type de projet</span><span className="text-right">{calcType}</span></div>}
-                      {calcWidth && calcDepth && <div className="flex justify-between gap-3"><span>Dimensions</span><span className="text-right">{calcWidth} × {calcDepth} pi · {etagesTexte(calcFloors)}</span></div>}
+                      {calcWidth && calcDepth && <div className="flex justify-between gap-3"><span>Dimensions</span><span className="text-right">{calcWidth} × {calcDepth} pi · {etagesTexte(calcFloors)}{calcSousSol === 'oui' ? ', avec sous-sol' : ''}</span></div>}
                       <div className="flex justify-between gap-3"><span>Forfait</span><span className="text-right">{alaCarte ? 'À la carte (plans seulement)' : forfaitChoisi ? (forfaitsListe.find(f => cleForfait(f) === forfaitChoisi) || {}).name?.replace(/^forfait\s*:\s*/i, '') : 'À choisir'}</span></div>
                       {planOptions.filter(o => formData.plansChoisis.includes(o.id) && dejaInclus(o)).map(o => (
                         <div key={o.id} className="flex justify-between gap-3 text-sm"><span>+ {o.name}</span><span>compris</span></div>

@@ -650,6 +650,7 @@ class DevisCreate(BaseModel):
     calcWidth: Optional[float] = None
     calcDepth: Optional[float] = None
     calcFloors: Optional[float] = None  # 1, 1.5 (étage et demi), 2 ou 3
+    calcSousSol: Optional[bool] = None  # avec sous-sol : supplément en % de la grille
     calcSurface: Optional[float] = None
     calcEstimate: Optional[float] = None
     calcType: Optional[str] = None

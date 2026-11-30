@@ -135,9 +135,9 @@ const GrillePrixManager = () => {
           <CardContent className="p-4 space-y-3">
             <h3 className="font-semibold">Supplément selon les étages</h3>
             <p className="text-xs text-slate-500">En plus de la surface de chaque étage. Mettez 0 pour aucun supplément.</p>
-            {['1.25', '1.5', '2', '3'].map(e => (
+            {['1.25', '1.5', '2', '3', 'sous_sol'].map(e => (
               <label key={e} className="flex items-center justify-between gap-3 text-sm">
-                {{ '1.25': '1 étage avec mezzanine', '1.5': '1 étage et demi' }[e] || `${e} étages`} : +
+                {{ '1.25': '1 étage avec mezzanine', '1.5': '1 étage et demi', sous_sol: 'Avec sous-sol' }[e] || `${e} étages`} : +
                 <span className="flex items-center gap-1">
                   <Input type="number" min="0" className={champ} value={grille.etages[e] ?? 0}
                     onChange={ev => setGrille(g => ({ ...g, etages: { ...g.etages, [e]: ev.target.value } }))} /> %
