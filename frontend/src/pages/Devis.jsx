@@ -696,6 +696,12 @@ const Devis = () => {
                         <span className="text-lg font-semibold text-slate-800">Estimation</span>
                         <span className="text-xl sm:text-2xl font-bold text-teal-800 text-right">{(calcEstimate && forfaitChoisi) || totalOptions > 0 ? fourchette(((calcEstimate && forfaitChoisi && !alaCarte) ? calcEstimate.price : 0) + totalOptions) : '—'}</span>
                       </div>
+                      {((calcEstimate && forfaitChoisi && !alaCarte) || totalOptions > 0) && (
+                        <div className="flex items-center justify-between text-sm text-slate-700" data-testid="depot-estime">
+                          <span>Pour commencer (dépôt de 50 %)</span>
+                          <span className="font-semibold text-teal-800">{Math.round((((calcEstimate && forfaitChoisi && !alaCarte) ? calcEstimate.price : 0) + totalOptions) / 2).toLocaleString('fr-CA')} $</span>
+                        </div>
+                      )}
                       <p className="text-xs text-slate-500 mt-1">Le prix final viendra dans votre soumission. Sans taxes.</p>
                     </div>
                   )}
