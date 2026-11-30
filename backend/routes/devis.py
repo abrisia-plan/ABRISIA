@@ -460,6 +460,41 @@ async def _delai_forfait(db, cle: str) -> str:
     return "à confirmer avec vous selon le projet"
 
 
+# Ce que comprend le Plan pour permis, en détail (la même liste que la page « Plans pour le permis » du site)
+DETAIL_PLAN_PERMIS = [
+    "Plan d'implantation projeté, à partir du certificat de localisation",
+    "Plan de fondation (mesures approximatives, déterminées par l'entrepreneur)",
+    "Vue en plan de chaque étage : pièces, murs, portes, fenêtres, appareils et mobilier de base",
+    "Les 4 élévations des façades",
+    "Coupe de mur et coupe transversale",
+    "Vue en plan du toit",
+]
+
+
+async def _groupes_du_forfait(db, cle: str) -> list:
+    """Le contenu complet du forfait, par niveau : le Plan pour permis en détail, puis ce que chaque forfait ajoute.
+    La plomberie est écrite « (au besoin) »."""
+    from routes.robots import contenu_forfait_groupes, ORDRE_FORFAITS, NOMS_FORFAITS
+    if cle not in ORDRE_FORFAITS:
+        return []
+    groupes = await contenu_forfait_groupes(db, cle)
+    niveaux = ORDRE_FORFAITS[:ORDRE_FORFAITS.index(cle) + 1]
+    resultat = []
+    for n, f in enumerate(niveaux):
+        nom = NOMS_FORFAITS[f]
+        if n == 0:
+            items = list(DETAIL_PLAN_PERMIS)
+            titre = nom
+        else:
+            g = next((x for x in groupes if x["titre"].startswith(nom)), None)
+            items = list(g["items"]) if g else []
+            titre = f"En plus, avec le {nom}"
+        items = [(i + " (au besoin)") if re.match(r"^plomberie\b", i, re.I) and "besoin" not in i.lower() else i for i in items]
+        if items:
+            resultat.append({"titre": titre, "items": items})
+    return resultat
+
+
 async def _contenu_du_forfait(db, devis: dict):
     """Seulement le forfait choisi : son nom et tout ce qu'il comprend (une seule liste), les plans à la carte en plus."""
     from routes.robots import forfait_du_devis, contenu_forfait, deja_inclus, NOMS_FORFAITS
@@ -486,7 +521,7 @@ async def _donnees_client(db, devis: dict) -> dict:
         "client": {"prenom": devis.get("prenom", ""), "nom": devis.get("nom", ""), "email": devis.get("email", ""),
                    "telephone": devis.get("telephone", ""), "adresse": devis.get("adresse_projet") or devis.get("address", "")},
         "recap": [r for r in _recap_demande(devis, compris) if r[0] != "Votre description"],
-        "forfait": forfait, "inclus": items, "options": options,
+        "forfait": forfait, "inclus": items, "options": options, "groupes": await _groupes_du_forfait(db, cle),
         "superficie": calc.get("surface"),
         "prix": prix, "depot": round(prix / 2, 2), "taxes_depot": _taxes_contrat(round(prix / 2, 2)),
         "taxes_total": _taxes_contrat(prix), "taxes_solde": _taxes_contrat(prix - round(prix / 2, 2)),

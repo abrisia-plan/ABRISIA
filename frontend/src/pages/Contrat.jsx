@@ -131,7 +131,18 @@ const Contrat = () => {
               <section>
                 <Titre>Ce que comprend votre forfait{data.forfait ? ` ${data.forfait}` : ''}</Titre>
                 <div className="grid sm:grid-cols-2 gap-4 text-sm">
-                  {data.inclus.length > 0 && (
+                  {(data.groupes || []).length > 0 ? (
+                    <div className="rounded-lg border border-stone-200 bg-stone-50/60 p-4 space-y-3 sm:col-span-2">
+                      {data.groupes.map(g => (
+                        <div key={g.titre}>
+                          <p className="font-semibold text-slate-900 mb-1">{g.titre}</p>
+                          <ul className="space-y-1">
+                            {g.items.map(l => <li key={l} className="flex gap-2"><span className="text-teal-700">✓</span><span>{l}</span></li>)}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  ) : data.inclus.length > 0 && (
                     <div className="rounded-lg border border-stone-200 bg-stone-50/60 p-4">
                       <ul className="space-y-1">
                         {data.inclus.map(l => <li key={l} className="flex gap-2"><span className="text-teal-700">✓</span><span>{l}</span></li>)}
@@ -167,7 +178,7 @@ const Contrat = () => {
 
             <section>
               <Titre>Le contrat</Titre>
-              <p className="text-sm text-slate-700 mb-3">Ce contrat est conclu entre <strong>Abrisia Plan</strong> (la prestataire) et <strong>{client || data.client.email}</strong> (le client).
+              <p className="text-sm text-slate-700 mb-3">Ce contrat est conclu entre <strong>Abrisia Plan</strong>, entreprise individuelle de <strong>Noémie Gaudreault</strong> (la prestataire), et <strong>{client || data.client.email}</strong> (le client).
                 Les deux parties conviennent de ce qui suit.</p>
               <div className="text-sm space-y-3">
                 {data.conditions.split('\n\n').map((bloc) => {
@@ -200,7 +211,11 @@ const Contrat = () => {
                   Merci ! Votre facture vous a été envoyée par courriel.{' '}
                   <Link to={`/facture/${id}?t=${encodeURIComponent(token)}`} className="underline font-medium">Voir ma facture et payer</Link>
                 </div>
-              ) : data.prix > 0 && (
+              ) : !(data.prix > 0) ? (
+                <p className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900 print:hidden" data-testid="contrat-attente-prix">
+                  Vous pourrez accepter et signer ici dès que le prix sera confirmé. Nous vous écrivons très bientôt.
+                </p>
+              ) : (
                 <div className="rounded-xl border-2 border-teal-200 bg-teal-50/50 p-5 space-y-4 print:hidden">
                   {data.refus && <p className="text-sm text-amber-800">Vous nous avez répondu non le {dateFr(data.refus.date)}. Vous pouvez quand même accepter la soumission ici.</p>}
                   {!non && (
