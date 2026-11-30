@@ -29,6 +29,7 @@ router = APIRouter(tags=["robots"])
 
 ROBOT_DEVIS = "Robot Vendeur"
 DELAI_RELANCE = timedelta(days=3)
+DELAI_PREMIER_CONTACT = timedelta(minutes=30)
 RELANCES_MAX = 2
 NOMS_FORFAITS = {"permis": "Plan pour permis", "complet": "Plan complet", "sur_mesure": "Sur mesure"}
 _dernier_tour = {"quand": None}
@@ -479,7 +480,9 @@ async def faire_tour_robot_devis(db, force: bool = False):
         return
     _dernier_tour["quand"] = maintenant
     try:
-        async for devis in db.devis.find({"status": "En attente", "historique": {"$exists": False}}).limit(50):
+        # Le premier contact part 30 minutes après la demande (le client vient de recevoir la confirmation)
+        async for devis in db.devis.find({"status": "En attente", "historique": {"$exists": False},
+                                          "created_at": {"$lte": maintenant - DELAI_PREMIER_CONTACT}}).limit(50):
             await preparer_pour_nouvelle_demande(db, devis)
         limite = maintenant - DELAI_RELANCE
         async for devis in db.devis.find({"status": {"$in": ["Contacté", "Soumission envoyée"]}}).limit(100):

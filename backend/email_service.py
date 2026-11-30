@@ -762,14 +762,6 @@ class EmailService:
                 {f'<ul style="color: #334155; line-height: 1.8;">{lignes}</ul>' if lignes else ''}
                 {email_texts.as_html(email_texts.get('confirmation_rappel'), prenom=devis_data.get('prenom'))}
                 <p>Vous avez oublié un détail ou un fichier ? Répondez simplement à ce courriel.</p>
-                {self._suivi_block(devis_data, 'questionnaire',
-                    'Nos guides et votre dossier',
-                    'Voici nos guides pour bien préparer la suite. Un fichier oublié (photo, croquis, certificat de localisation, PDF ou DWG) ou une précision à ajouter ? Déposez-le directement dans votre dossier, même depuis votre téléphone.',
-                    'Ajouter un fichier ou une précision',
-                    # Guide de croquis : pour le client qui n'a pas encore de croquis (ou qui n'a joint aucun fichier)
-                    [GUIDE_1] + ([] if fichiers and not any(
-                        'croquis' in str(q.get('question', '')).lower() and str(q.get('reponse', '')).lower().startswith('non')
-                        for q in devis_data.get('questionnaire') or []) else [GUIDE_CROQUIS]))}
                 <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
             """
             subject = "Nous avons bien reçu votre demande de devis – Abrisia Plan"
