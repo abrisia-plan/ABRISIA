@@ -162,7 +162,7 @@ const AApprouverManager = () => {
       <Card className="border-violet-200 bg-violet-50/50" data-testid="robot-vendeur">
         <CardContent className="p-4 space-y-2">
           <p className="font-semibold text-slate-800">🤖 Robot Vendeur : dites-lui quoi écrire</p>
-          <p className="text-xs text-slate-600">Choisissez le client. Il part du courriel de base de l'étape où le client est rendu, le remplit avec son profil (sa demande, ses messages, vos notes, vos prix) et ajoute vos précisions s'il y en a.</p>
+          <p className="text-xs text-slate-600">Choisissez le client : il sait où il est rendu, part de votre courriel de base, le personnalise avec son profil (sa demande, ses messages, vos notes, vos prix) et fait ses propositions de vendeur. Vos précisions sont facultatives.</p>
           <select value={clientVendeur} onChange={e => setClientVendeur(e.target.value)} className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm" data-testid="vendeur-client">
             <option value="">Choisir le client…</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.nom}</option>)}

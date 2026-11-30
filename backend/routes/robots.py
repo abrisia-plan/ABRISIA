@@ -474,6 +474,14 @@ CONSIGNES_ROBOT = (
     "Réponds seulement avec le nouveau courriel : la première ligne est l'objet, précédée de « Objet : », puis une ligne vide, puis le texte.")
 
 
+CONSIGNES_VENDEUR = (
+    "Tu es aussi un bon vendeur, honnête : tu sais où le client est rendu et tu le fais avancer vers l'étape suivante "
+    "avec une action claire (répondre d'un clic, accepter la soumission, signer, payer le dépôt). Tu fais des propositions "
+    "utiles pour SON projet : un plan à la carte qui lui servirait vraiment (seulement ceux de la liste, à leur vrai prix), "
+    "un forfait mieux adapté, un appel de 15 minutes pour répondre à ses questions, le temps de planifier avant la saison. "
+    "Une ou deux propositions au plus, jamais de pression, jamais de fausse urgence, jamais de rabais inventé.")
+
+
 async def demander_a_l_ia(consigne: str, demande: str) -> str:
     """Le texte écrit par l'IA (Claude, sinon Gemini), ou "" si aucune n'est disponible."""
     import asyncio
@@ -521,6 +529,13 @@ async def _contexte_client(db, devis: dict) -> str:
         lignes.append(f"Prix calculé avec la grille de prix d'Abrisia : {_montant(prix_grille)}")
     if devis.get("estimated_budget"):
         lignes.append(f"Prix convenu : {_montant(devis['estimated_budget'])}")
+    try:
+        offre = [f"{o.get('name')} ({o.get('price')})" async for o in db.plan_options.find({"category": "plans"})
+                 if o.get("name") and not str(o.get("name")).lower().startswith("forfait") and o.get("price")]
+        if offre:
+            lignes.append("Plans à la carte qu'Abrisia offre (avec leurs vrais prix) : " + ", ".join(offre[:15]))
+    except Exception:
+        pass
     notes = [n.get("texte", "") for n in (devis.get("notes_crm") or [])[-8:]]
     if notes:
         lignes.append("Notes de l'équipe : " + " / ".join(notes))
@@ -769,14 +784,26 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
     objet_base = email_texts.fill(email_texts.get(cle_objet), **v)
     texte_base = email_texts.fill(email_texts.get(cle_texte), **v)
     if not instruction:
-        # Pas de précision : le courriel de base de l'étape, rempli avec le profil du client (prénom, projet, résumé)
-        await _preparer(db, devis, "demande", objet_base, texte_base, guides,
-                        f"Étape : {_label}. Votre courriel de base, rempli avec le profil du client. Relisez avant d'approuver.")
-        await db.robot_actions.update_one({"devis_id": devis_id, "type": "demande", "statut": "a_approuver", "objet": objet_base},
+        # Pas de précision : le vendeur prend les devants. Il sait où le client est rendu et fait ses propositions.
+        contexte = await _contexte_client(db, devis)
+        reponse = await demander_a_l_ia(CONSIGNES_ROBOT + " " + CONSIGNES_VENDEUR,
+                                        f"Le dossier du client {v['prenom']} :\n{contexte}\n\n"
+                                        f"Étape du client : {_label}. Courriel de base de Noémie pour cette étape :\n"
+                                        f"Objet : {objet_base}\n\n{texte_base}\n\n"
+                                        "Noémie ne t'a rien précisé : prends les devants. Pars du courriel de base, personnalise-le avec "
+                                        "le dossier du client (ses mots, son projet, ses messages) et ajoute tes propositions de vendeur.")
+        if reponse:
+            objet, texte = _objet_et_texte(reponse, objet_base)
+            note = f"Étape : {_label}. Le vendeur a pris les devants (courriel personnalisé et propositions). Relisez avant d'approuver."
+        else:
+            objet, texte = objet_base, texte_base
+            note = f"Étape : {_label}. L'IA n'a pas répondu : voici votre courriel de base, rempli avec le profil du client."
+        await _preparer(db, devis, "demande", objet, texte, guides, note)
+        await db.robot_actions.update_one({"devis_id": devis_id, "type": "demande", "statut": "a_approuver", "objet": objet},
                                           {"$set": {"modele": cle_modele}})
-        return {"success": True, "message": "Le robot a préparé le courriel de base dans « Mes robots »."}
+        return {"success": True, "message": "Le vendeur a préparé son courriel dans « Mes robots »."}
     contexte = await _contexte_client(db, devis)
-    reponse = await demander_a_l_ia(CONSIGNES_ROBOT, f"Le dossier du client {v['prenom']} :\n{contexte}\n\n"
+    reponse = await demander_a_l_ia(CONSIGNES_ROBOT + " " + CONSIGNES_VENDEUR, f"Le dossier du client {v['prenom']} :\n{contexte}\n\n"
                                     f"Étape du client : {_label}. Courriel prérédigé de Noémie pour cette étape :\n"
                                     f"Objet : {objet_base}\n\n{texte_base}\n\n"
                                     f"Ce que Noémie te demande (écrit vite, à reformuler de façon professionnelle) : {instruction}\n\n"
