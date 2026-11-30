@@ -807,7 +807,7 @@ def _recap_demande(devis: dict, exclure: list = None) -> list:
         et = calc.get("etages")
         try:
             et = float(et)
-            etages = "1 étage et demi" if et == 1.5 else ("1 étage" if et == 1 else f"{int(et)} étages")
+            etages = {1.25: "1 étage avec mezzanine", 1.5: "1 étage et demi", 1: "1 étage"}.get(et) or f"{int(et)} étages"
         except (TypeError, ValueError):
             etages = ""
         dims = f"{calc['largeur']:g} × {calc['profondeur']:g} pi" if isinstance(calc["largeur"], (int, float)) and isinstance(calc["profondeur"], (int, float)) else f"{calc['largeur']} × {calc['profondeur']} pi"

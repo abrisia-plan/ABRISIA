@@ -108,7 +108,7 @@ def etages_lisible(n) -> str:
         n = float(n or 1)
     except (TypeError, ValueError):
         return ""
-    return "1 étage et demi" if n == 1.5 else ("1 étage" if n == 1 else f"{n:g} étages")
+    return {1.25: "1 étage avec mezzanine", 1.5: "1 étage et demi", 1: "1 étage"}.get(n) or f"{n:g} étages"
 
 
 def analyser_demande(devis: dict):
@@ -189,7 +189,7 @@ async def estimer_prix(db, devis: dict):
             if float(ligne.get("surface_max") or 0) > 0:
                 surface = min(float(surface), float(ligne["surface_max"]))  # le prix ne dépasse pas la surface permise
             etages = float(calc.get("etages") or 1)
-            cle = "1.5" if etages == 1.5 else str(int(min(etages, 3)))
+            cle = f"{etages:g}" if etages < 2 else str(int(min(etages, 3)))
             supp = float(grille.get("etages", {}).get(cle, 0)) if etages > 1 else 0
             minimum = float(grille.get("minimums", {}).get(forfait, 0))
             base = 0.0  # plus de « prix de base » : le minimum du forfait le remplace

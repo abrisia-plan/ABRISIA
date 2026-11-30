@@ -31,7 +31,7 @@ const SimulateurPrix = ({ grille, forfaits }) => {
   const surfacePrix = surfaceMax > 0 ? Math.min(surface, surfaceMax) : surface;
   const tarif = Number(ligne?.tarifs?.[forfait]) || 0;
   const brut = surfacePrix * tarif;
-  const supplementPct = f > 1 ? Number(grille.etages?.[f === 1.5 ? '1.5' : String(Math.min(f, 3))]) || 0 : 0;
+  const supplementPct = f > 1 ? Number(grille.etages?.[f < 2 ? String(f) : String(Math.min(f, 3))]) || 0 : 0;
   const avecEtages = brut * (1 + supplementPct / 100);
   const minimum = Number(grille.minimums?.[forfait]) || 0;
   const maximum = Number(grille.maximums?.[forfait]) || 0;
@@ -68,7 +68,7 @@ const SimulateurPrix = ({ grille, forfaits }) => {
           <label>Profondeur (pi)<Input type="number" value={profondeur} onChange={e => setProfondeur(e.target.value)} className="mt-1" /></label>
           <label className="col-span-2 md:col-span-1">Étages
             <select value={etages} onChange={e => setEtages(e.target.value)} className="mt-1 w-full rounded-md border border-input bg-white px-2 py-2">
-              <option value="1">1 étage</option><option value="1.5">1 étage et demi</option><option value="2">2 étages</option><option value="3">3 étages</option>
+              <option value="1">1 étage</option><option value="1.25">1 étage avec mezzanine</option><option value="1.5">1 étage et demi</option><option value="2">2 étages</option><option value="3">3 étages</option>
             </select>
           </label>
         </div>

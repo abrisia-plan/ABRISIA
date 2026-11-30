@@ -47,6 +47,8 @@ const ACCEPTED_FILES = '.jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.bmp,.tif,.tiff,.
 
 
 // Estimation affichée : un seul montant (le prix final vient dans la soumission)
+// 1 étage, 1 étage avec mezzanine (1,25), 1 étage et demi (1,5), 2 ou 3 étages
+const etagesTexte = (e) => ({ '1': '1 étage', '1.25': '1 étage avec mezzanine', '1.5': '1 étage et demi' }[String(e)] || `${e} étages`);
 const arrondi = (n) => Math.round(n / 50) * 50;
 const fourchette = (n) => `~ ${Math.round(n).toLocaleString('fr-CA')} $`;
 
@@ -194,7 +196,7 @@ const Devis = () => {
     if (ligne && calcForfait) {
       // Grille : prix du type et du forfait, supplément selon les étages, minimum du forfait
       const rate = Number(ligne.tarifs[calcForfait]) || 0;
-      const supplement = f > 1 ? Number(grille.etages[String(Math.min(f, 3))]) || 0 : 0;
+      const supplement = f > 1 ? Number(grille.etages[f < 2 ? String(f) : String(Math.min(f, 3))]) || 0 : 0;
       const minimum = Number(grille.minimums[calcForfait]) || 0;
       // Pieds carrés × prix au pi² du type de construction, supplément d'étages, puis le minimum et le maximum
       const base = 0;
@@ -572,6 +574,7 @@ const Devis = () => {
                           data-testid="calc-floors"
                         >
                           <option value="1">1 étage</option>
+                          <option value="1.25">1 étage avec mezzanine</option>
                           <option value="1.5">1 étage et demi</option>
                           <option value="2">2 étages</option>
                           <option value="3">3 étages</option>
@@ -589,7 +592,7 @@ const Devis = () => {
                             {' '}· {Math.round(calcEstimate.surface / 10.7639).toLocaleString('fr-CA')} m² au total
                           </p>
                           {calcEstimate.tropGrand && <p className="text-amber-700 font-medium">⚠ Un projet « {calcType} » fait au plus {calcEstimate.surfaceMax.toLocaleString('fr-CA')} pi² : vérifiez vos dimensions.</p>}
-                          {calcEstimate.supplement > 0 && <p>Supplément pour {calcFloors === '1.5' ? '1 étage et demi' : `${calcFloors} étages`} : +{calcEstimate.supplement} %</p>}
+                          {calcEstimate.supplement > 0 && <p>Supplément pour {etagesTexte(calcFloors)} : +{calcEstimate.supplement} %</p>}
                           {grille && !calcType && <p className="text-amber-700">Choisissez le type de construction pour un prix plus juste.</p>}
                         </div>
 
@@ -684,7 +687,7 @@ const Devis = () => {
                     <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mt-6 space-y-1 text-slate-700" data-testid="total-estime">
                       <h4 className="text-sm font-semibold uppercase tracking-wide text-teal-800 mb-2">4. Récapitulatif</h4>
                       {calcType && <div className="flex justify-between gap-3"><span>Type de projet</span><span className="text-right">{calcType}</span></div>}
-                      {calcWidth && calcDepth && <div className="flex justify-between gap-3"><span>Dimensions</span><span className="text-right">{calcWidth} × {calcDepth} pi · {calcFloors === '1.5' ? '1 étage et demi' : `${calcFloors} étage${calcFloors === '1' ? '' : 's'}`}</span></div>}
+                      {calcWidth && calcDepth && <div className="flex justify-between gap-3"><span>Dimensions</span><span className="text-right">{calcWidth} × {calcDepth} pi · {etagesTexte(calcFloors)}</span></div>}
                       <div className="flex justify-between gap-3"><span>Forfait</span><span className="text-right">{alaCarte ? 'À la carte (plans seulement)' : forfaitChoisi ? (forfaitsListe.find(f => cleForfait(f) === forfaitChoisi) || {}).name?.replace(/^forfait\s*:\s*/i, '') : 'À choisir'}</span></div>
                       {planOptions.filter(o => formData.plansChoisis.includes(o.id) && dejaInclus(o)).map(o => (
                         <div key={o.id} className="flex justify-between gap-3 text-sm"><span>+ {o.name}</span><span>compris</span></div>
