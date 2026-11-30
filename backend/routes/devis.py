@@ -462,13 +462,15 @@ async def _delai_forfait(db, cle: str) -> str:
 
 # Ce que comprend le Plan pour permis, en détail (la même liste que la page « Plans pour le permis » du site)
 DETAIL_PLAN_PERMIS = [
-    "Plan d'implantation projeté, à partir du certificat de localisation",
     "Plan de fondation (mesures approximatives, déterminées par l'entrepreneur)",
     "Vue en plan de chaque étage : pièces, murs, portes, fenêtres, appareils et mobilier de base",
     "Les 4 élévations des façades",
-    "Coupe de mur et coupe transversale",
+    "Coupe de mur",
     "Vue en plan du toit",
+    "Plan d'implantation projeté, à partir du certificat de localisation (au besoin)",
 ]
+# Les mots de Noémie dans le contrat
+RENOMMER_CONTRAT = {"equipements et meubles standards": "Aménagement, meubles et espaces standardisés"}
 
 
 async def _groupes_du_forfait(db, cle: str) -> list:
@@ -490,6 +492,8 @@ async def _groupes_du_forfait(db, cle: str) -> list:
             items = list(g["items"]) if g else []
             titre = f"En plus, avec le {nom}"
         items = [(i + " (au besoin)") if re.match(r"^plomberie\b", i, re.I) and "besoin" not in i.lower() else i for i in items]
+        from routes.robots import _simple
+        items = [RENOMMER_CONTRAT.get(_simple(i).strip(), i) for i in items]
         if items:
             resultat.append({"titre": titre, "items": items})
     return resultat
