@@ -50,7 +50,8 @@ const ACCEPTED_FILES = '.jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.bmp,.tif,.tiff,.
 // Le rez-de-chaussée ne compte pas comme un étage
 const etagesTexte = (e) => ({ '1': 'Rez-de-chaussée', '1.25': 'Rez-de-chaussée avec mezzanine', '1.5': 'Rez-de-chaussée et demi-étage', '2': 'Rez-de-chaussée et 1 étage' }[String(e)] || `${e} étages`);
 const arrondi = (n) => Math.round(n / 50) * 50;
-const fourchette = (n) => `~ ${Math.round(n).toLocaleString('fr-CA')} $`;
+// Une fourchette autour du prix de la grille : le vrai prix est au milieu (15 % de chaque côté)
+const fourchette = (n) => `${arrondi(n * 0.85).toLocaleString('fr-CA')} $ à ${arrondi(n * 1.15).toLocaleString('fr-CA')} $`;
 
 const Devis = () => {
   const { toast } = useToast();
@@ -701,7 +702,7 @@ const Devis = () => {
                       {((calcEstimate && forfaitChoisi && !alaCarte) || totalOptions > 0) && (
                         <div className="flex items-center justify-between text-sm text-slate-700" data-testid="depot-estime">
                           <span>Pour commencer (dépôt de 50 %)</span>
-                          <span className="font-semibold text-teal-800">{Math.round((((calcEstimate && forfaitChoisi && !alaCarte) ? calcEstimate.price : 0) + totalOptions) / 2).toLocaleString('fr-CA')} $</span>
+                          <span className="font-semibold text-teal-800">environ {Math.round((((calcEstimate && forfaitChoisi && !alaCarte) ? calcEstimate.price : 0) + totalOptions) / 2).toLocaleString('fr-CA')} $</span>
                         </div>
                       )}
                       <p className="text-xs text-slate-500 mt-1">Le prix final viendra dans votre soumission. Sans taxes.</p>
