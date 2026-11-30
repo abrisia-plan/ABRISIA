@@ -23,7 +23,8 @@ import {
   Menu,
   X,
   Check,
-  CalendarDays
+  CalendarDays,
+  Calculator
 } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import { devisService, authService, handleApiError } from '../../services/api';
@@ -248,6 +249,12 @@ const AdminPanel = () => {
               {activeTab === 'reports' && (
                 <ReportsTab />
               )}
+              {activeTab === 'materiaux' && (
+                <div className="space-y-4 max-w-2xl" data-testid="calculateur-materiaux">
+                  <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Calculator className="w-6 h-6 text-teal-700" /> Calculateur de matériaux</h2>
+                  <Card><CardContent className="p-6 text-slate-600">À venir : le calculateur sera bâti à partir des notes de cours de Noémie.</CardContent></Card>
+                </div>
+              )}
               
               {activeTab === 'projects' && (
                 <ProjectsManager />
@@ -373,6 +380,7 @@ const MENU_ADMIN = [
   ] },
   { titre: 'Comptabilité', items: [
     { id: 'reports', label: 'Rapports et comptable', icone: BarChart3, travail: true },
+    { id: 'materiaux', label: 'Calculateur de matériaux', icone: Calculator, travail: true },
     { id: 'groupe-prix', label: 'Prix et tarifs', icone: DollarSign, sous: [
       { id: 'plan-options', label: 'Prix du devis' },
       { id: 'grille-prix', label: 'Grille de prix (type × forfait)' },
