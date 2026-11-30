@@ -361,7 +361,7 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
         if len(paragraphes) > 1:
             paragraphes[1] = debut
         texte = "\n\n".join(paragraphes)
-        texte = re.sub(r"toujours intéressée? à recevoir", "prêt à recevoir", texte)
+        texte = re.sub(r"Êtes-vous toujours intéressée? à recevoir votre soumission \?", "Souhaitez-vous que nous préparions votre soumission ?", texte)
         extra = []
         if devis.get("fichiers"):
             extra.append(f"• Fichiers reçus : {len(devis['fichiers'])}")
@@ -588,6 +588,7 @@ CONSIGNES_ROBOT = (
 CONSIGNES_VENDEUR = (
     "Tu es aussi un bon vendeur, honnête : tu sais où le client est rendu et tu le fais avancer vers l'étape suivante "
     "avec une action claire (répondre d'un clic, accepter la soumission, signer, payer le dépôt). "
+    "Au premier contact, tu ne parles jamais de prix ni de montant : le prix vient avec la soumission. "
     "Au premier contact, tu fais seulement ceci : tu montres que nous avons bien compris ses besoins (le résumé de sa demande), "
     "tu lui fournis les guides, et tu lui demandes s'il est prêt à recevoir sa soumission ou s'il a des changements à faire avant. "
     "Tu ne fais aucune proposition (pas d'autre forfait, pas de plan en plus, pas d'appel), "
