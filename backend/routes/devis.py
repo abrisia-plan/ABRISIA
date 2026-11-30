@@ -537,7 +537,8 @@ async def _donnees_client(db, devis: dict) -> dict:
         "signe": {"nom": signe.get("nom"), "date": signe.get("date")} if signe else None,
         "depot_recu": bool(devis.get("depot_recu")), "tout_paye": bool(devis.get("solde_paye")),
         "approuve": bool(devis.get("plan_approuve")),
-        "carte": bool(os.getenv("STRIPE_SECRET_KEY")),
+        # Le bouton carte s'affiche seulement avec une vraie clé secrète Stripe (sk_…)
+        "carte": os.getenv("STRIPE_SECRET_KEY", "").strip().startswith("sk_"),
         "paiement": email_texts.get("contrat_paiement"),
         "date": (devis.get("soumission_envoyee_le") or devis.get("created_at") or datetime.utcnow()),
     }
@@ -671,6 +672,33 @@ async def get_facture(devis_id: str, t: str = ""):
     data["numero"] = await _numero_facture(db, devis, champ)
     data["date_facture"] = (devis.get(champ) or {}).get("date")
     return data
+
+
+@router.post("/devis/facture/{devis_id}/interac-envoye", response_model=SuccessResponse)
+async def interac_envoye(devis_id: str, data: dict):
+    """Le client a cliqué « J'ai envoyé mon virement Interac » : Noémie est avertie, et un rappel lui dit de vérifier
+    son compte puis d'indiquer le paiement reçu dans la fiche."""
+    devis = await _devis_for_client(devis_id, data.get("t", ""))
+    if not devis.get("contrat_signe"):
+        raise HTTPException(status_code=404, detail="Votre facture sera prête après la signature de votre contrat.")
+    db = get_database()
+    from routes.robots import ecrire_journal, ROBOT_DEVIS, ajouter_note
+    client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
+    choix = "complet" if data.get("choix") == "complet" else ("solde" if data.get("choix") == "solde" else "depot")
+    texte = f"{client} dit avoir envoyé son virement Interac ({ {'complet': 'prix complet', 'solde': 'solde', 'depot': 'dépôt'}[choix] })."
+    await ajouter_note(db, devis["_id"], texte + " Vérifiez votre compte, puis indiquez le paiement reçu.", client)
+    await ecrire_journal(db, ROBOT_DEVIS, texte, devis["_id"])
+    try:
+        from routes.agenda import ajouter_rappel
+        await ajouter_rappel(db, f"Vérifier le virement Interac de {client} et indiquer le paiement reçu",
+                             datetime.utcnow().date().isoformat(), ROBOT_DEVIS, devis["_id"])
+    except Exception as e:
+        logger.warning(f"Rappel non ajouté : {e}")
+    try:
+        await run_in_threadpool(email_service.send_reponse_client_notification, devis, "interac", "a envoyé son virement Interac", texte)
+    except Exception as e:
+        logger.warning(f"Avis Interac non envoyé : {e}")
+    return SuccessResponse(success=True, message="Merci ! Nous vérifions la réception de votre virement et vous confirmons le tout par courriel.")
 
 
 async def marquer_depot_recu(db, devis: dict, mode: str, montant: float, reference: str = "", choix: str = ""):

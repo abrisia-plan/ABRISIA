@@ -34,6 +34,23 @@ const Facture = () => {
     verifier.finally(charger);
   }, [id, token]);
 
+  const [interac, setInterac] = useState(false);
+  const interacEnvoye = async () => {
+    setPaiement('interac'); setMessage('');
+    try {
+      const r = await fetch(`${BACKEND_URL}/api/devis/facture/${id}/interac-envoye`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: token, choix: data?.sorte === 'solde' ? 'solde' : 'depot' }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.detail || 'Erreur');
+      setMessage(j.message); setInterac(false);
+    } catch (err) {
+      setMessage(err.message);
+    } finally {
+      setPaiement('');
+    }
+  };
+
   const payerCarte = async (choix) => {
     setPaiement(choix); setMessage('');
     try {
@@ -136,10 +153,40 @@ const Facture = () => {
                       )}
                     </div>
                     <p className="text-xs text-slate-500 mt-1">Paiement par carte sécurisé par Stripe : votre carte ne passe jamais par notre site.</p>
-                    <p className="text-sm font-medium mt-3">Ou par virement Interac :</p>
+                    <p className="text-sm font-medium mt-3">Ou :</p>
                   </div>
                 )}
-                {data.paiement.split('\n').map(l => <p key={l} className="text-sm">{l.replace('le numéro de la facture', `le numéro ${data.numero}`)}</p>)}
+                {/* Interac : un bouton qui ouvre les étapes, avec les infos à copier, puis « J'ai envoyé mon virement » */}
+                <div className="print:hidden">
+                  {!interac ? (
+                    <button type="button" onClick={() => setInterac(true)} data-testid="payer-interac"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#0d4f4f] hover:bg-teal-900 text-white px-5 py-3 font-semibold">
+                      Payer par virement Interac · {argent(solde ? data.taxes_solde.total : data.taxes_depot.total)}
+                    </button>
+                  ) : (
+                    <div className="rounded-lg bg-white border border-amber-200 p-4 space-y-2 text-sm" data-testid="etapes-interac">
+                      <p className="font-semibold">Dans l'application de votre banque, envoyez un virement Interac :</p>
+                      {[['Destinataire', 'contact@abrisia-plan.ca'],
+                        ['Montant', `${(solde ? data.taxes_solde.total : data.taxes_depot.total).toFixed(2)} $`],
+                        ['Message', `${client} – facture ${data.numero}`]].map(([nomChamp, valeur]) => (
+                        <div key={nomChamp} className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-1">
+                          <span><span className="text-slate-500">{nomChamp} : </span><strong>{valeur}</strong></span>
+                          <button type="button" onClick={() => { navigator.clipboard?.writeText(valeur); setMessage(`${nomChamp} copié.`); }}
+                            className="text-xs text-teal-700 underline">Copier</button>
+                        </div>
+                      ))}
+                      {!solde && <p className="text-xs text-slate-500">Vous préférez payer le prix complet ? Envoyez {argent(data.taxes_total.total)}.</p>}
+                      <p className="text-xs text-slate-500">Le dépôt automatique est activé : pas de question de sécurité.</p>
+                      <button type="button" onClick={interacEnvoye} disabled={paiement === 'interac'} data-testid="interac-envoye"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#0d9488] hover:bg-teal-700 disabled:opacity-50 text-white px-5 py-2 font-semibold">
+                        {paiement === 'interac' && <Loader2 className="h-4 w-4 animate-spin" />} J'ai envoyé mon virement
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <div className="hidden print:block">
+                  {data.paiement.split('\n').map(l => <p key={l} className="text-sm">{l.replace('le numéro de la facture', `le numéro ${data.numero}`)}</p>)}
+                </div>
                 <p className="text-sm text-slate-700">{solde
                   ? 'Nous vous enverrons votre plan final dans un délai d\'un jour ouvrable après la réception de votre paiement.'
                   : 'Dès la réception de votre paiement, votre dessinatrice communique avec vous.'}</p>
