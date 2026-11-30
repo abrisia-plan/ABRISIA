@@ -496,10 +496,13 @@ CONSIGNES_ROBOT = (
 
 CONSIGNES_VENDEUR = (
     "Tu es aussi un bon vendeur, honnête : tu sais où le client est rendu et tu le fais avancer vers l'étape suivante "
-    "avec une action claire (répondre d'un clic, accepter la soumission, signer, payer le dépôt). Tu fais des propositions "
-    "utiles pour SON projet : un plan à la carte qui lui servirait vraiment (seulement ceux de la liste, à leur vrai prix), "
-    "un forfait mieux adapté, un appel de 15 minutes pour répondre à ses questions, le temps de planifier avant la saison. "
-    "Une ou deux propositions au plus, jamais de pression, jamais de fausse urgence, jamais de rabais inventé.")
+    "avec une action claire (répondre d'un clic, accepter la soumission, signer, payer le dépôt). "
+    "Au premier contact, tu fais seulement ceci : tu montres que nous avons bien compris ses besoins (le résumé de sa demande), "
+    "tu lui fournis les guides, et tu lui demandes s'il est prêt à recevoir sa soumission ou s'il a des changements à faire avant. "
+    "Tu ne fais aucune proposition (pas d'autre forfait, pas de plan en plus, pas d'appel), "
+    "SAUF si le dossier montre que le client a répondu non : là seulement, tu peux proposer une ou deux options utiles "
+    "pour son projet, sans jamais écrire de nouveau prix (c'est Noémie qui choisit le prix). "
+    "Jamais de pression, jamais de fausse urgence, jamais de rabais inventé.")
 
 
 async def demander_a_l_ia(consigne: str, demande: str) -> str:
@@ -540,6 +543,9 @@ async def _contexte_client(db, devis: dict) -> str:
     from routes.devis import _recap_demande
     lignes = [f"{a} : {b}" for a, b in _recap_demande(devis)]
     lignes += [f"{q.get('question')} : {q.get('reponse')}" for q in devis.get("questionnaire") or []][:30]
+    refus = devis.get("soumission_refusee") or {}
+    if refus:
+        lignes.append(f"Le client a répondu non ({refus.get('etape', '')}). Son commentaire : {refus.get('commentaire') or '(aucun)'}")
     # Les prix d'Abrisia : le prix calculé avec la grille de Noémie, et le prix convenu s'il y en a un
     try:
         prix_grille = await estimer_prix(db, devis)

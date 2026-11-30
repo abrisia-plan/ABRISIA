@@ -60,8 +60,7 @@ const DevisManager = () => {
     priority: '',
     estimated_budget: '',
     admin_notes: '',
-    forfait: '',
-    plans_contrat: []
+    forfait: ''
   });
 
   // Forfait déjà choisi, sinon deviné d'après les plans cochés par le client (à confirmer)
@@ -136,9 +135,7 @@ const DevisManager = () => {
       priority: devisItem.priority || 'normal',
       estimated_budget: devisItem.estimatedBudget?.toString() || '',
       admin_notes: devisItem.adminNotes || '',
-      forfait: guessForfait(devisItem),
-      // Plans à la carte du contrat : ceux choisis par Noémie, sinon ceux du formulaire du client
-      plans_contrat: devisItem.plansContrat || (devisItem.plansChoisis || []).filter(n => !/^\s*forfait/i.test(n)).map(n => String(n).split(' (')[0])
+      forfait: guessForfait(devisItem)
     });
     setIsModalOpen(true);
   };
@@ -162,8 +159,7 @@ const DevisManager = () => {
           priority: updateForm.priority,
           estimated_budget: updateForm.estimated_budget ? parseFloat(updateForm.estimated_budget) : null,
           admin_notes: updateForm.admin_notes,
-          forfait: updateForm.forfait || null,
-          plans_contrat: updateForm.plans_contrat
+          forfait: updateForm.forfait || null
         })
       });
       

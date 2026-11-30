@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -27,15 +27,7 @@ const DevisDetailModal = ({
   formatDate,
   onEmail
 }) => {
-  // Les plans à la carte offerts (page « Prix du devis »), sans les forfaits
-  const [plansOfferts, setPlansOfferts] = useState([]);
-  useEffect(() => {
-    fetch(`${process.env.REACT_APP_BACKEND_URL}/api/plan-options`).then(r => r.json())
-      .then(d => setPlansOfferts((d.data || []).filter(o => ['plans', 'services'].includes(o.category) && !/^\s*forfait/i.test(o.name || '')).map(o => o.name)))
-      .catch(() => {});
-  }, []);
   if (!selectedDevis) return null;
-  const plansCarte = [...new Set([...plansOfferts, ...(updateForm.plans_contrat || [])])];
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -221,21 +213,6 @@ const DevisDetailModal = ({
                 </Select>
                 {updateForm.status === 'Dépôt reçu (50 %)' && !updateForm.forfait && (
                   <p className="text-xs text-red-700 mt-1">Choisissez le forfait : le courriel de dépôt en dépend.</p>
-                )}
-                {plansCarte.length > 0 && (
-                  <div className="mt-3" data-testid="plans-contrat">
-                    <Label>Plans à la carte acceptés (en plus du forfait)</Label>
-                    <div className="mt-1 space-y-1">
-                      {plansCarte.map(n => (
-                        <label key={n} className="flex items-center gap-2 text-sm">
-                          <input type="checkbox" checked={(updateForm.plans_contrat || []).includes(n)}
-                            onChange={e => setUpdateForm(prev => ({ ...prev, plans_contrat: e.target.checked ? [...(prev.plans_contrat || []), n] : (prev.plans_contrat || []).filter(x => x !== n) }))} />
-                          {n}
-                        </label>
-                      ))}
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">Le contrat et les robots suivent ce forfait et ces plans. Écrivez aussi le prix total dans « Prix convenu ».</p>
-                  </div>
                 )}
               </div>
 
