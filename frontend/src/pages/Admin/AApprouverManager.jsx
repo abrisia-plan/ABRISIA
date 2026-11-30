@@ -16,6 +16,7 @@ const heureCorrecte = () => {
 };
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const NOMS_GUIDES = { guide_1: 'Guide 1 : Avant la soumission', guide_2: 'Guide 2 : Démarrage du contrat', guide_3: 'Guide 3 : Votre projet et votre municipalité', croquis: 'Guide de croquis', appareils: 'Guide des appareils', fiche_choix: 'Fiche de choix (sur mesure)' };
 const TYPES = {
   remerciement: { label: 'Remerciement (non)', couleur: 'bg-slate-100 text-slate-700' },
   soumission: { label: 'Soumission', couleur: 'bg-indigo-100 text-indigo-800' },
@@ -339,6 +340,10 @@ const AApprouverManager = () => {
               <span className="text-sm text-gray-500">{a.email}</span>
             </div>
             <p className="text-sm bg-gray-50 rounded-md p-2 flex gap-2"><Bot className="w-4 h-4 mt-0.5 shrink-0 text-teal-700" /><span>{a.robot} : {a.note}</span></p>
+            {a.type !== 'marketing' && (
+              <p className="text-sm text-slate-600" data-testid="guides-joints">📄 Guides joints : {(a.guides || []).length ? a.guides.map(g => NOMS_GUIDES[g] || g).join(', ') : 'aucun'}
+                <span className="block text-xs text-slate-400">Pour en ajouter ou en enlever, écrivez-le dans « Parler au robot » (ex. : « ajoute le guide 3 »).</span></p>
+            )}
             {a.prixConvenu > 0 && (() => {
               // Les montants écrits dans le courriel, comparés au prix de la fiche
               // Seulement les lignes du prix total et du dépôt (pas le prix de chaque option)

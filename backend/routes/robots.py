@@ -707,6 +707,35 @@ async def retenir_lecon(db, instruction: str, objet: str = "", robot: str = "ven
         await db.robot_lecons.delete_many({"_id": {"$in": vieilles}})
 
 
+# Les guides qu'on peut demander au robot, et les mots pour les reconnaître
+GUIDES_DEMANDABLES = [
+    ("guide_1", r"guide\s*(1|un)\b|avant la soumission"),
+    ("guide_2", r"guide\s*(2|deux)\b|demarrage du contrat"),
+    ("guide_3", r"guide\s*(3|trois)\b|municipalite"),
+    ("croquis", r"guide (de|des|du) croquis|croquis"),
+    ("appareils", r"guide des appareils|appareils"),
+    ("fiche_choix", r"fiche de choix"),
+]
+
+
+def guides_demandes(instruction: str, guides: list) -> list:
+    """« Ajoute le guide 3 » / « enlève le guide de croquis » : les guides joints suivent la demande de Noémie."""
+    t = _simple(instruction)
+    if "guide" not in t and "fiche de choix" not in t:
+        return list(guides or [])
+    resultat = list(guides or [])
+    for cle, motif in GUIDES_DEMANDABLES:
+        m = re.search(motif, t)
+        if not m:
+            continue
+        avant = t[max(0, m.start() - 25):m.start()]
+        if re.search(r"(enleve|retire|sans|pas de|supprime|ote)", avant):
+            resultat = [g for g in resultat if g != cle]
+        elif cle not in resultat:
+            resultat.append(cle)
+    return resultat
+
+
 def _filtre_robot(robot: str) -> dict:
     # Les premières leçons n'avaient pas de robot : ce sont celles du Robot Vendeur
     return {"robot": "marketing"} if robot == "marketing" else {"robot": {"$ne": "marketing"}}
@@ -755,8 +784,11 @@ async def reviser_action(db, action: dict, instruction: str, par: str) -> dict:
                 "Relisez et complétez à l'écran avant d'approuver.")
     versions = (action.get("versions") or []) + [{"date": datetime.utcnow(), "instruction": instruction,
                                                   "objet": action.get("objet"), "texte": action.get("texte")}]
+    guides = guides_demandes(instruction, action.get("guides") or []) if not marketing else action.get("guides") or []
+    if guides != (action.get("guides") or []):
+        note += " Guides joints : " + (", ".join(guides) or "aucun") + "."
     await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
-        "objet": objet, "texte": texte, "note": note, "versions": versions, "statut": "a_approuver"}})
+        "objet": objet, "texte": texte, "note": note, "versions": versions, "statut": "a_approuver", "guides": guides}})
     await ajouter_note(db, action.get("devis_id"), f"Demande au Robot Vendeur ({action.get('objet')}) : {instruction}", par)
     await ecrire_journal(db, ROBOT_DEVIS, f"{action.get('client')} : nouvelle version préparée ({instruction}).", action.get("devis_id"))
     return _format(await db.robot_actions.find_one({"_id": action["_id"]}))
@@ -1063,7 +1095,7 @@ async def demander(data: dict, current_user: dict = Depends(require_equipe)):
         objet, texte = objet_base, phrases_sans_ia(texte_base, instruction)
         note = (f"Étape : {_label}. L'IA n'a pas répondu : voici votre courriel prérédigé. Ajoutez vous-même votre demande "
                 f"« {instruction} » dans le texte, ou cliquez « Réécris selon ma demande ».")
-    await _preparer(db, devis, "demande", objet, texte, guides, note, modele=cle_modele)
+    await _preparer(db, devis, "demande", objet, texte, guides_demandes(instruction, guides), note, modele=cle_modele)
     await ajouter_note(db, devis_id, f"Demande au Robot Vendeur : {instruction}", current_user.get("name", ""))
     return {"success": True, "message": (f"Dossier mis à jour : {mise_a_jour}. " if mise_a_jour else "")
             + "Le robot a préparé le courriel dans « Mes robots »."}
