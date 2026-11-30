@@ -491,7 +491,9 @@ async def _groupes_du_forfait(db, cle: str) -> list:
             g = next((x for x in groupes if x["titre"].startswith(nom)), None)
             items = list(g["items"]) if g else []
             titre = f"En plus, avec le {nom}"
-        items = [(i + " (au besoin)") if re.match(r"^plomberie\b", i, re.I) and "besoin" not in i.lower() else i for i in items]
+        if f == "sur_mesure" and not any(re.match(r"^(plan )?[ée]lectri", i, re.I) for i in items):
+            items.append("Électricité")  # le Sur mesure comprend tout, électricité au besoin
+        items = [(i + " (au besoin)") if re.match(r"^(plomberie|(plan )?[ée]lectri)", i, re.I) and "besoin" not in i.lower() else i for i in items]
         from routes.robots import _simple
         items = [RENOMMER_CONTRAT.get(_simple(i).strip(), i) for i in items]
         if items:
