@@ -33,6 +33,7 @@ const AApprouverManager = () => {
   const [journal, setJournal] = useState([]);
   const [programmes, setProgrammes] = useState([]);
   const [sauvegardes, setSauvegardes] = useState([]);
+  const [textesSauves, setTextesSauves] = useState({});
   const [loading, setLoading] = useState(true);
   const [occupe, setOccupe] = useState(null);
   const [edition, setEdition] = useState({});
@@ -293,9 +294,10 @@ const AApprouverManager = () => {
             {sauvegardes.map(p => (
               <details key={p.id} className="border-t border-amber-100 pt-2">
                 <summary className="cursor-pointer font-medium text-slate-700">{p.objet.replace(/^Publication : /, '')}</summary>
-                <p className="whitespace-pre-wrap text-slate-700 mt-2">{p.texte}</p>
+                <Textarea value={textesSauves[p.id] ?? p.texte} onChange={e => setTextesSauves(t => ({ ...t, [p.id]: e.target.value }))} rows={6} className="mt-2 bg-white" />
                 <div className="flex flex-wrap gap-6 mt-2">
-                  <Button size="sm" variant="outline" onClick={() => { navigator.clipboard?.writeText(p.texte); toast({ title: 'Texte copié : collez-le sur votre page Facebook' }); }}>Copier le texte</Button>
+                  <Button size="sm" variant="outline" onClick={() => { navigator.clipboard?.writeText(textesSauves[p.id] ?? p.texte); toast({ title: 'Texte copié : collez-le sur votre page Facebook' }); }}>Copier le texte</Button>
+                  <Button size="sm" variant="outline" onClick={() => actionPublication(p.id, 'enregistrer', { texte: textesSauves[p.id] ?? p.texte }, '✅ Changements enregistrés')} disabled={occupe === p.id || (textesSauves[p.id] ?? p.texte) === p.texte}>Enregistrer mes changements</Button>
                   <Button size="sm" onClick={() => actionPublication(p.id, 'publiee', null, '✅ Marquée comme publiée')} disabled={occupe === p.id} className="bg-teal-700 hover:bg-teal-800">C'est publié</Button>
                   <Button size="sm" variant="ghost" onClick={() => { if (window.confirm('Retirer cette publication de vos sauvegardes ?')) actionPublication(p.id, 'retirer', null, 'Publication retirée'); }} disabled={occupe === p.id} className="text-red-700">Retirer</Button>
                 </div>
@@ -377,6 +379,7 @@ const AApprouverManager = () => {
               {a.type === 'marketing' ? (
                 <>
                   <Button variant="outline" onClick={() => { navigator.clipboard?.writeText(champ(a, 'texte')); toast({ title: 'Texte copié : collez-le sur votre page Facebook' }); }}>Copier le texte</Button>
+                  <Button variant="outline" onClick={() => actionPublication(a.id, 'enregistrer', { texte: champ(a, 'texte') }, '✅ Changements enregistrés')} disabled={occupe === a.id} data-testid="enregistrer-publication">Enregistrer mes changements</Button>
                   <Button variant="outline" onClick={() => actionPublication(a.id, 'sauvegarder', { texte: champ(a, 'texte') }, '💾 Sauvegardée pour plus tard')} disabled={occupe === a.id} className="border-amber-300 text-amber-800" data-testid="sauvegarder-publication">💾 Sauvegarder pour plus tard</Button>
                   <Button onClick={() => envoyer(a, 'approuver', { texte: champ(a, 'texte') }, '✅ Marquée comme publiée')} disabled={occupe === a.id} className="bg-teal-700 hover:bg-teal-800">C'est publié</Button>
                 </>
@@ -394,11 +397,11 @@ const AApprouverManager = () => {
       {lecons.length > 0 && (
         <Card className="border-teal-200" data-testid="lecons">
           <CardContent className="p-4 space-y-2 text-sm">
-            <p className="font-semibold text-slate-800">🧠 Ce que le Robot Vendeur a appris de vos corrections</p>
-            <p className="text-xs text-slate-500">Quand vous lui demandez de réécrire, il s'en souvient pour ses prochains courriels. Retirez ce qui ne s'applique qu'à un client.</p>
+            <p className="font-semibold text-slate-800">🧠 Ce que vos robots ont appris de vos corrections</p>
+            <p className="text-xs text-slate-500">Quand vous demandez de réécrire, le robot s'en souvient pour la suite. Le Robot Marketing s'inspire aussi des publications que vous retouchez. Retirez ce qui ne s'applique qu'à un client.</p>
             {lecons.map(l => (
               <div key={l.id} className="flex items-start justify-between gap-6 border-t border-slate-100 pt-2">
-                <span>« {l.texte} »</span>
+                <span><span className="text-xs text-slate-500 mr-1">{l.robot === 'marketing' ? 'Marketing :' : 'Vendeur :'}</span>« {l.texte} »</span>
                 <button type="button" onClick={() => oublierLecon(l)} className="text-xs text-red-700 underline whitespace-nowrap">Oublier</button>
               </div>
             ))}

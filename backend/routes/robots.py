@@ -634,7 +634,7 @@ async def _contexte_client(db, devis: dict) -> str:
     except Exception:
         pass
     try:
-        apprises = await lecons_texte(db)
+        apprises = await lecons_texte(db, "vendeur")
         if apprises:
             lignes.append(apprises)
     except Exception:
@@ -693,22 +693,27 @@ async def ajouter_note(db, devis_id, texte: str, par: str):
         "date": datetime.utcnow(), "par": par, "texte": texte.strip()[:3000]}}})
 
 
-async def retenir_lecon(db, instruction: str, objet: str = ""):
+async def retenir_lecon(db, instruction: str, objet: str = "", robot: str = "vendeur"):
     """Ce que Noémie demande de corriger avant d'approuver : le robot s'en souvient pour ses prochains courriels."""
     instruction = str(instruction or "").strip()
     if len(instruction) < 4:
         return
-    if await db.robot_lecons.find_one({"texte": instruction}):
+    if await db.robot_lecons.find_one({"texte": instruction, "robot": robot}):
         return
-    await db.robot_lecons.insert_one({"texte": instruction[:500], "objet": str(objet)[:120], "date": datetime.utcnow()})
+    await db.robot_lecons.insert_one({"texte": instruction[:500], "objet": str(objet)[:120], "robot": robot, "date": datetime.utcnow()})
     # On garde les 30 plus récentes
-    vieilles = [l["_id"] async for l in db.robot_lecons.find({}, {"_id": 1}).sort("date", -1).skip(30)]
+    vieilles = [l["_id"] async for l in db.robot_lecons.find(_filtre_robot(robot), {"_id": 1}).sort("date", -1).skip(30)]
     if vieilles:
         await db.robot_lecons.delete_many({"_id": {"$in": vieilles}})
 
 
-async def lecons_texte(db) -> str:
-    lecons = [l.get("texte", "") async for l in db.robot_lecons.find().sort("date", -1).limit(30)]
+def _filtre_robot(robot: str) -> dict:
+    # Les premières leçons n'avaient pas de robot : ce sont celles du Robot Vendeur
+    return {"robot": "marketing"} if robot == "marketing" else {"robot": {"$ne": "marketing"}}
+
+
+async def lecons_texte(db, robot: str = "vendeur") -> str:
+    lecons = [l.get("texte", "") async for l in db.robot_lecons.find(_filtre_robot(robot)).sort("date", -1).limit(30)]
     if not lecons:
         return ""
     return ("Ce que Noémie t'a appris en corrigeant tes courriels (applique-le à tous tes courriels, sauf si c'était "
@@ -718,12 +723,21 @@ async def lecons_texte(db) -> str:
 async def reviser_action(db, action: dict, instruction: str, par: str) -> dict:
     """Le robot réécrit son courriel selon la demande de Noémie. Retourne la nouvelle version (à approuver).
     La correction est retenue pour les prochains courriels."""
-    await retenir_lecon(db, instruction, action.get("objet", ""))
+    marketing = action.get("type") == "marketing"
+    await retenir_lecon(db, instruction, action.get("objet", ""), "marketing" if marketing else "vendeur")
     devis = await db.devis.find_one({"_id": ObjectId(action["devis_id"])}) if ObjectId.is_valid(action.get("devis_id", "")) else None
     contexte = await _contexte_client(db, devis) if devis else ""
     demande = (f"Le dossier du client :\n{contexte}\n\nTon courriel actuel :\nObjet : {action.get('objet')}\n\n{action.get('texte')}"
                f"\n\nCe que Noémie demande de changer : {instruction}\n\nÉcris la nouvelle version du courriel.")
-    reponse = await demander_a_l_ia(CONSIGNES_ROBOT, demande)
+    if marketing:
+        # Une publication Facebook, pas un courriel : on garde les consignes et les leçons du Robot Marketing
+        demande = (f"{await lecons_texte(db, 'marketing')}\n\nTa publication actuelle :\n{action.get('texte')}"
+                   f"\n\nCe que Noémie demande de changer : {instruction}\n\nÉcris la nouvelle version de la publication.")
+        reponse = await demander_a_l_ia(CONSIGNES_MARKETING, demande)
+        if reponse:
+            reponse = "Objet : " + str(action.get("objet", "")) + "\n\n" + reponse
+    else:
+        reponse = await demander_a_l_ia(CONSIGNES_ROBOT, demande)
     if reponse:
         objet, texte = _objet_et_texte(reponse, action.get("objet", ""))
         note = f"Nouvelle version selon votre demande : « {instruction} ». Relisez avant d'approuver."
@@ -793,8 +807,10 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
         raise HTTPException(status_code=404, detail="Déjà traité ou introuvable")
     if action.get("type") == "marketing":
         # Une publication ne part pas par courriel : Noémie la copie sur Facebook
+        texte_final = data.get("texte") or action["texte"]
         await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
-            "statut": "publie", "texte": data.get("texte") or action["texte"], "decided_at": datetime.utcnow(),
+            "statut": "publie", "texte": texte_final, "decided_at": datetime.utcnow(),
+            "modifie_par_noemie": texte_final != action["texte"] or bool(action.get("modifie_par_noemie")),
             "decided_by": current_user.get("name", "")}})
         await ecrire_journal(db, ROBOT_MARKETING, f"Publication marquée publiée par {current_user.get('name', '')}.")
         return {"success": True, "message": "Publication marquée comme publiée"}
@@ -927,9 +943,24 @@ async def sauvegarder_publication(action_id: str, data: dict = None, current_use
     """Garder une publication intéressante pour plus tard (pas publiée maintenant)."""
     db = get_database()
     action = await _publication(db, action_id, ["a_approuver"])
+    texte = (data or {}).get("texte") or action["texte"]
     await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {
-        "statut": "sauvegarde", "texte": (data or {}).get("texte") or action["texte"], "decided_at": datetime.utcnow()}})
+        "statut": "sauvegarde", "texte": texte, "decided_at": datetime.utcnow(),
+        "modifie_par_noemie": texte != action["texte"] or bool(action.get("modifie_par_noemie"))}})
     return {"success": True, "message": "Publication sauvegardée pour plus tard."}
+
+
+@router.post("/admin/robots/publications/{action_id}/enregistrer")
+async def enregistrer_publication(action_id: str, data: dict, current_user: dict = Depends(require_admin)):
+    """Garder les changements écrits par Noémie dans la publication (sans la publier). Le robot s'en inspire ensuite."""
+    db = get_database()
+    action = await _publication(db, action_id, ["a_approuver", "sauvegarde"])
+    texte = str((data or {}).get("texte") or "").strip()
+    if not texte:
+        raise HTTPException(status_code=400, detail="La publication est vide.")
+    await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {"texte": texte[:5000], "modifie_par_noemie": texte != action.get("texte")
+                                                                        or bool(action.get("modifie_par_noemie"))}})
+    return {"success": True, "message": "Changements enregistrés."}
 
 
 @router.post("/admin/robots/publications/{action_id}/publiee")
@@ -952,7 +983,7 @@ async def retirer_publication(action_id: str, current_user: dict = Depends(requi
 @router.get("/admin/robots/lecons")
 async def lire_lecons(current_user: dict = Depends(require_admin)):
     db = get_database()
-    return {"success": True, "data": [{"id": str(l["_id"]), "texte": l.get("texte", ""),
+    return {"success": True, "data": [{"id": str(l["_id"]), "texte": l.get("texte", ""), "robot": l.get("robot") or "vendeur",
                                        "date": l["date"].isoformat() if l.get("date") else None}
                                       async for l in db.robot_lecons.find().sort("date", -1).limit(30)]}
 
@@ -1143,6 +1174,14 @@ async def preparer_publication(db, sujet: str, tout_seul: bool = False):
                   "Noémie ne t'a pas donné de sujet : choisis toi-même le meilleur sujet pour attirer des clients en ce moment, "
                   "en entrepreneure (saison, type de client, problème à régler).")
                + (" Tes dernières publications (ne les répète pas) : " + " / ".join(anciennes) if anciennes else ""))
+    # Le robot s'améliore : les consignes que Noémie lui a données, et ses publications gardées (ses versions finales)
+    apprises = await lecons_texte(db, "marketing")
+    exemples = [a.get("texte", "") async for a in db.robot_actions.find({"type": "marketing", "statut": {"$in": ["publie", "sauvegarde"]},
+                                                                        "modifie_par_noemie": True}).sort("decided_at", -1).limit(3)]
+    if apprises:
+        demande += "\n\n" + apprises
+    if exemples:
+        demande += "\n\nDes publications que Noémie a retouchées elle-même (inspire-toi de son style, sans les copier) :\n---\n" + "\n---\n".join(exemples)
     texte = await demander_a_l_ia(CONSIGNES_MARKETING, demande)
     # Sans sujet donné : le titre est la première ligne de la publication (son accroche)
     sujet = sujet or (texte.strip().split("\n")[0][:80] if texte else f"idée du robot ({mois})")
