@@ -718,12 +718,10 @@ const Devis = () => {
                         <div key={o.id} className="flex justify-between gap-3 text-sm"><span>+ {o.name}</span><span>{prixNombre(o.price) ? `${prixNombre(o.price).toLocaleString('fr-CA')} $` : 'sur devis'}</span></div>
                       ))}
                       <div className="flex items-center justify-between border-t border-teal-200 pt-2 mt-2">
-                        <span className="text-lg font-semibold text-slate-800">Estimation :</span>
+                        <span className="text-lg font-semibold text-slate-800">Estimation</span>
                         <span className="text-xl sm:text-2xl font-bold text-teal-800 text-right">{(calcEstimate && forfaitChoisi) || totalOptions > 0 ? fourchette(((calcEstimate && forfaitChoisi && !alaCarte) ? calcEstimate.price : 0) + totalOptions) : '—'}</span>
                       </div>
-                      <p className="text-sm text-teal-700 mt-1">Estimation : le prix final viendra dans votre soumission.</p>
-                      <p className="text-xs text-slate-500">Prix en dollars canadiens. Aucune taxe à ajouter : Abrisia Plan n'est pas inscrite à la TPS et à la TVQ.</p>
-                      <p className="text-xs text-slate-500">{NOTE_CHAUFFAGE}</p>
+                      <p className="text-xs text-slate-500 mt-1">Le prix final viendra dans votre soumission. Aucune taxe. Chauffage et ventilation non calculés.</p>
                     </div>
                   )}
                 </div>
