@@ -659,7 +659,7 @@ async def a_approuver(current_user: dict = Depends(require_equipe)):
                 a["paye"] = "tout" if (fiche or {}).get("solde_paye") else "depot" if (fiche or {}).get("depot_recu") else ""
     journal = [{"robot": (j.get("robot") or "").replace("Robot Devis", ROBOT_DEVIS), "message": j.get("message"), "devisId": j.get("devis_id"),
                 "date": j["date"].isoformat()} async for j in db.journal_robots.find().sort("date", -1).limit(30)]
-    programmes = [{"client": p.get("client"), "objet": p.get("objet"), "quand": _quand_lisible(p["envoyer_a"])}
+    programmes = [{"id": str(p["_id"]), "client": p.get("client"), "objet": p.get("objet"), "quand": _quand_lisible(p["envoyer_a"])}
                   async for p in db.robot_actions.find({"statut": "programme"}).sort("envoyer_a", 1).limit(30)]
     return {"success": True, "data": {"actions": actions, "journal": journal, "programmes": programmes}}
 
@@ -769,6 +769,22 @@ async def reveil():
     db = get_database()
     await reveil_robots(db)
     return {"success": True}
+
+
+@router.post("/admin/robots/actions/{action_id}/annuler")
+async def annuler_envoi(action_id: str, current_user: dict = Depends(require_equipe)):
+    """Approuvé par erreur : le courriel programmé (pas encore parti) revient dans « à approuver »."""
+    db = get_database()
+    if not ObjectId.is_valid(action_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    action = await db.robot_actions.find_one_and_update(
+        {"_id": ObjectId(action_id), "statut": "programme"},
+        {"$set": {"statut": "a_approuver"}, "$unset": {"envoyer_a": "", "decided_at": "", "decided_by": ""}})
+    if not action:
+        raise HTTPException(status_code=409, detail="Trop tard : ce courriel est déjà parti (ou n'était pas programmé).")
+    await ecrire_journal(db, ROBOT_DEVIS, f"{action.get('client')} : {action.get('objet')} — envoi annulé par "
+                         f"{current_user.get('name', '')}. Il attend de nouveau votre approbation.", action.get("devis_id"))
+    return {"success": True, "message": "Envoi annulé : le courriel n'est pas parti. Il attend de nouveau votre approbation."}
 
 
 @router.post("/admin/robots/actions/{action_id}/reviser")

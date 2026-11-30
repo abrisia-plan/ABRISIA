@@ -132,8 +132,29 @@ const AApprouverManager = () => {
     }
   };
 
+  // Approuvé par erreur : tant qu'il n'est pas parti, le courriel revient dans « à approuver »
+  const annulerEnvoi = async (p) => {
+    if (!window.confirm(`Annuler l'envoi à ${p.client} ? Le courriel ne partira pas et reviendra dans « à approuver ».`)) return;
+    setOccupe(p.id);
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/robots/actions/${p.id}/annuler`, { method: 'POST', headers: headers() });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Erreur');
+      toast({ title: '✋ Envoi annulé', description: data.message });
+      charger();
+    } catch (e) {
+      toast({ title: 'Erreur', description: e.message, variant: 'destructive' });
+    } finally {
+      setOccupe(null);
+    }
+  };
+
   const decider = (a, verbe) => {
-    if (verbe === 'approuver') return envoyer(a, 'approuver', { objet: champ(a, 'objet'), texte: champ(a, 'texte') }, '✅ Envoyé au client');
+    if (verbe === 'approuver') {
+      // Pour ne jamais envoyer par erreur : on demande une confirmation
+      if (!window.confirm(`Envoyer ce courriel à ${a.client || 'ce client'} ?${heureCorrecte() ? '' : ' (il partira à 8 h)'}`)) return;
+      return envoyer(a, 'approuver', { objet: champ(a, 'objet'), texte: champ(a, 'texte') }, '✅ Envoyé au client');
+    }
     const raison = (consigne[a.id] || '').trim();
     if (!window.confirm(raison
       ? 'Refuser ? Rien ne sera envoyé. Le robot va préparer une nouvelle version selon ce que vous avez écrit.'
@@ -200,7 +221,14 @@ const AApprouverManager = () => {
         <Card className="border-amber-200 bg-amber-50" data-testid="programmes">
           <CardContent className="p-4 text-sm text-slate-700 space-y-1">
             <p className="font-semibold">🕗 Approuvés, ils partiront aux heures correctes (8 h à 20 h)</p>
-            {programmes.map((p, i) => <p key={i}>{p.client} — {p.objet} : <strong>{p.quand}</strong></p>)}
+            {programmes.map((p, i) => (
+              <div key={i} className="flex flex-wrap items-center justify-between gap-2">
+                <p>{p.client} — {p.objet} : <strong>{p.quand}</strong></p>
+                <Button size="sm" variant="outline" onClick={() => annulerEnvoi(p)} disabled={occupe === p.id} className="border-red-300 text-red-700" data-testid="annuler-envoi">
+                  <X className="w-4 h-4 mr-1" /> Annuler l'envoi
+                </Button>
+              </div>
+            ))}
           </CardContent>
         </Card>
       )}
@@ -248,7 +276,11 @@ const AApprouverManager = () => {
                 {occupe === a.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Bot className="w-4 h-4 mr-2" />} Réécris selon ma demande
               </Button>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap justify-between gap-3 pt-4 mt-2 border-t border-slate-200">
+              <Button variant="outline" onClick={() => decider(a, 'refuser')} disabled={occupe === a.id} className="border-red-300 text-red-700">
+                <X className="w-4 h-4 mr-2" /> Refuser
+              </Button>
+              <div className="flex flex-wrap gap-3">
               {a.type === 'marketing' ? (
                 <>
                   <Button variant="outline" onClick={() => { navigator.clipboard?.writeText(champ(a, 'texte')); toast({ title: 'Texte copié : collez-le sur votre page Facebook' }); }}>Copier le texte</Button>
@@ -259,9 +291,7 @@ const AApprouverManager = () => {
                 {occupe === a.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Check className="w-4 h-4 mr-2" />} {heureCorrecte() ? 'Approuver et envoyer' : 'Approuver (part à 8 h)'}
               </Button>
               )}
-              <Button variant="outline" onClick={() => decider(a, 'refuser')} disabled={occupe === a.id} className="border-red-300 text-red-700">
-                <X className="w-4 h-4 mr-2" /> Refuser
-              </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
