@@ -383,9 +383,9 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
         message = str(devis.get("notes") or "").strip()
         note = ("Réponse au message du formulaire « Nous joindre ». Ajoutez au besoin une réponse à sa question avant d'approuver. "
                 + (f"Son message : « {message[:600]} »" if message else ""))
-        await _preparer(db, devis, "premier_contact", objet, texte, [], note.strip(), modele="message")
+        await _preparer(db, devis, "premier_contact", objet, texte, ["guide_1", "croquis"], note.strip(), modele="message")
         return
-    await _preparer(db, devis, "premier_contact", objet, texte, ["guide_1"], note.strip())
+    await _preparer(db, devis, "premier_contact", objet, texte, ["guide_1", "croquis"], note.strip())
 
 
 async def preparer_soumission(db, devis: dict):
@@ -755,7 +755,7 @@ MODELES_NOMMES = [
     ("prix", r"discuter du prix|baisser le prix|prix"),
     ("contrat", r"contrat"),
 ]
-GUIDES_PAR_MODELE = {"contact": ["guide_1"], "soumission": ["guide_1"], "contrat": ["guide_2"]}
+GUIDES_PAR_MODELE = {"contact": ["guide_1", "croquis"], "soumission": ["guide_1"], "contrat": ["guide_2"]}
 
 
 async def modele_boutons(db, action: dict):
