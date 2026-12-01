@@ -328,7 +328,8 @@ async def _preparer(db, devis: dict, type_: str, objet: str, texte: str, guides:
                          f"{devis.get('prenom', '')} {devis.get('nom', '')} → À approuver. {note}", devis["_id"])
     # Réponses automatiques activées : le premier contact, les relances et le courriel du contrat partent tout seuls
     # (aux heures correctes). Les soumissions avec prix suivent leur propre réglage.
-    if type_ in TYPES_AUTOMATIQUES and (await reglages_robots(db)).get("reponses_auto"):
+    # Une réponse à un message « Nous joindre » attend toujours votre approbation (elle doit répondre à sa question)
+    if type_ in TYPES_AUTOMATIQUES and devis.get("source") != "contact" and (await reglages_robots(db)).get("reponses_auto"):
         action = await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": type_, "statut": "a_approuver"},
                                                  sort=[("created_at", -1)])
         if action:
@@ -368,12 +369,23 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
     if re.search(r"t[ée]l[ée]phone|appel", _simple(devis.get("contact_preference") or "")):
         texte = texte.replace("Répondez d'un clic ci-dessous.", "Nous vous appellerons pour en discuter. Vous pouvez aussi répondre d'un clic ci-dessous.", 1)
     if devis.get("source") == "contact":
-        # Prospect venu du formulaire de contact : il a écrit un message, pas une demande de devis
-        texte = re.sub(r"votre demande de devis nous est bien parvenue", "votre message nous est bien parvenu", texte, flags=re.I)
-        texte = re.sub(r"votre demande de devis pour", "votre message concernant", texte, flags=re.I)
-        texte = re.sub(r"votre demande de devis", "votre message", texte, flags=re.I)
-        texte = re.sub(r"l'avons bien lue", "l'avons bien lu", texte, flags=re.I)
-        note = "Prospect venu du formulaire de contact. " + note
+        # Prospect venu du formulaire « Nous joindre » : il a écrit un message, pas une demande de devis.
+        # Réponse à son message (sans résumé de devis ni boutons Oui / Non), avec deux boutons :
+        # « Faire ma demande de devis » et « Prendre rendez-vous ». Elle attend toujours votre approbation.
+        sujet = str(devis.get("project_type") or "").strip()
+        objet = f"Re : {sujet}" if sujet else "Votre message à Abrisia Plan"
+        texte = (f"Bonjour {v.get('prenom') or ''},\n\n"
+                 + (f"Merci pour votre message au sujet de votre projet : {sujet.lower()}. " if sujet else "Merci pour votre message. ")
+                 + "Nous l'avons bien reçu.\n\n"
+                 "Pour bien comprendre votre projet et vous proposer la bonne solution, vous avez deux choix :\n"
+                 "• remplir notre demande de devis en ligne (environ 5 minutes);\n"
+                 "• ou choisir un moment pour en parler avec nous, par téléphone, en vidéo ou en personne.\n\n"
+                 "Au plaisir d'en discuter avec vous !")
+        message = str(devis.get("notes") or "").strip()
+        note = ("Réponse au message du formulaire « Nous joindre ». Ajoutez au besoin une réponse à sa question avant d'approuver. "
+                + (f"Son message : « {message[:600]} »" if message else ""))
+        await _preparer(db, devis, "premier_contact", objet, texte, [], note.strip(), modele="message")
+        return
     await _preparer(db, devis, "premier_contact", objet, texte, ["guide_1"], note.strip())
 
 
@@ -749,9 +761,9 @@ GUIDES_PAR_MODELE = {"contact": ["guide_1"], "soumission": ["guide_1"], "contrat
 
 async def modele_boutons(db, action: dict):
     """Les boutons du courriel : ceux du modèle, et pour une relance, ceux de l'étape où le client est rendu."""
-    modele = {"soumission": "soumission", "relance": action.get("modele") or "relance", "premier_contact": "contact",
+    modele = {"soumission": "soumission", "relance": action.get("modele") or "relance", "premier_contact": action.get("modele") or "contact",
               "contrat": "contrat", "demande": action.get("modele")}.get(action.get("type"))
-    devis = (await db.devis.find_one({"_id": ObjectId(action["devis_id"])}, {"status": 1, "estimated_budget": 1, "soumission_envoyee_le": 1})
+    devis = (await db.devis.find_one({"_id": ObjectId(action["devis_id"])}, {"status": 1, "estimated_budget": 1, "soumission_envoyee_le": 1, "source": 1})
              if ObjectId.is_valid(action.get("devis_id", "")) else None) or {}
     soumission_prete = bool(devis.get("estimated_budget")) or devis.get("status") == "Soumission envoyée" or bool(devis.get("soumission_envoyee_le"))
     if modele == "relance":
@@ -759,6 +771,9 @@ async def modele_boutons(db, action: dict):
     # « Voir ma soumission » seulement quand il y a vraiment une soumission (un prix) ; sinon les boutons Oui / Non
     if modele in ("soumission", "contrat") and action.get("type") != "soumission" and not soumission_prete:
         modele = "contact"
+    # Venu du formulaire « Nous joindre » : pas de boutons Oui / Non de devis, mais « Demande de devis » et « Rendez-vous »
+    if modele == "contact" and devis.get("source") == "contact":
+        modele = "message"
     return modele
 
 

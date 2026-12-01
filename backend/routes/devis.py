@@ -1277,7 +1277,7 @@ async def _envoyer_courriel(devis_id: str, data: dict, current_user: dict, attac
     objet = (data.get("objet") or "").strip()[:200]
     texte = (data.get("texte") or "").strip()[:email_texts.MAX_LENGTH]
     guides = [g for g in (data.get("guides") or []) if isinstance(g, str)]
-    modele = data.get("modele") if data.get("modele") in email_texts.MODELES else None
+    modele = data.get("modele") if data.get("modele") in email_texts.MODELES or data.get("modele") == "message" else None
     if not objet or not texte:
         raise HTTPException(status_code=400, detail="L'objet et le texte du courriel sont requis.")
     db = get_database()
