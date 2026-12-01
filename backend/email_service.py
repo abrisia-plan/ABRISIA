@@ -605,13 +605,12 @@ class EmailService:
         # Remerciement : un bouton vers la page Témoignage du site
         if modele == 'merci':
             return self._gros_bouton(f"{self.app_url}/temoignage", 'Laisser un témoignage', 'Quelques mots sur votre expérience nous aideraient beaucoup.')
-        # Réponse à un message « Nous joindre » : demande de devis en ligne, ou rendez-vous
+        # Réponse à un message « Nous joindre » : un seul bouton, prendre rendez-vous (appel ou rencontre)
         if modele == 'message':
             style = ('display: inline-block; margin: 4px 6px 4px 0; text-decoration: none; padding: 10px 16px; '
                      'border-radius: 999px; font-weight: bold;')
             return (f'<div style="margin: 22px 0;">'
-                    f'<a href="{html.escape(self.app_url)}/devis" style="{style} background: #0d9488; color: #ffffff;">Faire ma demande de devis</a>'
-                    f'<a class="abr-btn-clair" href="{html.escape(self.app_url)}/rendez-vous" style="{style} background: #f5f0e6; color: #0f766e; border: 2px solid #0d9488;">Prendre rendez-vous</a>'
+                    f'<a href="{html.escape(self.app_url)}/rendez-vous" style="{style} background: #0d9488; color: #ffffff;">Prendre rendez-vous</a>'
                     f'</div>')
         if modele not in self.BOUTONS_REPONSE or not devis_data.get('client_token'):
             return ''

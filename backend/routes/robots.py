@@ -371,16 +371,15 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
     if devis.get("source") == "contact":
         # Prospect venu du formulaire « Nous joindre » : il a écrit un message, pas une demande de devis.
         # Réponse à son message (sans résumé de devis ni boutons Oui / Non), avec deux boutons :
-        # « Faire ma demande de devis » et « Prendre rendez-vous ». Elle attend toujours votre approbation.
+        # « Prendre rendez-vous ». Elle attend toujours votre approbation.
         sujet = str(devis.get("project_type") or "").strip()
         objet = f"Re : {sujet}" if sujet else "Votre message à Abrisia Plan"
         texte = (f"Bonjour {v.get('prenom') or ''},\n\n"
                  + (f"Merci pour votre message au sujet de votre projet : {sujet.lower()}. " if sujet else "Merci pour votre message. ")
                  + "Nous l'avons bien reçu.\n\n"
-                 "Pour bien comprendre votre projet et vous proposer la bonne solution, vous avez deux choix :\n"
-                 "• remplir notre demande de devis en ligne (environ 5 minutes);\n"
-                 "• ou choisir un moment pour en parler avec nous, par téléphone, en vidéo ou en personne.\n\n"
-                 "Au plaisir d'en discuter avec vous !")
+                 "Le plus simple pour en discuter : choisissez le moment qui vous convient avec le bouton ci-dessous, "
+                 "pour un appel ou une rencontre chez vous.\n\n"
+                 "Au plaisir !")
         message = str(devis.get("notes") or "").strip()
         note = ("Réponse au message du formulaire « Nous joindre ». Ajoutez au besoin une réponse à sa question avant d'approuver. "
                 + (f"Son message : « {message[:600]} »" if message else ""))
