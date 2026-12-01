@@ -13,7 +13,6 @@ const SimulateurPrix = ({ grille, forfaits }) => {
   const [largeur, setLargeur] = useState('30');
   const [profondeur, setProfondeur] = useState('28');
   const [etages, setEtages] = useState('1');
-  const [sousSol, setSousSol] = useState('non');
   const ligne = grille.types.find(t => t.type === type);
   const f = parseFloat(etages) || 1;
   const surface = (parseFloat(largeur) || 0) * (parseFloat(profondeur) || 0) * f;
@@ -21,8 +20,7 @@ const SimulateurPrix = ({ grille, forfaits }) => {
   const surfacePrix = surfaceMax > 0 ? Math.min(surface, surfaceMax) : surface;
   const tarif = Number(ligne?.tarifs?.[forfait]) || 0;
   const brut = surfacePrix * tarif;
-  const supplementPct = (f > 1 ? Number(grille.etages?.[f < 2 ? String(f) : String(Math.min(f, 3))]) || 0 : 0)
-    + (sousSol === 'oui' ? Number(grille.etages?.sous_sol) || 0 : 0);
+  const supplementPct = (f > 1 ? Number(grille.etages?.[f < 2 ? String(f) : String(Math.min(f, 3))]) || 0 : 0);
   const avecEtages = brut * (1 + supplementPct / 100);
   const minimum = Number(grille.minimums?.[forfait]) || 0;
   const maximum = Number(grille.maximums?.[forfait]) || 0;
@@ -60,16 +58,11 @@ const SimulateurPrix = ({ grille, forfaits }) => {
               <option value="1">Rez-de-chaussée</option><option value="1.25">Rez-de-chaussée avec mezzanine</option><option value="1.5">Rez-de-chaussée et demi-étage</option><option value="2">Rez-de-chaussée et 1 étage</option><option value="3">Rez-de-chaussée et 2 étages</option>
             </select>
           </label>
-          <label className="col-span-2 md:col-span-1">Sous-sol
-            <select value={sousSol} onChange={e => setSousSol(e.target.value)} className="mt-1 w-full rounded-md border border-input bg-white px-2 py-2">
-              <option value="non">Sans sous-sol</option><option value="oui">Avec sous-sol</option>
-            </select>
-          </label>
         </div>
         <div className="rounded-lg bg-teal-50 border border-teal-200 p-4">
           <Ligne nom={`Surface : ${Math.round(surface).toLocaleString('fr-CA')} pi²${surfaceMax > 0 && surface > surfaceMax ? ` (comptée jusqu'à ${surfaceMax} pi², le maximum du type)` : ''}`} valeur="" />
           <Ligne nom={`${Math.round(surfacePrix).toLocaleString('fr-CA')} pi² × ${tarif} $/pi²`} valeur={argent(brut)} />
-          {supplementPct > 0 && <Ligne nom={`Supplément d'étages${sousSol === 'oui' ? ' et sous-sol' : ''} (+${supplementPct} %)`} valeur={`+ ${argent(avecEtages - brut)}`} />}
+          {supplementPct > 0 && <Ligne nom={`Supplément d'étages (+${supplementPct} %)`} valeur={`+ ${argent(avecEtages - brut)}`} />}
           {Math.round(avecEtages) < minimum && <Ligne nom={`Monté au minimum du forfait`} valeur={argent(minimum)} />}
           {maximum > 0 && Math.round(avecEtages) > maximum && <Ligne nom={`Ramené au maximum du forfait`} valeur={argent(maximum)} />}
           <Ligne nom="Prix du forfait" valeur={argent(prix)} fort />
