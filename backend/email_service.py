@@ -129,6 +129,8 @@ class EmailService:
             .abr-carte div[style*="background: #f"], .abr-carte div[style*="background:#f"],
             .abr-carte div[style*="background: white"], .abr-carte table[style*="border-top"] {{ background: #163838 !important; }}
             .abr-carte a[style*="background"] {{ color: #ffffff !important; }}
+            /* Bouton blanc cassé (« Prendre rendez-vous ») : il garde son texte vert, lisible */
+            .abr-carte a.abr-btn-clair {{ color: #0f766e !important; background: #f5f0e6 !important; }}
           }}
           [data-ogsc] .abr-carte, [data-ogsc] .abr-carte p {{ color: #e6f2f1 !important; }}
         </style>
@@ -609,7 +611,7 @@ class EmailService:
                      'border-radius: 999px; font-weight: bold;')
             return (f'<div style="margin: 22px 0;">'
                     f'<a href="{html.escape(self.app_url)}/devis" style="{style} background: #0d9488; color: #ffffff;">Faire ma demande de devis</a>'
-                    f'<a href="{html.escape(self.app_url)}/rendez-vous" style="{style} background: #f5f0e6; color: #0f766e; border: 2px solid #0d9488;">Prendre rendez-vous</a>'
+                    f'<a class="abr-btn-clair" href="{html.escape(self.app_url)}/rendez-vous" style="{style} background: #f5f0e6; color: #0f766e; border: 2px solid #0d9488;">Prendre rendez-vous</a>'
                     f'</div>')
         if modele not in self.BOUTONS_REPONSE or not devis_data.get('client_token'):
             return ''
@@ -624,7 +626,7 @@ class EmailService:
         rdv = ''
         if modele == 'contact':
             rdv = (f'<p style="margin: 14px 0 6px 0;">Vous préférez en parler ?</p>'
-                   f'<a href="{html.escape(self.app_url)}/rendez-vous" style="display: inline-block; margin: 4px 6px 4px 0; '
+                   f'<a class="abr-btn-clair" href="{html.escape(self.app_url)}/rendez-vous" style="display: inline-block; margin: 4px 6px 4px 0; '
                    f'background: #f5f0e6; color: #0f766e; border: 2px solid #0d9488; text-decoration: none; padding: 8px 16px; '
                    f'border-radius: 999px; font-weight: bold;">Choisir l\'heure de mon appel</a>')
         return f'<div style="margin: 22px 0;"><p style="margin: 0 0 8px 0;"><strong>{html.escape(titre)}</strong></p>{liens}{rdv}</div>'
