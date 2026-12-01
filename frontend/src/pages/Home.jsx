@@ -163,7 +163,7 @@ const Home = () => {
             backgroundImage: `url('${site.hero_image || HERO_IMAGE}')`
           }}
         >
-          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/50"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-black/60"></div>
         </div>
 
         {/* Content */}
@@ -171,12 +171,12 @@ const Home = () => {
           <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight">
             {homeTexts.hero_title}
           </h1>
-          <p className="text-xl md:text-2xl mb-12 text-amber-100 font-light leading-relaxed">
+          <p className="text-xl md:text-2xl mb-12 text-amber-100 font-light leading-relaxed drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]">
             {homeTexts.hero_subtitle}
           </p>
           <div className="flex flex-col sm:flex-row gap-6 justify-center">
             <Link to="#inspiration">
-              <Button size="lg" variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-slate-800 px-8 py-4 text-lg font-semibold rounded-full transition-all duration-300">
+              <Button size="lg" variant="outline" className="border-2 border-white bg-black/35 backdrop-blur-sm text-white hover:bg-white hover:text-slate-800 px-8 py-4 text-lg font-semibold rounded-full transition-all duration-300">
                 Voir l'inspiration
               </Button>
             </Link>
