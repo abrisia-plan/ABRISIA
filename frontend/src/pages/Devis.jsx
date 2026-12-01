@@ -144,9 +144,6 @@ const Devis = () => {
   const [calcWidth, setCalcWidth] = useState('');
   const [calcDepth, setCalcDepth] = useState('');
   const [calcFloors, setCalcFloors] = useState('1');
-  // Au choix : largeur × profondeur, ou la superficie totale en pieds carrés
-  const [modeSuperficie, setModeSuperficie] = useState(false);
-  const [calcSuperficie, setCalcSuperficie] = useState('');
   const [baseRate, setBaseRate] = useState(3.50);
   // Grille de prix (type de construction × forfait), réglée dans l'admin
   const [grille, setGrille] = useState(null);
@@ -190,7 +187,7 @@ const Devis = () => {
     if (alaCarte) return null; // à la carte : seulement le prix des plans choisis
     const f = parseFloat(calcFloors) || 1; // 1, 1,5 (étage et demi), 2 ou 3
     // Toujours calculé en pieds carrés ; 1 m² = 10,7639 pi²
-    const surface = modeSuperficie ? (parseFloat(calcSuperficie) || 0) : w * d * f * (calcUnit === 'm' ? 10.7639 : 1);
+    const surface = w * d * f * (calcUnit === 'm' ? 10.7639 : 1);
     if (surface === 0) return null;
     const ligne = grille && grille.types.find(t => t.type === calcType);
     // Surface maximum du type (ex. mini-maison dans la cour) : le prix ne monte pas plus haut
@@ -213,7 +210,7 @@ const Devis = () => {
     // (optimisation de l'espace, mobilier, mécanique du bâtiment).
     const price = Math.max(1000, Math.round(surface * baseRate));
     return { surface: Math.round(surface), price, rate: baseRate, supplement: 0, minimum: 1000 };
-  }, [calcWidth, calcDepth, calcFloors, modeSuperficie, calcSuperficie, baseRate, grille, calcType, calcForfait, calcUnit, alaCarte]);
+  }, [calcWidth, calcDepth, calcFloors, baseRate, grille, calcType, calcForfait, calcUnit, alaCarte]);
 
   useEffect(() => {
     // Pré-sélectionner la catégorie depuis l'URL ?service=Mini-maison
@@ -354,8 +351,8 @@ const Devis = () => {
           .filter(p => formData.plansChoisis.includes(p.id))
           .map(p => p.price ? `${p.name} (${p.price})` : p.name),
         // Dimensions toujours envoyées en pieds (converties si le client a écrit en mètres)
-        calcWidth: calcWidth && !modeSuperficie ? Math.round(parseFloat(calcWidth) * (calcUnit === 'm' ? 3.28084 : 1) * 10) / 10 : null,
-        calcDepth: calcDepth && !modeSuperficie ? Math.round(parseFloat(calcDepth) * (calcUnit === 'm' ? 3.28084 : 1) * 10) / 10 : null,
+        calcWidth: calcWidth ? Math.round(parseFloat(calcWidth) * (calcUnit === 'm' ? 3.28084 : 1) * 10) / 10 : null,
+        calcDepth: calcDepth ? Math.round(parseFloat(calcDepth) * (calcUnit === 'm' ? 3.28084 : 1) * 10) / 10 : null,
         calcType: calcEstimate && calcType ? calcType : null,
         calcForfait: calcEstimate && calcForfait ? calcForfait : null,
         calcFloors: calcEstimate ? calcFloors : null,
@@ -544,17 +541,7 @@ const Devis = () => {
 
 
 
-                    <button type="button" onClick={() => setModeSuperficie(m => !m)} className="text-xs text-teal-700 underline" data-testid="mode-superficie">
-                      {modeSuperficie ? 'J\'entre plutôt la largeur et la profondeur' : 'Je connais plutôt ma superficie totale (pi²)'}
-                    </button>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      {modeSuperficie ? (
-                        <div className="md:col-span-2">
-                          <Label className="text-sm">Superficie totale (pi²)</Label>
-                          <Input type="number" min="1" value={calcSuperficie} onChange={(e) => setCalcSuperficie(e.target.value)}
-                            placeholder="Ex : 1 400" className="mt-1" data-testid="calc-superficie" />
-                        </div>
-                      ) : (<>
                       <div>
                         <Label className="text-sm">Largeur (pi)</Label>
                         <Input
@@ -579,7 +566,6 @@ const Devis = () => {
                           data-testid="calc-depth"
                         />
                       </div>
-                      </>)}
                       <div>
                         <Label className="text-sm">Étages</Label>
                         <select
@@ -601,10 +587,10 @@ const Devis = () => {
                       <div className="bg-white rounded-lg p-4 border border-teal-200 flex items-center justify-between" data-testid="calc-result">
                         <div className="text-sm text-slate-600">
                           <p>Surface totale : <strong>{calcEstimate.surface.toLocaleString('fr-CA')} pi²</strong></p>
-                          {!modeSuperficie && <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-500">
                             En mètres : {(parseFloat(calcWidth) * 0.3048).toLocaleString('fr-CA', { maximumFractionDigits: 1 })} m × {(parseFloat(calcDepth) * 0.3048).toLocaleString('fr-CA', { maximumFractionDigits: 1 })} m
                             {' '}· {Math.round(calcEstimate.surface / 10.7639).toLocaleString('fr-CA')} m² au total
-                          </p>}
+                          </p>
                           {calcEstimate.tropGrand && <p className="text-amber-700 font-medium">⚠ Un projet « {calcType} » fait au plus {calcEstimate.surfaceMax.toLocaleString('fr-CA')} pi² : vérifiez vos dimensions.</p>}
                           {calcEstimate.supplement > 0 && <p>Supplément pour {etagesTexte(calcFloors)} : +{calcEstimate.supplement} %</p>}
                           {grille && !calcType && <p className="text-amber-700">Choisissez le type de construction pour un prix plus juste.</p>}
@@ -701,8 +687,7 @@ const Devis = () => {
                     <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mt-6 space-y-1 text-slate-700" data-testid="total-estime">
                       <h4 className="text-sm font-semibold uppercase tracking-wide text-teal-800 mb-2">4. Récapitulatif</h4>
                       {calcType && <div className="flex justify-between gap-3"><span>Type de projet</span><span className="text-right">{calcType}</span></div>}
-                      {!modeSuperficie && calcWidth && calcDepth && <div className="flex justify-between gap-3"><span>Dimensions</span><span className="text-right">{calcWidth} × {calcDepth} pi · {etagesTexte(calcFloors)}</span></div>}
-                      {modeSuperficie && calcSuperficie && <div className="flex justify-between gap-3"><span>Superficie</span><span className="text-right">{Number(calcSuperficie).toLocaleString('fr-CA')} pi² · {etagesTexte(calcFloors)}</span></div>}
+                      {calcWidth && calcDepth && <div className="flex justify-between gap-3"><span>Dimensions</span><span className="text-right">{calcWidth} × {calcDepth} pi · {etagesTexte(calcFloors)}</span></div>}
                       <div className="flex justify-between gap-3"><span>Forfait</span><span className="text-right">{alaCarte ? 'À la carte (plans seulement)' : forfaitChoisi ? (forfaitsListe.find(f => cleForfait(f) === forfaitChoisi) || {}).name?.replace(/^forfait\s*:\s*/i, '') : 'À choisir'}</span></div>
                       {planOptions.filter(o => formData.plansChoisis.includes(o.id) && dejaInclus(o)).map(o => (
                         <div key={o.id} className="flex justify-between gap-3 text-sm"><span>+ {o.name}</span><span>compris</span></div>
