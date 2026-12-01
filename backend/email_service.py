@@ -612,7 +612,14 @@ class EmailService:
             f'font-weight: bold;">{html.escape(texte)}</a>'
             for texte, choix, couleur in boutons
         )
-        return f'<div style="margin: 22px 0;"><p style="margin: 0 0 8px 0;"><strong>{html.escape(titre)}</strong></p>{liens}</div>'
+        # Premier contact : le client peut aussi réserver un appel tout de suite (page « Prendre rendez-vous »)
+        rdv = ''
+        if modele == 'contact':
+            rdv = (f'<p style="margin: 14px 0 6px 0;">Vous préférez en parler ?</p>'
+                   f'<a href="{html.escape(self.app_url)}/rendez-vous" style="display: inline-block; margin: 4px 6px 4px 0; '
+                   f'background: #ffffff; color: #0f766e; border: 2px solid #0d9488; text-decoration: none; padding: 8px 16px; '
+                   f'border-radius: 999px; font-weight: bold;">Choisir l\'heure de mon appel</a>')
+        return f'<div style="margin: 22px 0;"><p style="margin: 0 0 8px 0;"><strong>{html.escape(titre)}</strong></p>{liens}{rdv}</div>'
 
     def corps_courriel_manuel(self, devis_data, text, guide_keys, expediteur_key='contact', modele=None):
         """Le contenu du courriel tel que le client le reçoit (texte, boutons, guides, signature) : sert à l'envoi et à l'aperçu."""

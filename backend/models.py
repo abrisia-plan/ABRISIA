@@ -179,6 +179,9 @@ class SiteSettingsUpdate(BaseModel):
     contact_phone: Optional[str] = None
     contact_address: Optional[str] = None
     business_hours: Optional[str] = None
+    # Prise de rendez-vous : liens des pages de réservation Google Agenda
+    rdv_lien_appel: Optional[str] = None
+    rdv_lien_personne: Optional[str] = None
     # Mentions légales : nom légal, NEQ, adresse postale (le téléphone est contact_phone)
     legal_name: Optional[str] = None
     neq: Optional[str] = None

@@ -38,6 +38,8 @@ const CMSSettings = () => {
     postal_address: '',
     facebook_url: '',
     business_hours: '',
+    rdv_lien_appel: '',
+    rdv_lien_personne: '',
     meta_title: '',
     meta_description: '',
     meta_keywords: ''
@@ -395,6 +397,19 @@ const CMSSettings = () => {
                   onChange={(e) => handleChange('business_hours', e.target.value)}
                   placeholder="Lundi-Vendredi 8h-18h"
                 />
+              </div>
+
+              <div className="border-t pt-4 space-y-3">
+                <p className="font-semibold text-slate-800">Prise de rendez-vous (Google Agenda)</p>
+                <p className="text-xs text-slate-500">Collez ici le lien de chaque page de réservation Google Agenda (bouton « Partager » de la page). Le bouton « Prendre rendez-vous » du site et des courriels mène vers ces pages. Laissé vide : le client est dirigé vers la page Contact.</p>
+                <div>
+                  <Label htmlFor="rdv_lien_appel">Lien « Abrisia en appel »</Label>
+                  <Input id="rdv_lien_appel" value={settings.rdv_lien_appel || ''} onChange={(e) => handleChange('rdv_lien_appel', e.target.value)} placeholder="https://calendar.app.google/..." />
+                </div>
+                <div>
+                  <Label htmlFor="rdv_lien_personne">Lien « Abrisia en personne »</Label>
+                  <Input id="rdv_lien_personne" value={settings.rdv_lien_personne || ''} onChange={(e) => handleChange('rdv_lien_personne', e.target.value)} placeholder="https://calendar.app.google/..." />
+                </div>
               </div>
             </CardContent>
           </Card>
