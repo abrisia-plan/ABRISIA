@@ -4,7 +4,8 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
-import { MapPin, Mail, Clock, Send, Upload, FileText, CheckCircle } from 'lucide-react';
+import { MapPin, Mail, Clock, Send, Upload, FileText, CheckCircle, CalendarDays } from 'lucide-react';
+import { RENDEZ_VOUS_URL } from '../lib/rendezvous';
 import { useToast } from '../hooks/use-toast';
 import SEO from '../components/SEO';
 import useSiteSettings from '../hooks/useSiteSettings';
@@ -140,6 +141,20 @@ const Contact = () => {
                     <p className="text-slate-600">{site.business_hours || "Lun-Jeu : 8h-16h | Ven-Sam-Dim : sur rendez-vous"}</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="bg-teal-50 border border-teal-100 rounded-lg p-5" data-testid="contact-rendez-vous">
+                <h3 className="font-semibold text-slate-800 mb-2">Vous préférez en parler ?</h3>
+                <p className="text-slate-600 text-sm mb-4">
+                  Réservez un appel ou une visite en personne, du lundi au vendredi, de 10 h à 20 h.
+                </p>
+                <a
+                  href={RENDEZ_VOUS_URL}
+                  className="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-full px-5 py-2.5 transition-colors"
+                >
+                  <CalendarDays className="w-5 h-5" />
+                  Prendre rendez-vous
+                </a>
               </div>
 
               <div className="bg-stone-100 rounded-lg p-5">

@@ -554,6 +554,9 @@ class EmailService:
                                                          ("Non, il manque quelque chose", 'approbation_non', '#475569')]),
     }
 
+    # Page de réservation Google Agenda (« ABRISIA – Rendez-vous »)
+    RENDEZ_VOUS_URL = os.environ.get('RENDEZ_VOUS_URL', 'https://calendar.app.google/h9WbYhRftm47s22a7')
+
     def lien_reponse(self, devis_data, choix):
         if not devis_data.get('_id') or not devis_data.get('client_token'):
             return ''
@@ -596,7 +599,11 @@ class EmailService:
             f'font-weight: bold;">{html.escape(texte)}</a>'
             for texte, choix, couleur in boutons
         )
-        return f'<div style="margin: 22px 0;"><p style="margin: 0 0 8px 0;"><strong>{html.escape(titre)}</strong></p>{liens}</div>'
+        bloc = f'<div style="margin: 22px 0;"><p style="margin: 0 0 8px 0;"><strong>{html.escape(titre)}</strong></p>{liens}</div>'
+        if modele == 'contact':
+            bloc += self._gros_bouton(self.RENDEZ_VOUS_URL, 'Prendre rendez-vous',
+                                      'Vous préférez en parler ? Réservez un appel ou une visite en personne.')
+        return bloc
 
     def corps_courriel_manuel(self, devis_data, text, guide_keys, expediteur_key='contact', modele=None):
         """Le contenu du courriel tel que le client le reçoit (texte, boutons, guides, signature) : sert à l'envoi et à l'aperçu."""
