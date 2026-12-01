@@ -10,10 +10,8 @@ import CardSlideshow from '../components/CardSlideshow';
 import { resolveImageUrl } from '../services/api';
 import useSiteSettings from '../hooks/useSiteSettings';
 
-// Photo d'accueil : la forêt d'automne de Noémie (sa propre photo).
-const HERO_IMAGE = '/images/a-propos/pins-automne.jpg';
-// Ancienne photo d'accueil, gardée ici au cas où (Noémie l'aimait bien) :
-const ANCIENNE_HERO_IMAGE = 'https://customer-assets.emergentagent.com/job_c939612f-c018-47c9-949a-bf666b73ec90/artifacts/s0baspap_Copie%20de%20Copie%20de%20Abrisia.jpg';
+// Photo d'accueil : celle de Noémie (la forêt d'automne, essayée le 1er décembre, était trop floue en grand)
+const HERO_IMAGE = 'https://customer-assets.emergentagent.com/job_c939612f-c018-47c9-949a-bf666b73ec90/artifacts/s0baspap_Copie%20de%20Copie%20de%20Abrisia.jpg';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -163,8 +161,7 @@ const Home = () => {
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
-            // L'ancienne photo inscrite dans l'admin est remplacée par la forêt (Noémie, 1er décembre)
-            backgroundImage: `url('${(site.hero_image && site.hero_image !== ANCIENNE_HERO_IMAGE) ? site.hero_image : HERO_IMAGE}')`
+            backgroundImage: `url('${site.hero_image || HERO_IMAGE}')`
           }}
         >
           {/* Filtre « crépuscule » aux couleurs d'Abrisia (bleu-vert), puis un voile sombre */}
