@@ -164,14 +164,17 @@ const Home = () => {
           }}
         >
           <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-black/60"></div>
+          {/* Halo sombre derrière le texte, pour que le titre et le slogan ressortent */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0)_60%)]"></div>
         </div>
 
         {/* Content */}
         <div className="relative z-10 text-center text-white max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight">
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]">
             {homeTexts.hero_title}
           </h1>
-          <p className="text-xl md:text-2xl mb-12 text-amber-100 font-light leading-relaxed drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]">
+          <span className="block w-20 h-0.5 bg-amber-300 mx-auto mb-6 rounded-full" aria-hidden="true"></span>
+          <p className="text-xl md:text-3xl mb-12 text-white font-normal italic leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
             {homeTexts.hero_subtitle}
           </p>
           <div className="flex flex-col sm:flex-row gap-6 justify-center">
