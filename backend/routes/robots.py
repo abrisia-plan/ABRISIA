@@ -199,22 +199,6 @@ def forfait_du_devis(devis: dict) -> str:
     return ""
 
 
-SOUS_SOL_POURCENT = 15
-
-
-def a_un_sous_sol(devis: dict) -> bool:
-    """Le client a un sous-sol : choisi comme fondation, ou une pièce placée au sous-sol."""
-    if (devis.get("calculateur") or {}).get("sous_sol"):
-        return True
-    for q in devis.get("questionnaire") or []:
-        question, reponse = _simple(q.get("question", "")), _simple(q.get("reponse", ""))
-        if "fondation" in question and "sous-sol" in reponse.replace("sous sol", "sous-sol"):
-            return True
-        if q.get("section") == "Vos pièces" and reponse.startswith("sous-sol"):
-            return True
-    return False
-
-
 async def estimer_prix(db, devis: dict):
     """Prix estimé avec la grille (type × forfait, étages, minimum). None si impossible."""
     calc = devis.get("calculateur") or {}
@@ -231,16 +215,13 @@ async def estimer_prix(db, devis: dict):
             etages = float(calc.get("etages") or 1)
             cle = f"{etages:g}" if etages < 2 else str(int(min(etages, 3)))
             supp = float(grille.get("etages", {}).get(cle, 0)) if etages > 1 else 0
+            if calc.get("sous_sol"):
+                supp += float(grille.get("etages", {}).get("sous_sol", 0) or 0)  # supplément pour le sous-sol
             minimum = float(grille.get("minimums", {}).get(forfait, 0))
             base = 0.0  # plus de « prix de base » : le minimum du forfait le remplace
             prix = max(minimum, round(base + float(surface) * rate * (1 + supp / 100)))
             maximum = float(grille.get("maximums", {}).get(forfait, 0) or 0)  # 0 = pas de maximum
-            if maximum > 0:
-                prix = min(prix, round(maximum))
-            # Un sous-sol est toujours aménagé : +15 % au prix du plan, peu importe la grandeur de la maison
-            if a_un_sous_sol(devis):
-                prix = round(prix * (1 + SOUS_SOL_POURCENT / 100))
-            return prix
+            return min(prix, round(maximum)) if maximum > 0 else prix
     if calc.get("estimation"):
         return int(calc["estimation"])
     return None
