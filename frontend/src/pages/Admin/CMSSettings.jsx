@@ -401,7 +401,7 @@ const CMSSettings = () => {
 
               <div className="border-t pt-4 space-y-3">
                 <p className="font-semibold text-slate-800">Prise de rendez-vous (Google Agenda)</p>
-                <p className="text-xs text-slate-500">Collez ici le lien de chaque page de réservation Google Agenda (bouton « Partager » de la page). Le bouton « Prendre rendez-vous » du site et des courriels mène vers ces pages. Laissé vide : le client est dirigé vers la page Contact.</p>
+                <p className="text-xs text-slate-500">Collez ici le lien de chaque page de réservation Google Agenda (bouton « Partager » de la page). Le bouton « Prendre rendez-vous » du site et des courriels mène vers ces pages. Laissé vide : l'agenda « ABRISIA RENDEZ-VOUS » est utilisé.</p>
                 <div>
                   <Label htmlFor="rdv_lien_appel">Lien « Abrisia en appel »</Label>
                   <Input id="rdv_lien_appel" value={settings.rdv_lien_appel || ''} onChange={(e) => handleChange('rdv_lien_appel', e.target.value)} placeholder="https://calendar.app.google/..." />

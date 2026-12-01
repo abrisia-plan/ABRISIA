@@ -5,7 +5,10 @@ import SEO from '../components/SEO';
 import useSiteSettings from '../hooks/useSiteSettings';
 
 // Page « Prendre rendez-vous » : deux choix, chacun mène vers sa page de réservation
-// Google Agenda (liens collés dans l'admin, Paramètres du site). Sans lien : page Contact.
+// Google Agenda (liens collés dans l'admin, Paramètres du site). Sans lien : l'agenda ABRISIA RENDEZ-VOUS.
+// Page de réservation Google Agenda « ABRISIA RENDEZ-VOUS » (utilisée tant qu'aucun lien n'est inscrit dans l'admin)
+const LIEN_AGENDA = 'https://calendar.app.google/8QRdB79Z44KFrh3v6';
+
 const RendezVous = () => {
   const site = useSiteSettings();
   const choix = [
@@ -13,14 +16,14 @@ const RendezVous = () => {
       titre: 'Abrisia en appel',
       texte: 'Un appel d\'une heure, par téléphone ou en vidéo, pour parler de votre projet. Partout au Québec.',
       icone: Phone,
-      lien: site.rdv_lien_appel,
+      lien: site.rdv_lien_appel || LIEN_AGENDA,
       testid: 'rdv-appel',
     },
     {
       titre: 'Abrisia en personne',
       texte: 'Une rencontre d\'une heure chez vous ou sur votre terrain. Seulement au Saguenay–Lac-Saint-Jean.',
       icone: MapPin,
-      lien: site.rdv_lien_personne,
+      lien: site.rdv_lien_personne || LIEN_AGENDA,
       testid: 'rdv-personne',
     },
   ];
