@@ -137,7 +137,7 @@ const GrillePrixManager = () => {
             <p className="text-xs text-slate-500">En plus de la surface de chaque étage. Mettez 0 pour aucun supplément.</p>
             {['1.25', '1.5', '2', '3', 'sous_sol'].map(e => (
               <label key={e} className="flex items-center justify-between gap-3 text-sm">
-                {{ '1.25': 'Rez-de-chaussée avec mezzanine', '1.5': 'Rez-de-chaussée et demi-étage', '2': 'Rez-de-chaussée et 1 étage', '3': 'Rez-de-chaussée et 2 étages', sous_sol: 'Avec sous-sol (calculateur de l\'admin)' }[e] || `${e} étages`} : +
+                {{ '1.25': 'Rez-de-chaussée avec mezzanine', '1.5': 'Rez-de-chaussée et demi-étage', '2': 'Rez-de-chaussée et 1 étage', '3': 'Rez-de-chaussée et 2 étages', sous_sol: 'Avec sous-sol' }[e] || `${e} étages`} : +
                 <span className="flex items-center gap-1">
                   <Input type="number" min="0" className={champ} value={grille.etages[e] ?? 0}
                     onChange={ev => setGrille(g => ({ ...g, etages: { ...g.etages, [e]: ev.target.value } }))} /> %

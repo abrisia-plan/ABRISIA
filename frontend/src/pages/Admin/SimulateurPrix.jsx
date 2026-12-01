@@ -13,13 +13,10 @@ const SimulateurPrix = ({ grille, forfaits }) => {
   const [largeur, setLargeur] = useState('30');
   const [profondeur, setProfondeur] = useState('28');
   const [etages, setEtages] = useState('1');
-  // Au choix : largeur × profondeur, ou la superficie totale en pi²
-  const [modeSuperficie, setModeSuperficie] = useState(false);
-  const [superficie, setSuperficie] = useState('1400');
   const [sousSol, setSousSol] = useState('non');
   const ligne = grille.types.find(t => t.type === type);
   const f = parseFloat(etages) || 1;
-  const surface = modeSuperficie ? (parseFloat(superficie) || 0) : (parseFloat(largeur) || 0) * (parseFloat(profondeur) || 0) * f;
+  const surface = (parseFloat(largeur) || 0) * (parseFloat(profondeur) || 0) * f;
   const surfaceMax = Number(ligne?.surface_max) || 0;
   const surfacePrix = surfaceMax > 0 ? Math.min(surface, surfaceMax) : surface;
   const tarif = Number(ligne?.tarifs?.[forfait]) || 0;
@@ -43,9 +40,6 @@ const SimulateurPrix = ({ grille, forfaits }) => {
       <CardContent className="p-4 space-y-4">
         <div>
           <h3 className="font-semibold flex items-center gap-2"><Calculator className="w-5 h-5 text-teal-700" /> Mon calculateur</h3>
-          <button type="button" onClick={() => setModeSuperficie(m => !m)} className="text-xs text-teal-700 underline">
-            {modeSuperficie ? 'Entrer plutôt la largeur et la profondeur' : 'Entrer plutôt la superficie totale (pi²)'}
-          </button>
           <p className="text-xs text-slate-500">Essayez un projet : le détail du prix s'affiche. Si vous changez un tarif dans la grille, le calcul change tout de suite (même avant d'enregistrer).</p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-6 gap-2 text-sm">
@@ -59,12 +53,8 @@ const SimulateurPrix = ({ grille, forfaits }) => {
               {forfaits.map(([cle, nom]) => <option key={cle} value={cle}>{nom}</option>)}
             </select>
           </label>
-          {modeSuperficie ? (
-            <label className="col-span-2">Superficie totale (pi²)<Input type="number" value={superficie} onChange={e => setSuperficie(e.target.value)} className="mt-1" /></label>
-          ) : (<>
-            <label>Largeur (pi)<Input type="number" value={largeur} onChange={e => setLargeur(e.target.value)} className="mt-1" /></label>
-            <label>Profondeur (pi)<Input type="number" value={profondeur} onChange={e => setProfondeur(e.target.value)} className="mt-1" /></label>
-          </>)}
+          <label>Largeur (pi)<Input type="number" value={largeur} onChange={e => setLargeur(e.target.value)} className="mt-1" /></label>
+          <label>Profondeur (pi)<Input type="number" value={profondeur} onChange={e => setProfondeur(e.target.value)} className="mt-1" /></label>
           <label className="col-span-2 md:col-span-1">Étages
             <select value={etages} onChange={e => setEtages(e.target.value)} className="mt-1 w-full rounded-md border border-input bg-white px-2 py-2">
               <option value="1">Rez-de-chaussée</option><option value="1.25">Rez-de-chaussée avec mezzanine</option><option value="1.5">Rez-de-chaussée et demi-étage</option><option value="2">Rez-de-chaussée et 1 étage</option><option value="3">Rez-de-chaussée et 2 étages</option>
