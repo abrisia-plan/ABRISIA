@@ -463,6 +463,17 @@ async def _numero_facture(db, devis: dict, champ: str = "facture_depot") -> str:
     return numero
 
 
+def _conditions_contrat() -> str:
+    """Les articles du contrat (texte de l'admin ou par défaut). Le délai est toujours présenté comme un maximum,
+    même dans un texte modifié avant cet ajout."""
+    texte = email_texts.get("contrat_conditions")
+    if "délai maximal" not in texte.lower():
+        texte = re.sub(r"Délai estimé\s*:\s*\{delai\}\.",
+                       "Délai maximal estimé : {delai}. C'est un délai maximal : dans la plupart des cas, "
+                       "les plans sont prêts plus rapidement.", texte, count=1)
+    return texte
+
+
 async def _delai_forfait(db, cle: str) -> str:
     """« environ 1 mois et demi » : le délai écrit dans la description du forfait (page Prix du devis)"""
     from routes.robots import NOMS_FORFAITS
@@ -568,7 +579,7 @@ async def get_contrat(devis_id: str, t: str = ""):
     db = get_database()
     data = await _donnees_client(db, devis)
     from routes.robots import forfait_du_devis
-    data["conditions"] = email_texts.get("contrat_conditions").replace("{delai}", await _delai_forfait(db, forfait_du_devis(devis)))
+    data["conditions"] = _conditions_contrat().replace("{delai}", await _delai_forfait(db, forfait_du_devis(devis)))
     data["refus"] = devis.get("soumission_refusee")
     return data
 
@@ -596,7 +607,7 @@ async def signer_contrat(devis_id: str, data: dict, request: Request):
     if not devis.get("estimated_budget"):
         raise HTTPException(status_code=400, detail="Le prix de cette soumission n'est pas encore confirmé. Écrivez-nous à contact@abrisia-plan.ca.")
     signature = {"nom": nom, "date": maintenant, "ip": request.client.host if request.client else "",
-                 "prix": devis.get("estimated_budget"), "conditions": email_texts.get("contrat_conditions"),
+                 "prix": devis.get("estimated_budget"), "conditions": _conditions_contrat(),
                  "commentaire": commentaire}
     await db.devis.update_one({"_id": devis["_id"]}, {"$set": {
         "contrat_signe": signature, "status": STATUT_CONTRAT_SIGNE, "updated_at": maintenant,
