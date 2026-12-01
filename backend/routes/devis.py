@@ -511,6 +511,9 @@ async def _groupes_du_forfait(db, cle: str) -> list:
         items = [(i + " (au besoin)") if re.match(r"^(plomberie|(plan )?[ée]lectri)", i, re.I) and "besoin" not in i.lower() else i for i in items]
         from routes.robots import _simple
         items = [RENOMMER_CONTRAT.get(_simple(i).strip(), i) for i in items]
+        # Élévations « de cuisine et salle de bain » : elles peuvent être dans un garage ou une autre pièce
+        items = ["Élévations intérieures des meubles et aménagements" if re.search(r"elevation", _simple(i)) and
+                 re.search(r"cuisine|salle de bain|sdb", _simple(i)) else i for i in items]
         if items:
             resultat.append({"titre": titre, "items": items})
     return resultat
@@ -895,17 +898,17 @@ def _recap_demande(devis: dict, exclure: list = None) -> list:
     type_projet = calc.get("type") or devis.get("project_type")
     if type_projet:
         lignes.append(["Type de projet", str(type_projet)])
-    if calc.get("largeur") and calc.get("profondeur"):
-        et = calc.get("etages")
-        try:
-            et = float(et)
-            etages = {1.25: "1 étage avec mezzanine", 1.5: "1 étage et demi", 1: "1 étage"}.get(et) or f"{int(et)} étages"
-        except (TypeError, ValueError):
-            etages = ""
+    if (calc.get("largeur") and calc.get("profondeur")) or calc.get("surface"):
+        from routes.robots import etages_lisible
+        etages = etages_lisible(calc.get("etages")) if calc.get("etages") else ""
         if calc.get("sous_sol"):
             etages = (etages + ", avec sous-sol") if etages else "avec sous-sol"
-        dims = f"{calc['largeur']:g} × {calc['profondeur']:g} pi" if isinstance(calc["largeur"], (int, float)) and isinstance(calc["profondeur"], (int, float)) else f"{calc['largeur']} × {calc['profondeur']} pi"
-        lignes.append(["Dimensions", " · ".join(x for x in [dims, etages] if x)])
+        if calc.get("largeur") and calc.get("profondeur"):
+            dims = f"{calc['largeur']:g} × {calc['profondeur']:g} pi" if isinstance(calc["largeur"], (int, float)) and isinstance(calc["profondeur"], (int, float)) else f"{calc['largeur']} × {calc['profondeur']} pi"
+            lignes.append(["Dimensions", " · ".join(x for x in [dims, etages] if x)])
+        else:
+            # Le client a écrit sa superficie totale au lieu de largeur × profondeur
+            lignes.append(["Superficie", " · ".join(x for x in [f"{float(calc['surface']):,.0f} pi²".replace(",", " "), etages] if x)])
     noms = [str(n).split(" (")[0] for n in devis.get("plans_noms") or [] if n]
     forfaits = [re.sub(r"^forfait\s*:\s*", "", n, flags=re.I) for n in noms if n.lower().startswith("forfait")]
     if forfaits:

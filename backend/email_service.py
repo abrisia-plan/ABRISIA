@@ -157,7 +157,10 @@ class EmailService:
             message["Subject"] = subject
             message["From"] = f"Abrisia Plan <{self.sender_email}>"
             message["To"] = to_email
-            
+            copie = self._copie_pour_abrisia(to_email)
+            if copie:
+                message["Bcc"] = copie
+
             html_part = MIMEText(html_content, "html")
             message.attach(html_part)
             for filename, content in attachments or []:
@@ -176,6 +179,16 @@ class EmailService:
             logger.error(f"❌ Erreur envoi email à {to_email}: {str(e)}")
             return False
 
+    def _copie_pour_abrisia(self, to_email):
+        """Une copie cachée de chaque courriel envoyé à un client arrive dans le Gmail d'Abrisia
+        (par le site, les robots, Noémie ou Claudia), pour en garder la trace. Pas de copie des avis internes."""
+        copie = os.getenv('ADMIN_EMAIL', 'abrisia0plan@gmail.com').strip()
+        destinataire = str(to_email or '').strip().lower()
+        internes = {copie.lower(), str(self.sender_email or '').lower(), 'contact@abrisia-plan.ca'}
+        if not copie or destinataire in internes or destinataire.endswith('@abrisia-plan.ca'):
+            return None
+        return copie
+
     def _send_email_resend(self, to_email, subject, html_content, attachments=None, expediteur=None):
         """Envoie un email par l'API web de Resend (https://resend.com)"""
         import requests
@@ -188,6 +201,9 @@ class EmailService:
             "subject": subject,
             "html": html_content,
         }
+        copie = self._copie_pour_abrisia(to_email)
+        if copie:
+            payload["bcc"] = [copie]
         if attachments:
             payload["attachments"] = [
                 {"filename": name, "content": base64.b64encode(content).decode()}

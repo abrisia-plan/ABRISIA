@@ -129,7 +129,9 @@ def etages_lisible(n) -> str:
         n = float(n or 1)
     except (TypeError, ValueError):
         return ""
-    return {1.25: "1 étage avec mezzanine", 1.5: "1 étage et demi", 1: "1 étage"}.get(n) or f"{n:g} étages"
+    # Les mêmes mots que dans le devis : le rez-de-chaussée ne compte pas comme un étage
+    return {1: "Rez-de-chaussée", 1.25: "Rez-de-chaussée avec mezzanine", 1.5: "Rez-de-chaussée et demi-étage",
+            2: "Rez-de-chaussée et 1 étage", 3: "Rez-de-chaussée et 2 étages"}.get(n) or f"{n:g} étages"
 
 
 def analyser_demande(devis: dict):
@@ -749,9 +751,14 @@ async def modele_boutons(db, action: dict):
     """Les boutons du courriel : ceux du modèle, et pour une relance, ceux de l'étape où le client est rendu."""
     modele = {"soumission": "soumission", "relance": action.get("modele") or "relance", "premier_contact": "contact",
               "contrat": "contrat", "demande": action.get("modele")}.get(action.get("type"))
+    devis = (await db.devis.find_one({"_id": ObjectId(action["devis_id"])}, {"status": 1, "estimated_budget": 1, "soumission_envoyee_le": 1})
+             if ObjectId.is_valid(action.get("devis_id", "")) else None) or {}
+    soumission_prete = bool(devis.get("estimated_budget")) or devis.get("status") == "Soumission envoyée" or bool(devis.get("soumission_envoyee_le"))
     if modele == "relance":
-        devis = await db.devis.find_one({"_id": ObjectId(action["devis_id"])}, {"status": 1}) if ObjectId.is_valid(action.get("devis_id", "")) else None
-        modele = "soumission" if (devis or {}).get("status") == "Soumission envoyée" else "contact"
+        modele = "soumission" if devis.get("status") == "Soumission envoyée" else "contact"
+    # « Voir ma soumission » seulement quand il y a vraiment une soumission (un prix) ; sinon les boutons Oui / Non
+    if modele in ("soumission", "contrat") and action.get("type") != "soumission" and not soumission_prete:
+        modele = "contact"
     return modele
 
 

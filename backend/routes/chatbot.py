@@ -468,7 +468,7 @@ QUI EST ABRISIA PLAN :
   (structure complexe, etc.), Abrisia le dit au client dès le départ. Les plans servent au client à faire
   ses démarches avec son entrepreneur.
 - Les plans de base montrent les appareils et le mobilier de base, pour bien imaginer l'espace. Plus de précision
-  (grandeur et emplacement exacts des meubles, élévations intérieures de la cuisine ou de la salle de bain,
+  (grandeur et emplacement exacts des meubles, élévations intérieures des meubles et aménagements (cuisine, salle de bain, garage ou autre pièce),
   meubles sur mesure, etc.) est possible si le client le souhaite, à un tarif à part.
 - Plans de meubles et d'aménagements sur mesure (ébénisterie) : conception seulement.
 - Collection ABRISIA : modèles de plans déjà dessinés, achetables en ligne, et personnalisables.
