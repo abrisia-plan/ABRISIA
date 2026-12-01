@@ -170,7 +170,7 @@ SITE_KEY = {"key": "site"}
 # Champs que le site public peut lire (rien de secret)
 PUBLIC_SETTINGS = ("logo_url", "hero_image", "contact_email", "contact_phone",
                    "contact_address", "business_hours", "facebook_url", "instagram_url", "linkedin_url",
-                   "rdv_lien_appel", "rdv_lien_personne")
+                   "rdv_lien_appel")
 
 
 async def _load_site_settings(db):
