@@ -10,7 +10,11 @@ import CardSlideshow from '../components/CardSlideshow';
 import { resolveImageUrl } from '../services/api';
 import useSiteSettings from '../hooks/useSiteSettings';
 
-const HERO_IMAGE = 'https://customer-assets.emergentagent.com/job_c939612f-c018-47c9-949a-bf666b73ec90/artifacts/s0baspap_Copie%20de%20Copie%20de%20Abrisia.jpg';
+// Photo d'accueil : la forêt d'automne de Noémie (sa propre photo).
+const HERO_IMAGE = '/images/a-propos/pins-automne.jpg';
+// Ancienne photo d'accueil, gardée ici au cas où (Noémie l'aimait bien) :
+// eslint-disable-next-line no-unused-vars
+const ANCIENNE_HERO_IMAGE = 'https://customer-assets.emergentagent.com/job_c939612f-c018-47c9-949a-bf666b73ec90/artifacts/s0baspap_Copie%20de%20Copie%20de%20Abrisia.jpg';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
