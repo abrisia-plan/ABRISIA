@@ -90,3 +90,18 @@ code {
   header.fixed, nav, footer, .fixed.bottom-4, .fixed.bottom-6, .fixed.bottom-24 { display: none !important; }
   body { background: #fff !important; }
 }
+
+/* ===== Admin : mode sombre (inverse les couleurs, garde les photos et aperçus intacts) ===== */
+html.mode-sombre { filter: invert(0.9) hue-rotate(180deg); background: #ffffff; }
+html.mode-sombre img, html.mode-sombre video, html.mode-sombre iframe, html.mode-sombre canvas,
+html.mode-sombre [style*="background-image"] { filter: invert(1) hue-rotate(180deg); }
+
+/* ===== Admin : mode clair plus lisible (textes pâles et contours plus marqués) ===== */
+.admin-lisible { background: #eef2f1; color: #1e293b; }
+.admin-lisible ::placeholder { color: #64748b; opacity: 1; }
+.admin-lisible .text-slate-400, .admin-lisible .text-gray-400 { color: #64748b; }
+.admin-lisible .text-slate-500, .admin-lisible .text-gray-500 { color: #475569; }
+.admin-lisible .text-slate-600, .admin-lisible .text-gray-600 { color: #334155; }
+.admin-lisible .border-gray-200, .admin-lisible .border-slate-200, .admin-lisible .border-stone-200 { border-color: #cbd5e1; }
+.admin-lisible input, .admin-lisible textarea, .admin-lisible select { border-color: #94a3b8; }
+.admin-lisible button:disabled { opacity: 0.7; }

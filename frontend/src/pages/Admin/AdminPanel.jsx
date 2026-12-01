@@ -26,6 +26,7 @@ import {
   CalendarDays,
   Calculator
 } from 'lucide-react';
+import ModeSombre from '../../components/ModeSombre';
 import { useToast } from '../../hooks/use-toast';
 import { devisService, authService, handleApiError } from '../../services/api';
 
@@ -136,7 +137,7 @@ const AdminPanel = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 admin-lisible">
       {/* Header */}
       <header className="bg-white border-b border-gray-200 px-3 md:px-6 py-3 md:py-4 sticky top-0 z-40">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -160,6 +161,7 @@ const AdminPanel = () => {
               Voir le site
             </Button>
             <span className="hidden md:inline text-slate-700">Bienvenue, {user.name}</span>
+            <ModeSombre />
             <MonMotDePasse />
             <Button variant="outline" onClick={handleLogout} className="border-red-300 text-red-700 hover:bg-red-50">
               <LogOut className="w-4 h-4 mr-2" />
