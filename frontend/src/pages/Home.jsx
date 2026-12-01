@@ -13,7 +13,6 @@ import useSiteSettings from '../hooks/useSiteSettings';
 // Photo d'accueil : la forêt d'automne de Noémie (sa propre photo).
 const HERO_IMAGE = '/images/a-propos/pins-automne.jpg';
 // Ancienne photo d'accueil, gardée ici au cas où (Noémie l'aimait bien) :
-// eslint-disable-next-line no-unused-vars
 const ANCIENNE_HERO_IMAGE = 'https://customer-assets.emergentagent.com/job_c939612f-c018-47c9-949a-bf666b73ec90/artifacts/s0baspap_Copie%20de%20Copie%20de%20Abrisia.jpg';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -164,7 +163,8 @@ const Home = () => {
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
-            backgroundImage: `url('${site.hero_image || HERO_IMAGE}')`
+            // L'ancienne photo inscrite dans l'admin est remplacée par la forêt (Noémie, 1er décembre)
+            backgroundImage: `url('${(site.hero_image && site.hero_image !== ANCIENNE_HERO_IMAGE) ? site.hero_image : HERO_IMAGE}')`
           }}
         >
           {/* Filtre « crépuscule » aux couleurs d'Abrisia (bleu-vert), puis un voile sombre */}
@@ -180,7 +180,7 @@ const Home = () => {
             {homeTexts.hero_title}
           </h1>
           <span className="block w-20 h-0.5 bg-amber-300 mx-auto mb-6 rounded-full" aria-hidden="true"></span>
-          <p className="text-xl md:text-3xl mb-12 text-white font-normal italic leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+          <p className="text-xl md:text-3xl mb-12 text-amber-100 font-normal italic leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
             {homeTexts.hero_subtitle}
           </p>
           <div className="flex flex-col sm:flex-row gap-6 justify-center">
