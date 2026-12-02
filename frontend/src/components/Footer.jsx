@@ -15,6 +15,7 @@ const NOMS_COURTS = {
 };
 import useSiteSettings from '../hooks/useSiteSettings';
 import useMenu from '../hooks/useMenu';
+import useHiddenServicePages from '../hooks/useHiddenServicePages';
 
 // Page Facebook d'Abrisia (modifiable dans l'admin : Design et images › Page Facebook)
 const FACEBOOK_ABRISIA = 'https://www.facebook.com/profile.php?id=61595755656587';
@@ -32,6 +33,7 @@ const defaultFooterNav = [
 const Footer = () => {
   const site = useSiteSettings();
   const navigation = useMenu(defaultFooterNav);
+  const { hidden: pagesMasquees } = useHiddenServicePages();
 
   // Vrais liens (<a href>) : Google peut les suivre pour découvrir les pages
   const scrollTop = () => setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 100);
@@ -87,7 +89,7 @@ const Footer = () => {
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-teal-400">Nos plans</h3>
             <ul className="space-y-2 text-slate-300">
-              {SERVICE_PAGES.map((p) => (
+              {SERVICE_PAGES.filter((p) => !pagesMasquees.includes(p.slug)).map((p) => (
                 <li key={p.slug}>
                   <Link to={`/${p.slug}`} onClick={scrollTop} className="hover:text-teal-400 transition-colors">
                     {NOMS_COURTS[p.slug] || p.h1}

@@ -786,15 +786,15 @@ async def get_plan_options_public():
     """Obtenir les options de plans (public - pour le formulaire de devis)"""
     try:
         db = get_database()
-        options = await db.plan_options.find({"is_active": True}, {"_id": 0}).sort("order", 1).to_list(length=None)
-        if not options:
-            # Seed defaults
+        # Les options d'origine ne sont ajoutées qu'au tout premier lancement :
+        # une option masquée dans l'admin ne revient jamais toute seule.
+        if await db.plan_options.count_documents({}) == 0:
             await db.plan_options.insert_many([dict(o) for o in DEFAULT_PLAN_OPTIONS])
-            options = DEFAULT_PLAN_OPTIONS
+        options = await db.plan_options.find({"is_active": True}, {"_id": 0}).sort("order", 1).to_list(length=None)
         return {"success": True, "data": options}
     except Exception as e:
         logger.error(f"Erreur plan options: {e}")
-        return {"success": True, "data": DEFAULT_PLAN_OPTIONS}
+        return {"success": False, "data": []}
 
 
 @router.get("/admin/plan-options")
@@ -894,14 +894,15 @@ async def get_homepage_services_public():
     """Services affiches sur la page d'accueil (public)"""
     try:
         db = get_database()
-        services = await db.homepage_services.find({"is_active": True}, {"_id": 0}).sort("order", 1).to_list(length=None)
-        if not services:
+        # Les services d'origine ne sont ajoutés qu'au tout premier lancement :
+        # si tous les services sont masqués dans l'admin, l'accueil n'en montre aucun.
+        if await db.homepage_services.count_documents({}) == 0:
             await db.homepage_services.insert_many([dict(s) for s in DEFAULT_HOMEPAGE_SERVICES])
-            services = DEFAULT_HOMEPAGE_SERVICES
+        services = await db.homepage_services.find({"is_active": True}, {"_id": 0}).sort("order", 1).to_list(length=None)
         return {"success": True, "data": services}
     except Exception as e:
         logger.error(f"Erreur homepage services: {e}")
-        return {"success": True, "data": DEFAULT_HOMEPAGE_SERVICES}
+        return {"success": False, "data": []}
 
 
 @router.get("/admin/homepage-services")

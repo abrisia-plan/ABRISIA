@@ -27,6 +27,7 @@ import {
   Calculator
 } from 'lucide-react';
 import ModeSombre from '../../components/ModeSombre';
+import SERVICE_PAGES from '../../data/servicePages.json';
 import { useToast } from '../../hooks/use-toast';
 import { devisService, authService, handleApiError } from '../../services/api';
 
@@ -629,6 +630,34 @@ const NavigationManager = () => {
   const [pages, setPages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Pages de services masquées : retirées du bas de page, la page renvoie vers la demande de devis
+  const [hiddenServices, setHiddenServices] = useState([]);
+
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/admin/cms/service-pages`, { headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` } })
+      .then(res => res.json())
+      .then(data => { if (data.success) setHiddenServices(data.hidden || []); })
+      .catch(() => {});
+  }, []);
+
+  const toggleServicePage = async (slug) => {
+    const previous = hiddenServices;
+    const next = previous.includes(slug) ? previous.filter(s => s !== slug) : [...previous, slug];
+    setHiddenServices(next);
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/cms/service-pages`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('authToken')}` },
+        body: JSON.stringify({ hidden: next }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error();
+      toast({ title: "Pages de services enregistrées", description: "Rechargez le site (Ctrl + F5) pour voir le changement" });
+    } catch {
+      setHiddenServices(previous);
+      toast({ title: "Erreur", description: "Impossible de sauvegarder", variant: "destructive" });
+    }
+  };
 
   const allPages = [
     { name: 'Accueil', href: '/', locked: true },
@@ -766,6 +795,38 @@ const NavigationManager = () => {
       >
         {saving ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Sauvegarde...</> : 'Sauvegarder le menu'}
       </Button>
+
+      <div className="pt-4">
+        <h3 className="text-xl font-bold text-gray-900">Pages de services</h3>
+        <p className="text-gray-600 mt-1">
+          Un service masqué disparaît de la liste « Nos plans » en bas du site et des suggestions des autres pages.
+          Si quelqu'un ouvre son adresse, il arrive sur la demande de devis.
+        </p>
+      </div>
+      <Card>
+        <CardContent className="p-6 space-y-3">
+          {SERVICE_PAGES.map((p) => {
+            const visible = !hiddenServices.includes(p.slug);
+            return (
+              <div key={p.slug} className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white">
+                <div>
+                  <span className="font-medium text-gray-900">{p.h1}</span>
+                  <span className="text-sm text-gray-500 ml-2">/{p.slug}</span>
+                </div>
+                <Button
+                  variant={visible ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => toggleServicePage(p.slug)}
+                  className={visible ? "bg-foret hover:bg-bois" : "text-gray-500"}
+                  data-testid={`toggle-service-${p.slug}`}
+                >
+                  {visible ? 'Visible' : 'Masqué'}
+                </Button>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
     </div>
   );
 };

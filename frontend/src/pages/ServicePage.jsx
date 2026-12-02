@@ -1,9 +1,10 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Home, House, Expand, Warehouse, Building2, MapPin, ArrowRight, Trees } from 'lucide-react';
 import SEO from '../components/SEO';
 import SERVICE_PAGES from '../data/servicePages.json';
+import useHiddenServicePages from '../hooks/useHiddenServicePages';
 
 // Une page par type de plan (maison, chalet, mini-maison...).
 // Le contenu vient de data/servicePages.json, aussi lu par scripts/prerender-seo.js.
@@ -39,8 +40,11 @@ const CartePlan = ({ to, Icone, titre, resume }) => (
 
 const ServicePage = ({ slug }) => {
   const page = SERVICE_PAGES.find((p) => p.slug === slug);
+  // Page masquée dans l'admin (Menu du site) : on envoie vers la demande de devis
+  const { hidden } = useHiddenServicePages();
   if (!page) return null;
-  const autres = SERVICE_PAGES.filter((p) => p.slug !== slug);
+  if (hidden.includes(slug)) return <Navigate to="/devis" replace />;
+  const autres = SERVICE_PAGES.filter((p) => p.slug !== slug && !hidden.includes(p.slug));
 
   const faqData = {
     '@context': 'https://schema.org',

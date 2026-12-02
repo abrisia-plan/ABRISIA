@@ -568,6 +568,33 @@ async def update_navigation(data: dict, current_user: dict = Depends(require_adm
         raise HTTPException(status_code=500, detail="Erreur")
 
 
+# Pages de services (frontend/src/data/servicePages.json) masquées dans l'admin :
+# retirées du bas de page, et la page renvoie vers la demande de devis.
+def _clean_slugs(values) -> list:
+    return sorted({str(v).strip()[:100] for v in (values or []) if str(v).strip()})
+
+
+async def _hidden_service_pages(db) -> list:
+    doc = await db.site_settings.find_one({"key": "service_pages"}, {"_id": 0})
+    return (doc or {}).get("hidden", [])
+
+
+@router.get("/service-pages")
+async def get_service_pages_admin(current_user: dict = Depends(require_admin)):
+    """Pages de services masquées (admin)"""
+    return {"success": True, "hidden": await _hidden_service_pages(get_database())}
+
+
+@router.put("/service-pages")
+async def update_service_pages(data: dict, current_user: dict = Depends(require_admin)):
+    """Enregistre les pages de services masquées"""
+    hidden = _clean_slugs(data.get("hidden"))
+    await get_database().site_settings.update_one(
+        {"key": "service_pages"}, {"$set": {"hidden": hidden}}, upsert=True
+    )
+    return {"success": True, "hidden": hidden}
+
+
 # Route publique pour obtenir le menu (sans auth)
 public_router = APIRouter(prefix="/navigation", tags=["navigation"])
 site_public_router = APIRouter(tags=["site"])
@@ -583,6 +610,16 @@ async def get_public_site_settings():
     except Exception as e:
         logger.error(f"Erreur paramètres publics: {e}")
         return {"success": True, "settings": {}}
+
+@public_router.get("/service-pages")
+async def get_public_service_pages():
+    """Pages de services masquées dans l'admin (public)"""
+    try:
+        return {"success": True, "hidden": await _hidden_service_pages(get_database())}
+    except Exception as e:
+        logger.error(f"Erreur pages de services: {e}")
+        return {"success": False, "hidden": []}
+
 
 @public_router.get("/menu")
 async def get_public_navigation():
