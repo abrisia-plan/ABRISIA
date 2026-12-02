@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Users } from 'lucide-react';
 import { Button } from './ui/button';
 import useSiteSettings from '../hooks/useSiteSettings';
+import useMenu from '../hooks/useMenu';
 import { enregistrerVisite, enregistrerPage } from '../lib/visits';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -18,7 +19,7 @@ const defaultNav = [
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [navigation, setNavigation] = useState(defaultNav);
+  const navigation = useMenu(defaultNav);
   const location = useLocation();
 
   // Chaque changement de page est compté (anonyme)
@@ -29,14 +30,6 @@ const Header = () => {
 
   useEffect(() => {
     enregistrerVisite(window.location.pathname);
-    fetch(`${BACKEND_URL}/api/navigation/menu`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.pages?.length > 0) {
-          setNavigation(data.pages.map(p => ({ name: p.name, href: p.href })));
-        }
-      })
-      .catch((err) => console.error('Erreur nav:', err));
   }, []);
 
   const isActive = (path) => location.pathname === path;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Mail, Phone, Users } from 'lucide-react';
 import SERVICE_PAGES from '../data/servicePages.json';
@@ -14,6 +14,7 @@ const NOMS_COURTS = {
   'plan-de-garage': 'Garages et remises',
 };
 import useSiteSettings from '../hooks/useSiteSettings';
+import useMenu from '../hooks/useMenu';
 
 // Page Facebook d'Abrisia (modifiable dans l'admin : Design et images › Page Facebook)
 const FACEBOOK_ABRISIA = 'https://www.facebook.com/profile.php?id=61595755656587';
@@ -30,18 +31,7 @@ const defaultFooterNav = [
 
 const Footer = () => {
   const site = useSiteSettings();
-  const [navigation, setNavigation] = useState(defaultFooterNav);
-
-  useEffect(() => {
-    fetch(`${BACKEND_URL}/api/navigation/menu`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.pages?.length > 0) {
-          setNavigation(data.pages.map(p => ({ name: p.name, href: p.href })));
-        }
-      })
-      .catch((err) => console.error('Erreur nav:', err));
-  }, []);
+  const navigation = useMenu(defaultFooterNav);
 
   // Vrais liens (<a href>) : Google peut les suivre pour découvrir les pages
   const scrollTop = () => setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 100);
