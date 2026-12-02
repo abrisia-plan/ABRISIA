@@ -277,14 +277,14 @@ const TestimonialsManager = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Temoignages clients</h2>
-          <p className="text-gray-600 mt-1">Gerez les avis affiches sur le site</p>
+          <h2 className="text-2xl font-bold text-gray-900">Témoignages clients</h2>
+          <p className="text-gray-600 mt-1">Gérez les avis affichés sur le site</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => {
             const link = `${window.location.origin}/temoignage`;
             navigator.clipboard.writeText(link);
-            toast({ title: "Lien copie !", description: "Envoyez ce lien a vos clients pour recueillir un avis" });
+            toast({ title: "Lien copié !", description: "Envoyez ce lien à vos clients pour recueillir un avis" });
           }} data-testid="copy-review-link-btn">
             <Copy className="w-4 h-4 mr-2" /> Copier le lien temoignage
           </Button>
@@ -305,7 +305,7 @@ const TestimonialsManager = () => {
           <div className="flex gap-2">
             <Button size="sm" variant="outline" className="border-teal-300" onClick={() => {
               navigator.clipboard.writeText(`${window.location.origin}/temoignage`);
-              toast({ title: "Lien copie !" });
+              toast({ title: "Lien copié !" });
             }}>
               <Copy className="w-4 h-4 mr-1" /> Copier
             </Button>

@@ -56,7 +56,7 @@ const HomepageServicesManager = () => {
         body: JSON.stringify({ ...newService, order: services.length })
       });
       const data = await res.json();
-      if (data.success) { toast({ title: "Service ajoute" }); setNewService({ name: '', description: '', price: '', icon: 'Home', devis_category: '' }); setIsAddModalOpen(false); loadServices(); }
+      if (data.success) { toast({ title: "Service ajouté" }); setNewService({ name: '', description: '', price: '', icon: 'Home', devis_category: '' }); setIsAddModalOpen(false); loadServices(); }
     } catch (err) { toast({ title: "Erreur", variant: "destructive" }); } finally { setSaving(false); }
   };
 
@@ -77,7 +77,7 @@ const HomepageServicesManager = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Services de l'accueil</h2>
-          <p className="text-gray-600 mt-1">Les cartes de services affichees sur la page d'accueil. Un clic redirige le client vers le formulaire de devis.</p>
+          <p className="text-gray-600 mt-1">Les cartes de services affichées sur la page d'accueil. Un clic mène le client vers le formulaire de devis.</p>
         </div>
         <Button onClick={() => setIsAddModalOpen(true)} className="bg-teal-700 hover:bg-teal-800" data-testid="add-homepage-service-btn">
           <Plus className="w-4 h-4 mr-2" /> Ajouter
@@ -92,17 +92,17 @@ const HomepageServicesManager = () => {
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div><Label className="text-xs">Nom</Label><Input value={editingService.name} onChange={(e) => setEditingService({ ...editingService, name: e.target.value })} /></div>
-                    <div><Label className="text-xs">Prix affiche</Label><Input value={editingService.price} onChange={(e) => setEditingService({ ...editingService, price: e.target.value })} placeholder="ex: Plans a partir de 800$" /></div>
+                    <div><Label className="text-xs">Prix affiché</Label><Input value={editingService.price} onChange={(e) => setEditingService({ ...editingService, price: e.target.value })} placeholder="ex: Plans a partir de 800$" /></div>
                   </div>
                   <div><Label className="text-xs">Description</Label><Input value={editingService.description} onChange={(e) => setEditingService({ ...editingService, description: e.target.value })} /></div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label className="text-xs">Icone</Label>
+                      <Label className="text-xs">Icône</Label>
                       <select value={editingService.icon} onChange={(e) => setEditingService({ ...editingService, icon: e.target.value })} className="w-full h-10 px-3 border border-gray-300 rounded-md text-sm">
                         {ICON_OPTIONS.map(i => <option key={i} value={i}>{i}</option>)}
                       </select>
                     </div>
-                    <div><Label className="text-xs">Categorie devis (pre-selectionnee)</Label><Input value={editingService.devis_category || ''} onChange={(e) => setEditingService({ ...editingService, devis_category: e.target.value })} placeholder="ex: Mini-maison" /></div>
+                    <div><Label className="text-xs">Catégorie du devis (présélectionnée)</Label><Input value={editingService.devis_category || ''} onChange={(e) => setEditingService({ ...editingService, devis_category: e.target.value })} placeholder="ex: Mini-maison" /></div>
                   </div>
                   <div className="flex gap-2">
                     <Button size="sm" onClick={() => handleSave(editingService)} disabled={saving} className="bg-teal-700 hover:bg-teal-800"><Save className="w-3 h-3 mr-1" /> Sauvegarder</Button>
@@ -139,11 +139,11 @@ const HomepageServicesManager = () => {
           <DialogHeader><DialogTitle>Ajouter un service</DialogTitle></DialogHeader>
           <div className="space-y-4 mt-4">
             <div><Label>Nom *</Label><Input value={newService.name} onChange={(e) => setNewService({ ...newService, name: e.target.value })} placeholder="ex: Mini-maisons" /></div>
-            <div><Label>Prix affiche</Label><Input value={newService.price} onChange={(e) => setNewService({ ...newService, price: e.target.value })} placeholder="ex: Plans a partir de 800$" /></div>
+            <div><Label>Prix affiché</Label><Input value={newService.price} onChange={(e) => setNewService({ ...newService, price: e.target.value })} placeholder="ex: Plans a partir de 800$" /></div>
             <div><Label>Description</Label><Input value={newService.description} onChange={(e) => setNewService({ ...newService, description: e.target.value })} /></div>
-            <div><Label>Categorie devis (pre-selectionnee au clic)</Label><Input value={newService.devis_category} onChange={(e) => setNewService({ ...newService, devis_category: e.target.value })} placeholder="ex: Mini-maison" /></div>
+            <div><Label>Catégorie du devis (présélectionnée au clic)</Label><Input value={newService.devis_category} onChange={(e) => setNewService({ ...newService, devis_category: e.target.value })} placeholder="ex: Mini-maison" /></div>
             <div>
-              <Label>Icone</Label>
+              <Label>Icône</Label>
               <select value={newService.icon} onChange={(e) => setNewService({ ...newService, icon: e.target.value })} className="w-full h-10 px-3 border border-gray-300 rounded-md text-sm">
                 {ICON_OPTIONS.map(i => <option key={i} value={i}>{i}</option>)}
               </select>

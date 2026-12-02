@@ -417,13 +417,13 @@ class EmailService:
         """Envoie notification de nouveau temoignage à l'admin"""
         try:
             stars = "⭐" * review_data.get('rating', 5)
-            subject = f"💬 Nouveau temoignage - {review_data.get('client_name', 'Client')} ({stars})"
+            subject = f"💬 Nouveau témoignage - {review_data.get('client_name', 'Client')} ({stars})"
             html_content = f"""
             <html>
             <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6; background: #f5f5f5; padding: 20px;">
                 <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                     <div style="background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); color: white; padding: 30px; text-align: center;">
-                        <h1 style="margin: 0; font-size: 24px;">💬 Nouveau temoignage client</h1>
+                        <h1 style="margin: 0; font-size: 24px;">💬 Nouveau témoignage client</h1>
                         <p style="margin: 10px 0 0 0; font-size: 28px;">{stars}</p>
                     </div>
                     <div style="padding: 30px;">
@@ -431,7 +431,7 @@ class EmailService:
                             <tr><td style="padding: 5px 0; font-weight: bold;">Client :</td><td>{review_data.get('client_name', '')}</td></tr>
                             <tr><td style="padding: 5px 0; font-weight: bold;">Courriel :</td><td>{review_data.get('client_email', '')}</td></tr>
                             <tr><td style="padding: 5px 0; font-weight: bold;">Note :</td><td>{review_data.get('rating', 5)}/5</td></tr>
-                            <tr><td style="padding: 5px 0; font-weight: bold;">Projet :</td><td>{review_data.get('project_type', 'Non specifie')}</td></tr>
+                            <tr><td style="padding: 5px 0; font-weight: bold;">Projet :</td><td>{review_data.get('project_type', 'Non spécifié')}</td></tr>
                         </table>
                         <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; border-left: 4px solid #0f766e;">
                             <p style="margin: 0; font-style: italic; font-size: 16px;">"{review_data.get('comment', '')}"</p>
@@ -440,7 +440,7 @@ class EmailService:
                             <p style="margin: 0; color: #92400e;">⏳ <strong>En attente d'approbation</strong><br>Connectez-vous à l'admin pour approuver ou rejeter cet avis.</p>
                         </div>
                         <div style="text-align: center; margin: 20px 0;">
-                            <a href="{self.app_url}/admin" style="display: inline-block; background: #0f766e; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: bold;">Gerer les temoignages</a>
+                            <a href="{self.app_url}/admin" style="display: inline-block; background: #0f766e; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: bold;">Gérer les témoignages</a>
                         </div>
                     </div>
                 </div>

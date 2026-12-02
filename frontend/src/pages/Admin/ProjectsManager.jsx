@@ -157,10 +157,10 @@ const ProjectsManager = () => {
       const projectData = { ...formData, details: formData.details.filter(d => d.trim() !== '') };
       if (editingProject) {
         await projectService.update(editingProject.id, projectData);
-        toast({ title: "Projet mis a jour" });
+        toast({ title: "Projet mis à jour" });
       } else {
         await projectService.create(projectData);
-        toast({ title: "Projet cree" });
+        toast({ title: "Projet créé" });
       }
       setIsModalOpen(false);
       loadProjects();
@@ -193,7 +193,7 @@ const ProjectsManager = () => {
     if (!window.confirm(`Supprimer "${project.title}" ?`)) return;
     try {
       await projectService.delete(project.id);
-      toast({ title: "Projet supprime" });
+      toast({ title: "Projet supprimé" });
       loadProjects();
     } catch (error) {
       toast({ title: "Erreur", description: handleApiError(error), variant: "destructive" });
@@ -307,7 +307,7 @@ const ProjectsManager = () => {
       {filteredProjects.length === 0 && (
         <div className="text-center py-12">
           <ImageIcon className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500">Aucun projet dans cette categorie</p>
+          <p className="text-gray-500">Aucun projet dans cette catégorie</p>
         </div>
       )}
 
@@ -335,7 +335,7 @@ const ProjectsManager = () => {
             <div>
               <Label>Image du dessus *</Label>
               <div className="flex gap-2">
-                <Input value={formData.image} onChange={(e) => handleInputChange('image', e.target.value)} placeholder="URL de l'image ou upload" />
+                <Input value={formData.image} onChange={(e) => handleInputChange('image', e.target.value)} placeholder="URL de l'image ou téléversez-la" />
                 <Button type="button" variant="outline" onClick={() => document.getElementById('image-upload').click()}>
                   <Upload className="w-4 h-4" />
                 </Button>
@@ -381,7 +381,7 @@ const ProjectsManager = () => {
               <Input value={formData.dimensions} onChange={(e) => handleInputChange('dimensions', e.target.value)} placeholder="Ex: 6m x 4m" />
             </div>
             <div>
-              <Label>Details techniques</Label>
+              <Label>Détails techniques</Label>
               {formData.details.map((detail, index) => (
                 <div key={`detail-${index}`} className="flex gap-2 mt-2">
                   <Input value={detail} onChange={(e) => handleDetailChange(index, e.target.value)} placeholder={`Detail ${index + 1}`} />

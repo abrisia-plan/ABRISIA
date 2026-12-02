@@ -216,7 +216,7 @@ const KitsManager = () => {
         throw new Error(data.detail || 'Erreur upload');
       }
     } catch (error) {
-      toast({ title: "Erreur", description: "Impossible d'uploader le fichier: " + error.message, variant: "destructive" });
+      toast({ title: "Erreur", description: "Impossible de téléverser le fichier: " + error.message, variant: "destructive" });
     } finally {
       setUploadState(false);
       if (e.target) e.target.value = '';
@@ -323,7 +323,7 @@ const KitsManager = () => {
         body: JSON.stringify({ is_active: !kit.isActive })
       });
       if (response.ok) {
-        toast({ title: "Statut modifie", description: `Le modèle est maintenant ${!kit.isActive ? 'visible' : 'masque'}` });
+        toast({ title: "Statut modifié", description: `Le modèle est maintenant ${!kit.isActive ? 'visible' : 'masqué'}` });
         loadKits();
       }
     } catch (error) {
@@ -340,7 +340,7 @@ const KitsManager = () => {
         body: JSON.stringify({ is_featured: !kit.isFeatured })
       });
       if (response.ok) {
-        toast({ title: `Modèle ${!kit.isFeatured ? 'ajoute a' : 'retire de'} l'accueil` });
+        toast({ title: `Modèle ${!kit.isFeatured ? 'ajouté à' : 'retiré de'} l'accueil` });
         loadKits();
       }
     } catch (error) {

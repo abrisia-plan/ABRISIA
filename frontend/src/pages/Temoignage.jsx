@@ -143,11 +143,11 @@ const Temoignage = () => {
               </div>
 
               <div>
-                <Label className="text-sm font-medium text-slate-700">Votre temoignage *</Label>
+                <Label className="text-sm font-medium text-slate-700">Votre témoignage *</Label>
                 <Textarea
                   value={formData.comment}
                   onChange={(e) => setFormData(p => ({ ...p, comment: e.target.value }))}
-                  placeholder="Parlez-nous de votre experience avec Abrisia Plan..."
+                  placeholder="Parlez-nous de votre expérience avec Abrisia Plan..."
                   rows={5}
                   required
                   className="mt-1"

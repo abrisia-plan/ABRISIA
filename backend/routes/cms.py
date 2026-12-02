@@ -574,6 +574,34 @@ def _clean_slugs(values) -> list:
     return sorted({str(v).strip()[:100] for v in (values or []) if str(v).strip()})
 
 
+# Chaque page de services suit un ou plusieurs types de construction de la grille de prix
+# (admin, Grille de prix) : sans aucun de ces types dans la grille, la page se masque seule.
+SERVICE_PAGE_TYPES = {
+    "plan-de-maison": ["unifamiliale", "chalet"],
+    "plan-camp-et-cabane-a-peche": ["camp", "cabane"],
+    "plan-de-mini-maison": ["mini-maison", "mini maison"],
+    "plan-mini-maison-dans-la-cour": ["uha", "dans la cour"],
+    "plan-de-plex": ["multifamil", "multilogement", "plex", "jumel", "logements"],
+    "plan-agrandissement-maison": ["agrandissement", "verriere", "solarium"],
+    "plan-de-garage": ["garage", "abri", "remise"],
+}
+
+
+def _simple(texte: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", str(texte or "").lower()) if unicodedata.category(c) != "Mn")
+
+
+async def _auto_hidden_service_pages(db) -> list:
+    """Pages dont aucun type de construction n'est dans la grille de prix (si la grille est remplie)."""
+    doc = await db.site_settings.find_one({"key": "grille_prix"}, {"_id": 0})
+    types = [_simple(t.get("type")) for t in ((doc or {}).get("grille") or {}).get("types", [])]
+    if not types:
+        return []
+    return sorted(slug for slug, mots in SERVICE_PAGE_TYPES.items()
+                  if not any(mot in t for t in types for mot in mots))
+
+
 async def _hidden_service_pages(db) -> list:
     doc = await db.site_settings.find_one({"key": "service_pages"}, {"_id": 0})
     return (doc or {}).get("hidden", [])
@@ -581,8 +609,9 @@ async def _hidden_service_pages(db) -> list:
 
 @router.get("/service-pages")
 async def get_service_pages_admin(current_user: dict = Depends(require_admin)):
-    """Pages de services masquées (admin)"""
-    return {"success": True, "hidden": await _hidden_service_pages(get_database())}
+    """Pages de services masquées à la main, et celles masquées par la grille de prix (admin)"""
+    db = get_database()
+    return {"success": True, "hidden": await _hidden_service_pages(db), "auto_hidden": await _auto_hidden_service_pages(db)}
 
 
 @router.put("/service-pages")
@@ -615,7 +644,9 @@ async def get_public_site_settings():
 async def get_public_service_pages():
     """Pages de services masquées dans l'admin (public)"""
     try:
-        return {"success": True, "hidden": await _hidden_service_pages(get_database())}
+        db = get_database()
+        hidden = set(await _hidden_service_pages(db)) | set(await _auto_hidden_service_pages(db))
+        return {"success": True, "hidden": sorted(hidden)}
     except Exception as e:
         logger.error(f"Erreur pages de services: {e}")
         return {"success": False, "hidden": []}

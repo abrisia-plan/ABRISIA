@@ -242,7 +242,7 @@ const DevisDetailModal = ({
                   onValueChange={(value) => setUpdateForm(prev => ({ ...prev, assigned_designer: value }))}
                 >
                   <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="Selectionner..." />
+                    <SelectValue placeholder="Sélectionner…" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="non-assigne">Personne pour l'instant</SelectItem>

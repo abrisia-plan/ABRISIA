@@ -181,6 +181,9 @@ const Devis = () => {
     loadRates();
   }, []);
 
+  // Fondation avec sous-sol : supplément « Avec sous-sol » de la grille, comme dans les soumissions
+  const calcSousSol = /sous-sol/i.test(answers.fondation || '');
+
   const calcEstimate = useMemo(() => {
     const w = parseFloat(calcWidth) || 0;
     const d = parseFloat(calcDepth) || 0;
@@ -197,7 +200,8 @@ const Devis = () => {
     if (ligne && calcForfait) {
       // Grille : prix du type et du forfait, supplément selon les étages, minimum du forfait
       const rate = Number(ligne.tarifs[calcForfait]) || 0;
-      const supplement = f > 1 ? Number(grille.etages[f < 2 ? String(f) : String(Math.min(f, 3))]) || 0 : 0;
+      const supplement = (f > 1 ? Number(grille.etages[f < 2 ? String(f) : String(Math.min(f, 3))]) || 0 : 0)
+        + (calcSousSol ? Number(grille.etages.sous_sol) || 0 : 0);
       const minimum = Number(grille.minimums[calcForfait]) || 0;
       // Pieds carrés × prix au pi² du type de construction, supplément d'étages, puis le minimum et le maximum
       const base = 0;
@@ -210,7 +214,7 @@ const Devis = () => {
     // (optimisation de l'espace, mobilier, mécanique du bâtiment).
     const price = Math.max(1000, Math.round(surface * baseRate));
     return { surface: Math.round(surface), price, rate: baseRate, supplement: 0, minimum: 1000 };
-  }, [calcWidth, calcDepth, calcFloors, baseRate, grille, calcType, calcForfait, calcUnit, alaCarte]);
+  }, [calcWidth, calcDepth, calcFloors, baseRate, grille, calcType, calcForfait, calcUnit, alaCarte, calcSousSol]);
 
   useEffect(() => {
     // Pré-sélectionner la catégorie depuis l'URL ?service=Mini-maison
@@ -356,6 +360,7 @@ const Devis = () => {
         calcType: calcEstimate && calcType ? calcType : null,
         calcForfait: calcEstimate && calcForfait ? calcForfait : null,
         calcFloors: calcEstimate ? calcFloors : null,
+        calcSousSol: calcEstimate ? calcSousSol : null,
         calcSurface: calcEstimate ? calcEstimate.surface : null,
         calcEstimate: calcEstimate ? calcEstimate.price : null,
         questionnaire: [...answersToList(questionsProjet, answers), ...piecesToList(pieces), ...answersToList(QUESTIONNAIRE, answers)],
@@ -531,8 +536,8 @@ const Devis = () => {
                           <select value={calcType} onChange={(e) => setCalcType(e.target.value)}
                             className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-sm" data-testid="calc-type">
                             <option value="">Choisir…</option>
+                            {/* Seulement les types de la grille de prix de l'admin : chacun a son prix */}
                             {grille.types.map(t => <option key={t.type} value={t.type}>{t.type}</option>)}
-                            {formOptions.types_projet.map(o => o.label).filter(n => !grille.types.some(t => sansAccents(t.type).includes(sansAccents(n)))).map(n => <option key={n} value={n}>{n}</option>)}
                             <option value="Autre">Autre (précisez plus bas)</option>
                           </select>
                         </div>
@@ -592,7 +597,7 @@ const Devis = () => {
                             {' '}· {Math.round(calcEstimate.surface / 10.7639).toLocaleString('fr-CA')} m² au total
                           </p>
                           {calcEstimate.tropGrand && <p className="text-amber-700 font-medium">⚠ Un projet « {calcType} » fait au plus {calcEstimate.surfaceMax.toLocaleString('fr-CA')} pi² : vérifiez vos dimensions.</p>}
-                          {calcEstimate.supplement > 0 && <p>Supplément pour {etagesTexte(calcFloors)} : +{calcEstimate.supplement} %</p>}
+                          {calcEstimate.supplement > 0 && <p>Supplément pour {[Number(calcFloors) > 1 && etagesTexte(calcFloors).toLowerCase(), calcSousSol && 'le sous-sol'].filter(Boolean).join(', plus ')} : +{calcEstimate.supplement} %</p>}
                           {grille && !calcType && <p className="text-amber-700">Choisissez le type de construction pour un prix plus juste.</p>}
                         </div>
 

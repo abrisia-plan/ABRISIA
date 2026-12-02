@@ -381,7 +381,7 @@ const KitFormModal = ({
                           {uploadingMaterials ? (
                             <>
                               <Loader2 className="w-8 h-8 text-bois mx-auto mb-2 animate-spin" />
-                              <p className="text-bois">Upload en cours...</p>
+                              <p className="text-bois">Téléversement en cours…</p>
                             </>
                           ) : (
                             <>
@@ -425,7 +425,7 @@ const KitFormModal = ({
                 {uploadingPlan ? (
                   <>
                     <Loader2 className="w-8 h-8 text-blue-500 mx-auto mb-2 animate-spin" />
-                    <p className="text-blue-600">Upload en cours...</p>
+                    <p className="text-blue-600">Téléversement en cours…</p>
                   </>
                 ) : (
                   <>
@@ -475,12 +475,12 @@ const KitFormModal = ({
                     {uploading ? (
                       <>
                         <Loader2 className="w-10 h-10 text-teal-500 mx-auto mb-2 animate-spin" />
-                        <p className="text-foret">Upload en cours...</p>
+                        <p className="text-foret">Téléversement en cours…</p>
                       </>
                     ) : (
                       <>
                         <Upload className="w-10 h-10 text-gray-400 mx-auto mb-2" />
-                        <p className="text-gray-500">Cliquez pour uploader une image</p>
+                        <p className="text-gray-500">Cliquez pour téléverser une image</p>
                         <p className="text-xs text-gray-400 mt-1">JPG, PNG, WebP (max 5MB)</p>
                       </>
                     )}

@@ -301,7 +301,7 @@ const DevisManager = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Gestion des Devis</h2>
+          <h2 className="text-2xl font-bold text-gray-900">Gestion des devis</h2>
           <p className="text-gray-600 mt-1">Consultez et gérez les demandes de devis</p>
         </div>
       </div>
@@ -379,7 +379,7 @@ const DevisManager = () => {
         </div>
         <select value={filterYear} onChange={(e) => setFilterYear(e.target.value)}
           className="h-10 px-3 border border-gray-300 rounded-md text-sm" data-testid="devis-filter-year">
-          <option value="all">Toutes les annees</option>
+          <option value="all">Toutes les années</option>
           {availableYears.map(y => <option key={y} value={y}>{y}</option>)}
         </select>
         <select value={filterMonth} onChange={(e) => setFilterMonth(e.target.value)}

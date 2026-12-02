@@ -632,11 +632,13 @@ const NavigationManager = () => {
   const [saving, setSaving] = useState(false);
   // Pages de services masquées : retirées du bas de page, la page renvoie vers la demande de devis
   const [hiddenServices, setHiddenServices] = useState([]);
+  // Pages masquées d'elles-mêmes : aucun de leurs types de construction dans la grille de prix
+  const [autoHiddenServices, setAutoHiddenServices] = useState([]);
 
   useEffect(() => {
     fetch(`${BACKEND_URL}/api/admin/cms/service-pages`, { headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` } })
       .then(res => res.json())
-      .then(data => { if (data.success) setHiddenServices(data.hidden || []); })
+      .then(data => { if (data.success) { setHiddenServices(data.hidden || []); setAutoHiddenServices(data.auto_hidden || []); } })
       .catch(() => {});
   }, []);
 
@@ -800,19 +802,24 @@ const NavigationManager = () => {
         <h3 className="text-xl font-bold text-gray-900">Pages de services</h3>
         <p className="text-gray-600 mt-1">
           Un service masqué disparaît de la liste « Nos plans » en bas du site et des suggestions des autres pages.
-          Si quelqu'un ouvre son adresse, il arrive sur la demande de devis.
+          Si quelqu'un ouvre son adresse, il arrive sur la demande de devis. Une page se masque aussi d'elle-même
+          quand sa sorte de construction n'est plus dans votre grille de prix.
         </p>
       </div>
       <Card>
         <CardContent className="p-6 space-y-3">
           {SERVICE_PAGES.map((p) => {
             const visible = !hiddenServices.includes(p.slug);
+            const auto = autoHiddenServices.includes(p.slug);
             return (
               <div key={p.slug} className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white">
                 <div>
                   <span className="font-medium text-gray-900">{p.h1}</span>
                   <span className="text-sm text-gray-500 ml-2">/{p.slug}</span>
                 </div>
+                {auto ? (
+                  <Badge className="bg-gray-100 text-gray-600">Masquée : pas dans la grille de prix</Badge>
+                ) : (
                 <Button
                   variant={visible ? "default" : "outline"}
                   size="sm"
@@ -822,6 +829,7 @@ const NavigationManager = () => {
                 >
                   {visible ? 'Visible' : 'Masqué'}
                 </Button>
+                )}
               </div>
             );
           })}

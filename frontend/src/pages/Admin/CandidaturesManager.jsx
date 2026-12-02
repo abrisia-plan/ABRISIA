@@ -40,7 +40,7 @@ const CandidaturesManager = () => {
       });
       const data = await res.json();
       if (data.success) {
-        toast({ title: "Candidature supprimee" });
+        toast({ title: "Candidature supprimée" });
         loadCandidatures();
       }
     } catch (err) {
@@ -105,7 +105,7 @@ const CandidaturesManager = () => {
   return (
     <div className="space-y-6" data-testid="candidatures-manager">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Candidatures recues</h2>
+        <h2 className="text-2xl font-bold text-gray-900">Candidatures reçues</h2>
         <p className="text-gray-600 mt-1">{candidatures.length} candidature(s) au total</p>
       </div>
 
@@ -113,7 +113,7 @@ const CandidaturesManager = () => {
         <Card className="border-dashed">
           <CardContent className="p-12 text-center">
             <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-500">Aucune candidature recue pour le moment</p>
+            <p className="text-slate-500">Aucune candidature reçue pour le moment</p>
             <p className="text-sm text-slate-400 mt-2">Les candidatures apparaîtront ici quand quelqu'un enverra son CV (pages Contact et Carrières). Le CV vous arrive aussi par courriel.</p>
           </CardContent>
         </Card>

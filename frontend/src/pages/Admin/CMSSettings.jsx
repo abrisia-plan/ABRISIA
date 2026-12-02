@@ -329,7 +329,7 @@ const CMSSettings = () => {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="contact_email">Email</Label>
+                  <Label htmlFor="contact_email">Courriel</Label>
                   <Input
                     id="contact_email"
                     type="email"

@@ -931,7 +931,7 @@ async def update_homepage_service(service_id: str, data: dict, current_user: dic
         result = await db.homepage_services.update_one({"id": service_id}, {"$set": update_fields})
         if result.matched_count == 0:
             raise HTTPException(status_code=404, detail="Service non trouve")
-        return {"success": True, "message": "Service mis a jour"}
+        return {"success": True, "message": "Service mis à jour"}
     except HTTPException:
         raise
     except Exception as e:
@@ -955,7 +955,7 @@ async def create_homepage_service(data: dict, current_user: dict = Depends(requi
             "order": data.get("order", 99),
         }
         await db.homepage_services.insert_one(new_service)
-        return {"success": True, "message": "Service cree", "id": service_id}
+        return {"success": True, "message": "Service créé", "id": service_id}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
