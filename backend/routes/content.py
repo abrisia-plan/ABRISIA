@@ -284,7 +284,7 @@ DEFAULT_FORM_OPTIONS = {
         ["Maison", "Chalet", "Mini-maison", "Mini-maison dans la cour (UHA)", "Multilogement", "Agrandissement",
          "Garage", "Camp de chasse", "Cabane à pêche"])],
     "fondations": [{"id": str(i + 1), "label": n, "description": "", "is_active": True, "order": i + 1} for i, n in enumerate(
-        ["Sous-sol", "Sous-sol aménagé", "Dalle sur sol", "Vide sanitaire", "Pieux", "À discuter"])],
+        ["Sous-sol", "Sous-sol aménagé", "Rez-de-jardin", "Dalle sur sol", "Vide sanitaire", "Pieux", "À discuter"])],
     "architectural_styles": [
         {"id": "1", "label": "Moderne/Contemporain", "description": "", "is_active": True, "order": 1},
         {"id": "2", "label": "Traditionnel québécois", "description": "", "is_active": True, "order": 2},

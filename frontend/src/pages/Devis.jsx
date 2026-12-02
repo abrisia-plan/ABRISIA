@@ -32,7 +32,7 @@ const DEFAULT_FORM_OPTIONS = {
   ],
   types_projet: ['Maison', 'Chalet', 'Mini-maison', 'Mini-maison dans la cour (UHA)', 'Multilogement', 'Agrandissement',
     'Garage', 'Camp de chasse', 'Cabane à pêche'].map((label) => ({ label })),
-  fondations: ['Sous-sol', 'Sous-sol aménagé', 'Dalle sur sol', 'Vide sanitaire', 'Pieux', 'À discuter'].map((label) => ({ label })),
+  fondations: ['Sous-sol', 'Sous-sol aménagé', 'Rez-de-jardin', 'Dalle sur sol', 'Vide sanitaire', 'Pieux', 'À discuter'].map((label) => ({ label })),
   architectural_styles: [
     'Moderne/Contemporain', 'Traditionnel québécois', 'Rustique/Chalet',
     'Minimaliste', 'Industriel', 'Scandinave', 'Autre (à préciser)',

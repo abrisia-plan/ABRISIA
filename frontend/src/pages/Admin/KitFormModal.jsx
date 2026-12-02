@@ -134,6 +134,7 @@ const KitFormModal = ({
                   <option value="">-- Choisir --</option>
                   <option value="Dalle sur sol">Dalle sur sol</option>
                   <option value="Sous-sol complet">Sous-sol complet</option>
+                  <option value="Rez-de-jardin">Rez-de-jardin</option>
                   <option value="Vide sanitaire">Vide sanitaire</option>
                   <option value="Pilotis">Pilotis</option>
                   <option value="Pieux vissés">Pieux vissés</option>

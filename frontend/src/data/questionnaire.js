@@ -131,7 +131,7 @@ export const QUESTIONS_PAR_TYPE = [
 
 // Dans le carré bleu (avec le type et les dimensions) : la fondation, les besoins particuliers et le croquis
 export const QUESTIONS_PROJET = [{ section: 'Votre projet', questions: [
-  { id: 'fondation', label: 'Fondation', options: ['Sous-sol', 'Sous-sol aménagé', 'Dalle sur sol', 'Vide sanitaire', 'Pieux', 'À discuter'] },
+  { id: 'fondation', label: 'Fondation', options: ['Sous-sol', 'Sous-sol aménagé', 'Rez-de-jardin', 'Dalle sur sol', 'Vide sanitaire', 'Pieux', 'À discuter'] },
   { id: 'particuliers', label: 'Besoins particuliers', placeholder: 'Ex. : plain-pied pour vieillir chez soi, logement pour un proche' },
 ] }];
 
