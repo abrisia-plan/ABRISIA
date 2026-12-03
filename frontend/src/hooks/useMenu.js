@@ -3,12 +3,6 @@ import { useEffect, useState } from 'react';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const CACHE_KEY = 'abrisia-menu';
 
-// Pages toujours sûres à montrer pendant que le serveur se réveille
-const MINIMAL_MENU = [
-  { name: 'Accueil', href: '/' },
-  { name: 'Demander un devis', href: '/devis' },
-];
-
 const readCache = () => {
   try {
     const pages = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
@@ -19,13 +13,12 @@ const readCache = () => {
 };
 
 /**
- * Pages du menu choisies dans l'admin (Navigation), sans jamais montrer une page masquée.
- * Pendant que le serveur répond (il peut dormir jusqu'à une minute), on garde le dernier
- * menu reçu sur cet appareil, sinon seulement Accueil et Demander un devis.
- * `fallback` ne sert que si le serveur ne répond pas du tout et qu'aucun menu n'est connu.
+ * Pages du menu choisies dans l'admin (Menu du site).
+ * Pendant que le serveur répond (il peut dormir jusqu'à une minute), on montre le dernier
+ * menu reçu sur cet appareil, sinon `fallback` : le menu actuel du site, sans les pages masquées.
  */
 const useMenu = (fallback) => {
-  const [pages, setPages] = useState(() => readCache() || MINIMAL_MENU);
+  const [pages, setPages] = useState(() => readCache() || fallback);
 
   useEffect(() => {
     let active = true;
@@ -37,9 +30,7 @@ const useMenu = (fallback) => {
         setPages(menu);
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(menu)); } catch { /* stockage indisponible */ }
       })
-      .catch(() => {
-        if (active && !readCache()) setPages(fallback);
-      });
+      .catch(() => {});
     return () => { active = false; };
   }, []);
 

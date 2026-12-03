@@ -22,10 +22,11 @@ const FACEBOOK_ABRISIA = 'https://www.facebook.com/profile.php?id=61595755656587
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
+// Menu affiché pendant que le serveur se réveille : le même que dans l'admin (Menu du site)
 const defaultFooterNav = [
   { name: 'Accueil', href: '/' },
-  { name: 'Collection de plans', href: '/collection' },
-  { name: 'À propos', href: '/a-propos' },
+  { name: 'Inspiration', href: '/inspiration' },
+  { name: 'Collection', href: '/collection' },
   { name: 'Demander un devis', href: '/devis' },
   { name: 'Contact', href: '/contact' }
 ];

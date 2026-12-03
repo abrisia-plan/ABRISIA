@@ -8,11 +8,11 @@ import { enregistrerVisite, enregistrerPage } from '../lib/visits';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
+// Menu affiché pendant que le serveur se réveille : le même que dans l'admin (Menu du site)
 const defaultNav = [
   { name: 'Accueil', href: '/' },
+  { name: 'Inspiration', href: '/inspiration' },
   { name: 'Collection', href: '/collection' },
-  { name: 'Espace Pro', href: '/espace-pro' },
-  { name: 'À propos', href: '/a-propos' },
   { name: 'Demander un devis', href: '/devis' },
   { name: 'Contact', href: '/contact' }
 ];
