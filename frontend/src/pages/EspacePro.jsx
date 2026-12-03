@@ -105,6 +105,28 @@ const EspacePro = () => {
         </div>
       </section>
 
+      {/* Pour qui ? */}
+      <section className="py-14 bg-stone-50" data-testid="pour-qui">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold text-slate-800 text-center mb-8">Pour qui ?</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {[
+              ["Entrepreneurs en construction", "Plans pour vos soumissions, vos permis et vos chantiers."],
+              ["Entreprises manufacturières", "Dessins techniques de vos bâtiments, de vos aménagements et de vos produits."],
+              ["Firmes d'ingénierie", "Dessin en sous-traitance quand votre équipe déborde."],
+              ["Consultants et professionnels", "Plans et dessins clairs pour appuyer vos rapports et vos projets."],
+              ["Travailleurs autonomes", "Un service de dessin flexible, au projet, sans engagement."],
+            ].map(([titre, texte]) => (
+              <div key={titre} className="bg-white rounded-xl p-5 border border-stone-200 text-center">
+                <CheckCircle className="w-6 h-6 text-teal-600 mx-auto mb-2" />
+                <h3 className="font-semibold text-slate-800 mb-1">{titre}</h3>
+                <p className="text-sm text-slate-600">{texte}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Avantages */}
       <section className="py-16 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
