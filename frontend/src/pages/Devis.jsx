@@ -597,7 +597,6 @@ const Devis = () => {
                             {' '}· {Math.round(calcEstimate.surface / 10.7639).toLocaleString('fr-CA')} m² au total
                           </p>
                           {calcEstimate.tropGrand && <p className="text-amber-700 font-medium">⚠ Un projet « {calcType} » fait au plus {calcEstimate.surfaceMax.toLocaleString('fr-CA')} pi² : vérifiez vos dimensions.</p>}
-                          {calcEstimate.supplement > 0 && <p>Supplément pour {[Number(calcFloors) > 1 && etagesTexte(calcFloors).toLowerCase(), calcSousSol && 'le sous-sol'].filter(Boolean).join(', plus ')} : +{calcEstimate.supplement} %</p>}
                           {grille && !calcType && <p className="text-amber-700">Choisissez le type de construction pour un prix plus juste.</p>}
                         </div>
 

@@ -9,6 +9,7 @@ import SEO from '../components/SEO';
 import CardSlideshow from '../components/CardSlideshow';
 import { resolveImageUrl } from '../services/api';
 import useSiteSettings from '../hooks/useSiteSettings';
+import useHasCollection from '../hooks/useHasCollection';
 
 // Photo d'accueil : celle de Noémie (la forêt d'automne, essayée le 1er décembre, était trop floue en grand)
 const HERO_IMAGE = 'https://customer-assets.emergentagent.com/job_c939612f-c018-47c9-949a-bf666b73ec90/artifacts/s0baspap_Copie%20de%20Copie%20de%20Abrisia.jpg';
@@ -17,6 +18,8 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const Home = () => {
   const navigate = useNavigate();
+  // Collection sans modèle : on n'y envoie pas les visiteurs
+  const hasCollection = useHasCollection();
   const site = useSiteSettings();
   const [rotationTick, setRotationTick] = useState(0);
   const [categories, setCategories] = useState([]);
@@ -205,7 +208,7 @@ const Home = () => {
           <p className="text-slate-600 text-center mb-10 text-base">
             Choisissez votre profil pour une expérience adaptée à vos besoins.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className={`grid grid-cols-1 ${hasCollection ? 'md:grid-cols-3' : 'md:grid-cols-2 max-w-3xl mx-auto'} gap-6`}>
             <Card
               className="group cursor-pointer border-2 border-slate-200 hover:border-teal-500 hover:shadow-xl transition-all duration-300"
               onClick={() => navigate('/devis')}
@@ -244,6 +247,7 @@ const Home = () => {
               </CardContent>
             </Card>
 
+            {hasCollection && (
             <Card
               className="group cursor-pointer border-2 border-slate-200 hover:border-amber-500 hover:shadow-xl transition-all duration-300"
               onClick={() => navigate('/collection')}
@@ -262,6 +266,7 @@ const Home = () => {
                 </span>
               </CardContent>
             </Card>
+            )}
           </div>
         </div>
       </section>

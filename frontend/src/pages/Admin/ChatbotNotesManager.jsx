@@ -8,8 +8,8 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const EXAMPLE = `Exemples de précisions :
 - Je livre les plans en PDF par courriel, et en DWG sur demande.
-- Délai habituel : 2 à 4 semaines selon le projet.
-- Deux révisions sont incluses dans le prix.
+- Délais approximatifs : environ 3 semaines (Plan pour permis), 1 mois et demi (Plan complet), 3 mois (Sur mesure).
+- Les révisions raisonnables sont incluses tant que le dossier est ouvert.
 - Je ne fais pas de plans pour les immeubles de plus de 2 logements.
 - Je travaille surtout au Saguenay–Lac-Saint-Jean, mais partout au Québec à distance.`;
 

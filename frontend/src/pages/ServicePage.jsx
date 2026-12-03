@@ -5,6 +5,7 @@ import { Home, House, Expand, Warehouse, Building2, MapPin, ArrowRight, Trees } 
 import SEO from '../components/SEO';
 import SERVICE_PAGES from '../data/servicePages.json';
 import useHiddenServicePages from '../hooks/useHiddenServicePages';
+import useHasCollection from '../hooks/useHasCollection';
 
 // Une page par type de plan (maison, chalet, mini-maison...).
 // Le contenu vient de data/servicePages.json, aussi lu par scripts/prerender-seo.js.
@@ -42,14 +43,17 @@ const ServicePage = ({ slug }) => {
   const page = SERVICE_PAGES.find((p) => p.slug === slug);
   // Page masquée dans l'admin (Menu du site) : on envoie vers la demande de devis
   const { hidden } = useHiddenServicePages();
+  const hasCollection = useHasCollection();
   if (!page) return null;
   if (hidden.includes(slug)) return <Navigate to="/devis" replace />;
   const autres = SERVICE_PAGES.filter((p) => p.slug !== slug && !hidden.includes(p.slug));
+  // Les questions qui renvoient à la Collection n'apparaissent que si elle a des modèles
+  const faq = hasCollection ? page.faq : page.faq.filter(([, a]) => !/collection/i.test(a));
 
   const faqData = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: page.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   };
   const serviceData = {
     '@context': 'https://schema.org',
@@ -123,7 +127,7 @@ const ServicePage = ({ slug }) => {
           <div>
             <h2 className="text-2xl font-bold text-slate-800 mb-4">Questions fréquentes</h2>
             <div className="space-y-3">
-              {page.faq.map(([q, a]) => (
+              {faq.map(([q, a]) => (
                 <details key={q} className="group bg-white border border-stone-200 rounded-lg p-5">
                   <summary className="cursor-pointer list-none flex justify-between items-start gap-4">
                     <h3 className="font-semibold text-slate-800">{q}</h3>
@@ -142,9 +146,11 @@ const ServicePage = ({ slug }) => {
               <Link to="/devis" className="inline-block bg-teal-800 hover:bg-teal-900 text-white px-6 py-3 rounded-full font-semibold">
                 Demander un devis
               </Link>
-              <Link to="/collection" className="inline-block border border-teal-800 text-teal-800 hover:bg-teal-50 px-6 py-3 rounded-full font-semibold">
-                Voir la Collection de plans
-              </Link>
+              {hasCollection && (
+                <Link to="/collection" className="inline-block border border-teal-800 text-teal-800 hover:bg-teal-50 px-6 py-3 rounded-full font-semibold">
+                  Voir la Collection de plans
+                </Link>
+              )}
             </div>
           </div>
 
