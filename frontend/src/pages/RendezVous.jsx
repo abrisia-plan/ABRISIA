@@ -18,7 +18,7 @@ const RendezVous = () => {
 
   return (
     <div className="min-h-screen pt-28 pb-16 bg-stone-50">
-      <SEO title="Prendre rendez-vous" description="Réservez un appel ou une rencontre avec Abrisia Plan pour parler de votre projet de plans." path="/rendez-vous" />
+      <SEO title="Prendre rendez-vous" description="Réservez un appel ou une rencontre avec Abrisia Plan pour parler de votre projet de plans." path="/rendez-vous" noindex />
       <div className="max-w-5xl mx-auto px-4">
         <div className="text-center mb-8">
           <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4">Prendre rendez-vous</h1>

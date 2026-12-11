@@ -7,6 +7,7 @@ import { Textarea } from '../components/ui/textarea';
 import { Star, Send, CheckCircle, Loader2, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../hooks/use-toast';
+import SEO from '../components/SEO';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -71,6 +72,8 @@ const Temoignage = () => {
 
   return (
     <div className="min-h-screen bg-stone-50 pt-20 pb-16">
+      {/* Page réservée aux clients (lien envoyé par courriel) : pas dans Google */}
+      <SEO title="Laisser un témoignage" path="/temoignage" noindex />
       <div className="max-w-lg mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-8">

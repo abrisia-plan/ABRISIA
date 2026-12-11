@@ -60,8 +60,8 @@ const APropos = () => {
   return (
   <div className="min-h-screen pt-20 bg-stone-50" data-testid="a-propos-page">
     <SEO
-      title="À propos : le studio ABRISIA-PLAN"
-      description="ABRISIA-PLAN est un studio indépendant de conception et de dessin de plans sur mesure, au Québec : maisons, chalets, mini-maisons, rénovations, aménagements et mobilier."
+      title="À propos"
+      description="Abrisia Plan est un studio indépendant de conception et de dessin de plans sur mesure, au Québec : maisons, chalets, mini-maisons, rénovations, aménagements et mobilier."
       path="/a-propos"
     />
 

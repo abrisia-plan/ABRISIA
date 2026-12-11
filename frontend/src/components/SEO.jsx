@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import useHiddenPages from '../hooks/useHiddenPages';
 
 const SITE_URL = 'https://abrisia-plan.ca';
 const SITE_NAME = 'Abrisia Plan';
@@ -16,6 +17,9 @@ const SEO = ({
     ? `${title} | ${SITE_NAME}` 
     : `${SITE_NAME} | Plans architecturaux, mini-maisons et chalets au Québec`;
   const fullUrl = `${SITE_URL}${path}`;
+  // Page cachée dans l'admin (Menu du site) : Google ne doit pas l'afficher
+  const pagesCachees = useHiddenPages();
+  const cachee = noindex || pagesCachees.includes(path);
   const defaultDescription = "Service professionnel de plans architecturaux au Québec. Plans de mini-maisons, chalets, maisons unifamiliales, extensions et dessins techniques.";
   const desc = description || defaultDescription;
 
@@ -24,7 +28,7 @@ const SEO = ({
       <title>{fullTitle}</title>
       <meta name="description" content={desc} />
       <link rel="canonical" href={fullUrl} />
-      {noindex && <meta name="robots" content="noindex, nofollow" />}
+      {cachee && <meta name="robots" content="noindex, follow" />}
       
       {/* Open Graph */}
       <meta property="og:type" content={type} />

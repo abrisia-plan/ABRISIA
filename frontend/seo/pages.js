@@ -30,7 +30,7 @@ module.exports = [
   ...servicePages,
   {
     path: '/',
-    title: 'Abrisia Plan | Plans de maison, chalet et mini-maison au Québec',
+    title: 'Plans de maison, chalet et mini-maison au Québec | Abrisia Plan',
     description: "Abrisia Plan, dessinatrice en bâtiment au Saguenay–Lac-Saint-Jean : plans de maisons, chalets, mini-maisons, agrandissements et garages pour votre permis de construction, partout au Québec. À distance ou sur place au besoin.",
     h1: 'Plans de maison, chalet et mini-maison au Québec',
     sections: [
@@ -54,11 +54,11 @@ module.exports = [
   },
   {
     path: '/a-propos',
-    title: 'À propos : le studio ABRISIA-PLAN | Abrisia Plan',
-    description: "ABRISIA-PLAN est un studio indépendant de conception et de dessin de plans sur mesure, au Québec : maisons, chalets, mini-maisons, rénovations, aménagements et mobilier.",
+    title: 'À propos | Abrisia Plan',
+    description: "Abrisia Plan est un studio indépendant de conception et de dessin de plans sur mesure, au Québec : maisons, chalets, mini-maisons, rénovations, aménagements et mobilier.",
     h1: 'Chaque grand projet commence par une idée.',
     sections: [
-      { h2: 'Qui sommes-nous ?', p: ["ABRISIA-PLAN est un studio indépendant de conception et de dessin de plans sur mesure établi au Saguenay–Lac-Saint-Jean.", "Maisons, chalets, mini-maisons, rénovations, aménagements intérieurs et mobilier : nous donnons forme à vos projets, une étape à la fois."] },
+      { h2: 'Qui sommes-nous ?', p: ["Abrisia Plan est un studio indépendant de conception et de dessin de plans sur mesure établi au Saguenay–Lac-Saint-Jean.", "Maisons, chalets, mini-maisons, rénovations, aménagements intérieurs et mobilier : nous donnons forme à vos projets, une étape à la fois."] },
     ],
     links: [{ href: '/devis', text: 'Parlez-nous de votre projet' }],
   },
@@ -86,7 +86,7 @@ module.exports = [
   },
   {
     path: '/collection',
-    title: 'Collection ABRISIA : plans de maisons et chalets prêts à construire | Abrisia Plan',
+    title: 'Collection de plans de maisons et chalets prêts à construire | Abrisia Plan',
     description: 'Découvrez notre collection de modèles de plans. Mini-maisons, chalets, maisons. Choisissez un modèle, personnalisez-le et commandez en ligne.',
     h1: 'Collection ABRISIA',
     sections: [{ p: ['Des modèles de plans de maisons, chalets et mini-maisons déjà dessinés : plus rapides à obtenir, plus abordables, et personnalisables selon vos besoins.'] }],

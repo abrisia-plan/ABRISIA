@@ -11,6 +11,23 @@ const SITE = 'https://abrisia-plan.ca';
 const buildDir = path.join(__dirname, '..', 'build');
 const template = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
 
+// Pages cachées dans l'admin (Menu du site) : demandées au serveur au moment de la construction.
+// Si le serveur ne répond pas, on garde la dernière liste connue.
+const CACHEES_PAR_DEFAUT = ['/a-propos', '/about', '/espace-pro', '/plan-camp-et-cabane-a-peche'];
+const pagesCachees = async () => {
+  const url = process.env.REACT_APP_BACKEND_URL;
+  if (!url || typeof fetch !== 'function') return CACHEES_PAR_DEFAUT;
+  try {
+    // Le serveur gratuit peut dormir : on lui laisse une minute pour se réveiller
+    const res = await fetch(`${url}/api/navigation/hidden-pages`, { signal: AbortSignal.timeout(60000) });
+    const data = await res.json();
+    if (data.success && Array.isArray(data.hidden)) return data.hidden;
+  } catch (e) {
+    console.warn('Pages cachées : serveur injoignable, liste par défaut utilisée');
+  }
+  return CACHEES_PAR_DEFAUT;
+};
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const setMeta = (html, attr, key, value) => {
@@ -32,7 +49,13 @@ const body = (page) => {
   return out + '</main>';
 };
 
+const main = async () => {
+const cachees = await pagesCachees();
+const visibles = [];
+
 for (const page of pages) {
+  const cachee = cachees.includes(page.path);
+  if (!cachee) visibles.push(page.path);
   const url = SITE + (page.path === '/' ? '/' : page.path);
   let html = template;
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(page.title)}</title>`);
@@ -45,10 +68,22 @@ for (const page of pages) {
   // Pas d'adresse canonique sur la page d'accueil : son fichier sert aussi de secours
   // pour toutes les autres adresses (admin, pages légales...), qui ont la leur.
   if (page.path !== '/') html = html.replace('</head>', `<link rel="canonical" href="${url}"/></head>`);
+  // Page cachée sur le site : Google la retire de ses résultats
+  if (cachee) html = html.replace('</head>', '<meta name="robots" content="noindex, follow"/></head>');
   html = html.replace('<div id="root"></div>', `<div id="root">${body(page)}</div>`);
 
   const outDir = page.path === '/' ? buildDir : path.join(buildDir, page.path);
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, 'index.html'), html);
 }
-console.log(`Pages pré-remplies pour les robots : ${pages.length}`);
+
+// Plan du site pour Google : seulement les pages visibles
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + visibles.map((p) => `  <url><loc>${SITE}${p === '/' ? '/' : p}</loc></url>`).join('\n')
+  + '\n</urlset>\n';
+fs.writeFileSync(path.join(buildDir, 'sitemap.xml'), sitemap);
+
+console.log(`Pages pré-remplies pour les robots : ${pages.length} (cachées : ${cachees.join(', ') || 'aucune'})`);
+};
+
+main();

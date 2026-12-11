@@ -652,6 +652,32 @@ async def get_public_service_pages():
         return {"success": False, "hidden": []}
 
 
+# Pages du menu qui ont aussi un lien ailleurs (bas de page) : masquées du menu,
+# elles restent quand même visibles sur le site.
+MENU_PAGES_LINKED_ELSEWHERE = {"/", "/faq", "/plan-de-maison"}
+
+
+@public_router.get("/hidden-pages")
+async def get_public_hidden_pages():
+    """Adresses des pages cachées sur le site (menu ou pages de services) :
+    le site les retire de Google (noindex) et du plan du site (sitemap)."""
+    try:
+        db = get_database()
+        nav = await db.site_settings.find_one({"key": "navigation"}, {"_id": 0})
+        pages = _merge_menu(nav.get("pages", [])) if nav else [dict(p) for p in ALL_MENU_PAGES]
+        hidden = {p.get("href") for p in pages
+                  if not p.get("visible", True) and p.get("href") not in MENU_PAGES_LINKED_ELSEWHERE}
+        services = set(await _hidden_service_pages(db)) | set(await _auto_hidden_service_pages(db))
+        hidden |= {f"/{slug}" for slug in services}
+        # « /about » (services en détail) n'a de lien que depuis la page À propos
+        if "/a-propos" in hidden:
+            hidden.add("/about")
+        return {"success": True, "hidden": sorted(h for h in hidden if h)}
+    except Exception as e:
+        logger.error(f"Erreur pages cachées: {e}")
+        return {"success": False, "hidden": []}
+
+
 @public_router.get("/menu")
 async def get_public_navigation():
     """Obtenir les pages visibles du menu (public)"""

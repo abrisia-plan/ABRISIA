@@ -154,7 +154,7 @@ const Home = () => {
   return (
     <div className="min-h-screen">
       <SEO 
-        title="Plans architecturaux, mini-maisons et chalets"
+        title="Plans de maison, chalet et mini-maison au Québec"
         description="Abrisia Plan - Service professionnel de conception et dessin de plans architecturaux au Québec. Collection de modèles prêts à acheter, devis personnalisés pour mini-maisons, chalets et maisons."
         path="/"
       />

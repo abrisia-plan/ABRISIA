@@ -21,7 +21,8 @@ const LegalPage = ({ pageId, defaultTitle, path }) => {
 
   return (
     <div className="min-h-screen pt-20 bg-stone-50">
-      <SEO title={title} path={path} />
+      {/* Pages légales : accessibles sur le site, mais pas affichées dans Google */}
+      <SEO title={title} path={path} noindex />
       <section className="py-16">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white border border-stone-200 rounded-xl shadow-sm p-6 sm:p-10">
