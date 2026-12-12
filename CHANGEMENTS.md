@@ -41,6 +41,17 @@ Abrisia n'offre plus ce service pour l'instant.
 6. Dans le formulaire de devis, retirer l'option « camp / cabane » s'il y en a une.
 7. Déployer sur Vercel, puis vérifier que l'ancienne adresse redirige bien.
 
+### 2026-12-12 — Page À propos : retirer la photo de Noémie
+
+Noémie garde la page, mais ne veut plus que sa photo soit visible.
+
+1. Dans `frontend/src/pages/APropos.jsx`, retirer la photo (`FOUNDER_PHOTO`, `/images/a-propos/noemie.jpg`) et son bloc d'affichage. Le reste de la mise en page doit rester propre (pas de cadre vide).
+2. Supprimer le fichier `/images/a-propos/noemie.jpg` du site.
+3. Vérifier qu'aucune autre page (accueil, contact, schema.org, image de partage Facebook/Open Graph) n'utilise cette photo.
+4. La page signe simplement « Noémie, fondatrice d'Abrisia » : pas de nom de famille. Si un nom de famille apparaît ailleurs sur le site, le retirer.
+5. Garder les autres photos (maisons, foyer, région).
+6. Déployer sur Vercel et vérifier la page `/a-propos`.
+
 ---
 
 ## Fait
