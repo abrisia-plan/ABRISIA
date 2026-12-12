@@ -52,6 +52,17 @@ Noémie garde la page, mais ne veut plus que sa photo soit visible.
 5. Garder les autres photos (maisons, foyer, région).
 6. Déployer sur Vercel et vérifier la page `/a-propos`.
 
+### 2026-12-12 — Photo de fond de l'accueil : couleurs naturelles
+
+Noémie trouve que la grande photo de fond de la page d'accueil a une couleur étrange. La cause : un filtre bleu-vert est posé par-dessus.
+
+1. Dans `frontend/src/pages/Home.jsx` (section Hero), supprimer le filtre « crépuscule » : `bg-[#2f6f6a] mix-blend-multiply opacity-30`.
+2. Remplacer le dégradé `from-black/35 via-[#115e59]/15 to-black/50` par un voile neutre, sans bleu-vert (par exemple `from-black/30 via-black/10 to-black/45`).
+3. Garder le halo sombre derrière le texte pour que le titre reste lisible.
+4. Vérifier que la photo garde ses vraies couleurs et que le texte blanc reste facile à lire, sur ordinateur et sur téléphone.
+5. Vérifier qu'aucune autre page n'a le même filtre bleu-vert sur ses photos de fond ; si oui, faire la même correction.
+6. Déployer sur Vercel.
+
 ---
 
 ## Fait
