@@ -26,8 +26,20 @@ Abrisia n'offre plus ce service pour l'instant.
 5. Page d'accueil : enlever « agrandissement » et « solarium » de la meta description, du texte d'introduction et de la liste des services.
 6. Chercher dans TOUT le site (pages, FAQ, formulaire de devis, Collection, données structurées schema.org, textes alt, llms.txt, README.md) les mots : agrandissement, agrandir, extension, verrière, solarium, rénovation. Les enlever ou les remplacer par un service que l'on garde.
 7. Dans le formulaire de devis, retirer l'option « agrandissement » s'il y en a une.
-8. Ne pas toucher aux autres services : maisons, chalets, mini-maisons, mini-maisons dans la cour, plex, garages, camps et cabanes à pêche.
+8. Ne pas toucher aux autres services : maisons, chalets, mini-maisons, mini-maisons dans la cour, plex, garages.
 9. Déployer sur Vercel, puis vérifier que `https://abrisia-plan.ca/plan-agrandissement-maison` redirige bien.
+
+### 2026-12-11 — Retirer le service « camps de chasse et cabanes à pêche »
+
+Abrisia n'offre plus ce service pour l'instant.
+
+1. Supprimer la page `/plan-camp-et-cabane-a-peche`.
+2. Ajouter une redirection permanente (301) de `/plan-camp-et-cabane-a-peche` vers `/plan-de-maison`.
+3. Retirer cette page du `sitemap.xml` (si elle y est).
+4. Retirer le lien « Camps de chasse démontables et cabanes à pêche » du menu, du pied de page et de tous les liens internes.
+5. Chercher dans TOUT le site (pages, FAQ, formulaire de devis, Collection, schema.org, textes alt, llms.txt, README.md) les mots : camp, camp de chasse, cabane, cabane à pêche, démontable. Les enlever ou les remplacer par un service que l'on garde.
+6. Dans le formulaire de devis, retirer l'option « camp / cabane » s'il y en a une.
+7. Déployer sur Vercel, puis vérifier que l'ancienne adresse redirige bien.
 
 ---
 
