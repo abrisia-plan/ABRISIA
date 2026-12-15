@@ -12,15 +12,15 @@ const FAQS = [
   },
   {
     q: "Ai-je besoin d'un architecte pour faire les plans de ma maison ou de mon chalet ?",
-    a: "Pas toujours. Au Québec, l'article 16.1 de la Loi sur les architectes permet de faire dessiner sans architecte : une maison isolée (y compris un chalet, une mini-maison ou une maison avec garage attaché) d'au plus 2 étages, 1 sous-sol et moins de 6 458 pi² (600 m²) de planchers au total ; une maison jumelée ou en rangée, ou un multilogement de 4 logements au plus, d'au plus 2 étages, 1 sous-sol et 3 229 pi² (300 m²) au total. Ces limites comptent après les travaux. Au-delà, un architecte est requis.",
+    a: "Pas toujours. Au Québec, l'article 16.1 de la Loi sur les architectes permet de faire dessiner sans architecte : une maison détachée (y compris un chalet, une mini-maison ou une maison avec garage attaché) d'au plus 2 étages, 1 sous-sol et moins de 6 458 pi² (600 m²) de planchers au total ; une maison jumelée ou en rangée, ou un bâtiment de 4 logements au plus (duplex, triplex, quadruplex), d'au plus 2 étages, 1 sous-sol et 3 229 pi² (300 m²) au total. Ces limites comptent après les travaux. Au-delà, un architecte est requis.",
   },
   {
     q: "Quels plans faut-il pour obtenir un permis de construction ?",
-    a: "Les exigences varient selon la municipalité, mais on demande habituellement un plan d'implantation (que nous dessinons à partir de votre certificat de localisation), un plan de fondation, les plans des étages, les élévations des façades et une coupe du bâtiment montrant la composition des murs, des planchers et du toit. Informez-vous auprès de votre municipalité des documents demandés : nous préparons les plans en conséquence. Certaines municipalités exigent aussi un certificat d'implantation signé par un arpenteur-géomètre : ce document relève de l'arpenteur, pas de nous.",
+    a: "Les exigences varient selon la municipalité, mais on demande habituellement un plan du terrain qui montre où sera la maison (plan d'implantation, que nous dessinons à partir de votre certificat de localisation), un plan de fondation, les plans des étages, les dessins des 4 façades (élévations) et une vue en coupe, comme si on tranchait la maison, montrant la composition des murs, des planchers et du toit. Informez-vous auprès de votre municipalité des documents demandés : nous préparons les plans en conséquence. Certaines municipalités exigent aussi un certificat d'implantation signé par un arpenteur-géomètre : ce document relève de l'arpenteur, pas de nous.",
   },
   {
     q: "Quels codes et normes vos plans respectent-ils ?",
-    a: "Nos plans sont conçus selon le Code de construction du Québec (chapitre Bâtiment), basé sur le Code national du bâtiment du Canada, ainsi que selon les règlements de votre municipalité (zonage, marges, hauteur, etc.), que nous vous invitons à vérifier auprès d'elle.",
+    a: "Nos plans sont conçus selon le Code de construction du Québec (chapitre Bâtiment), basé sur le Code national du bâtiment du Canada, ainsi que selon les règles de votre municipalité (ce qu'on peut construire sur votre terrain, distance avec les voisins, hauteur, etc.), que nous vous invitons à vérifier auprès d'elle.",
   },
   {
     q: "Que contient un plan de fondation ?",
@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     q: "À quoi ressemblent les plans que je vais recevoir ?",
-    a: "Vous recevez un ensemble de feuilles en PDF, dessinées à l'échelle. Si vous voulez des copies papier, faites-les imprimer dans un centre de reprographie ou une imprimerie qui fait du grand format. Chaque feuille comporte un cartouche (projet, adresse, titre, échelle, date et révisions), les dimensions, les notes de construction et la composition des murs, planchers et toits.",
+    a: "Vous recevez un ensemble de feuilles en PDF, dessinées à l'échelle. Si vous voulez des copies papier, faites-les imprimer dans un centre de reprographie ou une imprimerie qui fait du grand format. Chaque feuille comporte un bloc d'identification (projet, adresse, titre, échelle, date et révisions), les dimensions, les notes de construction et la composition des murs, planchers et toits.",
   },
   {
     q: "Qu'est-ce qui n'est pas inclus dans vos services ?",
@@ -64,7 +64,7 @@ const FAQS = [
   },
   {
     q: "Offrez-vous vos services aux entrepreneurs ?",
-    a: "Oui. Notre Espace Pro offre la sous-traitance de dessin aux entrepreneurs en construction, pour leurs soumissions et leurs chantiers.",
+    a: "Oui. Notre Espace Pro dessine les plans pour les entrepreneurs en construction, pour leurs soumissions et leurs chantiers.",
   },
 ];
 

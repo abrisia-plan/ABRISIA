@@ -30,7 +30,7 @@ const DEFAULT_FORM_OPTIONS = {
     { label: 'Par texto', description: 'Un message texte à votre numéro de téléphone' },
     { label: 'Peu importe', description: 'Nous choisirons le moyen le plus pratique' },
   ],
-  types_projet: ['Maison', 'Chalet', 'Mini-maison', 'Mini-maison dans la cour (UHA)', 'Multilogement', 'Agrandissement',
+  types_projet: ['Maison', 'Chalet', 'Mini-maison', 'Mini-maison dans la cour', 'Duplex, triplex ou quadruplex', 'Agrandissement',
     'Garage', 'Camp de chasse', 'Cabane à pêche'].map((label) => ({ label })),
   fondations: ['Sous-sol', 'Sous-sol aménagé', 'Rez-de-jardin', 'Dalle sur sol', 'Vide sanitaire', 'Pieux', 'À discuter'].map((label) => ({ label })),
   architectural_styles: [
@@ -409,7 +409,7 @@ const Devis = () => {
     <div className="min-h-screen pt-20 bg-gradient-to-b from-amber-50 to-stone-50">
       <SEO 
         title="Demander un devis"
-        description="Demandez un devis pour vos plans. Plans de mini-maison, chalet, maison unifamiliale, extension ou rénovation au Québec."
+        description="Demandez un devis pour vos plans. Plans de maison, chalet, mini-maison ou garage au Québec."
         path="/devis"
       />
       {/* Hero Section */}
@@ -910,7 +910,7 @@ const Devis = () => {
                 incluant les plans nécessaires (fondation, architecture, etc.) selon vos besoins.
               </p>
               <p className="text-sm text-slate-500">
-                <strong>Spécialité :</strong> Habitations unifamiliales de moins de 6 458 pi² (600 m²) — Services à distance, ou sur place au besoin
+                <strong>Spécialité :</strong> Maisons de moins de 6 458 pi² (600 m²) — Services à distance, ou sur place au besoin
               </p>
             </div>
           </div>

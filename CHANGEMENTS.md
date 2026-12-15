@@ -67,4 +67,5 @@ Noémie trouve que la grande photo de fond de la page d'accueil a une couleur é
 
 ## Fait
 
+- 2026-12-15 — Mots simples partout sur le site : « unifamiliale », « multilogement », « mitoyen », « UHA », « élévations », « plan d'implantation », « superficie brute », « zonage » remplacés par des mots de tous les jours (ou expliqués entre parenthèses). L'assistant (chatbot) a aussi la consigne de parler simplement.
 - 2026-12-11 — Site relié à Google Search Console (validation DNS dans Vercel) et sitemap envoyé : 14 pages lues.

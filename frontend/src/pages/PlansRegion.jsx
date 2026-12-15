@@ -13,19 +13,19 @@ const VILLES = [
 ];
 
 const PROJETS = [
-  ['Maisons, chalets et camps', 'Maison unifamiliale, chalet au bord du lac Saint-Jean ou du fjord, camp en forêt : plans selon votre terrain et vos désirs.'],
+  ['Maisons, chalets et camps', 'Maison, chalet au bord du lac Saint-Jean ou du fjord, camp en forêt : plans selon votre terrain et vos désirs.'],
   ['Mini-maisons', "Optimisation des espaces : chaque pied carré est pensé."],
-  ['Multilogement et murs mitoyens', "Duplex à quadruplex, maison jumelée ou en rangée, garage attaché."],
+  ['Duplex, triplex et maisons collées', "Duplex à quadruplex, maison jumelée ou en rangée, garage attaché."],
   ['Agrandissements et garages', "Agrandissement, verrière ou solarium ; garage détaché, abri ou remise."],
 ];
 
 const CONTENU = [
   "Plan de fondation : une représentation, avec des mesures approximatives déterminées par l'entrepreneur",
-  "Vue en plan de chaque étage : pièces, murs, portes, fenêtres, appareils et mobilier de base",
-  "Les 4 élévations des façades",
-  "Coupe de mur et coupe transversale",
-  "Vue en plan du toit",
-  "Plan d'implantation projeté, à partir de votre certificat de localisation",
+  "Plan de chaque étage (vu de haut) : pièces, murs, portes, fenêtres, appareils et mobilier de base",
+  "Les dessins des 4 façades",
+  "Vue en coupe (comme si on tranchait la maison)",
+  "Plan du toit",
+  "Plan du terrain (plan d'implantation) : où sera le bâtiment sur votre terrain, à partir de votre certificat de localisation",
 ];
 
 const ETAPES = [
