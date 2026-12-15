@@ -282,7 +282,7 @@ DEFAULT_FORM_OPTIONS = {
     # Choix du carré bleu du formulaire de devis (modifiables dans l'admin)
     "types_projet": [{"id": str(i + 1), "label": n, "description": "", "is_active": True, "order": i + 1} for i, n in enumerate(
         ["Maison", "Chalet", "Mini-maison", "Mini-maison dans la cour (UHA)", "Multilogement", "Agrandissement",
-         "Garage", "Camp de chasse", "Cabane à pêche"])],
+         "Garage"])],
     "fondations": [{"id": str(i + 1), "label": n, "description": "", "is_active": True, "order": i + 1} for i, n in enumerate(
         ["Sous-sol", "Sous-sol aménagé", "Rez-de-jardin", "Dalle sur sol", "Vide sanitaire", "Pieux", "À discuter"])],
     "architectural_styles": [

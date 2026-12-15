@@ -2,7 +2,19 @@
   "headers": [
     {
       "source": "/images/a-propos/noemie.jpg",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, noimageindex" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, noimageindex"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/plan-camp-et-cabane-a-peche",
+      "destination": "/plan-de-maison",
+      "permanent": true
     }
   ]
 }

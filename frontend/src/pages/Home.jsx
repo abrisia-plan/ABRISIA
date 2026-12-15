@@ -167,9 +167,8 @@ const Home = () => {
             backgroundImage: `url('${site.hero_image || HERO_IMAGE}')`
           }}
         >
-          {/* Filtre « crépuscule » aux couleurs d'Abrisia (bleu-vert), puis un voile sombre */}
-          <div className="absolute inset-0 bg-[#2f6f6a] mix-blend-multiply opacity-30"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-[#115e59]/15 to-black/50"></div>
+          {/* Voile sombre neutre : la photo garde ses vraies couleurs */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/45"></div>
           {/* Halo sombre derrière le texte, pour que le titre et le slogan ressortent */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0)_60%)]"></div>
         </div>

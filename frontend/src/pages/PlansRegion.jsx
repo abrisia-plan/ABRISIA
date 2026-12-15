@@ -13,7 +13,7 @@ const VILLES = [
 ];
 
 const PROJETS = [
-  ['Maisons, chalets et camps', 'Maison unifamiliale, chalet au bord du lac Saint-Jean ou du fjord, camp en forêt : plans selon votre terrain et vos désirs.'],
+  ['Maisons et chalets', 'Maison unifamiliale ou chalet au bord du lac Saint-Jean ou du fjord : plans selon votre terrain et vos désirs.'],
   ['Mini-maisons', "Optimisation des espaces : chaque pied carré est pensé."],
   ['Multilogement et murs mitoyens', "Duplex à quadruplex, maison jumelée ou en rangée, garage attaché."],
   ['Agrandissements et garages', "Agrandissement, verrière ou solarium ; garage détaché, abri ou remise."],

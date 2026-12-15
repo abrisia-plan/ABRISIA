@@ -13,7 +13,7 @@ const template = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
 
 // Pages cachées dans l'admin (Menu du site) : demandées au serveur au moment de la construction.
 // Si le serveur ne répond pas, on garde la dernière liste connue.
-const CACHEES_PAR_DEFAUT = ['/a-propos', '/about', '/espace-pro', '/plan-camp-et-cabane-a-peche'];
+const CACHEES_PAR_DEFAUT = ['/a-propos', '/about', '/espace-pro'];
 const pagesCachees = async () => {
   const url = process.env.REACT_APP_BACKEND_URL;
   if (!url || typeof fetch !== 'function') return CACHEES_PAR_DEFAUT;

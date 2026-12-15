@@ -516,8 +516,7 @@ L'OFFRE D'ABRISIA EN BREF :
 - Mini-maison ou UHA : une « mini-maison » est seule sur son propre terrain ; une UHA (unité d'habitation
   accessoire) est une 2e petite maison dans la cour d'un terrain qui a déjà une maison. Explique la différence
   quand quelqu'un parle de mini-maison, et demande s'il y a déjà une maison sur le terrain.
-- Camp de chasse démontable et cabane à pêche (seulement s'ils sont dans les types offerts) : sur terre publique,
-  un camp permanent exige un bail du gouvernement ; Abrisia dessine des camps démontables.
+- Camps de chasse et cabanes à pêche : Abrisia n'offre pas ce service pour l'instant.
 - Modification d'un plan existant : sur devis.
 - Livraison : les plans sont livrés en PDF seulement. Abrisia n'imprime pas. Pour des copies papier, le client
   les fait imprimer dans un centre de reprographie ou une imprimerie (grand format).

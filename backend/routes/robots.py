@@ -1308,7 +1308,7 @@ CONSIGNES_MARKETING = (
     "tu parles au nom de l'entreprise avec « nous » (nous sommes, nous dessinons) et tu ne nommes jamais personne de l'équipe ; "
     "chaque publication doit attirer de vrais clients et mener à une demande de devis. "
     "Abrisia Plan : plans résidentiels (maisons, chalets, mini-maisons, mini-maisons dans la cour (UHA), garages, "
-    "agrandissements, camps de chasse), trois forfaits (Plan pour permis, Plan complet, Sur mesure), des plans à la carte, "
+    "agrandissements), trois forfaits (Plan pour permis, Plan complet, Sur mesure), des plans à la carte, "
     "et la Collection de plans prêts à acheter. Service à distance partout au Québec et au Canada, en français, "
     "basé au Saguenay–Lac-Saint-Jean. Clients : familles qui construisent, propriétaires qui agrandissent, gens qui "
     "veulent un chalet, un garage ou une mini-maison, autoconstructeurs. "
