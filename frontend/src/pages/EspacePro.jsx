@@ -6,8 +6,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { useToast } from '../hooks/use-toast';
 import {
-  Briefcase, CheckCircle, ArrowRight, Building2, FileText,
-  Users, Shield, Loader2, Phone, Mail, Send, Calendar, Paperclip, X
+  Briefcase, CheckCircle, Loader2, Phone, Mail, Send, Calendar, Paperclip, X
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import useSiteSettings from '../hooks/useSiteSettings';
@@ -96,13 +95,6 @@ const EspacePro = () => {
     }
   };
 
-  const advantages = [
-    { icon: FileText, title: "Plans sur mesure", desc: "Plans architecturaux adaptés à vos projets de construction" },
-    { icon: Users, title: "Partenariat dédié", desc: "Un dessinateur attitré qui connaît vos standards" },
-    { icon: Shield, title: "Conformité aux codes", desc: "Plans conçus selon le Code de construction du Québec et le Code national du bâtiment" },
-    { icon: Building2, title: "Volume avantageux", desc: "Tarif préférentiel pour les entrepreneurs réguliers, selon votre volume" },
-  ];
-
   return (
     <div className="min-h-screen pt-20">
       <SEO
@@ -113,101 +105,32 @@ const EspacePro = () => {
 
       {/* Hero */}
       <section className="py-16 bg-gradient-to-r from-teal-900 to-teal-800 text-white">
-        <div className="max-w-5xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
           <div className="inline-flex items-center gap-2 bg-teal-700/30 text-teal-300 px-4 py-1.5 rounded-full text-sm font-medium mb-6">
             <Briefcase className="w-4 h-4" />
             Espace Pro ABRISIA
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold mb-6">
+          <h1 className="text-4xl md:text-5xl font-bold mb-5">
             Votre service de dessin, sans avoir à l'embaucher
           </h1>
-          <p className="text-lg text-stone-200 max-w-3xl mx-auto leading-relaxed">
-            Envoyez vos croquis et vos mesures, et recevez des plans propres sur AutoCAD, prêts à déposer à la municipalité.
+          <p className="text-lg text-stone-200 max-w-2xl mx-auto leading-relaxed">
+            Plans pour permis et conversion en AutoCAD, 100 % en ligne, partout au Québec.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mt-10 text-left" data-testid="pro-avantages-hero">
-            {[
-              ["Vos plans suivent le rythme de vos chantiers", "Une dessinatrice attitrée qui connaît vos façons de faire et qui planifie vos plans selon vos échéanciers."],
-              ["Montrez son projet à votre client avant qu'il signe", "Un plan préliminaire pour conclure la vente. Si le projet se confirme, nous le complétons pour le permis."],
-            ].map(([titre, texte]) => (
-              <div key={titre} className="bg-white/10 border border-white/15 rounded-xl p-5">
-                <h2 className="font-semibold text-white mb-1 flex items-start gap-2">
-                  <CheckCircle className="w-5 h-5 text-teal-300 mt-0.5 flex-shrink-0" />
-                  {titre}
-                </h2>
-                <p className="text-sm text-stone-200">{texte}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
-      {/* Pour qui ? */}
-      <section className="py-14 bg-stone-50" data-testid="pour-qui">
+      {/* Ce qu'on fait */}
+      <section className="py-14 bg-stone-50" data-testid="pro-ce-quon-fait">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-stone-800 text-center mb-8">Pour qui ?</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {[
-              ["Entrepreneurs en construction", "Plans pour vos soumissions, vos permis et vos chantiers."],
-              ["Entreprises manufacturières", "Dessins techniques de vos bâtiments, de vos aménagements et de vos produits."],
-              ["Firmes d'ingénierie", "Dessin en sous-traitance quand votre équipe déborde."],
-              ["Consultants et professionnels", "Plans et dessins clairs pour appuyer vos rapports et vos projets."],
-              ["Travailleurs autonomes", "Un service de dessin flexible, au projet, sans engagement."],
-            ].map(([titre, texte]) => (
-              <div key={titre} className="bg-white rounded-xl p-5 border border-stone-200 text-center">
-                <CheckCircle className="w-6 h-6 text-teal-600 mx-auto mb-2" />
-                <h3 className="font-semibold text-stone-800 mb-1">{titre}</h3>
-                <p className="text-sm text-stone-600">{texte}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Avantages */}
-      <section className="py-16 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-stone-800 text-center mb-12">
-            Pourquoi choisir Abrisia pour vos projets ?
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {advantages.map((adv) => (
-              <Card key={adv.title} className="border-stone-200 hover:border-teal-300 hover:shadow-lg transition-all">
-                <CardContent className="p-6 text-center">
-                  <div className="w-12 h-12 bg-teal-50 rounded-xl flex items-center justify-center mx-auto mb-4">
-                    <adv.icon className="w-6 h-6 text-teal-700" />
-                  </div>
-                  <h3 className="font-semibold text-stone-800 mb-2">{adv.title}</h3>
-                  <p className="text-sm text-stone-600">{adv.desc}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Programme entrepreneur : l'offre Abrisia */}
-      <section className="py-16 bg-stone-50" data-testid="programme-entrepreneur">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-stone-800 text-center mb-3">
-            Le programme entrepreneur Abrisia
-          </h2>
-          <p className="text-stone-600 text-center max-w-2xl mx-auto mb-10">
-            Pour les entrepreneurs et constructeurs qui ont des projets réguliers au Saguenay–Lac-Saint-Jean et partout au Québec et au Canada.
-          </p>
+          <h2 className="text-3xl font-bold text-stone-800 text-center mb-8">Ce qu'on fait pour vous</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {[
-              ["Vos dossiers passent en priorité", "Vos demandes sont traitées avant les nouvelles demandes de particuliers, pour respecter vos échéanciers de chantier."],
-              ["Plan préliminaire pour vos soumissions", "Un plan simple, à l'échelle, pour chiffrer un projet et le présenter à votre client avant qu'il signe. Si le projet se confirme, on le complète."],
-              ["Vos modèles, adaptés à chaque client", "Vous avez un modèle qui se vend bien ? Nous l'ajustons pour chaque nouveau terrain ou chaque demande du client, sans repartir de zéro."],
-              ["Modifications de plans existants", "Un plan acheté ailleurs, un ancien projet ou un modèle de la Collection ABRISIA : nous l'adaptons à votre chantier et aux règles de la municipalité."],
-              ["Vos vieux plans PDF ou papier, en AutoCAD", "Vous avez seulement un plan en PDF ou sur papier ? Nous le remettons en AutoCAD (fichier DWG) pour que vous puissiez le modifier. Vous devez être propriétaire du plan ou avoir le droit de le faire modifier.", "À partir de 75 $ par feuille"],
-              ["Plans prêts pour le permis", "Implantation, fondation, vues en plan, élévations, coupes et mécanique du bâtiment, livrés en PDF. Pour des copies papier, vous les faites imprimer dans un centre de reprographie ou une imprimerie (grand format)."],
-              ["Mini-maisons, mini-maisons dans la cour et chalets", "Nous connaissons les règles des mini-maisons dans la cour (UHA) et des chalets de villégiature."],
-            ].map(([titre, texte, prix], i, cartes) => (
-              <div
-                key={titre}
-                className={`bg-white rounded-xl p-6 border border-stone-200 ${cartes.length % 2 === 1 && i === cartes.length - 1 ? 'md:col-span-2 md:w-1/2 md:mx-auto md:px-6' : ''}`}
-              >
+              ["Plans pour permis", "Maisons, chalets, mini-maisons et garages. Maisons de moins de 6 458 pi² ; 2 à 4 logements de moins de 3 229 pi² ; rez-de-chaussée + 1 étage."],
+              ["Plans préliminaires pour vos soumissions", "Un plan simple, à l'échelle, pour chiffrer le projet et le montrer à votre client avant qu'il signe."],
+              ["Vos modèles, ajustés à chaque terrain", "Vous avez un modèle qui se vend bien ? On l'adapte au terrain et aux demandes du client."],
+              ["Vos vieux plans PDF ou papier, en AutoCAD", "On les redessine en AutoCAD (DWG) et on nettoie vos dessins. Vous devez être propriétaire du plan ou avoir le droit de le faire modifier.", "À partir de 75 $ par feuille"],
+            ].map(([titre, texte, prix]) => (
+              <div key={titre} className="bg-white rounded-xl p-6 border border-stone-200">
                 <h3 className="font-semibold text-stone-800 mb-2 flex items-start gap-2">
                   <CheckCircle className="w-5 h-5 text-teal-600 mt-0.5 flex-shrink-0" />
                   {titre}
@@ -217,69 +140,47 @@ const EspacePro = () => {
               </div>
             ))}
           </div>
-          <p className="text-xs text-stone-400 text-center mt-6">Les modalités sont établies avec chaque entrepreneur selon le volume et le type de projets.</p>
+          <p className="text-sm text-stone-500 text-center mt-6" data-testid="pro-firmes">Les firmes, par exemple d'ingénierie, peuvent aussi nous confier du dessin en sous-traitance.</p>
         </div>
       </section>
 
-      {/* Tarif Pro */}
-      <section className="py-12 bg-gradient-to-r from-teal-700 to-teal-800 text-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold mb-3">Tarif entrepreneur</h2>
-          <p className="text-teal-100 text-lg max-w-xl mx-auto mb-6">
-            Un tarif préférentiel pour vos projets résidentiels, établi selon votre volume.
-            Contactez-nous pour une entente de partenariat sur mesure.
-          </p>
-          <a href="#contact-pro">
-            <Button size="lg" className="bg-white text-teal-800 hover:bg-teal-50 font-semibold px-8 rounded-full" data-testid="pro-cta-btn">
-              Devenir partenaire <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
-          </a>
-        </div>
-      </section>
-
-      {/* Ce que nous faisons / ne faisons pas */}
-      <section className="py-16 bg-stone-50">
+      {/* Trois étapes */}
+      <section className="py-14 bg-white" data-testid="pro-etapes">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-white rounded-xl p-8 border border-teal-200">
-              <h3 className="text-xl font-bold text-teal-800 mb-4 flex items-center gap-2">
-                <CheckCircle className="w-5 h-5" /> Ce que fait Abrisia
-              </h3>
-              <ul className="space-y-3 text-stone-700">
-                {[
-                  "Dessin de plans architecturaux complets",
-                  "Plans conçus selon le Code de construction du Québec et le Code national du bâtiment",
-                  "Dessins techniques de fabrication",
-                  "Plans de mini-maisons, chalets, maisons",
-                  "Plans de garages, abris et remises",
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm">
-                    <CheckCircle className="w-4 h-4 text-teal-600 mt-0.5 flex-shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-white rounded-xl p-8 border border-red-100">
-              <h3 className="text-xl font-bold text-red-700 mb-4 flex items-center gap-2">
-                <Shield className="w-5 h-5" /> Là où notre mandat s'arrête
-              </h3>
-              <ul className="space-y-3 text-stone-700">
-                {[
-                  "Nous ne faisons PAS de construction",
-                  "Nous ne supervisons pas les chantiers",
-                  "Nous ne fournissons pas de matériaux",
-                  "Nous ne sommes pas ingénieurs en structure",
-                  "Les plans sont un guide — l'entrepreneur est responsable de l'exécution",
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm">
-                    <span className="w-4 h-4 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-xs mt-0.5 flex-shrink-0">✕</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <h2 className="text-3xl font-bold text-stone-800 text-center mb-8">Comment ça marche ?</h2>
+          <ol className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              ["Envoyez vos fichiers", "Croquis, mesures, photos ou vieux plans, avec le formulaire ci-dessous."],
+              ["Recevez votre devis", "Par courriel, dans les 24 heures ouvrables."],
+              ["Recevez vos plans", "En AutoCAD (DWG) ou en PDF, prêts pour vos soumissions ou votre permis."],
+            ].map(([titre, texte], i) => (
+              <li key={titre} className="bg-stone-50 rounded-xl p-6 border border-stone-200 text-center">
+                <div className="w-10 h-10 bg-teal-800 text-white rounded-full flex items-center justify-center mx-auto mb-3 font-bold">{i + 1}</div>
+                <h3 className="font-semibold text-stone-800 mb-1">{titre}</h3>
+                <p className="text-sm text-stone-600">{texte}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Où le mandat s'arrête */}
+      <section className="py-14 bg-stone-50" data-testid="pro-limites">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold text-stone-800 text-center mb-6">Où notre mandat s'arrête</h2>
+          <ul className="bg-white rounded-xl p-6 border border-stone-200 space-y-3 text-stone-700">
+            {[
+              "Nous ne construisons pas et nous ne supervisons pas les chantiers.",
+              "Pas de sceau d'ingénieur ni de technologue : si votre projet en demande un, il faut un de ces professionnels.",
+              "Pas de projets plus grands que les limites ci-dessus.",
+              "L'entrepreneur reste responsable de l'exécution des travaux.",
+            ].map((texte) => (
+              <li key={texte} className="flex items-start gap-2 text-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-stone-800 mt-2 flex-shrink-0" />
+                {texte}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -290,7 +191,7 @@ const EspacePro = () => {
             Devenir partenaire
           </h2>
           <p className="text-stone-600 text-center mb-8">
-            Remplissez ce formulaire et un conseiller vous contactera pour établir un partenariat.
+            Décrivez votre besoin et joignez vos fichiers. Vous recevez votre devis par courriel dans les 24 heures ouvrables.
           </p>
 
           {submitted ? (
