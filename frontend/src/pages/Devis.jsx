@@ -30,7 +30,7 @@ const DEFAULT_FORM_OPTIONS = {
     { label: 'Par texto', description: 'Un message texte à votre numéro de téléphone' },
     { label: 'Peu importe', description: 'Nous choisirons le moyen le plus pratique' },
   ],
-  types_projet: ['Maison', 'Chalet', 'Mini-maison', 'Mini-maison dans la cour', 'Duplex, triplex ou quadruplex', 'Agrandissement',
+  types_projet: ['Maison', 'Chalet', 'Mini-maison', 'Mini-maison dans la cour', 'Duplex, triplex ou quadruplex',
     'Garage'].map((label) => ({ label })),
   fondations: ['Sous-sol', 'Sous-sol aménagé', 'Rez-de-jardin', 'Dalle sur sol', 'Vide sanitaire', 'Pieux', 'À discuter'].map((label) => ({ label })),
   architectural_styles: [

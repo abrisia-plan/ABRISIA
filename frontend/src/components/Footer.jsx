@@ -9,12 +9,12 @@ const NOMS_COURTS = {
   'plan-de-mini-maison': 'Mini-maisons',
   'plan-mini-maison-dans-la-cour': 'Mini-maison dans la cour',
   'plan-de-plex': 'Duplex, triplex et maisons collées',
-  'plan-agrandissement-maison': 'Agrandissements',
   'plan-de-garage': 'Garages et remises',
 };
 import useSiteSettings from '../hooks/useSiteSettings';
 import useMenu from '../hooks/useMenu';
 import useHiddenServicePages from '../hooks/useHiddenServicePages';
+import useHiddenPages from '../hooks/useHiddenPages';
 
 // Page Facebook d'Abrisia (modifiable dans l'admin : Design et images › Page Facebook)
 const FACEBOOK_ABRISIA = 'https://www.facebook.com/profile.php?id=61595755656587';
@@ -32,8 +32,16 @@ const defaultFooterNav = [
 
 const Footer = () => {
   const site = useSiteSettings();
-  const navigation = useMenu(defaultFooterNav);
+  // Une page masquée dans l'admin n'a aucun lien dans le bas de page
+  const pagesCachees = useHiddenPages();
+  const visible = (href) => !pagesCachees.includes(href);
+  const navigation = useMenu(defaultFooterNav).filter((item) => visible(item.href));
   const { hidden: pagesMasquees } = useHiddenServicePages();
+  const liensFixes = [
+    { href: '/faq', name: 'Questions fréquentes' },
+    { href: '/plans-maison-saguenay-lac-saint-jean', name: 'Plans au Saguenay–Lac-Saint-Jean' },
+    { href: '/carrieres', name: 'Carrières' },
+  ].filter((l) => visible(l.href));
 
   // Vrais liens (<a href>) : Google peut les suivre pour découvrir les pages
   const scrollTop = () => setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 100);
@@ -68,21 +76,13 @@ const Footer = () => {
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link to="/faq" onClick={scrollTop} className="hover:text-teal-400 transition-colors">
-                  Questions fréquentes
-                </Link>
-              </li>
-              <li>
-                <Link to="/plans-maison-saguenay-lac-saint-jean" onClick={scrollTop} className="hover:text-teal-400 transition-colors">
-                  Plans au Saguenay–Lac-Saint-Jean
-                </Link>
-              </li>
-              <li>
-                <Link to="/carrieres" onClick={scrollTop} className="hover:text-teal-400 transition-colors">
-                  Carrières
-                </Link>
-              </li>
+              {liensFixes.filter((l) => !navigation.some((item) => item.href === l.href)).map((l) => (
+                <li key={l.href}>
+                  <Link to={l.href} onClick={scrollTop} className="hover:text-teal-400 transition-colors">
+                    {l.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -125,9 +125,11 @@ const Footer = () => {
                 </div>
               )}
             </div>
+            {visible('/rendez-vous') && (
             <Link to="/rendez-vous" onClick={scrollTop} className="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-500 text-white font-semibold rounded-full px-5 py-2.5 transition-colors" data-testid="footer-rdv">
               Prendre rendez-vous
             </Link>
+            )}
           </div>
         </div>
 

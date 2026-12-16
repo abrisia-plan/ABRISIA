@@ -1,11 +1,11 @@
 # Abrisia Plan
 
-> Abrisia Plan (ABRISIA-PLAN) est un studio indépendant de conception et de dessin de plans établie au Saguenay–Lac-Saint-Jean (Québec). Elle conçoit des plans de maisons, chalets, mini-maisons, agrandissements, garages et abris, ainsi que des plans de meubles sur mesure. Services à distance (déplacement possible au besoin), partout au Québec.
+> Abrisia Plan (ABRISIA-PLAN) est un studio indépendant de conception et de dessin de plans établie au Saguenay–Lac-Saint-Jean (Québec). Elle conçoit des plans de maisons, chalets, mini-maisons, garages et abris, ainsi que des plans de meubles sur mesure. Plans pour permis de construction, partout au Québec, 100 % en ligne.
 
 Langue : services offerts en français ; l'équipe comprend l'anglais et peut correspondre en anglais par courriel.
 
 ## Services
-- Plans pour permis de construction ou de rénovation : implantation, fondation, plans d'étages, élévations, coupes, détails, toiture.
+- Plans pour permis de construction : implantation, fondation, plans d'étages, élévations, coupes, détails, toiture.
 - Plans de plomberie, d'électricité et de ventilation (emplacements, pour guider les corps de métier).
 - Calculs de matériaux.
 - Collection ABRISIA : modèles de plans déjà dessinés, achetables en ligne et personnalisables.
@@ -14,24 +14,23 @@ Langue : services offerts en français ; l'équipe comprend l'anglais et peut co
 ## Normes
 - Code de construction du Québec (chapitre Bâtiment), basé sur le Code national du bâtiment du Canada.
 - Règlements municipaux du client (zonage, marges, hauteur).
-- Au Québec, l'article 16.1 de la Loi sur les architectes permet de préparer sans architecte les plans de plusieurs types de bâtiments (maison, chalet, mini-maison, garage, petit agrandissement). Au-delà, un architecte est requis.
+- Au Québec, l'article 16.1 de la Loi sur les architectes permet de préparer sans architecte les plans de plusieurs types de bâtiments (maison, chalet, mini-maison, garage). Au-delà, un architecte est requis.
 
 ## Ce qui n'est pas inclus
 Calculs de structure et plans scellés (par un ingénieur : nous vous disons dès le départ si votre projet en demande un), certificat de localisation (arpenteur-géomètre), étude de sol et installation septique, construction et surveillance de chantier.
 
 ## Pages
-- [Accueil](https://abrisia-plan.ca/)
-- [Demander un devis](https://abrisia-plan.ca/devis)
-- [À propos d'ABRISIA et de sa fondatrice](https://abrisia-plan.ca/a-propos)
-- [Plan de maison ou de chalet](https://abrisia-plan.ca/plan-de-maison)
-- [Plan de mini-maison et optimisation des espaces](https://abrisia-plan.ca/plan-de-mini-maison)
-- [Plan de mini-maison dans la cour (UHA)](https://abrisia-plan.ca/plan-mini-maison-dans-la-cour)
-- [Plan de duplex, triplex et maisons collées](https://abrisia-plan.ca/plan-de-plex)
-- [Plan d'agrandissement, de verrière ou de solarium](https://abrisia-plan.ca/plan-agrandissement-maison)
-- [Plan de garage détaché, d'abri ou de remise](https://abrisia-plan.ca/plan-de-garage)
-- [Plans de maison au Saguenay–Lac-Saint-Jean](https://abrisia-plan.ca/plans-maison-saguenay-lac-saint-jean)
-- [Questions fréquentes](https://abrisia-plan.ca/faq)
-- [Collection de plans](https://abrisia-plan.ca/collection)
-- [Espace Pro pour entrepreneurs](https://abrisia-plan.ca/espace-pro)
-- [Services de dessin en bâtiment](https://abrisia-plan.ca/about)
-- [Contact](https://abrisia-plan.ca/contact)
+- [Accueil](https://www.abrisia-plan.ca/)
+- [Demander un devis](https://www.abrisia-plan.ca/devis)
+- [À propos d'ABRISIA et de sa fondatrice](https://www.abrisia-plan.ca/a-propos)
+- [Plan de maison ou de chalet](https://www.abrisia-plan.ca/plan-de-maison)
+- [Plan de mini-maison et optimisation des espaces](https://www.abrisia-plan.ca/plan-de-mini-maison)
+- [Plan de mini-maison dans la cour (UHA)](https://www.abrisia-plan.ca/plan-mini-maison-dans-la-cour)
+- [Plan de duplex, triplex et maisons collées](https://www.abrisia-plan.ca/plan-de-plex)
+- [Plan de garage détaché, d'abri ou de remise](https://www.abrisia-plan.ca/plan-de-garage)
+- [Plans de maison au Saguenay–Lac-Saint-Jean](https://www.abrisia-plan.ca/plans-maison-saguenay-lac-saint-jean)
+- [Questions fréquentes](https://www.abrisia-plan.ca/faq)
+- [Collection de plans](https://www.abrisia-plan.ca/collection)
+- [Espace Pro pour entrepreneurs](https://www.abrisia-plan.ca/espace-pro)
+- [Services de dessin en bâtiment](https://www.abrisia-plan.ca/about)
+- [Contact](https://www.abrisia-plan.ca/contact)

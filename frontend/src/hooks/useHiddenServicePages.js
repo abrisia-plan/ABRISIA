@@ -1,43 +1,13 @@
-import { useEffect, useState } from 'react';
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const CACHE_KEY = 'abrisia-pages-services-masquees';
-
-const readCache = () => {
-  try {
-    const hidden = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    return Array.isArray(hidden) ? hidden : null;
-  } catch {
-    return null;
-  }
-};
+import useHiddenPages from './useHiddenPages';
 
 /**
- * Pages de services (data/servicePages.json) masquées dans l'admin (Menu du site).
- * Retourne { hidden, ready } : `ready` devient vrai quand le serveur a répondu,
- * ou tout de suite si l'appareil connaît déjà la liste.
+ * Pages de services (data/servicePages.json) masquées dans l'admin.
+ * Une seule source pour tout le site : la liste des pages masquées (useHiddenPages),
+ * qui contient déjà les pages de services masquées. Retourne les « slugs » (sans le /).
  */
 const useHiddenServicePages = () => {
-  const cached = readCache();
-  const [hidden, setHidden] = useState(cached || []);
-  const [ready, setReady] = useState(cached !== null);
-
-  useEffect(() => {
-    let active = true;
-    fetch(`${BACKEND_URL}/api/navigation/service-pages`)
-      .then(res => res.json())
-      .then(data => {
-        if (!active || !data.success) return;
-        const list = Array.isArray(data.hidden) ? data.hidden : [];
-        setHidden(list);
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(list)); } catch { /* stockage indisponible */ }
-      })
-      .catch(() => {})
-      .finally(() => { if (active) setReady(true); });
-    return () => { active = false; };
-  }, []);
-
-  return { hidden, ready };
+  const pages = useHiddenPages();
+  return { hidden: pages.map((p) => p.replace(/^\//, '')), ready: true };
 };
 
 export default useHiddenServicePages;

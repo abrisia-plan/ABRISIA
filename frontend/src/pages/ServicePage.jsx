@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Home, House, Expand, Warehouse, Building2, MapPin, ArrowRight } from 'lucide-react';
+import { Home, House, Warehouse, Building2, MapPin, ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import SERVICE_PAGES from '../data/servicePages.json';
 import useHiddenServicePages from '../hooks/useHiddenServicePages';
+import useHiddenPages from '../hooks/useHiddenPages';
 import useHasCollection from '../hooks/useHasCollection';
 
 // Une page par type de plan (maison, chalet, mini-maison...).
@@ -17,7 +18,6 @@ const ICONES = {
   'plan-de-maison': Home,
   'plan-de-mini-maison': House,
   'plan-mini-maison-dans-la-cour': House,
-  'plan-agrandissement-maison': Expand,
   'plan-de-garage': Warehouse,
   'plan-de-plex': Building2,
 };
@@ -42,6 +42,7 @@ const ServicePage = ({ slug }) => {
   const page = SERVICE_PAGES.find((p) => p.slug === slug);
   // Page masquée dans l'admin (Menu du site) : on envoie vers la demande de devis
   const { hidden } = useHiddenServicePages();
+  const pagesMasquees = useHiddenPages();
   const hasCollection = useHasCollection();
   if (!page) return null;
   if (hidden.includes(slug)) return <Navigate to="/devis" replace />;
@@ -60,8 +61,8 @@ const ServicePage = ({ slug }) => {
     name: page.h1,
     description: page.description,
     serviceType: 'Dessin en bâtiment',
-    provider: { '@type': 'ProfessionalService', name: 'Abrisia Plan', url: 'https://abrisia-plan.ca' },
-    areaServed: [{ '@type': 'AdministrativeArea', name: 'Saguenay–Lac-Saint-Jean' }, { '@type': 'AdministrativeArea', name: 'Québec' }],
+    provider: { '@type': 'ProfessionalService', name: 'Abrisia Plan', url: 'https://www.abrisia-plan.ca' },
+    areaServed: [{ '@type': 'AdministrativeArea', name: 'Québec' }],
   };
 
   return (
@@ -75,7 +76,7 @@ const ServicePage = ({ slug }) => {
       <section className="py-16 bg-gradient-to-r from-teal-800 to-teal-900 text-white">
         <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">{page.h1}</h1>
-          <p className="text-lg text-teal-100">Dessinatrice en bâtiment au Saguenay–Lac-Saint-Jean, partout au Québec, à distance ou sur place au besoin.</p>
+          <p className="text-lg text-teal-100">Plans pour permis, partout au Québec, 100 % en ligne.</p>
         </div>
       </section>
 
@@ -161,14 +162,14 @@ const ServicePage = ({ slug }) => {
                   <CartePlan to={`/${p.slug}`} Icone={ICONES[p.slug] || Home} titre={p.h1} resume={p.resume} />
                 </li>
               ))}
-              <li>
+              {!pagesMasquees.includes('/plans-maison-saguenay-lac-saint-jean') && <li>
                 <CartePlan
                   to="/plans-maison-saguenay-lac-saint-jean"
                   Icone={MapPin}
                   titre="Plans de maison au Saguenay–Lac-Saint-Jean"
                   resume="Une dessinatrice en bâtiment de la région."
                 />
-              </li>
+              </li>}
             </ul>
           </nav>
         </div>

@@ -5,17 +5,17 @@ import {
   PenTool, Lightbulb, Ruler, Hammer, ArrowRight, ChevronDown,
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import useHiddenPages from '../hooks/useHiddenPages';
 import { FloorPlanDrawing, ElevationDrawing, FurnitureDrawing, BlueprintGrid } from '../components/PlanIllustrations';
 
-// Vraies photos à ajouter quand elles seront prêtes (ex. '/noemie.jpg' dans frontend/public).
-// En attendant : le logo pour la fondatrice et des dessins en traits pour les autres sections.
-const FOUNDER_PHOTO = '/images/a-propos/noemie.jpg';
+// Vraies photos à ajouter quand elles seront prêtes. En attendant : des dessins en traits.
+// Pas de photo de la fondatrice (demande de Noémie, 12 déc. 2026).
 const STORY_PHOTO = null;      // espace de travail, table à dessin, croquis...
 const LIBERTE_PHOTO = null;    // un aménagement ou un meuble conçu par Abrisia
 
 const SERVICES = [
   { icon: Home, text: 'Conception et dessin de plans de maisons, chalets et mini-maisons' },
-  { icon: Maximize2, text: "Plans d'agrandissement et de rénovation" },
+  { icon: Maximize2, text: 'Plans de garages, abris et remises' },
   { icon: LayoutGrid, text: 'Aménagement et optimisation des espaces intérieurs' },
   { icon: ChefHat, text: 'Conception de cuisines, salles de bain et espaces de rangement' },
   { icon: Armchair, text: 'Plans de mobilier sur mesure' },
@@ -42,6 +42,7 @@ const HERO_DEFAULT = {
 };
 
 const APropos = () => {
+  const pagesMasquees = useHiddenPages();
   // Titre et introduction modifiables dans l'admin (Textes des pages → Autres pages)
   const [hero, setHero] = useState(HERO_DEFAULT);
   useEffect(() => {
@@ -61,7 +62,7 @@ const APropos = () => {
   <div className="min-h-screen pt-20 bg-stone-50" data-testid="a-propos-page">
     <SEO
       title="À propos"
-      description="Abrisia Plan est un studio indépendant de conception et de dessin de plans sur mesure, au Québec : maisons, chalets, mini-maisons, rénovations, aménagements et mobilier."
+      description="Abrisia Plan est un studio indépendant de conception et de dessin de plans sur mesure, au Québec : maisons, chalets, mini-maisons, garages, aménagements et mobilier."
       path="/a-propos"
     />
 
@@ -89,7 +90,7 @@ const APropos = () => {
         aux ambitions et à la réalité de chacun.
       </p>
       <p>
-        Maison, chalet, mini-maison, agrandissement, rénovation, aménagement intérieur ou mobilier
+        Maison, chalet, mini-maison, garage, aménagement intérieur ou mobilier
         sur mesure : chaque projet mérite une réflexion personnalisée.
       </p>
       <p className="text-xl font-semibold text-teal-800 border-l-4 border-teal-600 pl-4">
@@ -119,19 +120,7 @@ const APropos = () => {
 
     {/* 2. La fondatrice */}
     <section className="py-14 sm:py-20 bg-white">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-[280px,1fr] gap-10 items-start">
-        <div className="mx-auto md:mx-0 text-center">
-          <div className="w-56 h-56 rounded-full overflow-hidden bg-stone-100 border-4 border-teal-100 shadow-lg flex items-center justify-center">
-            {FOUNDER_PHOTO ? (
-              <img src={FOUNDER_PHOTO} alt="La fondatrice d'ABRISIA-PLAN" className="w-full h-full object-cover" />
-            ) : (
-              <img src="/logo-abrisia.jpg" alt="Logo ABRISIA-PLAN" className="w-40 h-40 object-contain" />
-            )}
-          </div>
-          <p className="mt-4 text-xl font-bold text-slate-900">La fondatrice</p>
-          <p className="text-teal-700 font-medium">ABRISIA-PLAN</p>
-        </div>
-
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-teal-700 mb-2">La fondatrice</p>
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-6">Une passion devenue entreprise</h2>
@@ -156,6 +145,7 @@ const APropos = () => {
               capable d'évoluer, de collaborer avec différents professionnels et d'offrir une gamme
               grandissante de services et de collections.
             </p>
+            <p className="pt-2 font-semibold text-teal-800">Noémie, fondatrice d'Abrisia</p>
           </div>
         </div>
       </div>
@@ -246,7 +236,7 @@ const APropos = () => {
         </div>
         <p className="mt-6 text-sm text-slate-600">
           Les services sont adaptés à la nature du mandat et aux limites professionnelles et
-          réglementaires applicables. <Link to="/about" className="text-teal-700 underline">Voir nos services en détail</Link>.
+          réglementaires applicables.{!pagesMasquees.includes('/about') && <> <Link to="/about" className="text-teal-700 underline">Voir nos services en détail</Link>.</>}
         </p>
       </div>
     </section>
@@ -302,7 +292,7 @@ const APropos = () => {
         le réaliser progressivement.
       </p>
       <p>
-        Transformer une pièce aujourd'hui, préparer un agrandissement futur ou concevoir une maison
+        Aménager une pièce aujourd'hui, préparer un projet futur ou concevoir une maison
         complète : notre approche privilégie la planification, la flexibilité et les décisions réfléchies.
       </p>
       <p className="text-xl font-semibold text-teal-800">Voir grand. Commencer quelque part. Avancer à son rythme.</p>

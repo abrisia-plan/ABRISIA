@@ -10,6 +10,7 @@ import CardSlideshow from '../components/CardSlideshow';
 import { resolveImageUrl } from '../services/api';
 import useSiteSettings from '../hooks/useSiteSettings';
 import useHasCollection from '../hooks/useHasCollection';
+import useHiddenPages from '../hooks/useHiddenPages';
 
 // Photo d'accueil : celle de Noémie (la forêt d'automne, essayée le 1er décembre, était trop floue en grand)
 const HERO_IMAGE = 'https://customer-assets.emergentagent.com/job_c939612f-c018-47c9-949a-bf666b73ec90/artifacts/s0baspap_Copie%20de%20Copie%20de%20Abrisia.jpg';
@@ -20,6 +21,10 @@ const Home = () => {
   const navigate = useNavigate();
   // Collection sans modèle : on n'y envoie pas les visiteurs
   const hasCollection = useHasCollection();
+  // Une page masquée dans l'admin n'a aucun bouton qui y mène
+  const pagesMasquees = useHiddenPages();
+  const espaceProVisible = !pagesMasquees.includes('/espace-pro');
+  const nbParcours = 1 + (espaceProVisible ? 1 : 0) + (hasCollection ? 1 : 0);
   const site = useSiteSettings();
   const [rotationTick, setRotationTick] = useState(0);
   const [categories, setCategories] = useState([]);
@@ -154,8 +159,8 @@ const Home = () => {
   return (
     <div className="min-h-screen">
       <SEO 
-        title="Plans de maison, chalet et mini-maison au Québec"
-        description="Abrisia Plan - Service professionnel de conception et dessin de plans architecturaux au Québec. Collection de modèles prêts à acheter, devis personnalisés pour mini-maisons, chalets et maisons."
+        title="Plans pour permis de construction au Québec"
+        description="Plans pour permis de construction : maison, chalet, mini-maison, plex et garage. Partout au Québec, 100 % en ligne. Plans dès 800 $."
         path="/"
       />
       {/* Hero Section */}
@@ -175,9 +180,12 @@ const Home = () => {
 
         {/* Content */}
         <div className="relative z-10 text-center text-white max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]">
-            {homeTexts.hero_title}
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]">
+            Plans pour permis de construction, partout au Québec
           </h1>
+          <p className="text-lg md:text-2xl mb-6 font-semibold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            Maison, chalet, mini-maison, plex et garage. 100 % en ligne.
+          </p>
           <span className="block w-20 h-0.5 bg-amber-300 mx-auto mb-6 rounded-full" aria-hidden="true"></span>
           <p className="text-xl md:text-3xl mb-12 text-amber-100 font-normal italic leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
             {homeTexts.hero_subtitle}
@@ -207,7 +215,7 @@ const Home = () => {
           <p className="text-slate-600 text-center mb-10 text-base">
             Choisissez votre profil pour une expérience adaptée à vos besoins.
           </p>
-          <div className={`grid grid-cols-1 ${hasCollection ? 'md:grid-cols-3' : 'md:grid-cols-2 max-w-3xl mx-auto'} gap-6`}>
+          <div className={`grid grid-cols-1 ${nbParcours === 3 ? 'md:grid-cols-3' : nbParcours === 2 ? 'md:grid-cols-2 max-w-3xl mx-auto' : 'max-w-md mx-auto'} gap-6`}>
             <Card
               className="group cursor-pointer border-2 border-slate-200 hover:border-teal-500 hover:shadow-xl transition-all duration-300"
               onClick={() => navigate('/devis')}
@@ -227,6 +235,7 @@ const Home = () => {
               </CardContent>
             </Card>
 
+            {espaceProVisible && (
             <Card
               className="group cursor-pointer border-2 border-slate-200 hover:border-slate-700 hover:shadow-xl transition-all duration-300"
               onClick={() => navigate('/espace-pro')}
@@ -245,6 +254,7 @@ const Home = () => {
                 </span>
               </CardContent>
             </Card>
+            )}
 
             {hasCollection && (
             <Card
@@ -278,8 +288,8 @@ const Home = () => {
               {homeTexts.services_title}
             </h2>
             <p className="text-lg text-slate-600 max-w-4xl mx-auto leading-relaxed">
-              Des plans conçus selon les codes de construction en vigueur.
-              <strong className="text-teal-800"> Services à distance partout au Québec, et sur place au besoin.</strong>
+              <strong className="text-teal-800">Tout se fait en ligne, partout au Québec : vous nous envoyez vos idées, nous vous envoyons vos plans pour permis en PDF.</strong>
+              {' '}Des plans conçus selon les codes de construction en vigueur.
             </p>
           </div>
 
@@ -443,14 +453,14 @@ const Home = () => {
             })}
           </div>
 
-          <div className="text-center">
+          {!pagesMasquees.includes('/inspiration') && <div className="text-center">
             <Link to="/inspiration">
               <Button size="lg" className="bg-teal-800 hover:bg-teal-900 text-white px-8 py-4 text-lg font-semibold rounded-full whitespace-normal h-auto max-w-full">
                 Voir toutes les inspirations par catégorie
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-          </div>
+          </div>}
         </div>
       </section>
 

@@ -4,6 +4,7 @@ import { Menu, X, Users } from 'lucide-react';
 import { Button } from './ui/button';
 import useSiteSettings from '../hooks/useSiteSettings';
 import useMenu from '../hooks/useMenu';
+import useHiddenPages from '../hooks/useHiddenPages';
 import { enregistrerVisite, enregistrerPage } from '../lib/visits';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -14,12 +15,15 @@ const defaultNav = [
   { name: 'Inspiration', href: '/inspiration' },
   { name: 'Collection', href: '/collection' },
   { name: 'Demander un devis', href: '/devis' },
+  { name: 'Espace Pro', href: '/espace-pro' },
   { name: 'Contact', href: '/contact' }
 ];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const navigation = useMenu(defaultNav);
+  // Une page masquée dans l'admin n'apparaît jamais dans le menu (ordi et téléphone)
+  const pagesMasquees = useHiddenPages();
+  const navigation = useMenu(defaultNav).filter((item) => !pagesMasquees.includes(item.href));
   const location = useLocation();
 
   // Chaque changement de page est compté (anonyme)

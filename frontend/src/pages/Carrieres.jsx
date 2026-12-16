@@ -70,7 +70,7 @@ const Carrieres = () => {
     <div className="min-h-screen pt-20 bg-stone-100" data-testid="carrieres-page">
       <SEO
         title="Carrières : envoyer votre CV"
-        description="Dessinateur, technicien en architecture ou passionné de construction ? Envoyez votre CV à Abrisia Plan, au Saguenay–Lac-Saint-Jean."
+        description="Dessinateur, technicien en architecture ou passionné de construction ? Envoyez votre CV à Abrisia Plan."
         path="/carrieres"
       />
       <section className="py-16 bg-gradient-to-r from-teal-800 to-teal-900 text-white">

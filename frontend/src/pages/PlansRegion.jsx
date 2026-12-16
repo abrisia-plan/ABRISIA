@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import SEO from '../components/SEO';
+import useHiddenPages from '../hooks/useHiddenPages';
 
 // Page locale : plans de maison au Saguenay–Lac-Saint-Jean.
 // Le même texte est repris dans seo/pages.js pour les robots : garder les deux semblables.
@@ -16,7 +17,7 @@ const PROJETS = [
   ['Maisons et chalets', 'Maison ou chalet au bord du lac Saint-Jean ou du fjord : plans selon votre terrain et vos désirs.'],
   ['Mini-maisons', "Optimisation des espaces : chaque pied carré est pensé."],
   ['Duplex, triplex et maisons collées', "Duplex à quadruplex, maison jumelée ou en rangée, garage attaché."],
-  ['Agrandissements et garages', "Agrandissement, verrière ou solarium ; garage détaché, abri ou remise."],
+  ['Garages et abris', "Garage détaché, abri d'auto ou remise."],
 ];
 
 const CONTENU = [
@@ -36,12 +37,13 @@ const ETAPES = [
 ];
 
 const PlansRegion = () => {
+  const pagesMasquees = useHiddenPages();
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Service',
     name: 'Plans de maison au Saguenay–Lac-Saint-Jean',
     serviceType: 'Dessin en bâtiment',
-    provider: { '@type': 'ProfessionalService', name: 'Abrisia Plan', url: 'https://abrisia-plan.ca' },
+    provider: { '@type': 'ProfessionalService', name: 'Abrisia Plan', url: 'https://www.abrisia-plan.ca' },
     areaServed: [
       { '@type': 'AdministrativeArea', name: 'Saguenay–Lac-Saint-Jean' },
       ...['Saguenay', 'Alma', 'Roberval', 'Saint-Félicien', 'Dolbeau-Mistassini'].map((name) => ({ '@type': 'City', name })),
@@ -52,7 +54,7 @@ const PlansRegion = () => {
     <div className="min-h-screen pt-20 bg-stone-50" data-testid="plans-region-page">
       <SEO
         title="Plans de maison au Saguenay–Lac-Saint-Jean"
-        description="Dessinatrice en bâtiment au Saguenay–Lac-Saint-Jean : plans de maison, de chalet, de mini-maison et d'agrandissement pour Chicoutimi, Jonquière, La Baie, Alma, Roberval, Saint-Félicien, Dolbeau-Mistassini et toute la région."
+        description="Dessinatrice en bâtiment au Saguenay–Lac-Saint-Jean : plans de maison, de chalet, de mini-maison et de garage pour Chicoutimi, Jonquière, La Baie, Alma, Roberval, Saint-Félicien, Dolbeau-Mistassini et toute la région."
         path="/plans-maison-saguenay-lac-saint-jean"
       />
       <Helmet>
@@ -63,7 +65,7 @@ const PlansRegion = () => {
         <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Plans de maison au Saguenay–Lac-Saint-Jean</h1>
           <p className="text-lg text-teal-100">
-            Un studio de dessin en bâtiment d'ici, pour vos projets d'ici : maisons, chalets, mini-maisons et agrandissements, prêts pour votre permis.
+            Un studio de dessin en bâtiment d'ici, pour vos projets d'ici : maisons, chalets, mini-maisons et garages, prêts pour votre permis.
           </p>
         </div>
       </section>
@@ -127,9 +129,9 @@ const PlansRegion = () => {
               <Link to="/devis" className="inline-block bg-teal-800 hover:bg-teal-900 text-white px-6 py-3 rounded-full font-semibold">
                 Demander un devis
               </Link>
-              <Link to="/faq" className="inline-block border border-teal-800 text-teal-800 hover:bg-teal-50 px-6 py-3 rounded-full font-semibold">
+              {!pagesMasquees.includes('/faq') && <Link to="/faq" className="inline-block border border-teal-800 text-teal-800 hover:bg-teal-50 px-6 py-3 rounded-full font-semibold">
                 Questions fréquentes
-              </Link>
+              </Link>}
             </div>
           </div>
         </div>

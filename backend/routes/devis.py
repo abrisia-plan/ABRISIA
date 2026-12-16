@@ -834,7 +834,7 @@ async def payer_depot_carte(devis_id: str, data: dict):
         raise HTTPException(status_code=400, detail="Le montant n'est pas encore confirmé.")
     numero = await _numero_facture(get_database(), devis, champ)
     libelle = {"depot": "Dépôt de 50 %", "complet": "Paiement complet", "solde": "Solde"}[choix]
-    retour = f"{os.getenv('APP_URL', 'https://abrisia-plan.ca').rstrip('/')}/facture/{devis_id}?t={devis['client_token']}"
+    retour = f"{os.getenv('APP_URL', 'https://www.abrisia-plan.ca').rstrip('/')}/facture/{devis_id}?t={devis['client_token']}"
     session = await run_in_threadpool(lambda: stripe.checkout.Session.create(
         mode="payment", customer_email=devis.get("email") or None, locale="fr-CA",
         line_items=[{"quantity": 1, "price_data": {"currency": "cad", "unit_amount": int(round(montant * 100)),

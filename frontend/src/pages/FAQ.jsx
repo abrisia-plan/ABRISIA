@@ -8,7 +8,7 @@ import SEO from '../components/SEO';
 const FAQS = [
   {
     q: "Qu'est-ce qu'une dessinatrice en bâtiment ?",
-    a: "Une dessinatrice en bâtiment transforme une idée, un croquis ou des mesures en plans techniques précis, à l'échelle. Ces plans servent à obtenir le permis de construction auprès de la municipalité et guident l'entrepreneur sur le chantier. Abrisia Plan offre ce service pour les maisons, chalets, mini-maisons, agrandissements, garages et meubles sur mesure.",
+    a: "Une dessinatrice en bâtiment transforme une idée, un croquis ou des mesures en plans techniques précis, à l'échelle. Ces plans servent à obtenir le permis de construction auprès de la municipalité et guident l'entrepreneur sur le chantier. Abrisia Plan offre ce service pour les maisons, chalets, mini-maisons, garages et meubles sur mesure.",
   },
   {
     q: "Ai-je besoin d'un architecte pour faire les plans de ma maison ou de mon chalet ?",
@@ -36,7 +36,7 @@ const FAQS = [
   },
   {
     q: "Quand devrais-je faire appel à vos services ?",
-    a: "Avant de construire une maison, un chalet, une mini-maison, un garage ou un abri ; avant un agrandissement ou une rénovation qui touche aux murs ou à la structure ; quand votre municipalité demande des plans pour le permis ; quand un entrepreneur a besoin de plans ; ou avant d'acheter un terrain, pour vérifier que votre projet y est réalisable.",
+    a: "Avant de construire une maison, un chalet, une mini-maison, un garage ou un abri ; quand votre municipalité demande des plans pour le permis ; quand un entrepreneur a besoin de plans ; ou avant d'acheter un terrain, pour vérifier que votre projet y est réalisable.",
   },
   {
     q: "Comment se déroule un projet avec Abrisia Plan ?",
@@ -82,7 +82,7 @@ const FAQ = () => {
   return (
     <div className="min-h-screen pt-20 bg-stone-50" data-testid="faq-page">
       <SEO
-        title="Questions fréquentes : plans de maison, chalet et permis au Québec"
+        title="Questions fréquentes : plans pour permis au Québec"
         description="Dessinatrice en bâtiment au Québec : faut-il un architecte, quels plans pour un permis, codes suivis, contenu d'un plan de fondation, prix et déroulement d'un projet."
         path="/faq"
       />

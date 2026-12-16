@@ -9,10 +9,12 @@ import { Link } from 'react-router-dom';
 import { useToast } from '../hooks/use-toast';
 import SEO from '../components/SEO';
 import useSiteSettings from '../hooks/useSiteSettings';
+import useHiddenPages from '../hooks/useHiddenPages';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const Contact = () => {
+  const pagesMasquees = useHiddenPages();
   // Un seul courriel public partout : contact@ (il redirige vers la boîte de Noémie)
   const site = useSiteSettings();
   const courrielPublic = site.contact_email && !site.contact_email.includes("gmail") ? site.contact_email : "contact@abrisia-plan.ca";
@@ -89,7 +91,7 @@ const Contact = () => {
     <div className="min-h-screen pt-20 bg-stone-50" data-testid="contact-page">
       <SEO 
         title="Contact"
-        description="Contactez Abrisia Plan pour vos projets de plans architecturaux. Envoyez-nous un message ou postulez en tant que dessinateur."
+        description="Écrivez-nous pour vos plans pour permis de maison, chalet ou mini-maison. Service 100 % en ligne, partout au Québec."
         path="/contact"
       />
       <section className="py-16 bg-gradient-to-r from-teal-800 to-teal-900 text-white">
@@ -143,6 +145,7 @@ const Contact = () => {
                 </div>
               </div>
 
+              {!pagesMasquees.includes('/rendez-vous') && (
               <div className="bg-teal-50 border border-teal-200 rounded-lg p-5" data-testid="contact-rdv">
                 <h3 className="font-semibold text-slate-800 mb-1 flex items-center gap-2"><CalendarDays className="w-5 h-5 text-teal-700" /> Vous préférez en parler ?</h3>
                 <p className="text-slate-600 text-sm mb-3">Choisissez un moment pour un appel ou une rencontre, directement dans notre agenda.</p>
@@ -150,6 +153,7 @@ const Contact = () => {
                   Prendre rendez-vous
                 </Link>
               </div>
+              )}
 
               <div className="bg-stone-100 rounded-lg p-5">
                 <h3 className="font-semibold text-slate-800 mb-2">Zone de service</h3>

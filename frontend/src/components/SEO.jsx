@@ -2,7 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import useHiddenPages from '../hooks/useHiddenPages';
 
-const SITE_URL = 'https://abrisia-plan.ca';
+const SITE_URL = 'https://www.abrisia-plan.ca';
 const SITE_NAME = 'Abrisia Plan';
 
 const SEO = ({ 
@@ -15,12 +15,12 @@ const SEO = ({
 }) => {
   const fullTitle = title 
     ? `${title} | ${SITE_NAME}` 
-    : `${SITE_NAME} | Plans architecturaux, mini-maisons et chalets au Québec`;
+    : `Plans pour permis de construction au Québec | ${SITE_NAME}`;
   const fullUrl = `${SITE_URL}${path}`;
   // Page cachée dans l'admin (Menu du site) : Google ne doit pas l'afficher
   const pagesCachees = useHiddenPages();
   const cachee = noindex || pagesCachees.includes(path);
-  const defaultDescription = "Plans de maisons, chalets, mini-maisons et garages au Québec. Des plans clairs pour obtenir votre permis.";
+  const defaultDescription = "Plans pour permis de construction : maison, chalet, mini-maison, plex et garage. Partout au Québec, 100 % en ligne. Plans dès 800 $.";
   const desc = description || defaultDescription;
 
   return (

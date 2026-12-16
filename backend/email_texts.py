@@ -126,7 +126,7 @@ DEFAULTS["modele_remerciement_non_objet"] = "Merci de nous avoir répondu – Ab
 DEFAULTS["modele_remerciement_non"] = (
     "Bonjour {prenom},\n\nMerci d'avoir pris le temps de nous répondre. Nous comprenons tout à fait votre choix "
     "et nous vous souhaitons beaucoup de succès dans votre projet.\n\n"
-    "Si jamais vos plans changent, ou pour un prochain projet (agrandissement, garage, chalet…), nous serons heureux "
+    "Si jamais vos plans changent, ou pour un prochain projet (chalet, mini-maison, garage…), nous serons heureux "
     "de vous aider. Votre dossier reste ouvert : il suffit de répondre à ce courriel.\n\n"
     "Merci encore d'avoir pensé à nous !")
 DEFAULTS["contrat_paiement"] = ("Virement Interac à contact@abrisia-plan.ca\n"

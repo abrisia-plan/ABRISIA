@@ -71,7 +71,7 @@ class EmailService:
         self.smtp_port = int(os.getenv('SMTP_PORT', 587))
         self.sender_email = os.getenv('SENDER_EMAIL', 'abrisia0plan@gmail.com')
         self.sender_password = os.getenv('SENDER_PASSWORD')
-        self.app_url = os.getenv('APP_URL', 'https://abrisia-plan.ca')
+        self.app_url = os.getenv('APP_URL', 'https://www.abrisia-plan.ca')
         # Adresse montrée aux clients (bas de chaque courriel) : une seule, celle de la compagnie
         self.contact_public = os.getenv('CONTACT_EMAIL', 'contact@abrisia-plan.ca')
         # Envoi via l'API web de Resend (Render gratuit bloque le SMTP)

@@ -582,7 +582,6 @@ SERVICE_PAGE_TYPES = {
     "plan-de-mini-maison": ["mini-maison", "mini maison"],
     "plan-mini-maison-dans-la-cour": ["uha", "dans la cour"],
     "plan-de-plex": ["multifamil", "multilogement", "plex", "jumel", "logements"],
-    "plan-agrandissement-maison": ["agrandissement", "verriere", "solarium"],
     "plan-de-garage": ["garage", "abri", "remise"],
 }
 

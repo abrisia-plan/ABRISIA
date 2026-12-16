@@ -281,7 +281,7 @@ DEFAULT_FORM_OPTIONS = {
     ],
     # Choix du carré bleu du formulaire de devis (modifiables dans l'admin)
     "types_projet": [{"id": str(i + 1), "label": n, "description": "", "is_active": True, "order": i + 1} for i, n in enumerate(
-        ["Maison", "Chalet", "Mini-maison", "Mini-maison dans la cour", "Duplex, triplex ou quadruplex", "Agrandissement",
+        ["Maison", "Chalet", "Mini-maison", "Mini-maison dans la cour", "Duplex, triplex ou quadruplex",
          "Garage"])],
     "fondations": [{"id": str(i + 1), "label": n, "description": "", "is_active": True, "order": i + 1} for i, n in enumerate(
         ["Sous-sol", "Sous-sol aménagé", "Rez-de-jardin", "Dalle sur sol", "Vide sanitaire", "Pieux", "À discuter"])],
@@ -767,7 +767,6 @@ async def update_legal_page(page_id: str, content: dict, current_user: dict = De
 DEFAULT_PLAN_OPTIONS = [
     {"id": "fondation", "name": "Plan de fondation", "price": "300$", "description": "", "category": "plans", "is_active": True, "order": 0},
     {"id": "architecture", "name": "Plan architectural complet", "price": "800$", "description": "", "category": "plans", "is_active": True, "order": 1},
-    {"id": "extension", "name": "Plan d'extension/verrière", "price": "600$", "description": "", "category": "plans", "is_active": True, "order": 2},
     {"id": "plomberie", "name": "Plan de plomberie (inclut évacuation)", "price": "400$", "description": "", "category": "plans", "is_active": True, "order": 3},
     {"id": "electricite", "name": "Plan électrique", "price": "450$", "description": "", "category": "plans", "is_active": True, "order": 4},
     {"id": "ventilation", "name": "Plan de ventilation", "price": "350$", "description": "", "category": "plans", "is_active": True, "order": 5},
@@ -883,7 +882,6 @@ DEFAULT_HOMEPAGE_SERVICES = [
     {"id": "mini-maisons", "name": "Mini-maisons", "description": "Habitations compactes sur fondations permanentes, optimisées pour le confort.", "price": "", "icon": "Home", "devis_category": "Mini-maison", "is_active": True, "order": 0},
     {"id": "chalets", "name": "Chalets", "description": "Refuges quatre saisons, confortables été comme hiver.", "price": "", "icon": "Mountain", "devis_category": "Chalet", "is_active": True, "order": 1},
     {"id": "maisons", "name": "Maisons résidentielles", "description": "Maisons familiales, de plain-pied ou à étages.", "price": "", "icon": "Building", "devis_category": "Maison residentielle", "is_active": True, "order": 2},
-    {"id": "extensions", "name": "Agrandissements", "description": "Agrandissements harmonieux pour optimiser votre espace de vie.", "price": "", "icon": "PlusSquare", "devis_category": "Extension", "is_active": True, "order": 3},
     {"id": "abris-garages", "name": "Abris et garages", "description": "Structures utilitaires pour le rangement et la protection.", "price": "", "icon": "Shield", "devis_category": "Abris/garage", "is_active": True, "order": 4},
     {"id": "ebenisterie", "name": "Ébénisterie sur mesure", "description": "Conception et plans de meubles et d'aménagements personnalisés.", "price": "", "icon": "Ruler", "devis_category": "Ebenisterie", "is_active": True, "order": 5},
 ]

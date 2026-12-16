@@ -9,7 +9,7 @@ Plutôt que d’abandonner le projet parce que je n’avais ni équipe de dével
 
 Avec l’aide d’outils d’intelligence artificielle, de GitHub et de différentes plateformes de développement, je construis progressivement ABRISIA-PLAN.ca afin de pouvoir démarrer mon activité freelance.
 
-ABRISIA-PLAN a pour objectif d’offrir des services de conception et de plans sur mesure pour différents types de projets : maisons, chalets, mini-maisons, rénovations, agrandissements, aménagements, optimisation des espaces et mobilier sur mesure.
+ABRISIA-PLAN a pour objectif d’offrir des services de conception et de plans sur mesure pour différents types de projets : maisons, chalets, mini-maisons, garages, aménagements, optimisation des espaces et mobilier sur mesure.
 
 Le projet prévoit également la création de modèles et de collections de plans pouvant être proposés directement en ligne.
 

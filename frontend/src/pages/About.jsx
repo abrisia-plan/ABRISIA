@@ -136,7 +136,7 @@ const About = () => {
             <p>
               Nous réalisons des <strong className="text-slate-900">plans clairs</strong>, conçus selon les codes
               en vigueur, pour vous aider dans vos démarches de <strong className="text-teal-800">permis de construction
-              ou de rénovation</strong> avec votre municipalité et votre entrepreneur.
+              </strong> avec votre municipalité et votre entrepreneur.
             </p>
           </div>
         </div>

@@ -755,6 +755,12 @@ const NavigationManager = () => {
         <p className="text-gray-600 mt-1">Choisissez quelles pages apparaissent dans le menu de navigation</p>
       </div>
 
+      <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" data-testid="rappel-redeploiement">
+        <strong>Important :</strong> une page masquée perd tous ses boutons et liens sur le site, tout de suite.
+        Mais pour que Google la retire (ou la retrouve quand vous la rendez visible), il faut <strong>redéployer le site
+        sur Vercel</strong> après votre changement : Vercel › projet du site › Deployments › « Redeploy ».
+      </div>
+
       <Card>
         <CardContent className="p-6 space-y-3">
           {pages.map((page, index) => (

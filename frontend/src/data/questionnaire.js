@@ -44,7 +44,6 @@ export const VERIFICATION = [
     questions: [
       { id: 'v_certificat', label: 'Certificat de localisation ou plan du terrain (implantation)', options: ETAT },
       { id: 'v_septique', label: 'Étude de sol / installation septique (si pas d\'égout municipal)', options: ETAT },
-      { id: 'v_existant', label: 'Agrandissement ou rénovation : mesures et photos de l\'existant', options: ETAT },
       { id: 'v_anciens_plans', label: 'Anciens plans de la maison, si vous en avez', options: ETAT },
     ],
   },
@@ -121,11 +120,6 @@ export const QUESTIONS_PAR_TYPE = [
     { id: 'c_acces', label: 'Accès au terrain', options: ['Par la route toute l\'année', 'Chemin d\'été seulement', 'Par l\'eau', 'À discuter'] },
     { id: 'c_vue', label: 'Vue à mettre en valeur', placeholder: 'Ex. : le lac, côté ouest' },
     { id: 'c_autres', label: 'Autres besoins', placeholder: 'Ex. : galerie couverte, poêle à bois, mezzanine' },
-  ] },
-  { mot: 'agrandissement', section: 'Votre agrandissement', questions: [
-    { id: 'a_quoi', label: 'Votre agrandissement', options: ['Sur le côté', 'À l\'arrière', 'Un étage de plus', 'Un garage attaché', 'À discuter'] },
-    { id: 'a_plans', label: 'Avez-vous les plans de la maison existante ?', options: ['Oui, je les joins', 'Oui, mais pas sous la main', 'Non'] },
-    { id: 'a_annee', label: 'Année de construction de la maison', placeholder: 'Ex. : 1985' },
   ] },
 ];
 

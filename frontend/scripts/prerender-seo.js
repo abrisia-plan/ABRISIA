@@ -7,13 +7,13 @@ const fs = require('fs');
 const path = require('path');
 const pages = require('../seo/pages');
 
-const SITE = 'https://abrisia-plan.ca';
+const SITE = 'https://www.abrisia-plan.ca';
 const buildDir = path.join(__dirname, '..', 'build');
 const template = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
 
 // Pages cachées dans l'admin (Menu du site) : demandées au serveur au moment de la construction.
 // Si le serveur ne répond pas, on garde la dernière liste connue.
-const CACHEES_PAR_DEFAUT = ['/a-propos', '/about', '/espace-pro'];
+const CACHEES_PAR_DEFAUT = ['/a-propos', '/about', '/espace-pro', '/plan-de-plex'];
 const pagesCachees = async () => {
   const url = process.env.REACT_APP_BACKEND_URL;
   if (!url || typeof fetch !== 'function') return CACHEES_PAR_DEFAUT;
@@ -36,15 +36,17 @@ const setMeta = (html, attr, key, value) => {
   return re.test(html) ? html.replace(re, tag) : html.replace('</head>', `${tag}</head>`);
 };
 
-const body = (page) => {
+const body = (page, cachees = []) => {
   let out = `<header><a href="/">Abrisia Plan</a></header><main><h1>${esc(page.h1)}</h1>`;
   for (const s of page.sections || []) {
     if (s.h2) out += `<h2>${esc(s.h2)}</h2>`;
     for (const p of s.p || []) out += `<p>${esc(p)}</p>`;
     if (s.list) out += `<ul>${s.list.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>`;
   }
-  if (page.links && page.links.length) {
-    out += `<nav><ul>${page.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.text)}</a></li>`).join('')}</ul></nav>`;
+  // Jamais de lien vers une page masquée dans l'admin
+  const liens = (page.links || []).filter((l) => !cachees.includes(l.href));
+  if (liens.length) {
+    out += `<nav><ul>${liens.map((l) => `<li><a href="${esc(l.href)}">${esc(l.text)}</a></li>`).join('')}</ul></nav>`;
   }
   return out + '</main>';
 };
@@ -70,7 +72,7 @@ for (const page of pages) {
   if (page.path !== '/') html = html.replace('</head>', `<link rel="canonical" href="${url}"/></head>`);
   // Page cachée sur le site : Google la retire de ses résultats
   if (cachee) html = html.replace('</head>', '<meta name="robots" content="noindex, follow"/></head>');
-  html = html.replace('<div id="root"></div>', `<div id="root">${body(page)}</div>`);
+  html = html.replace('<div id="root"></div>', `<div id="root">${body(page, cachees)}</div>`);
 
   const outDir = page.path === '/' ? buildDir : path.join(buildDir, page.path);
   fs.mkdirSync(outDir, { recursive: true });
@@ -82,6 +84,16 @@ const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
   + visibles.map((p) => `  <url><loc>${SITE}${p === '/' ? '/' : p}</loc></url>`).join('\n')
   + '\n</urlset>\n';
 fs.writeFileSync(path.join(buildDir, 'sitemap.xml'), sitemap);
+
+// llms.txt (résumé pour les IA) : on retire les lignes qui mènent à une page masquée
+const llms = path.join(buildDir, 'llms.txt');
+if (fs.existsSync(llms)) {
+  const lignes = fs.readFileSync(llms, 'utf8').split('\n').filter((ligne) => {
+    const m = ligne.match(/\]\(https:\/\/www\.abrisia-plan\.ca(\/[^)]*)\)/);
+    return !(m && m[1] !== '/' && cachees.includes(m[1]));
+  });
+  fs.writeFileSync(llms, lignes.join('\n'));
+}
 
 console.log(`Pages pré-remplies pour les robots : ${pages.length} (cachées : ${cachees.join(', ') || 'aucune'})`);
 };

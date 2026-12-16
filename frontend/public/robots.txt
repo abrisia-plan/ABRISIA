@@ -8,8 +8,8 @@ Disallow: /contrat/
 Disallow: /facture/
 Disallow: /reponse/
 
-# Photo de la fondatrice : visible sur le site, jamais dans Google Images
+# Ancienne photo de la fondatrice (retirée du site) : jamais dans Google Images
 User-agent: Googlebot-Image
 Disallow: /images/a-propos/noemie.jpg
 
-Sitemap: https://abrisia-plan.ca/sitemap.xml
+Sitemap: https://www.abrisia-plan.ca/sitemap.xml

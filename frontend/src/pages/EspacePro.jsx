@@ -83,8 +83,8 @@ const EspacePro = () => {
   return (
     <div className="min-h-screen pt-20">
       <SEO
-        title="Espace Pro - Entrepreneurs"
-        description="Espace dédié aux entrepreneurs et professionnels de la construction. Plans architecturaux sur mesure, tarifs préférentiels et partenariat dédié."
+        title="Espace Pro : plans pour permis sur AutoCAD, pour entrepreneurs"
+        description="Sous-traitance de dessin pour entrepreneurs : plans pour permis et soumissions sur AutoCAD, et vos vieux plans PDF ou papier remis en AutoCAD. Partout au Québec."
         path="/espace-pro"
       />
 
@@ -96,12 +96,25 @@ const EspacePro = () => {
             Espace Pro ABRISIA
           </div>
           <h1 className="text-4xl md:text-6xl font-bold mb-6">
-            Votre partenaire en dessin architectural
+            Votre service de dessin, sans avoir à l'embaucher
           </h1>
           <p className="text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
-            Vous êtes entrepreneur, constructeur ou promoteur immobilier ?
-            Abrisia dessine les plans de vos projets avec précision, selon les codes en vigueur.
+            Envoyez vos croquis et vos mesures, et recevez des plans propres sur AutoCAD, prêts à déposer à la municipalité.
           </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mt-10 text-left" data-testid="pro-avantages-hero">
+            {[
+              ["Vos plans suivent le rythme de vos chantiers", "Une dessinatrice attitrée qui connaît vos façons de faire et qui planifie vos plans selon vos échéanciers."],
+              ["Montrez son projet à votre client avant qu'il signe", "Un plan préliminaire pour conclure la vente. Si le projet se confirme, nous le complétons pour le permis."],
+            ].map(([titre, texte]) => (
+              <div key={titre} className="bg-white/10 border border-white/15 rounded-xl p-5">
+                <h2 className="font-semibold text-white mb-1 flex items-start gap-2">
+                  <CheckCircle className="w-5 h-5 text-teal-300 mt-0.5 flex-shrink-0" />
+                  {titre}
+                </h2>
+                <p className="text-sm text-slate-300">{texte}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -164,15 +177,20 @@ const EspacePro = () => {
               ["Plan préliminaire pour vos soumissions", "Un plan simple, à l'échelle, pour chiffrer un projet et le présenter à votre client avant qu'il signe. Si le projet se confirme, on le complète."],
               ["Vos modèles, adaptés à chaque client", "Vous avez un modèle qui se vend bien ? Nous l'ajustons pour chaque nouveau terrain ou chaque demande du client, sans repartir de zéro."],
               ["Modifications de plans existants", "Un plan acheté ailleurs, un ancien projet ou un modèle de la Collection ABRISIA : nous l'adaptons à votre chantier et aux règles de la municipalité."],
+              ["Vos vieux plans PDF ou papier, en AutoCAD", "Vous avez seulement un plan en PDF ou sur papier ? Nous le remettons en AutoCAD (fichier DWG) pour que vous puissiez le modifier. Vous devez être propriétaire du plan ou avoir le droit de le faire modifier.", "À partir de 75 $ par feuille"],
               ["Plans prêts pour le permis", "Implantation, fondation, vues en plan, élévations, coupes et mécanique du bâtiment, livrés en PDF. Pour des copies papier, vous les faites imprimer dans un centre de reprographie ou une imprimerie (grand format)."],
-              ["Mini-maisons, UHA et chalets", "Nous connaissons les règles des mini-maisons dans la cour (UHA) et des chalets de villégiature."],
-            ].map(([titre, texte]) => (
-              <div key={titre} className="bg-white rounded-xl p-6 border border-stone-200">
+              ["Mini-maisons, mini-maisons dans la cour et chalets", "Nous connaissons les règles des mini-maisons dans la cour (UHA) et des chalets de villégiature."],
+            ].map(([titre, texte, prix], i, cartes) => (
+              <div
+                key={titre}
+                className={`bg-white rounded-xl p-6 border border-stone-200 ${cartes.length % 2 === 1 && i === cartes.length - 1 ? 'md:col-span-2 md:w-1/2 md:mx-auto md:px-6' : ''}`}
+              >
                 <h3 className="font-semibold text-slate-800 mb-2 flex items-start gap-2">
                   <CheckCircle className="w-5 h-5 text-teal-600 mt-0.5 flex-shrink-0" />
                   {titre}
                 </h3>
                 <p className="text-sm text-slate-600">{texte}</p>
+                {prix && <p className="mt-3 text-sm font-semibold text-teal-800">{prix}</p>}
               </div>
             ))}
           </div>
@@ -214,7 +232,7 @@ const EspacePro = () => {
                   "Plans conçus selon le Code de construction du Québec et le Code national du bâtiment",
                   "Dessins techniques de fabrication",
                   "Plans de mini-maisons, chalets, maisons",
-                  "Plans d'agrandissement et rénovation",
+                  "Plans de garages, abris et remises",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-teal-600 mt-0.5 flex-shrink-0" />

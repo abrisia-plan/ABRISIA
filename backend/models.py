@@ -507,7 +507,7 @@ class SEOSettings(BaseDocument):
     # Meta tags globaux
     global_title_suffix: str = " | Abrisia Plan - Saguenay QC"
     global_description: str = ""
-    canonical_domain: str = "https://abrisia-plan.ca"
+    canonical_domain: str = "https://www.abrisia-plan.ca"
     
     # Schema.org
     business_name: str = "Abrisia Plan"

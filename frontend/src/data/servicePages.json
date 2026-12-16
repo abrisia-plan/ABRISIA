@@ -1,9 +1,9 @@
 [
   {
     "slug": "plan-de-maison",
-    "title": "Plan de maison ou de chalet au Québec",
-    "description": "Plan de maison ou de chalet quatre saisons au Québec, de plain-pied ou à étages, dessiné selon votre terrain et vos désirs, pour votre permis. Dessinatrice en bâtiment au Saguenay–Lac-Saint-Jean.",
-    "h1": "Plan de maison ou de chalet",
+    "title": "Plan de maison ou de chalet pour permis au Québec",
+    "description": "Plan pour permis de maison ou de chalet quatre saisons, de plain-pied ou à étages, dessiné selon votre terrain. Partout au Québec, 100 % en ligne.",
+    "h1": "Plan de maison ou de chalet pour permis",
     "resume": "Maison ou chalet quatre saisons.",
     "intro": [
       "Maison ou chalet quatre saisons : Abrisia Plan conçoit et dessine vos plans, de plain-pied ou à étages, selon votre terrain, votre budget et votre façon de vivre.",
@@ -51,9 +51,9 @@
   },
   {
     "slug": "plan-de-mini-maison",
-    "title": "Plan de mini-maison et optimisation des espaces",
-    "description": "Plan de mini-maison au Québec, avec optimisation des espaces : rangements, mezzanine, circulation et mobilier pensés pour chaque pied carré, selon votre terrain et les règles de votre municipalité.",
-    "h1": "Plan de mini-maison et optimisation des espaces",
+    "title": "Plan de mini-maison pour permis au Québec",
+    "description": "Plan pour permis de mini-maison, avec chaque pied carré optimisé : rangements, mezzanine et mobilier, selon votre terrain et votre municipalité. Partout au Québec, 100 % en ligne.",
+    "h1": "Plan de mini-maison pour permis",
     "resume": "Petite maison où chaque pied carré est optimisé.",
     "intro": [
       "Une mini-maison demande une conception précise : rangements, mezzanine, circulation, lumière. Abrisia Plan dessine des mini-maisons où chaque pied carré compte.",
@@ -99,9 +99,9 @@
   },
   {
     "slug": "plan-mini-maison-dans-la-cour",
-    "title": "Plan de mini-maison dans la cour (UHA) à Saguenay et au Québec",
-    "description": "Plan d'unité d'habitation accessoire (UHA) : une petite maison dans votre cour, conforme aux règles de votre ville. À Saguenay : 100 m² (1 076 pi²) maximum, sans sous-sol, 5 m (16 pi 5 po) de haut. Plans prêts pour le permis.",
-    "h1": "Plan de mini-maison dans la cour",
+    "title": "Plan de mini-maison dans la cour (UHA) pour permis",
+    "description": "Plan pour permis d'unité d'habitation accessoire (UHA) : une petite maison dans votre cour, selon les règles de votre ville. Partout au Québec, 100 % en ligne.",
+    "h1": "Plan de mini-maison dans la cour (UHA) pour permis",
     "resume": "Petite maison ajoutée sur votre terrain, conforme aux règles de votre ville.",
     "intro": [
       "Une mini-maison dans la cour (la Ville l'appelle « unité d'habitation accessoire » ou UHA) est une deuxième petite maison construite dans la cour d'un terrain où il y a déjà une maison. Pour loger un parent, un enfant devenu grand, ou la louer au mois.",
@@ -143,9 +143,9 @@
   },
   {
     "slug": "plan-de-plex",
-    "title": "Plan de duplex, triplex et maisons collées",
-    "description": "Plan de duplex, triplex, quadruplex et de maisons collées à une autre (jumelée, en rangée) ou de garage attaché au Québec, dessiné pour votre permis selon le Code de construction du Québec.",
-    "h1": "Plan de duplex, triplex et maisons collées",
+    "title": "Plan de duplex, triplex ou 4 logements pour permis",
+    "description": "Plan pour permis de duplex, triplex ou 4 logements, de maison jumelée ou en rangée. Sans architecte, dans les limites permises. Partout au Québec.",
+    "h1": "Plan de duplex, triplex ou 4 logements pour permis",
     "resume": "Duplex à quadruplex, jumelé, en rangée ou garage attaché.",
     "intro": [
       "Bâtiment de 2 à 4 logements (duplex, triplex, quadruplex), maison jumelée ou en rangée, ou garage attaché à la maison : Abrisia Plan dessine les plans des bâtiments qui partagent un mur avec le voisin.",
@@ -187,65 +187,10 @@
     ]
   },
   {
-    "slug": "plan-agrandissement-maison",
-    "title": "Plan d'agrandissement, de verrière ou de solarium",
-    "description": "Plan d'agrandissement de maison au Québec : ajout d'une pièce, d'un solarium ou d'une verrière, dessiné à partir de votre maison actuelle. Dessinatrice en bâtiment au Saguenay–Lac-Saint-Jean.",
-    "h1": "Plan d'agrandissement, de verrière ou de solarium",
-    "resume": "Extension de plain-pied : pièce, verrière ou solarium.",
-    "intro": [
-      "Ajouter une pièce, un solarium ou une verrière : Abrisia Plan dessine votre agrandissement de plain-pied à partir de votre maison actuelle, pour qu'il s'y intègre bien. Les ajouts d'étage ne sont pas offerts.",
-      "Un agrandissement demande de bien connaître l'existant. Selon le projet, vous nous transmettez les mesures et les photos, ou nous pouvons nous déplacer dans certains cas pour les prendre.",
-      "Avant de commencer, vérifiez auprès de votre municipalité ce qui est permis sur votre terrain (marges, hauteur, superficie) et les documents demandés pour le permis.",
-      "Les limites de la Loi sur les architectes s'appliquent à la maison après l'agrandissement : pour une maison détachée, au plus 2 étages, 1 sous-sol et moins de 6 458 pi² (600 m²) de grandeur totale de tous les planchers."
-    ],
-    "contenu": [
-      "Relevé de la partie existante utile au projet.",
-      "Plan de fondation de l'agrandissement : une représentation pour vous aider à vous situer. Les mesures sont approximatives : c'est l'entrepreneur qui les détermine.",
-      "Plan (vu de haut) de l'existant et de l'agrandissement : les pièces, les murs, les portes et les fenêtres (grandeurs indicatives, à confirmer avec le fabricant de votre choix), avec les appareils et le mobilier de base.",
-      "Schémas électriques et de plomberie de base : l'emplacement des appareils, prises, interrupteurs et luminaires, pour guider votre électricien et votre plombier. Le diamètre des tuyaux et le calcul des circuits, c'est leur travail.",
-      "Élévations des façades touchées : avec les niveaux des planchers, la hauteur des murs et le toit.",
-      "Coupe et détails de raccordement à l'existant.",
-      "Plan du terrain (plan d'implantation) : où sera le bâtiment sur votre terrain, à partir de votre certificat de localisation, avec les marges.",
-      "En option, sur demande et à un tarif à part : plus de précision dans vos pièces, comme la grandeur et l'emplacement exacts des meubles, ou les dessins précis des murs intérieurs de la cuisine, de la salle de bain ou de meubles sur mesure."
-    ],
-    "faq": [
-      [
-        "J'ai les anciens plans de ma maison. Sont-ils utiles ?",
-        "Oui, joignez-les à votre demande de devis, même s'ils sont anciens ou incomplets. Des photos et quelques mesures aident aussi beaucoup."
-      ],
-      [
-        "Faut-il un ingénieur pour un agrandissement ?",
-        "Lorsque la structure l'exige (portées importantes, poutres, raccordement de toit), les calculs sont faits par un ingénieur, et les fermes de toit préfabriquées sont conçues par leur fabricant. Si votre projet le demande, nous vous le disons dès le départ."
-      ],
-      [
-        "Faites-vous les solariums et verrières ?",
-        "Oui, les extensions de type solarium ou verrière font partie de nos projets."
-      ],
-      [
-        "Pouvez-vous venir prendre les mesures ?",
-        "Dans certains cas, oui, selon le projet et la distance. Nous en discutons au moment du devis."
-      ]
-    ],
-    "etapes": [
-      "Vous décrivez votre projet dans le formulaire de devis : vous pouvez joindre photos, croquis, mesures et plans existants.",
-      "Nous en discutons avec vous et préparons des croquis.",
-      "Nous réalisons les plans détaillés, à l'échelle.",
-      "Vous recevez vos plans en PDF, prêts à joindre à votre demande de permis."
-    ],
-    "mesures": [
-      "Les plans existants de la maison, si vous les avez (même anciens)",
-      "Le certificat de localisation",
-      "Les dimensions extérieures de la maison et du mur où se fera l'agrandissement",
-      "La hauteur des murs, du plancher au plafond",
-      "La position et la taille des portes et fenêtres du mur touché",
-      "Des photos de toutes les façades et du toit, et de l'intérieur de la pièce voisine"
-    ]
-  },
-  {
     "slug": "plan-de-garage",
-    "title": "Plan de garage détaché, d'abri ou de remise",
-    "description": "Plan de garage détaché, d'abri d'auto ou de remise au Québec, dessiné selon votre terrain et les règles de votre municipalité, pour votre permis.",
-    "h1": "Plan de garage détaché, d'abri ou de remise",
+    "title": "Plan de garage, d'abri ou de remise pour permis",
+    "description": "Plan pour permis de garage détaché, d'abri d'auto ou de remise, dessiné selon votre terrain et les règles de votre municipalité. Partout au Québec, 100 % en ligne.",
+    "h1": "Plan de garage, d'abri ou de remise pour permis",
     "resume": "Garage détaché, abri d'auto ou remise.",
     "intro": [
       "Garage détaché, abri d'auto ou remise : Abrisia Plan dessine les plans demandés pour votre permis. Pour un garage attaché à la maison, voyez nos plans de duplex et maisons collées.",
