@@ -58,7 +58,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 
-- 2026-12-16 — Page Demander un devis : « Spécialité : Maisons de moins de 6 458 pi² » remplacé par « Ce que la loi nous permet de dessiner : maisons de 2 étages au plus et de moins de 6 458 pi² (600 m²). Au-delà, il faut un architecte. » (c'est une limite de la loi, pas une spécialité).
+- 2026-12-16 — Page Demander un devis : le mot « Spécialité » remplacé par « Limite » (c'est la limite de la loi, pas une spécialité). Le reste de la ligne est inchangé.
 - 2026-12-16 — Espace Pro : le tarif entrepreneur (au pied carré) n'est plus affiché nulle part ; il reste enregistré dans l'admin, sans changement. L'assistant du site ne donne plus de chiffre et invite à remplir le formulaire.
 - 2026-12-16 — Mode clair plus doux pour les yeux : fond crème grisé (#EFEBE3) au lieu de presque blanc, cases crème (#F5F2EC), texte le plus foncé en brun-gris doux au lieu de noir. Mode sombre inchangé.
 - 2026-12-16 — Zone desservie : « partout au Québec » remplacé par « partout au Québec et au Canada, en français » (Québec en premier) sur tout le site public (accueil, bas de page, pages de plans, Collection, Contact, Rendez-vous, Espace Pro, Questions fréquentes, page Saguenay–Lac-Saint-Jean, textes pour Google) et dans les consignes de l'assistant du site. Les mentions des lois et codes du Québec restent telles quelles.

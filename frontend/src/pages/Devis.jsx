@@ -910,7 +910,7 @@ const Devis = () => {
                 incluant les plans nécessaires (fondation, architecture, etc.) selon vos besoins.
               </p>
               <p className="text-sm text-slate-500">
-                <strong>Ce que la loi nous permet de dessiner :</strong> maisons de 2 étages au plus et de moins de 6 458 pi² (600 m²). Au-delà, il faut un architecte. Services à distance, ou sur place au besoin.
+                <strong>Limite :</strong> Maisons de moins de 6 458 pi² (600 m²) — Services à distance, ou sur place au besoin
               </p>
             </div>
           </div>
