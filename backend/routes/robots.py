@@ -343,15 +343,16 @@ TYPES_AUTOMATIQUES = ("premier_contact", "relance", "contrat", "remerciement")
 
 
 async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bool = False):
-    """Nouvelle demande : toujours le premier contact d'abord (résumé de sa demande, guide 1, deux boutons :
-    « Oui, préparez ma soumission » / « Non merci »). La soumission vient quand le client répond oui."""
+    """Nouvelle demande : le premier contact d'abord (résumé de sa demande, guide 1, guide de croquis),
+    puis le devis (courriel 2) se prépare tout de suite avec le prix calculé. Les deux attendent
+    l'approbation de Noémie dans « À approuver »."""
     if await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": {"$in": ["soumission", "premier_contact"]}}):
         return
     v = _valeurs(devis)
     compris, conseils, _ = analyser_demande(devis)
     prix = await estimer_prix(db, devis)
-    note = (f"Client {temperature(devis)}. Premier contact : le résumé de sa demande et la question « toujours intéressé ? ». "
-            + (f"Estimation avec votre grille : {_montant(prix)} (la soumission viendra quand il répondra oui). " if prix else "")
+    note = (f"Client {temperature(devis)}. Premier contact : le résumé de sa demande ; son devis est prêt lui aussi dans « À approuver » (promis dans les 24 h ouvrables). "
+            + (f"Estimation avec votre grille : {_montant(prix)}. " if prix else "")
             + (" · ".join(conseils) if conseils else ""))
     texte = email_texts.fill(email_texts.get("modele_contact"), **v)
     objet = email_texts.fill(email_texts.get("modele_contact_objet"), **v)
@@ -369,7 +370,8 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
                   "nous lisons chaque réponse.")
     # Le client a demandé qu'on l'appelle : on le lui confirme
     if re.search(r"t[ée]l[ée]phone|appel", _simple(devis.get("contact_preference") or "")):
-        texte = texte.replace("Répondez d'un clic ci-dessous.", "Nous vous appellerons pour en discuter. Vous pouvez aussi répondre d'un clic ci-dessous.", 1)
+        texte = texte.replace("Faites-nous savoir si vous souhaitez être contacté par téléphone. Sinon, les échanges se poursuivront par courriel.",
+                              "Vous nous avez demandé de vous appeler : nous vous appellerons pour en discuter.", 1)
     if devis.get("source") == "contact":
         # Prospect venu du formulaire « Nous joindre » : il a écrit un message, pas une demande de devis.
         # Réponse à son message (sans résumé de devis ni boutons Oui / Non), avec deux boutons :
@@ -388,6 +390,9 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
         await _preparer(db, devis, "premier_contact", objet, texte, ["guide_1", "croquis"], note.strip(), modele="message")
         return
     await _preparer(db, devis, "premier_contact", objet, texte, ["guide_1", "croquis"], note.strip())
+    # Le devis (courriel 2) se prépare tout de suite, avec le prix calculé ; il attend votre approbation
+    from routes.devis import preparer_devis_promis
+    await preparer_devis_promis(db, devis)
 
 
 async def preparer_soumission(db, devis: dict):

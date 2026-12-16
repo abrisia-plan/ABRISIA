@@ -171,6 +171,24 @@ def _plus_24h_ouvrables(depart: datetime) -> datetime:
     return fin
 
 
+async def preparer_devis_promis(db, devis: dict):
+    """Le devis (courriel 2) se prépare tout seul, avec le prix calculé, dans « À approuver ».
+    Promesse de 24 heures ouvrables (la fin de semaine ne compte pas) : l'échéance est notée,
+    avec un rappel à l'agenda le jour limite. Rien ne part au client sans l'accord de Noémie."""
+    from routes.robots import preparer_soumission
+    if devis.get("soumission_envoyee_le"):
+        return
+    client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
+    if not devis.get("soumission_echeance"):
+        echeance = _plus_24h_ouvrables(datetime.utcnow())
+        await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"soumission_demandee_le": datetime.utcnow(),
+                                                                  "soumission_echeance": echeance},
+                                                         "$unset": {"rappel_48h_envoye": ""}})
+        from routes.agenda import ajouter_rappel
+        await ajouter_rappel(db, f"⏰ Envoyer le devis de {client} (promis dans les 24 h ouvrables)",
+                             echeance.date().isoformat(), "Robot Vendeur", devis["_id"])
+    await preparer_soumission(db, await db.devis.find_one({"_id": devis["_id"]}))
+
 def _wants_sms(devis_doc: dict) -> bool:
     pref = (devis_doc.get("contact_preference") or "").lower()
     return "texto" in pref or "sms" in pref
@@ -416,19 +434,10 @@ async def reponse_client(devis_id: str, data: dict):
         if choix == "approbation_oui" and devis.get("depot_recu") and not devis.get("solde_paye"):
             await envoyer_facture(db, await db.devis.find_one({"_id": devis["_id"]}), "solde")
         if choix == "envoyer_soumission":
-            from routes.robots import preparer_soumission, ajouter_note
+            from routes.robots import ajouter_note
             if message:
                 await ajouter_note(db, devis["_id"], f"Commentaire du client (premier contact) : {message}", client)
-            # Promesse de 24 heures ouvrables (la fin de semaine ne compte pas) : l'échéance est notée,
-            # avec un rappel à l'agenda le jour limite
-            echeance = _plus_24h_ouvrables(datetime.utcnow())
-            await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"soumission_demandee_le": datetime.utcnow(),
-                                                                      "soumission_echeance": echeance},
-                                                             "$unset": {"rappel_48h_envoye": ""}})
-            from routes.agenda import ajouter_rappel
-            await ajouter_rappel(db, f"⏰ Envoyer la soumission de {client} (promise dans les 24 h ouvrables)",
-                                 echeance.date().isoformat(), "Robot Vendeur", devis["_id"])
-            await preparer_soumission(db, await db.devis.find_one({"_id": devis["_id"]}))
+            await preparer_devis_promis(db, devis)
     except Exception as e:
         logger.error(f"Robot Vendeur : réponse du client non traitée : {e}")
     background = run_in_threadpool(email_service.send_reponse_client_notification, devis, choix, REPONSES_CLIENT[choix], message)

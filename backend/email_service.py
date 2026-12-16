@@ -562,8 +562,6 @@ class EmailService:
 
     # Boutons de réponse ajoutés à certains modèles : (texte du bouton, choix, couleur)
     BOUTONS_REPONSE = {
-        'contact': ("Votre réponse en un clic :", [("Oui, préparez ma soumission", 'envoyer_soumission', '#0d9488'),
-                                                    ("Non merci", 'pas_interesse', '#94a3b8')]),
         'preliminaires': ("Votre réponse en un clic :", [("J'approuve", 'preliminaire_ok', '#0d9488'),
                                                           ("J'ai des changements", 'preliminaire_changements', '#475569')]),
         'mise_a_jour': ("Votre réponse en un clic :", [("Je suis prêt à passer en mode approbation pour mon plan final", 'pret_approbation', '#0d9488'),

@@ -28,12 +28,12 @@ DEFAULTS = {
     "depot_sur_mesure": _TEXTE_COMPLET + "\n\nVous trouverez aussi votre fiche de choix. Nous vous accompagnerons dans le choix de vos appareils.",
     # Modèles pré-rédigés, envoyés à la main depuis la fiche du client (bouton « Envoyer un courriel »)
     "modele_contact_objet": "Votre projet avec Abrisia Plan",
-    "modele_contact": "Bonjour {prenom},\n\nMerci d'avoir pensé à Abrisia Plan pour votre projet ! "
-                      "Votre demande de devis nous est bien parvenue.\n\n"
+    "modele_contact": "Bonjour {prenom},\n\nMerci pour votre demande de devis pour votre projet : {projet}.\n\n"
                       "Voici ce que nous avons compris :\n{resume}\n\n"
-                      "Souhaitez-vous que nous préparions votre soumission ? Quelque chose à ajouter ou à corriger ? "
-                      "Répondez d'un clic ci-dessous. Votre soumission vous arrive dans les 24 heures ouvrables.\n\n"
-                      "En attendant, notre guide vous explique ce que comprend chaque forfait.",
+                      "Nous préparons votre devis et vous l'envoyons dans les 24 heures ouvrables. "
+                      "Si quelque chose est à corriger, répondez simplement à ce courriel.\n\n"
+                      "« Faites-nous savoir si vous souhaitez être contacté par téléphone. Sinon, les échanges se poursuivront par courriel. »\n\n"
+                      "Vous trouverez aussi notre guide, qui explique ce que comprend chaque forfait.",
     "modele_soumission_objet": "Votre soumission – Abrisia Plan",
     "modele_soumission": "Bonjour {prenom},\n\nVoici notre proposition pour votre projet : {projet}.\n\n"
                          "Cliquez sur « Voir ma soumission » : vous y trouverez votre forfait, ce qu'il comprend, le prix et le contrat, "
