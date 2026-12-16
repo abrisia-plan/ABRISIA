@@ -67,6 +67,18 @@ Garder les versions de Noémie et changer seulement ce qui suit. Si le fichier s
 7. Les 3 guides : écrire la date en français (ex. « 16 décembre 2026 ») au lieu de « Oct 28, 2026 ».
 8. Ne pas toucher au guide 3 sauf la date : la partie « Architecte ou non ? » est correcte.
 
+### 2026-12-16 — Espace Pro : ajouter le service « conversion de plans PDF ou papier en AutoCAD »
+
+Noémie a dit oui pour offrir ce service aux entrepreneurs.
+
+1. Dans `frontend/src/pages/EspacePro.jsx`, section « Le programme entrepreneur Abrisia », ajouter une carte après « Modifications de plans existants » :
+   - Titre : « Vos vieux plans PDF ou papier, en AutoCAD »
+   - Texte : « Vous avez seulement un plan en PDF ou sur papier ? Nous le remettons en AutoCAD (fichier DWG) pour que vous puissiez le modifier. Vous devez être propriétaire du plan ou avoir le droit de le faire modifier. »
+2. Garder la mise en page propre : avec 7 cartes, la dernière ne doit pas avoir l'air oubliée (centrer la dernière carte ou l'équivalent).
+3. Ne pas afficher de prix pour ce service. Si un prix est voulu, le demander à Noémie.
+4. Ne rien changer d'autre sur la page : le gros titre (accroche) n'est pas encore choisi par Noémie.
+5. Déployer sur Vercel et vérifier la page Espace Pro.
+
 ---
 
 ## Décisions à prendre (ne rien faire sans l'accord de Noémie)
