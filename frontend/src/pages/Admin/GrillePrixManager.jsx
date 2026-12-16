@@ -135,7 +135,8 @@ const GrillePrixManager = () => {
           <CardContent className="p-4 space-y-3">
             <h3 className="font-semibold">Supplément selon les étages</h3>
             <p className="text-xs text-slate-500">En plus de la surface de chaque étage. Mettez 0 pour aucun supplément.</p>
-            {['1.25', '1.5', '2', '3', 'sous_sol'].map(e => (
+            {/* Maximum : rez-de-chaussée + 1 étage (la loi ne permet pas plus) */}
+            {['1.25', '1.5', '2', 'sous_sol'].map(e => (
               <label key={e} className="flex items-center justify-between gap-3 text-sm">
                 {{ '1.25': 'Rez-de-chaussée avec mezzanine', '1.5': 'Rez-de-chaussée et demi-étage', '2': 'Rez-de-chaussée et 1 étage', '3': 'Rez-de-chaussée et 2 étages', sous_sol: 'Avec sous-sol' }[e] || `${e} étages`} : +
                 <span className="flex items-center gap-1">

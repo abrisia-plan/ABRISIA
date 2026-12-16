@@ -194,9 +194,8 @@ const KitFormModal = ({
                   }}
                   className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
-                  <option value="1">1 étage</option>
-                  <option value="2">2 étages</option>
-                  <option value="3">3 étages</option>
+                  <option value="1">Rez-de-chaussée</option>
+                  <option value="2">Rez-de-chaussée et 1 étage</option>
                 </select>
               </div>
             </div>

@@ -55,7 +55,7 @@ const SimulateurPrix = ({ grille, forfaits }) => {
           <label>Profondeur (pi)<Input type="number" value={profondeur} onChange={e => setProfondeur(e.target.value)} className="mt-1" /></label>
           <label className="col-span-2 md:col-span-1">Étages
             <select value={etages} onChange={e => setEtages(e.target.value)} className="mt-1 w-full rounded-md border border-input bg-white px-2 py-2">
-              <option value="1">Rez-de-chaussée</option><option value="1.25">Rez-de-chaussée avec mezzanine</option><option value="1.5">Rez-de-chaussée et demi-étage</option><option value="2">Rez-de-chaussée et 1 étage</option><option value="3">Rez-de-chaussée et 2 étages</option>
+              <option value="1">Rez-de-chaussée</option><option value="1.25">Rez-de-chaussée avec mezzanine</option><option value="1.5">Rez-de-chaussée et demi-étage</option><option value="2">Rez-de-chaussée et 1 étage</option>
             </select>
           </label>
         </div>

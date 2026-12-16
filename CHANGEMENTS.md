@@ -58,6 +58,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 
+- 2026-12-16 — Étages : maximum « rez-de-chaussée et 1 étage » partout. Le calculateur du devis public s'arrêtait déjà là. Retiré dans l'admin : « Rez-de-chaussée et 2 étages » du simulateur de prix, la ligne « 2 étages » du supplément de la grille (la valeur reste enregistrée, aucun prix changé), et « 3 étages » de la fiche d'un modèle de la Collection (choix renommés « Rez-de-chaussée » / « Rez-de-chaussée et 1 étage »).
 - 2026-12-16 — Page Demander un devis : le mot « Spécialité » remplacé par « Limite » (c'est la limite de la loi, pas une spécialité). Le reste de la ligne est inchangé.
 - 2026-12-16 — Espace Pro : le tarif entrepreneur (au pied carré) n'est plus affiché nulle part ; il reste enregistré dans l'admin, sans changement. L'assistant du site ne donne plus de chiffre et invite à remplir le formulaire.
 - 2026-12-16 — Mode clair plus doux pour les yeux : fond crème grisé (#EFEBE3) au lieu de presque blanc, cases crème (#F5F2EC), texte le plus foncé en brun-gris doux au lieu de noir. Mode sombre inchangé.
