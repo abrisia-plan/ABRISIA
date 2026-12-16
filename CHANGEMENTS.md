@@ -58,6 +58,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 
+- 2026-12-16 — Assistant du site (clavardage) : sur la page de demande de devis seulement, il ne s'ouvre plus en bulle, ne sautille plus et n'affiche plus la pastille « 1 » quand la personne ne lui a pas écrit. Sur les autres pages, rien ne change.
 - 2026-12-16 — Retrait du service « agrandissement / verrière / solarium » : page supprimée, redirection 301 vers /plan-de-maison, retirée du sitemap, des liens, du formulaire de devis, de l'assistant, de llms.txt et des textes Google.
 - 2026-12-16 — Page À propos : photo de Noémie retirée (et le fichier supprimé), la page signe « Noémie, fondatrice d'Abrisia ». Le nom de famille reste seulement dans le contrat client (document légal) et dans un exemple de l'admin.
 - 2026-12-16 — Espace Pro : carte « Vos vieux plans PDF ou papier, en AutoCAD » (à partir de 75 $ par feuille), nouvelles accroches et 2 avantages en haut de page.

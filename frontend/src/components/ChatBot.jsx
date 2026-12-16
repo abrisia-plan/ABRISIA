@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { MessageCircle, X, Send, Loader2, Bot, User, RotateCcw } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { Button } from './ui/button';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -71,15 +72,22 @@ const ChatBot = () => {
   });
   const [sautille, setSautille] = useState(false);
   const [bulle, setBulle] = useState(false);
+  // Page de demande de devis : l'assistant reste discret (pas de bulle, pas de sautillement, pas de pastille)
+  const { pathname } = useLocation();
+  const discret = pathname === '/devis';
   useEffect(() => {
-    if (dejaOuvert) return undefined;
+    if (dejaOuvert || discret) {
+      setBulle(false);
+      setSautille(false);
+      return undefined;
+    }
     const t1 = setTimeout(() => setBulle(true), 4000);
     const anim = setInterval(() => {
       setSautille(true);
       setTimeout(() => setSautille(false), 2000);
     }, 8000);
     return () => { clearTimeout(t1); clearInterval(anim); };
-  }, [dejaOuvert]);
+  }, [dejaOuvert, discret]);
   useEffect(() => {
     if (isOpen && !dejaOuvert) {
       setDejaOuvert(true);
@@ -195,7 +203,7 @@ const ChatBot = () => {
   return (
     <>
       {/* Floating button */}
-      {!isOpen && bulle && !dejaOuvert && (
+      {!isOpen && bulle && !dejaOuvert && !discret && (
         <div className="fixed bottom-24 right-6 z-50 max-w-[220px] bg-white border border-gray-200 shadow-lg rounded-2xl rounded-br-sm px-4 py-3 text-sm text-slate-700">
           <button
             onClick={() => setBulle(false)}
@@ -215,7 +223,7 @@ const ChatBot = () => {
           aria-label="Ouvrir le chat"
         >
           <MessageCircle className="w-6 h-6" />
-          {!dejaOuvert && (
+          {!dejaOuvert && !discret && (
             <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center ring-2 ring-white">1</span>
           )}
         </button>
