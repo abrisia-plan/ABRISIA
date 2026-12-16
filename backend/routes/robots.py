@@ -89,6 +89,35 @@ def _resume_avec_description(devis: dict) -> str:
     return resume or "• (à compléter ensemble)"
 
 
+def _resume_complet(devis: dict) -> str:
+    """Courriel 1 : toutes les informations de la demande de devis, en résumé clair."""
+    try:
+        from routes.devis import _recap_demande
+        recap = _recap_demande(devis)
+    except Exception:
+        recap = []
+    lignes = [f"• {l} : {v}" for l, v in recap if l != "Votre description"]
+    if devis.get("adresse_projet"):
+        lignes.append(f"• Adresse du projet : {devis['adresse_projet']}")
+    styles = [str(x) for x in devis.get("styles") or [] if x]
+    if styles:
+        lignes.append(f"• Style : {', '.join(styles)}")
+    if devis.get("representation_type"):
+        lignes.append(f"• Présentation souhaitée : {devis['representation_type']}")
+    for q in devis.get("questionnaire") or []:
+        rep = str(q.get("reponse") or "").strip()
+        if rep:
+            lignes.append(f"• {q.get('question')} : {rep}")
+    desc = next((v for l, v in recap if l == "Votre description"), "")
+    if desc:
+        lignes.append(f"• Votre description : {desc}")
+    if devis.get("fichiers"):
+        lignes.append(f"• Fichiers reçus : {len(devis['fichiers'])}")
+    if devis.get("contact_preference"):
+        lignes.append(f"• Pour en discuter : {str(devis['contact_preference']).lower()}")
+    return "\n".join(lignes) or "• (à compléter ensemble)"
+
+
 def _nettoyer(texte: str) -> str:
     """« votre projet : votre projet » quand le client n'a pas choisi de type de projet."""
     return re.sub(r"votre projet\s*:\s*votre projet", "votre projet", texte, flags=re.I)
@@ -349,6 +378,7 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
     if await db.robot_actions.find_one({"devis_id": str(devis["_id"]), "type": {"$in": ["soumission", "premier_contact"]}}):
         return
     v = _valeurs(devis)
+    v["resume"] = _resume_complet(devis)  # toutes les informations de sa demande de devis
     compris, conseils, _ = analyser_demande(devis)
     prix = await estimer_prix(db, devis)
     note = (f"Client {temperature(devis)}. Premier contact : le résumé de sa demande ; son devis est prêt lui aussi dans « À approuver » (promis dans les 24 h ouvrables). "
@@ -359,13 +389,7 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
     if comme_confirmation:
         # Il remplace la confirmation de demande : il commence comme elle (bien reçue, ce qu'on a reçu, comment on vous joint)
         objet = "Nous avons bien reçu votre demande de devis – Abrisia Plan"
-        extra = []
-        if devis.get("fichiers"):
-            extra.append(f"• Fichiers reçus : {len(devis['fichiers'])}")
-        if devis.get("contact_preference"):
-            extra.append(f"• Pour en discuter : {str(devis['contact_preference']).lower()}")
-        if extra and v["resume"] in texte:
-            texte = texte.replace(v["resume"], v["resume"] + "\n" + "\n".join(extra), 1)
+        # Fichiers reçus et moyen de contact : déjà dans le résumé complet
         texte += ("\n\nCeci est une confirmation automatique. Vous pouvez quand même répondre directement à ce courriel : "
                   "nous lisons chaque réponse.")
     # Le client a demandé qu'on l'appelle : on le lui confirme
