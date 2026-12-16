@@ -211,7 +211,7 @@ const ChatBot = () => {
             aria-label="Fermer"
           >×</button>
           <button onClick={() => setIsOpen(true)} className="text-left">
-            Bonjour ! 👋 Une question sur votre projet ?
+            Bonjour ! 👋 Une question pour votre projet ?
           </button>
         </div>
       )}
