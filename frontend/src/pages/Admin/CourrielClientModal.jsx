@@ -12,7 +12,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 // Guides proposés selon le modèle choisi (on peut toujours cocher ou décocher)
 const GUIDES_PAR_MODELE = {
   contact: ['guide_1'],
-  soumission: ['guide_1'],
+  soumission: ['guide_2'],
   relance: [],
   contrat: ['guide_2'],
   bienvenue: [],

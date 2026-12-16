@@ -451,8 +451,8 @@ async def preparer_soumission(db, devis: dict):
                 + ". Vérifiez avant d'approuver.")
         if conseils:
             note += " · " + " · ".join(conseils)
-        # Guides : le Guide 1 (les forfaits, les étapes) ; le Guide de croquis s'il n'a joint aucun dessin ; Guide 3 au besoin
-        guides = ["guide_1"] + ([] if devis.get("fichiers") else ["croquis"]) + guides_en_plus
+        # Guides du devis (courriel 2) : le Guide 2 ; Guide 3 au besoin. Le Guide de croquis part seulement avec le courriel 1.
+        guides = ["guide_2"] + guides_en_plus
         await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
                         texte, guides, note)
         # Projet simple et réglage activé : le robot envoie la soumission tout seul (sinon elle attend l'approbation)
@@ -488,7 +488,7 @@ async def preparer_soumission(db, devis: dict):
                 + (f" À préciser : {', '.join(sur_devis)}." if sur_devis else "") + " Vérifiez avant d'approuver.")
         if conseils:
             note += " · " + " · ".join(conseils)
-        guides = ["guide_1"] + ([] if devis.get("fichiers") else ["croquis"]) + guides_en_plus
+        guides = ["guide_2"] + guides_en_plus
         await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
                         texte, guides, note)
     else:
@@ -496,7 +496,7 @@ async def preparer_soumission(db, devis: dict):
         note = (f"Client {temp}. Je n'ai pas pu calculer le prix (dimensions ou forfait manquants) : écrivez le prix dans le texte "
                 "et dans « Prix convenu » de sa fiche avant d'approuver." + (" · " + " · ".join(conseils) if conseils else ""))
         await _preparer(db, devis, "soumission", email_texts.fill(email_texts.get("modele_soumission_objet"), **v),
-                        email_texts.fill(email_texts.get("modele_soumission"), **v), ["guide_1"], note)
+                        email_texts.fill(email_texts.get("modele_soumission"), **v), ["guide_2"], note)
 
 
 async def preparer_remerciement(db, devis: dict, commentaire: str = ""):
@@ -714,7 +714,7 @@ def _etape_suivante(devis: dict):
         return "preliminaires", []  # le premier contact de dessin part tout seul au paiement
     if devis.get("contrat_signe"):
         return "paiement", []
-    return {"En attente": ("contact", ["guide_1"]), "Contacté": ("soumission", ["guide_1"]),
+    return {"En attente": ("contact", ["guide_1"]), "Contacté": ("soumission", ["guide_2"]),
             "Soumission envoyée": ("relance", []), "Réponse non : à lire": ("prix", []),
             "Soumission à réviser": ("prix", []), "À relancer": ("relance", []),
             "Soumission acceptée": ("contrat", ["guide_2"])}.get(statut, ("relance", []))
@@ -744,7 +744,7 @@ async def retenir_lecon(db, instruction: str, objet: str = "", robot: str = "ven
 
 # Les guides qu'on peut demander au robot, et les mots pour les reconnaître
 GUIDES_DEMANDABLES = [
-    ("guide_1", r"guide\s*(1|un)\b|avant la soumission"),
+    ("guide_1", r"guide\s*(1|un)\b|avant la soumission|avant votre devis"),
     ("guide_2", r"guide\s*(2|deux)\b|demarrage du contrat"),
     ("guide_3", r"guide\s*(3|trois)\b|municipalite"),
     ("croquis", r"guide (de|des|du) croquis|croquis"),
@@ -762,7 +762,7 @@ MODELES_NOMMES = [
     ("prix", r"discuter du prix|baisser le prix|prix"),
     ("contrat", r"contrat"),
 ]
-GUIDES_PAR_MODELE = {"contact": ["guide_1", "croquis"], "soumission": ["guide_1"], "contrat": ["guide_2"]}
+GUIDES_PAR_MODELE = {"contact": ["guide_1", "croquis"], "soumission": ["guide_2"], "contrat": ["guide_2"]}
 
 
 async def modele_boutons(db, action: dict):
