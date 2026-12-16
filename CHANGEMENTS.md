@@ -97,6 +97,25 @@ Noémie a choisi les 3 accroches.
 4. Ne rien changer d'autre : pas de prix nouveau, pas d'autres textes de la page.
 5. Déployer sur Vercel et vérifier la page Espace Pro et le menu, à l'ordi et au téléphone.
 
+### 2026-12-16 — Règle pour tout le site : une page masquée n'a plus aucun lien ni place dans Google
+
+Noémie l'a demandé : quand une page est masquée dans l'admin, tous les boutons et liens qui y mènent disparaissent, et Google ne la voit plus. Quand elle la rend visible, tout revient tout seul, sans autre changement.
+
+Aujourd'hui, le site a 2 listes : les pages masquées du « Menu du site » (`/api/navigation/hidden-pages`, hook `useHiddenPages`) et les pages de services masquées (`/api/navigation/service-pages`, hook `useHiddenServicePages`). La liste `hidden-pages` contient déjà les deux. Le noindex et le sitemap marchent déjà (`scripts/prerender-seo.js` et `components/SEO.jsx`). Ce sont les liens qui ne suivent pas partout.
+
+1. Utiliser une seule source pour savoir si une page est masquée : la liste `hidden-pages` (hook `useHiddenPages`), partout dans le site.
+2. Faire disparaître tout lien ou bouton vers une page masquée, partout. Points connus à corriger :
+   - `pages/Home.jsx` : la carte « Je suis entrepreneur » qui mène à `/espace-pro` s'affiche même quand l'Espace Pro est masqué.
+   - `components/Header.jsx` : le menu de secours (`defaultNav`) doit aussi retirer les pages masquées (il s'affiche quand le serveur dort).
+   - `components/Footer.jsx` : les liens fixes (FAQ, Plans au Saguenay–Lac-Saint-Jean, Carrières, Rendez-vous) doivent aussi suivre la liste.
+   - `seo/pages.js` et `scripts/prerender-seo.js` : le texte écrit pour les robots met des liens vers toutes les pages de services, même masquées (ex. plex, agrandissement). Ne garder que les liens vers les pages visibles.
+   - `public/llms.txt` : retirer les pages masquées de la liste (ou générer ce fichier au moment de la construction, avec la même liste).
+   - Chercher dans tout le site les autres liens (`to="/…"`, `navigate('/…')`, `href`) et les faire suivre la même règle.
+3. Une page masquée garde : `noindex` + retirée du `sitemap.xml` (déjà en place, vérifier que ça marche toujours).
+4. Quand une page masquée est rendue visible dans l'admin : liens, menu, sitemap et Google reviennent tout seuls. Rappel : le sitemap et le noindex sont écrits au moment de la construction du site. Après avoir caché ou montré une page, il faut redéployer sur Vercel. Si possible, faire que l'admin relance le déploiement tout seul (Deploy Hook de Vercel) ; sinon, l'écrire clairement dans l'admin à côté du bouton.
+5. Attention à la tâche « Espace Pro : lien dans le menu du haut » plus haut : Noémie garde l'Espace Pro et la page Plex masquées pour l'instant (16 déc.). Ajouter le lien « Espace Pro » au menu, mais laisser la page masquée dans l'admin. Le lien apparaîtra tout seul quand elle la rendra visible. Avec la façon actuelle de faire (une page cochée invisible dans le menu = page masquée), rendre le lien visible dans le menu rendrait la page visible à Google : ne pas le faire.
+6. Ne rien changer d'autre. Déployer sur Vercel, puis vérifier avec l'Espace Pro (masqué) : aucun bouton ni lien vers `/espace-pro` sur le site, à l'ordi et au téléphone, page absente du sitemap et marquée noindex.
+
 ---
 
 ## Décisions à prendre (ne rien faire sans l'accord de Noémie)
