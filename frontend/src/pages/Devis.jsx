@@ -53,9 +53,8 @@ const ACCEPTED_FILES = '.jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.bmp,.tif,.tiff,.
 // Estimation affichée : une fourchette (le prix final vient dans le devis)
 // Le rez-de-chaussée ne compte pas comme un étage
 const etagesTexte = (e) => ({ '1': 'Rez-de-chaussée', '1.25': 'Rez-de-chaussée avec mezzanine', '1.5': 'Rez-de-chaussée et demi-étage', '2': 'Rez-de-chaussée et 1 étage' }[String(e)] || `${e} étages`);
-const arrondi = (n) => Math.round(n / 50) * 50;
-// Une fourchette autour du prix de la grille : le vrai prix est au milieu (15 % de chaque côté)
-const fourchette = (n) => `${arrondi(n * 0.85).toLocaleString('fr-CA')} $ à ${arrondi(n * 1.15).toLocaleString('fr-CA')} $`;
+// La fourchette part du prix de la grille (déjà au moins le minimum du forfait) et monte de 15 % : jamais sous le prix calculé
+const fourchette = (n) => `${Math.round(n).toLocaleString('fr-CA')} $ à ${Math.round(n * 1.15).toLocaleString('fr-CA')} $`;
 
 const Devis = () => {
   const pagesMasquees = useHiddenPages();
