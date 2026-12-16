@@ -424,6 +424,8 @@ async def reponse_client(devis_id: str, data: dict):
         await ecrire_journal(db, ROBOT_DEVIS, texte.replace("\n", " "), devis["_id"])
         if choix == "accepte":
             await preparer_contrat(db, devis)
+        if choix == "refuse":
+            await envoyer_courriel_refus(db, await db.devis.find_one({"_id": devis["_id"]}) or devis)
         if choix in ("preliminaire_ok", "preliminaire_changements", "pret_approbation", "approbation_non", "approbation_oui"):
             from routes.robots import ajouter_note
             await ajouter_note(db, devis["_id"], texte, client)
@@ -685,16 +687,107 @@ async def _reponse_non(db, devis: dict, client: str, commentaire: str, suite: st
     except Exception as e:
         logger.warning(f"Rappel non ajouté : {e}")
     try:
-        # Le Robot Vendeur prépare un remerciement (porte ouverte)
-        from routes.robots import preparer_remerciement
-        await preparer_remerciement(db, await db.devis.find_one({"_id": devis["_id"]}) or devis, commentaire)
+        if etape == "soumission":
+            # Devis refusé : courriel automatique « Votre devis Abrisia » (autre devis ou fermer le dossier)
+            await envoyer_courriel_refus(db, await db.devis.find_one({"_id": devis["_id"]}) or devis)
+        else:
+            # Le Robot Vendeur prépare un remerciement (porte ouverte)
+            from routes.robots import preparer_remerciement
+            await preparer_remerciement(db, await db.devis.find_one({"_id": devis["_id"]}) or devis, commentaire)
     except Exception as e:
-        logger.warning(f"Remerciement non préparé : {e}")
+        logger.warning(f"Courriel après la réponse non non préparé : {e}")
     try:
         await run_in_threadpool(email_service.send_reponse_client_notification, devis, "refuse", f"a répondu non ({etape})", commentaire)
     except Exception as e:
         logger.warning(f"Avis de réponse non envoyé : {e}")
     return SuccessResponse(success=True, message="Merci de votre réponse ! Nous en tenons compte et, au besoin, nous vous revenons très bientôt.")
+
+
+async def _numero_devis(db, devis: dict) -> str:
+    """Numéro du devis, donné une seule fois (ex. D-2026-1051). Compteur à part : les numéros de facture restent sans trou."""
+    if devis.get("numero_devis"):
+        return devis["numero_devis"]
+    compteur = await db.counters.find_one_and_update({"_id": "devis"}, {"$inc": {"n": 1}}, upsert=True, return_document=True)
+    numero = f"D-{datetime.utcnow().year}-{1050 + int((compteur or {}).get('n', 1))}"
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"numero_devis": numero}})
+    devis["numero_devis"] = numero
+    return numero
+
+
+async def envoyer_courriel_refus(db, devis: dict):
+    """Le client a refusé son devis : courriel automatique « Votre devis Abrisia », avec le numéro du devis
+    et deux boutons : « Recevoir un autre devis » et « Fermer mon dossier »."""
+    numero = await _numero_devis(db, devis)
+    valeurs = {"prenom": devis.get("prenom", ""), "nom": devis.get("nom", "")}
+    objet = email_texts.fill(email_texts.get("refus_devis_objet"), **valeurs)
+    texte = email_texts.fill(email_texts.get("refus_devis_texte"), **valeurs)
+    envoye = await run_in_threadpool(email_service.send_refus_devis, devis, objet, texte, numero)
+    if envoye:
+        await db.devis.update_one({"_id": devis["_id"]}, {"$push": {"historique": {
+            "date": datetime.utcnow(), "type": "courriel", "par": "Robot Vendeur", "objet": objet, "texte": envoye}}})
+    return envoye
+
+
+@router.get("/devis/autre-devis/{devis_id}")
+async def get_autre_devis(devis_id: str, t: str = ""):
+    """Page des boutons du courriel « Votre devis Abrisia » : le prénom, le numéro du devis et l'état du dossier."""
+    devis = await _devis_for_client(devis_id, t)
+    return {"prenom": devis.get("prenom", ""), "numero": devis.get("numero_devis", ""),
+            "ferme": bool(devis.get("dossier_ferme")), "signe": bool(devis.get("contrat_signe"))}
+
+
+@router.post("/devis/autre-devis/{devis_id}", response_model=SuccessResponse)
+async def repondre_autre_devis(devis_id: str, data: dict):
+    """« Recevoir un autre devis » (avec ce que le client aimerait changer) ou « Fermer mon dossier ».
+    Tout va dans le même dossier, avec le même numéro ; Noémie est avertie. Aucun courriel au client."""
+    devis = await _devis_for_client(devis_id, data.get("t", ""))
+    if devis.get("contrat_signe"):
+        return SuccessResponse(success=True, message="Votre contrat est déjà signé. Merci !")
+    db = get_database()
+    from routes.robots import ecrire_journal, ROBOT_DEVIS, ajouter_note
+    client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
+    numero = devis.get("numero_devis") or await _numero_devis(db, devis)
+    maintenant = datetime.utcnow()
+    if data.get("choix") == "fermer":
+        if devis.get("dossier_ferme"):
+            return SuccessResponse(success=True, message="Votre dossier est déjà fermé. Merci !")
+        texte = f"{client} a fermé son dossier (devis no {numero})."
+        await db.devis.update_one({"_id": devis["_id"]}, {"$set": {
+            "status": STATUT_REFUSEE, "dossier_ferme": {"date": maintenant}, "updated_at": maintenant},
+            "$push": {"historique": {"date": maintenant, "type": "reponse_client", "par": client,
+                                     "objet": "Dossier fermé par le client", "texte": texte}}})
+        await ajouter_note(db, devis["_id"], texte, client)
+        await ecrire_journal(db, ROBOT_DEVIS, texte, devis["_id"])
+        try:
+            await run_in_threadpool(email_service.send_reponse_client_notification, devis, "dossier_ferme",
+                                    f"a fermé son dossier (devis no {numero})", "")
+        except Exception as e:
+            logger.warning(f"Avis de dossier fermé non envoyé : {e}")
+        return SuccessResponse(success=True, message="Votre dossier est fermé. Merci d'avoir pensé à Abrisia !")
+
+    commentaire = str(data.get("commentaire") or "").strip()[:2000]
+    if not commentaire:
+        raise HTTPException(status_code=400, detail="Dites-nous ce que vous aimeriez changer.")
+    texte = f"{client} souhaite un autre devis (devis no {numero}). Ce que le client aimerait changer : {commentaire}"
+    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {
+        "status": STATUT_A_REVISER, "dossier_ferme": None, "updated_at": maintenant,
+        "autre_devis_demande": {"date": maintenant, "commentaire": commentaire}},
+        "$push": {"historique": {"date": maintenant, "type": "reponse_client", "par": client,
+                                 "objet": "Demande d'un autre devis", "texte": texte}}})
+    await ajouter_note(db, devis["_id"], texte, client)
+    await ecrire_journal(db, ROBOT_DEVIS, texte, devis["_id"])
+    try:
+        from routes.agenda import ajouter_rappel
+        await ajouter_rappel(db, f"Envoyer un nouveau devis à {client} (devis no {numero})",
+                             _plus_24h_ouvrables(maintenant).date().isoformat(), ROBOT_DEVIS, devis["_id"])
+    except Exception as e:
+        logger.warning(f"Rappel non ajouté : {e}")
+    try:
+        await run_in_threadpool(email_service.send_reponse_client_notification, devis, "autre_devis",
+                                f"souhaite un autre devis (devis no {numero})", commentaire)
+    except Exception as e:
+        logger.warning(f"Avis d'autre devis non envoyé : {e}")
+    return SuccessResponse(success=True, message="Merci! Vous recevrez votre nouveau devis dans les 24 heures ouvrables.")
 
 
 async def envoyer_facture(db, devis: dict, sorte: str = "depot"):

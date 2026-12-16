@@ -16,6 +16,7 @@ import Devis from "./pages/Devis";
 import SuiviProjet from "./pages/SuiviProjet";
 import ReponseClient from "./pages/ReponseClient";
 import Contrat from "./pages/Contrat";
+import AutreDevis from "./pages/AutreDevis";
 import Facture from "./pages/Facture";
 import RendezVous from './pages/RendezVous';
 import Contact from "./pages/Contact";
@@ -55,6 +56,7 @@ function App() {
                 <Route path="/suivi/:id/:etape" element={<SuiviProjet />} />
                 <Route path="/reponse/:id" element={<ReponseClient />} />
                 <Route path="/contrat/:id" element={<Contrat />} />
+                <Route path="/autre-devis/:id" element={<AutreDevis />} />
                 <Route path="/facture/:id" element={<Facture />} />
                 <Route path="/feedback" element={<Navigate to="/temoignage" replace />} />
                 <Route path="/contact" element={<Contact />} />

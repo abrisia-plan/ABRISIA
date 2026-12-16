@@ -181,6 +181,12 @@ DEFAULTS["facture_texte"] = ("Bonjour {prenom},\n\nMerci d'avoir signé votre co
 DEFAULTS["facture_solde_texte"] = ("Bonjour {prenom},\n\nMerci d'avoir approuvé votre plan ! Voici la facture du solde.\n\n"
                                    "Nous vous enverrons votre plan final dans un délai d'un jour ouvrable après la réception de votre paiement.")
 
+# Devis refusé (part tout seul quand le client répond « Non » sur la page de son devis), avec deux boutons :
+# « Recevoir un autre devis » et « Fermer mon dossier »
+DEFAULTS["refus_devis_objet"] = "Votre devis Abrisia"
+DEFAULTS["refus_devis_texte"] = ("Bonjour {prenom} {nom},\n\nVous avez refusé votre devis pour votre demande de plan. "
+                                 "Souhaitez-vous un autre devis, ou préférez-vous fermer votre dossier ?")
+
 # Modèles du bouton « Envoyer un courriel » : nom affiché -> (clé de l'objet, clé du texte),
 # dans l'ordre du parcours client
 MODELES = {
@@ -246,6 +252,8 @@ LABELS = {
     "facture_objet": "Facture : objet du courriel",
     "facture_texte": "Facture du dépôt (part toute seule après la signature)",
     "facture_solde_texte": "Facture du solde (après l'approbation du plan)",
+    "refus_devis_objet": "Devis refusé : objet (part tout seul)",
+    "refus_devis_texte": "Devis refusé : texte (avant les boutons « Recevoir un autre devis » et « Fermer mon dossier »)",
 }
 
 MAX_LENGTH = 12000

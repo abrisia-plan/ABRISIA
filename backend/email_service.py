@@ -728,15 +728,49 @@ class EmailService:
             logger.error(f"Erreur courriel facture: {str(e)}")
             return None
 
+    def lien_refus(self, devis_data, choix):
+        if not devis_data.get('_id') or not devis_data.get('client_token'):
+            return ''
+        return f"{self.app_url}/autre-devis/{devis_data['_id']}?t={devis_data['client_token']}&choix={choix}"
+
+    def send_refus_devis(self, devis_data, subject, text, numero):
+        """Le client a refusé son devis : courriel automatique avec le numéro du devis et deux boutons,
+        « Recevoir un autre devis » et « Fermer mon dossier ». Retourne le texte envoyé (pour l'historique), ou None."""
+        try:
+            to = (devis_data.get('email') or '').strip()
+            if not to or not devis_data.get('client_token'):
+                return None
+            bouton = lambda lien, texte, couleur: (
+                f'<a href="{html.escape(lien)}" style="display: inline-block; background: {couleur}; color: #ffffff; '
+                f'text-decoration: none; padding: 12px 22px; border-radius: 999px; font-weight: bold; margin: 0 8px 10px 0;">'
+                f'{html.escape(texte)}</a>')
+            body = f"""
+                {self.texte_riche(text)}
+                <p style="margin: 16px 0; color: #64748b;">Devis no {html.escape(numero)}</p>
+                <div style="margin: 22px 0;">
+                  {bouton(self.lien_refus(devis_data, 'autre'), 'Recevoir un autre devis', '#0d9488')}
+                  {bouton(self.lien_refus(devis_data, 'fermer'), 'Fermer mon dossier', '#475569')}
+                </div>
+                <p style="margin-top: 24px;">Merci,<br><strong>Abrisia Plan</strong></p>
+            """
+            nom, adresse, _sig = EXPEDITEURS.get('contact', EXPEDITEURS[next(iter(EXPEDITEURS))])
+            if not self._send_email(to, subject, self._wrap_email(body), expediteur=(nom, adresse)):
+                return None
+            return f"Objet : {subject}\n\n{html_to_text(body)}"
+        except Exception as e:
+            logger.error(f"Erreur courriel devis refusé: {str(e)}")
+            return None
+
     def send_reponse_client_notification(self, devis_data, choix, phrase, message=""):
         """Avertit Abrisia quand un client répond en un clic (accepte, refuse, question, satisfaction)."""
         try:
             recipient_email = os.getenv('ADMIN_EMAIL', 'abrisia0plan@gmail.com')
             client = html.escape(f"{devis_data.get('prenom', '')} {devis_data.get('nom', '')}".strip() or 'Un client')
-            emoji = {'contrat_signe': '✍️', 'accepte': '🎉', 'refuse': '🙁', 'question': '❓', 'satisfait': '⭐', 'insatisfait': '⚠️'}.get(choix, '🔔')
+            emoji = {'contrat_signe': '✍️', 'accepte': '🎉', 'refuse': '🙁', 'question': '❓', 'satisfait': '⭐', 'insatisfait': '⚠️', 'autre_devis': '🔁', 'dossier_ferme': '📁'}.get(choix, '🔔')
             suite = {'accepte': "Le Robot Vendeur a préparé le contrat dans « À approuver » de l'admin.",
                      'contrat_signe': "Vérifiez la réception du dépôt, puis envoyez le courriel « Dessin 1 · Premier contact ».",
-                     'question': "Répondez-lui avec « Envoyer un courriel » dans sa fiche."}.get(choix, '')
+                     'question': "Répondez-lui avec « Envoyer un courriel » dans sa fiche.",
+                     'autre_devis': "Son commentaire est dans son dossier. Envoyez-lui son nouveau devis dans les 24 heures ouvrables."}.get(choix, '')
             body = f"""
                 <h2 style="color: #0f766e; margin: 0 0 16px 0;">{emoji} {client} {html.escape(phrase)}</h2>
                 {f'<p><strong>Son message :</strong><br>{html.escape(message)}</p>' if message else ''}

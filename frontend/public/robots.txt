@@ -5,6 +5,7 @@ Disallow: /espace-employe
 Disallow: /connexion-employe
 Disallow: /suivi/
 Disallow: /contrat/
+Disallow: /autre-devis/
 Disallow: /facture/
 Disallow: /reponse/
 
