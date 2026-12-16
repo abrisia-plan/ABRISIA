@@ -7,7 +7,7 @@ import { Label } from '../components/ui/label';
 import { useToast } from '../hooks/use-toast';
 import {
   Briefcase, CheckCircle, ArrowRight, Building2, FileText,
-  Users, Shield, Loader2, Phone, Mail, Send
+  Users, Shield, Loader2, Phone, Mail, Send, Calendar
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import useSiteSettings from '../hooks/useSiteSettings';
@@ -330,11 +330,13 @@ const EspacePro = () => {
             </Card>
           )}
 
-          <div className="mt-8 flex items-center justify-center gap-6 text-sm text-stone-500">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-stone-500">
             {site.contact_phone && (
               <a href={`tel:${site.contact_phone}`} className="flex items-center gap-1 hover:text-teal-700"><Phone className="w-4 h-4" /> {site.contact_phone}</a>
             )}
             <a href={`mailto:${site.contact_email || 'contact@abrisia-plan.ca'}`} className="flex items-center gap-1 hover:text-teal-700"><Mail className="w-4 h-4" /> {site.contact_email || 'contact@abrisia-plan.ca'}</a>
+            <Link to="/rendez-vous?pour=entrepreneur" className="flex items-center gap-1 font-semibold text-slate-800 underline underline-offset-2 hover:text-slate-600"
+              data-testid="pro-rendez-vous"><Calendar className="w-4 h-4" /> Prendre rendez-vous</Link>
           </div>
         </div>
       </section>

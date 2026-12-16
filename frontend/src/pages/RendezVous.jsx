@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Phone, MapPin, Video } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import SEO from '../components/SEO';
 import useSiteSettings from '../hooks/useSiteSettings';
 
@@ -17,6 +18,10 @@ const RendezVous = () => {
   ];
   // Un clic sur une façon de se rencontrer : elle est marquée, et la page descend à l'agenda
   const [choisi, setChoisi] = useState(null);
+  // Particulier ou entrepreneur : même agenda ; l'entrepreneur l'indique dans la réservation
+  const [searchParams] = useSearchParams();
+  const [entrepreneur, setEntrepreneur] = useState(searchParams.get('pour') === 'entrepreneur');
+  const aEcrire = [choisi?.mot, entrepreneur ? 'entrepreneur, avec le nom de votre entreprise' : null].filter(Boolean).join(' ; ');
   const agendaRef = useRef(null);
   const choisir = (c) => {
     setChoisi(c);
@@ -30,6 +35,17 @@ const RendezVous = () => {
         <div className="text-center mb-8">
           <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4">Prendre rendez-vous</h1>
           <p className="text-lg text-slate-600">Choisissez le moment qui vous convient pour parler de votre projet. Vous recevrez une confirmation par courriel.</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-5" role="group" aria-label="Vous êtes">
+          <span className="text-sm text-slate-600 mr-1">Vous êtes :</span>
+          {[['Un particulier', false], ['Un entrepreneur ou un professionnel', true]].map(([texte, valeur]) => (
+            <button key={texte} type="button" onClick={() => setEntrepreneur(valeur)} aria-pressed={entrepreneur === valeur}
+              data-testid={valeur ? 'rdv-entrepreneur' : 'rdv-particulier'}
+              className={`text-sm rounded-full border px-4 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-800 ${
+                entrepreneur === valeur ? 'bg-slate-800 border-slate-800 text-white' : 'bg-white border-stone-300 text-slate-700 hover:border-slate-500'}`}>
+              {texte}
+            </button>
+          ))}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
           {choix.map((c) => {
@@ -47,10 +63,10 @@ const RendezVous = () => {
           })}
         </div>
         <div ref={agendaRef} className="scroll-mt-24">
-          {choisi && (
+          {aEcrire && (
             <p className="mb-3 text-sm text-slate-700 border-l-2 border-slate-800 pl-3" data-testid="rdv-consigne">
-              <span className="font-semibold text-slate-800">{choisi.titre} :</span> choisissez votre moment ci-dessous, puis écrivez
-              « {choisi.mot} » dans la case « Appel ou visite en personne ? ».
+              <span className="font-semibold text-slate-800">{[choisi?.titre, entrepreneur ? 'Entrepreneur' : null].filter(Boolean).join(', ')} :</span>{' '}
+              choisissez votre moment ci-dessous, puis écrivez « {aEcrire} » dans la case « Appel ou visite en personne ? ».
             </p>
           )}
         </div>
