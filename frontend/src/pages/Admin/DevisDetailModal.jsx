@@ -10,6 +10,7 @@ import { FileText, User, Home, Check, Loader2, Mail, FolderClosed } from 'lucide
 import NotesEtRobot from './NotesEtRobot';
 import PreparerAppel from './PreparerAppel';
 import PaiementsInterac from './PaiementsInterac';
+import { STATUTS, STATUT_FERME } from '../../lib/statuts';
 
 // L'équipe (rôle « editor ») ne voit pas les prix : seule la propriétaire fixe le forfait et le budget
 const estAdmin = () => {
@@ -180,20 +181,7 @@ const DevisDetailModal = ({
                 >
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="En attente">En attente</SelectItem>
-                    <SelectItem value="Contacté">Contacté</SelectItem>
-                    <SelectItem value="Soumission envoyée">Soumission envoyée</SelectItem>
-                    <SelectItem value="Soumission acceptée">Soumission acceptée</SelectItem>
-                    <SelectItem value="Réponse non : à lire">Réponse non : à lire</SelectItem>
-                    <SelectItem value="Soumission à réviser">Soumission à réviser</SelectItem>
-                    <SelectItem value="À relancer">À relancer</SelectItem>
-                    <SelectItem value="Contrat signé">Contrat signé</SelectItem>
-                    <SelectItem value="En cours">En cours</SelectItem>
-                    <SelectItem value="Plan approuvé">Plan approuvé</SelectItem>
-                    <SelectItem value="Solde payé">Solde payé</SelectItem>
-                    <SelectItem value="Dépôt reçu (50 %)">Dépôt reçu (50 %) : envoie le courriel de dépôt</SelectItem>
-                    <SelectItem value="Terminé">Terminé</SelectItem>
-                    <SelectItem value="Dossier fermé">Dossier fermé</SelectItem>
+                    {STATUTS.map(st => <SelectItem key={st} value={st}>{st}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -212,10 +200,37 @@ const DevisDetailModal = ({
                     <SelectItem value="sur_mesure">Sur mesure</SelectItem>
                   </SelectContent>
                 </Select>
-                {updateForm.status === 'Dépôt reçu (50 %)' && !updateForm.forfait && (
-                  <p className="text-xs text-red-700 mt-1">Choisissez le forfait : le courriel de dépôt en dépend.</p>
-                )}
               </div>
+
+              {estAdmin() && (
+                <PaiementsInterac key={selectedDevis.id} devisId={selectedDevis.id} prix={Number(selectedDevis.estimatedBudget || 0)}
+                  paiement={selectedDevis.paiement || 'attente'} />
+              )}
+
+              {updateForm.status === STATUT_FERME && (
+                <div>
+                  <Label>Fin du dossier</Label>
+                  <Select
+                    value={updateForm.issue || 'aucune'}
+                    onValueChange={(value) => setUpdateForm(prev => ({ ...prev, issue: value === 'aucune' ? '' : value }))}
+                  >
+                    <SelectTrigger className="mt-1" data-testid="case-issue"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="aucune">À choisir</SelectItem>
+                      <SelectItem value="gagne">Gagné et terminé</SelectItem>
+                      <SelectItem value="perdu">Perdu</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {updateForm.status === 'Plan en cours' && (
+                <div>
+                  <Label>Délai du dessin</Label>
+                  <Input className="mt-1" value={updateForm.delai_dessin || ''} placeholder="Ex. : 2 semaines"
+                    onChange={(e) => setUpdateForm(prev => ({ ...prev, delai_dessin: e.target.value }))} />
+                </div>
+              )}
 
               <div>
                 <Label>Priorite</Label>
@@ -284,13 +299,13 @@ const DevisDetailModal = ({
               <h3 className="font-semibold">Soumission, contrat et paiements</h3>
               {selectedDevis.estimatedBudget > 0 && <p>Prix convenu : <strong>{Number(selectedDevis.estimatedBudget).toLocaleString('fr-CA')} $</strong></p>}
               {selectedDevis.contratSigne && (
-                <p className="text-teal-800">✍️ Soumission acceptée et contrat signé le <strong>{new Date(selectedDevis.contratSigne.date).toLocaleString('fr-CA')}</strong> par « {selectedDevis.contratSigne.nom} »
+                <p className="text-teal-800">✍️ Devis accepté et contrat signé le <strong>{new Date(selectedDevis.contratSigne.date).toLocaleString('fr-CA')}</strong> par « {selectedDevis.contratSigne.nom} »
                   {selectedDevis.contratSigne.commentaire && <span className="block text-slate-600">Son commentaire : {selectedDevis.contratSigne.commentaire}</span>}</p>
               )}
               {selectedDevis.reponseNon && !selectedDevis.contratSigne && (
                 <p className="text-amber-800">Le client a répondu <strong>non</strong>{selectedDevis.reponseNon.date ? ` le ${new Date(selectedDevis.reponseNon.date).toLocaleDateString('fr-CA')}` : ''}.
                   <span className="block text-slate-600">Son commentaire : {selectedDevis.reponseNon.commentaire || '(aucun)'}</span>
-                  <span className="block text-slate-600">À vous de décider : « Fermer le dossier », « À relancer », ou réviser avec « Demander au Robot Vendeur » plus bas.</span></p>
+                  <span className="block text-slate-600">À vous de décider : « Fermer le dossier », « Devis à réviser », ou réviser avec « Demander au Robot Vendeur » plus bas.</span></p>
               )}
               {(selectedDevis.factures || []).map(f => (
                 <p key={f.numero} className="text-slate-700">🧾 Facture <strong>no {f.numero}</strong> ({f.quoi.toLowerCase()}){f.date ? ` envoyée le ${new Date(f.date).toLocaleDateString('fr-CA')}` : ''}</p>
@@ -298,9 +313,6 @@ const DevisDetailModal = ({
               {(selectedDevis.paiements || []).map(p => (
                 <p key={p.quoi} className="text-teal-800">💳 {p.quoi} payé : {Number(p.montant || 0).toLocaleString('fr-CA')} $ ({p.mode})</p>
               ))}
-              {selectedDevis.contratSigne && estAdmin() && (
-                <PaiementsInterac key={selectedDevis.id} devisId={selectedDevis.id} prix={Number(selectedDevis.estimatedBudget || 0)} paiements={selectedDevis.paiements || []} />
-              )}
             </div>
           )}
 
@@ -342,8 +354,8 @@ const DevisDetailModal = ({
                 <><Check className="w-4 h-4 mr-2" /> Enregistrer</>
               )}
             </Button>
-            {selectedDevis.status !== 'Dossier fermé' && (
-              <Button variant="outline" onClick={() => onUpdate('Dossier fermé')} disabled={updating}
+            {selectedDevis.status !== STATUT_FERME && (
+              <Button variant="outline" onClick={() => onUpdate(STATUT_FERME)} disabled={updating}
                 title="Range le dossier dans « Dossiers fermés ». Rien n'est effacé." data-testid="devis-fermer-dossier">
                 <FolderClosed className="w-4 h-4 mr-2" /> Fermer le dossier
               </Button>

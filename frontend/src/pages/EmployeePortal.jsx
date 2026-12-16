@@ -23,6 +23,7 @@ import {
   MessageSquare
 } from 'lucide-react';
 import ModeSombre from '../components/ModeSombre';
+import { STATUT_FERME, NOUVELLE, ENVOYE, A_REVISER, SIGNE, EN_COURS } from '../lib/statuts';
 import { useToast } from '../hooks/use-toast';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -207,11 +208,14 @@ export const EmployeePortal = () => {
 
   const getStatusBadge = (status) => {
     const statusConfig = {
-      'En attente': { color: 'bg-amber-100 text-amber-800', icon: Clock },
-      'En cours': { color: 'bg-blue-100 text-blue-800', icon: FileText },
-      'Terminé': { color: 'bg-green-100 text-green-800', icon: Check },
+      [NOUVELLE]: { color: 'bg-amber-100 text-amber-800', icon: Clock },
+      [ENVOYE]: { color: 'bg-indigo-100 text-indigo-800', icon: FileText },
+      [A_REVISER]: { color: 'bg-orange-100 text-orange-800', icon: Clock },
+      [SIGNE]: { color: 'bg-teal-100 text-teal-800', icon: Check },
+      [EN_COURS]: { color: 'bg-blue-100 text-blue-800', icon: FileText },
+      [STATUT_FERME]: { color: 'bg-slate-200 text-slate-700', icon: Check },
     };
-    const config = statusConfig[status] || statusConfig['En attente'];
+    const config = statusConfig[status] || statusConfig[NOUVELLE];
     const Icon = config.icon;
     return (
       <Badge className={config.color}>
@@ -231,9 +235,9 @@ export const EmployeePortal = () => {
   // Stats
   const stats = {
     total: assignedDevis.length,
-    enCours: assignedDevis.filter(d => d.status === 'En cours').length,
-    enAttente: assignedDevis.filter(d => d.status === 'En attente').length,
-    termines: assignedDevis.filter(d => d.status === 'Terminé').length
+    enCours: assignedDevis.filter(d => d.status === EN_COURS).length,
+    enAttente: assignedDevis.filter(d => d.status === SIGNE).length,
+    termines: assignedDevis.filter(d => d.status === STATUT_FERME).length
   };
 
   return (
@@ -293,7 +297,7 @@ export const EmployeePortal = () => {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">En attente</p>
+                  <p className="text-sm text-gray-500">Contrat signé</p>
                   <p className="text-2xl font-bold text-amber-600">{stats.enAttente}</p>
                 </div>
                 <Clock className="w-8 h-8 text-amber-500" />
@@ -304,7 +308,7 @@ export const EmployeePortal = () => {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">En cours</p>
+                  <p className="text-sm text-gray-500">Plan en cours</p>
                   <p className="text-2xl font-bold text-blue-600">{stats.enCours}</p>
                 </div>
                 <FileText className="w-8 h-8 text-blue-500" />
@@ -315,7 +319,7 @@ export const EmployeePortal = () => {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">Terminés</p>
+                  <p className="text-sm text-gray-500">Dossiers fermés</p>
                   <p className="text-2xl font-bold text-green-600">{stats.termines}</p>
                 </div>
                 <Check className="w-8 h-8 text-green-500" />

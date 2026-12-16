@@ -4,6 +4,7 @@ from typing import Optional
 from datetime import datetime
 from bson import ObjectId
 from database import get_database
+import statuts
 from auth import require_admin, require_equipe
 from email_service import email_service
 from routes.zoho import save_lead, split_name
@@ -57,7 +58,7 @@ async def creer_prospect(db, doc: dict) -> str:
         "prenom": prenom, "nom": nom, "email": email, "telephone": doc.get("telephone") or "",
         "project_type": (doc.get("sujet") or "")[:80], "plans_choisis": [], "plans_noms": [],
         "notes": doc.get("message") or "", "questionnaire": [], "fichiers": [],
-        "client_token": secrets.token_urlsafe(24), "source": "contact", "status": "En attente",
+        "client_token": secrets.token_urlsafe(24), "source": "contact", "status": statuts.NOUVELLE,
         "assigned_to": None, "created_at": doc.get("created_at") or maintenant, "updated_at": maintenant,
     })
     return str(res.inserted_id)

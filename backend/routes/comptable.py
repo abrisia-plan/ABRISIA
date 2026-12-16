@@ -6,6 +6,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from auth import require_admin
 from database import get_database
+import statuts
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -55,8 +56,7 @@ async def chiffres(db, annee: int) -> dict:
 
 
 MOTS_PRIX = ("prix", "cher", "budget", "coût", "cout", "moins", "dispendieux", "trop", "$")
-STATUTS_APRES_SOUMISSION = ("Soumission envoyée", "Soumission acceptée", "Soumission à réviser", "Contrat signé",
-                            "Dépôt reçu (50 %)", "Solde payé", "En cours", "Terminé")
+STATUTS_APRES_SOUMISSION = (statuts.ENVOYE, statuts.A_REVISER, statuts.SIGNE, statuts.EN_COURS)
 
 
 async def analyse_prix(db, annee: int) -> dict:

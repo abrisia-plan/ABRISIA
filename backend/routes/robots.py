@@ -23,6 +23,7 @@ from fastapi import APIRouter, Depends, HTTPException
 import email_texts
 from auth import require_equipe, require_admin
 from database import get_database
+import statuts
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["robots"])
@@ -572,11 +573,11 @@ async def faire_tour_robot_devis(db, force: bool = False):
     _dernier_tour["quand"] = maintenant
     try:
         # Le premier contact part 30 minutes après la demande (le client vient de recevoir la confirmation)
-        async for devis in db.devis.find({"status": "En attente", "historique": {"$exists": False},
+        async for devis in db.devis.find({"status": statuts.NOUVELLE, "historique": {"$exists": False},
                                           "created_at": {"$lte": maintenant - DELAI_PREMIER_CONTACT}}).limit(50):
             await preparer_pour_nouvelle_demande(db, devis)
         limite = maintenant - DELAI_RELANCE
-        async for devis in db.devis.find({"status": {"$in": ["Contacté", "Soumission envoyée"]}}).limit(100):
+        async for devis in db.devis.find({"status": {"$in": [statuts.NOUVELLE, statuts.ENVOYE]}}).limit(100):
             courriels = [h for h in devis.get("historique", []) if h.get("type") == "courriel"]
             if not courriels or courriels[-1].get("date", maintenant) > limite:
                 continue
@@ -608,7 +609,7 @@ async def faire_tour_robot_devis(db, force: bool = False):
                 logger.warning(f"Relance personnalisée non faite : {e}")
             # Les boutons de la relance : « Voir ma soumission » si elle est partie, sinon Oui / Non du premier contact
             await _preparer(db, devis, "relance", objet, texte, [], note,
-                            modele="soumission" if devis.get("status") == "Soumission envoyée" else "contact")
+                            modele="soumission" if devis.get("status") == statuts.ENVOYE else "contact")
     except Exception as e:
         logger.error(f"Robot Vendeur : tour interrompu : {e}")
 
@@ -742,10 +743,12 @@ def _etape_suivante(devis: dict):
         return "preliminaires", []  # le premier contact de dessin part tout seul au paiement
     if devis.get("contrat_signe"):
         return "paiement", []
-    return {"En attente": ("contact", ["guide_1"]), "Contacté": ("soumission", ["guide_2"]),
-            "Soumission envoyée": ("relance", []), "Réponse non : à lire": ("prix", []),
-            "Soumission à réviser": ("prix", []), "À relancer": ("relance", []),
-            "Soumission acceptée": ("contrat", ["guide_2"])}.get(statut, ("relance", []))
+    if statut == statuts.NOUVELLE:
+        # Déjà contacté (un courriel est parti) : la prochaine étape est le devis
+        deja = any(h.get("type") == "courriel" for h in devis.get("historique", []))
+        return ("soumission", ["guide_2"]) if deja else ("contact", ["guide_1"])
+    return {statuts.ENVOYE: ("relance", []), statuts.A_REVISER: ("prix", []),
+            statuts.SIGNE: ("contrat", ["guide_2"])}.get(statut, ("relance", []))
 
 
 async def ajouter_note(db, devis_id, texte: str, par: str):
@@ -799,9 +802,9 @@ async def modele_boutons(db, action: dict):
               "contrat": "contrat", "demande": action.get("modele")}.get(action.get("type"))
     devis = (await db.devis.find_one({"_id": ObjectId(action["devis_id"])}, {"status": 1, "estimated_budget": 1, "soumission_envoyee_le": 1, "source": 1})
              if ObjectId.is_valid(action.get("devis_id", "")) else None) or {}
-    soumission_prete = bool(devis.get("estimated_budget")) or devis.get("status") == "Soumission envoyée" or bool(devis.get("soumission_envoyee_le"))
+    soumission_prete = bool(devis.get("estimated_budget")) or devis.get("status") == statuts.ENVOYE or bool(devis.get("soumission_envoyee_le"))
     if modele == "relance":
-        modele = "soumission" if devis.get("status") == "Soumission envoyée" else "contact"
+        modele = "soumission" if devis.get("status") == statuts.ENVOYE else "contact"
     # « Voir ma soumission » seulement quand il y a vraiment une soumission (un prix) ; sinon les boutons Oui / Non
     if modele in ("soumission", "contrat") and action.get("type") != "soumission" and not soumission_prete:
         modele = "contact"
@@ -1033,7 +1036,7 @@ async def verifier_promesses_48h(db):
     2) une soumission promise dans les 24 h ouvrables n'est pas encore partie, 12 h avant l'échéance."""
     maintenant = datetime.utcnow()
     # 1) Nouvelles demandes sans réponse
-    async for d in db.devis.find({"status": "En attente", "historique": {"$exists": False},
+    async for d in db.devis.find({"status": statuts.NOUVELLE, "historique": {"$exists": False},
                                   "created_at": {"$lte": maintenant - timedelta(hours=24)},
                                   "rappel_reponse_envoye": {"$exists": False}}).limit(20):
         client = f"{d.get('prenom', '')} {d.get('nom', '')}".strip() or d.get("email", "")

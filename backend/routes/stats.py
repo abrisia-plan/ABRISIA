@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from auth import require_admin
 from database import get_database
+import statuts
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["stats"])
@@ -181,7 +182,7 @@ async def dashboard(current_user: dict = Depends(require_admin)):
     orders_filter = _not_test("customer_email", emails)
 
     devis_mois = await db.devis.count_documents({**devis_filter, "created_at": {"$gte": month_start}})
-    devis_attente = await db.devis.count_documents({**devis_filter, "status": "En attente"})
+    devis_attente = await db.devis.count_documents({**devis_filter, "status": statuts.NOUVELLE})
     commandes_mois = await db.kit_orders.count_documents({**orders_filter, "created_at": {"$gte": month_start}})
     commandes_annee = await db.kit_orders.count_documents({**orders_filter, "created_at": {"$gte": year_start}})
     revenus_annee = 0.0
@@ -219,7 +220,7 @@ async def dashboard(current_user: dict = Depends(require_admin)):
         "annees": sorted(years, reverse=True),
         "courriels_test": emails,
         "devis_sans_reponse": await db.devis.count_documents(
-            {**devis_filter, "status": "En attente", "created_at": {"$lt": now - timedelta(hours=24)}}),
+            {**devis_filter, "status": statuts.NOUVELLE, "created_at": {"$lt": now - timedelta(hours=24)}}),
         **(await _graphique_visites(db, now)),
         **(await _demandes_populaires(db, now - timedelta(days=365), devis_filter)),
     }

@@ -30,18 +30,18 @@ import {
 import { useToast } from '../../hooks/use-toast';
 import DevisDetailModal from './DevisDetailModal';
 import CourrielClientModal from './CourrielClientModal';
+import { STATUTS, STATUT_FERME, NOUVELLE, ENVOYE, A_REVISER, SIGNE, EN_COURS } from '../../lib/statuts';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 // Les étapes du dessin (après la signature) ; toutes les autres sont celles du vendeur
-const ETAPES_DESSIN = ['Contrat signé', 'Dépôt reçu (50 %)', 'En cours', 'Plan approuvé', 'Solde payé', 'Terminé'];
-// « Dossier fermé » (refusé, terminé ou test) : rangé à part, dans « Dossiers fermés », rien n'est effacé
-export const STATUT_FERME = 'Dossier fermé';
+const ETAPES_DESSIN = [SIGNE, EN_COURS];
+// « Dossier fermé » (gagné et terminé, perdu, ou test) : rangé à part, dans « Dossiers fermés », rien n'est effacé
+export { STATUT_FERME };
 const phaseDe = (statut) => (statut === STATUT_FERME ? 'ferme' : ETAPES_DESSIN.includes(statut) ? 'dessin' : 'vendeur');
 
 // Toutes les étapes d'un client, dans l'ordre du parcours (pour le filtre)
-const STATUTS_FILTRE = ['En attente', 'Contacté', 'Soumission envoyée', 'Réponse non : à lire', 'Soumission à réviser', 'À relancer',
-  'Soumission acceptée', 'Contrat signé', 'Dépôt reçu (50 %)', 'En cours', 'Plan approuvé', 'Solde payé', 'Terminé', 'Dossier fermé'];
+const STATUTS_FILTRE = STATUTS;
 
 const DevisManager = () => {
   const { toast } = useToast();
@@ -134,7 +134,9 @@ const DevisManager = () => {
   const openDevisModal = (devisItem) => {
     setSelectedDevis(devisItem);
     setUpdateForm({
-      status: devisItem.status || 'En attente',
+      status: devisItem.status || NOUVELLE,
+      issue: devisItem.issue || '',
+      delai_dessin: devisItem.delaiDessin || '',
       assigned_designer: devisItem.assignedDesigner || '',
       priority: devisItem.priority || 'normal',
       estimated_budget: devisItem.estimatedBudget?.toString() || '',
@@ -165,7 +167,9 @@ const DevisManager = () => {
           priority: updateForm.priority,
           estimated_budget: updateForm.estimated_budget ? parseFloat(updateForm.estimated_budget) : null,
           admin_notes: updateForm.admin_notes,
-          forfait: updateForm.forfait || null
+          forfait: updateForm.forfait || null,
+          issue: statut === STATUT_FERME ? (updateForm.issue || '') : undefined,
+          delai_dessin: statut === EN_COURS ? (updateForm.delai_dessin || '') : undefined
         })
       });
       
@@ -205,22 +209,14 @@ const DevisManager = () => {
 
   const getStatusBadge = (status) => {
     const statusConfig = {
-      'En attente': { color: 'bg-amber-100 text-amber-800', icon: Clock },
-      'Contacté': { color: 'bg-sky-100 text-sky-800', icon: Mail },
-      'Soumission envoyée': { color: 'bg-indigo-100 text-indigo-800', icon: FileText },
-      'Soumission acceptée': { color: 'bg-emerald-100 text-emerald-800', icon: Check },
-      'Contrat signé': { color: 'bg-teal-100 text-teal-800', icon: Check },
-      'Soumission à réviser': { color: 'bg-amber-100 text-amber-800', icon: Clock },
-      'Réponse non : à lire': { color: 'bg-orange-100 text-orange-800', icon: Clock },
-      'À relancer': { color: 'bg-sky-100 text-sky-800', icon: Clock },
-      'Plan approuvé': { color: 'bg-teal-100 text-teal-800', icon: Check },
-      'Solde payé': { color: 'bg-emerald-100 text-emerald-800', icon: Check },
-      'En cours': { color: 'bg-blue-100 text-blue-800', icon: FileText },
-      'Dépôt reçu (50 %)': { color: 'bg-teal-100 text-teal-800', icon: Check },
-      'Terminé': { color: 'bg-green-100 text-green-800', icon: Check },
+      [NOUVELLE]: { color: 'bg-amber-100 text-amber-800', icon: Clock },
+      [ENVOYE]: { color: 'bg-indigo-100 text-indigo-800', icon: FileText },
+      [A_REVISER]: { color: 'bg-orange-100 text-orange-800', icon: Clock },
+      [SIGNE]: { color: 'bg-teal-100 text-teal-800', icon: Check },
+      [EN_COURS]: { color: 'bg-blue-100 text-blue-800', icon: FileText },
       'Dossier fermé': { color: 'bg-slate-200 text-slate-700', icon: X },
     };
-    const config = statusConfig[status] || statusConfig['En attente'];
+    const config = statusConfig[status] || statusConfig[NOUVELLE];
     const Icon = config.icon;
     return (
       <Badge className={config.color}>
@@ -270,11 +266,11 @@ const DevisManager = () => {
   // Stats
   const stats = {
     total: devis.length,
-    enAttente: devis.filter(d => d.status === 'En attente').length,
-    enCours: devis.filter(d => d.status === 'En cours').length,
-    termines: devis.filter(d => d.status === 'Terminé').length,
+    enAttente: devis.filter(d => d.status === NOUVELLE).length,
+    enCours: devis.filter(d => d.status === EN_COURS).length,
+    termines: devis.filter(d => d.status === STATUT_FERME && d.issue === 'gagne').length,
     // Clients manqués : ils ont dit non ou le dossier est fermé, sans contrat signé
-    manques: devis.filter(d => !d.contratSigne && (d.status === STATUT_FERME || String(d.status || '').startsWith('Réponse non') || d.reponseNon)).length
+    manques: devis.filter(d => !d.contratSigne && ((d.status === STATUT_FERME && d.issue !== 'gagne') || d.reponseNon)).length
   };
   const estAdminListe = (() => { try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; } })();
 
@@ -328,7 +324,7 @@ const DevisManager = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-500">En attente</p>
+                <p className="text-sm text-gray-500">Nouvelles demandes</p>
                 <p className="text-2xl font-bold text-bois">{stats.enAttente}</p>
               </div>
               <Clock className="w-8 h-8 text-bois" />
@@ -339,7 +335,7 @@ const DevisManager = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-500">En cours</p>
+                <p className="text-sm text-gray-500">Plan en cours</p>
                 <p className="text-2xl font-bold text-blue-600">{stats.enCours}</p>
               </div>
               <FileText className="w-8 h-8 text-blue-500" />
@@ -350,7 +346,7 @@ const DevisManager = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-500">Terminés</p>
+                <p className="text-sm text-gray-500">Gagnés et terminés</p>
                 <p className="text-2xl font-bold text-green-600">{stats.termines}</p>
               </div>
               <Check className="w-8 h-8 text-green-500" />

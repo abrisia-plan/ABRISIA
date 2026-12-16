@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-16 : Admin : 6 statuts simples, dans l'ordre : Nouvelle demande, Devis envoyé, Devis à réviser, Contrat signé, Plan en cours, Dossier fermé. À côté : une case « Paiement » (En attente de paiement, Dépôt reçu 50 %, Payé 100 %), une case « Fin du dossier » pour un dossier fermé (Gagné et terminé, ou Perdu) et le « Délai du dessin » pour un plan en cours. Les anciens dossiers sont passés aux nouveaux statuts (l'ancien est gardé).
 - 2026-12-16 : Admin, fiche d'une demande : les fichiers du client (photos, croquis, plans) s'ouvrent d'un clic. Une copie privée est maintenant gardée pour chaque nouveau fichier. Les fichiers reçus avant ce changement restent dans le courriel reçu.
 - 2026-12-16 : Espace équipe : même mode (noir ou clair) que le site, sur la page de connexion et dans l'admin. Un seul choix pour tout.
 - 2026-12-16 : Rechargement d'une page : plus d'éclair blanc. L'écran crème avec le logo noir reste affiché jusqu'à ce que la page soit prête (avant, il était retiré trop tôt), et le logo est chargé en premier.
