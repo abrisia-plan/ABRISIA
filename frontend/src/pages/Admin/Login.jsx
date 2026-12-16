@@ -8,8 +8,10 @@ import { Lock, Mail, ArrowLeft, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import { authService, handleApiError } from '../../services/api';
 import { marquerAppareilAdmin } from '../../lib/visits';
+import { useModeEquipe } from '../../components/ModeSombre';
 
 const Login = () => {
+  useModeEquipe(); // même mode (noir ou clair) que le site et l'admin
   const [voirMdp, setVoirMdp] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();

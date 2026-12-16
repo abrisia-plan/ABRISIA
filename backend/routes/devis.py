@@ -18,6 +18,8 @@ import email_service as email_service_module
 import email_texts
 from sms_service import send_sms
 from file_storage import file_size
+import file_storage
+import mimetypes
 from bson import ObjectId
 import logging
 
@@ -323,12 +325,12 @@ async def submit_devis_with_files(
 
     try:
         attachments = []
-        fichiers = []  # seulement le nom et la taille : le contenu n'est pas gardé
+        fichiers = []  # nom, taille et lien privé pour l'ouvrir dans l'admin
         for upload in files:
             name = os.path.basename(upload.filename or "fichier")
             content = await upload.read()
             attachments.append((name, content))
-            fichiers.append({"filename": name, "size": len(content)})
+            fichiers.append(await _fiche_fichier(name, content))
         return await _create_devis(devis_data, fichiers, background_tasks, attachments)
     except Exception as e:
         logger.error(f"❌ Erreur soumission devis avec fichiers: {e}")
@@ -982,6 +984,19 @@ async def verifier_paiement_depot(devis_id: str, t: str = "", session_id: str = 
     return {"paye": bool(devis.get("depot_recu"))}
 
 
+async def _fiche_fichier(name: str, content: bytes) -> dict:
+    """Garde une copie privée du fichier du client, pour l'ouvrir d'un clic dans l'admin.
+    Si l'enregistrement échoue, on garde seulement le nom (le fichier reste dans le courriel reçu)."""
+    fiche = {"filename": name, "size": len(content)}
+    try:
+        info = await file_storage.save_file(content, name, mimetypes.guess_type(name)[0] or "",
+                                            folder="devis-clients", public=False)
+        fiche.update({"id": info["id"], "url": info["url"]})
+    except Exception as e:
+        logger.warning(f"Fichier du client non gardé ({name}) : {e}")
+    return fiche
+
+
 async def _read_uploads(files: List[UploadFile]):
     """Vérifie et lit les fichiers envoyés : (pièces jointes, fiches nom + taille)."""
     if len(files) > MAX_FILES:
@@ -1002,7 +1017,7 @@ async def _read_uploads(files: List[UploadFile]):
         name = os.path.basename(upload.filename or "fichier")
         content = await upload.read()
         attachments.append((name, content))
-        fichiers.append({"filename": name, "size": len(content)})
+        fichiers.append(await _fiche_fichier(name, content))
     return attachments, fichiers
 
 

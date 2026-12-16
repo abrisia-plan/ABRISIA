@@ -57,6 +57,8 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-16 : Admin, fiche d'une demande : les fichiers du client (photos, croquis, plans) s'ouvrent d'un clic. Une copie privée est maintenant gardée pour chaque nouveau fichier. Les fichiers reçus avant ce changement restent dans le courriel reçu.
+- 2026-12-16 : Espace équipe : même mode (noir ou clair) que le site, sur la page de connexion et dans l'admin. Un seul choix pour tout.
 - 2026-12-16 : Rechargement d'une page : plus d'éclair blanc. L'écran crème avec le logo noir reste affiché jusqu'à ce que la page soit prête (avant, il était retiré trop tôt), et le logo est chargé en premier.
 - 2026-12-16 : Admin, Page d'accueil : flèches monter / descendre pour l'ordre des Catégories d'inspiration (à la place des petits points qui ne fonctionnaient pas) et des Services de l'accueil. Chaque clic enregistre le nouvel ordre tout de suite.
 - 2026-12-16 : Admin : un seul statut « Dossier fermé » (remplace « Rejeté ») pour un dossier refusé, terminé ou de test. Nouvel onglet « Dossiers fermés » : ces dossiers sortent de la liste principale, sans être effacés. Bouton « Fermer le dossier » dans la fiche du client. Le bouton « Fermer mon dossier » du client mène au même statut. Les 2 dossiers « Rejeté » sont passés à « Dossier fermé ».

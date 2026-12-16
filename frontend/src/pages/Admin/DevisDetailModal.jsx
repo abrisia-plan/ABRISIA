@@ -147,7 +147,7 @@ const DevisDetailModal = ({
 
             {selectedDevis.fichiers?.length > 0 && (
               <div>
-                <span className="text-gray-600 text-sm">Fichiers du client (reçus en pièces jointes du courriel) :</span>
+                <span className="text-gray-600 text-sm">Fichiers du client (touchez un fichier pour l’ouvrir) :</span>
                 <ul className="mt-1 space-y-1">
                   {selectedDevis.fichiers.map((f) => (
                     <li key={f.id || f.filename} className="flex items-center gap-2">
@@ -157,7 +157,7 @@ const DevisDetailModal = ({
                           {f.filename}
                         </a>
                       ) : (
-                        <span className="break-all">{f.filename}</span>
+                        <span className="break-all">{f.filename} <span className="text-xs text-gray-500">(à ouvrir dans le courriel reçu)</span></span>
                       )}
                       <span className="text-xs text-gray-500">({f.size < 1024 * 1024 ? `${Math.max(1, Math.round(f.size / 1024))} Ko` : `${(f.size / 1024 / 1024).toFixed(1)} Mo`})</span>
                     </li>

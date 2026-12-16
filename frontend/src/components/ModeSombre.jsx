@@ -3,19 +3,28 @@ import { Moon, Sun } from 'lucide-react';
 
 // Mode sombre de l'admin (et de l'espace employé) : choisi par défaut, retenu sur cet appareil.
 // Il s'enlève en quittant l'admin, pour que le site public reste en clair.
+// Le même choix que le bouton lune/soleil du site : un seul mode pour le site, l'Espace équipe et l'admin.
 const CLE = 'abrisia-admin-theme';
+const CLE_SITE = 'abrisia-theme';
 
-const lire = () => {
-  try { return localStorage.getItem(CLE) || 'sombre'; } catch (e) { return 'sombre'; }
+export const lireModeEquipe = () => {
+  try { return localStorage.getItem(CLE) || localStorage.getItem(CLE_SITE) || 'sombre'; } catch (e) { return 'sombre'; }
 };
 
-const ModeSombre = () => {
-  const [theme, setTheme] = useState(lire);
+// Applique le mode choisi tant que la page est ouverte (page de connexion de l'Espace équipe, admin, employé)
+export const useModeEquipe = (theme = lireModeEquipe()) => {
   useEffect(() => {
     const html = document.documentElement;
     html.classList.toggle('mode-sombre', theme === 'sombre');
-    try { localStorage.setItem(CLE, theme); } catch (e) { /* rien */ }
     return () => html.classList.remove('mode-sombre');
+  }, [theme]);
+};
+
+const ModeSombre = () => {
+  const [theme, setTheme] = useState(lireModeEquipe);
+  useModeEquipe(theme);
+  useEffect(() => {
+    try { localStorage.setItem(CLE, theme); localStorage.setItem(CLE_SITE, theme); } catch (e) { /* rien */ }
   }, [theme]);
   const sombre = theme === 'sombre';
   return (

@@ -34,7 +34,8 @@ const ThemeBouton = ({ className = '' }) => {
 
   const changer = () => {
     const nouveau = !sombre;
-    try { localStorage.setItem(CLE, nouveau ? 'sombre' : 'clair'); } catch (e) { /* navigation privée */ }
+    // Même choix pour l'Espace équipe et l'admin
+    try { localStorage.setItem(CLE, nouveau ? 'sombre' : 'clair'); localStorage.setItem('abrisia-admin-theme', nouveau ? 'sombre' : 'clair'); } catch (e) { /* navigation privée */ }
     setSombre(nouveau);
   };
 
