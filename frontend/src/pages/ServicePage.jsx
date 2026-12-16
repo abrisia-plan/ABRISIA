@@ -76,7 +76,7 @@ const ServicePage = ({ slug }) => {
       <section className="py-16 bg-gradient-to-r from-teal-800 to-teal-900 text-white">
         <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">{page.h1}</h1>
-          <p className="text-lg text-teal-100">Plans pour permis, partout au Canada, en français, 100 % en ligne.</p>
+          <p className="text-lg text-teal-100">Plans pour permis, partout au Québec et au Canada, en français, 100 % en ligne.</p>
         </div>
       </section>
 

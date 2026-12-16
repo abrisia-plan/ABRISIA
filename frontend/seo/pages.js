@@ -31,10 +31,10 @@ module.exports = [
   {
     path: '/',
     title: 'Plans pour permis de construction au Québec | Abrisia Plan',
-    description: "Plans pour permis de construction : maison, chalet, mini-maison, plex et garage. Partout au Canada, en français, 100 % en ligne. Plans dès 800 $.",
+    description: "Plans pour permis de construction : maison, chalet, mini-maison, plex et garage. Partout au Québec et au Canada, en français, 100 % en ligne. Plans dès 800 $.",
     h1: 'Abrisia Plan',
     sections: [
-      { p: ["Abrisia Plan conçoit et dessine les plans de votre projet résidentiel : maison, chalet, mini-maison, garage et meubles sur mesure.", "Tout se fait en ligne, partout au Canada, en français : vous nous envoyez vos idées, nous vous envoyons vos plans pour permis en PDF. Nos plans sont conçus selon le Code de construction du Québec et le Code national du bâtiment du Canada, et selon les règlements de votre municipalité, pour votre demande de permis."] },
+      { p: ["Abrisia Plan conçoit et dessine les plans de votre projet résidentiel : maison, chalet, mini-maison, garage et meubles sur mesure.", "Tout se fait en ligne, partout au Québec et au Canada, en français : vous nous envoyez vos idées, nous vous envoyons vos plans pour permis en PDF. Nos plans sont conçus selon le Code de construction du Québec et le Code national du bâtiment du Canada, et selon les règlements de votre municipalité, pour votre demande de permis."] },
       { h2: 'Comment pouvons-nous vous aider ?', list: ["Je réalise mon projet : plans sur mesure de maison, chalet ou mini-maison.", "Je suis entrepreneur : sous-traitance de dessin pour vos soumissions et chantiers (Espace Pro).", "Je veux un modèle prêt : plans de la Collection ABRISIA, personnalisables."] },
     ],
     links: [DEVIS, ...SERVICES.map((o) => ({ href: `/${o.slug}`, text: o.h1 })), { href: '/collection', text: 'Voir la Collection de plans' }, { href: '/faq', text: 'Questions fréquentes' }],
@@ -46,7 +46,7 @@ module.exports = [
     h1: 'Plans de maison au Saguenay–Lac-Saint-Jean',
     sections: [
       { p: ["Abrisia Plan est un studio de dessin en bâtiment établi au Saguenay–Lac-Saint-Jean. Nous préparons les plans de maisons, chalets, mini-maisons et garages de la région, prêts pour la demande de permis à votre municipalité."] },
-      { h2: 'Où travaillons-nous ?', p: ["Partout au Saguenay–Lac-Saint-Jean : Saguenay (Chicoutimi, Jonquière, La Baie), Alma, Roberval, Saint-Félicien, Dolbeau-Mistassini, Saint-Honoré, Saint-Fulgence, L'Anse-Saint-Jean, Métabetchouan–Lac-à-la-Croix, Desbiens, Saint-Prime, Normandin et les environs, ainsi qu'ailleurs au Canada, à distance, en français."] },
+      { h2: 'Où travaillons-nous ?', p: ["Partout au Saguenay–Lac-Saint-Jean : Saguenay (Chicoutimi, Jonquière, La Baie), Alma, Roberval, Saint-Félicien, Dolbeau-Mistassini, Saint-Honoré, Saint-Fulgence, L'Anse-Saint-Jean, Métabetchouan–Lac-à-la-Croix, Desbiens, Saint-Prime, Normandin et les environs, ainsi qu'ailleurs au Québec et au Canada, à distance, en français."] },
       { h2: 'Ce que contiennent nos plans', list: ["Plan de fondation : une représentation, avec des mesures approximatives déterminées par l'entrepreneur", "Plan de chaque étage (vu de haut) : pièces, murs, portes, fenêtres, appareils et mobilier de base", "Les dessins des 4 façades", "Vue en coupe (comme si on tranchait la maison)", "Plan du toit", "Plan du terrain (plan d'implantation) : où sera le bâtiment sur votre terrain, à partir de votre certificat de localisation"] },
       { h2: 'Comment ça se passe', list: ['Vous décrivez votre projet dans le formulaire de devis (photos, croquis et plans acceptés).', 'Nous en discutons et préparons des croquis.', 'Nous réalisons les plans détaillés.', 'Vous recevez vos plans en PDF, prêts pour votre demande de permis.'] },
     ],
@@ -65,7 +65,7 @@ module.exports = [
   {
     path: '/about',
     title: 'Services de dessin en bâtiment | Abrisia Plan',
-    description: "Services professionnels de dessin en bâtiment et conception de plans : maisons détachées, bâtiments de 2 à 4 logements (duplex, triplex, quadruplex), maisons jumelées ou en rangée, petits commerces et ateliers. Partout au Canada, en français, 100 % en ligne.",
+    description: "Services professionnels de dessin en bâtiment et conception de plans : maisons détachées, bâtiments de 2 à 4 logements (duplex, triplex, quadruplex), maisons jumelées ou en rangée, petits commerces et ateliers. Partout au Québec et au Canada, en français, 100 % en ligne.",
     h1: 'Services de dessin en bâtiment',
     sections: [
       { h2: 'Types de bâtiments', list: ['Maisons détachées', 'Bâtiments de 2 à 4 logements : duplex, triplex, quadruplex', 'Maisons collées (jumelées ou en rangée)', 'Petits commerces et ateliers'] },
@@ -87,7 +87,7 @@ module.exports = [
   {
     path: '/collection',
     title: 'Collection de plans de maisons et chalets prêts à construire | Abrisia Plan',
-    description: 'Découvrez notre collection de modèles de plans. Mini-maisons, chalets, maisons. Choisissez un modèle, personnalisez-le et commandez en ligne. Plans pour permis, partout au Canada, en français.',
+    description: 'Découvrez notre collection de modèles de plans. Mini-maisons, chalets, maisons. Choisissez un modèle, personnalisez-le et commandez en ligne. Plans pour permis, partout au Québec et au Canada, en français.',
     h1: 'Collection ABRISIA',
     sections: [{ p: ['Des modèles de plans de maisons, chalets et mini-maisons déjà dessinés : plus rapides à obtenir, plus abordables, et personnalisables selon vos besoins.'] }],
     links: [DEVIS],
@@ -111,7 +111,7 @@ module.exports = [
   {
     path: '/espace-pro',
     title: 'Espace Pro : plans pour permis sur AutoCAD, pour entrepreneurs | Abrisia Plan',
-    description: 'Sous-traitance de dessin pour entrepreneurs : plans pour permis et soumissions sur AutoCAD, et vos vieux plans PDF ou papier remis en AutoCAD. Partout au Canada, en français.',
+    description: 'Sous-traitance de dessin pour entrepreneurs : plans pour permis et soumissions sur AutoCAD, et vos vieux plans PDF ou papier remis en AutoCAD. Partout au Québec et au Canada, en français.',
     h1: "Votre service de dessin, sans avoir à l'embaucher",
     sections: [{ p: ['Envoyez vos croquis et vos mesures, et recevez des plans propres sur AutoCAD, prêts à déposer à la municipalité.', 'Vos vieux plans PDF ou papier, en AutoCAD : à partir de 75 $ par feuille.'] }],
     links: [CONTACT],
@@ -119,9 +119,9 @@ module.exports = [
   {
     path: '/contact',
     title: 'Contact | Abrisia Plan',
-    description: 'Écrivez-nous pour vos plans pour permis de maison, chalet ou mini-maison. Service 100 % en ligne, partout au Canada, en français.',
+    description: 'Écrivez-nous pour vos plans pour permis de maison, chalet ou mini-maison. Service 100 % en ligne, partout au Québec et au Canada, en français.',
     h1: 'Contactez-nous',
-    sections: [{ p: ['Courriel : contact@abrisia-plan.ca. Établie au Saguenay–Lac-Saint-Jean, nous travaillons à distance partout au Canada, en français.'] }],
+    sections: [{ p: ['Courriel : contact@abrisia-plan.ca. Établie au Saguenay–Lac-Saint-Jean, nous travaillons à distance partout au Québec et au Canada, en français.'] }],
     links: [DEVIS],
   },
   {

@@ -160,7 +160,7 @@ const Home = () => {
     <div className="min-h-screen">
       <SEO 
         title="Plans pour permis de construction au Québec"
-        description="Plans pour permis de construction : maison, chalet, mini-maison, plex et garage. Partout au Canada, en français, 100 % en ligne. Plans dès 800 $."
+        description="Plans pour permis de construction : maison, chalet, mini-maison, plex et garage. Partout au Québec et au Canada, en français, 100 % en ligne. Plans dès 800 $."
         path="/"
       />
       {/* Hero Section */}
@@ -285,7 +285,7 @@ const Home = () => {
               {homeTexts.services_title}
             </h2>
             <p className="text-lg text-slate-600 max-w-4xl mx-auto leading-relaxed">
-              <strong className="text-teal-800">Tout se fait en ligne, partout au Canada, en français : vous nous envoyez vos idées, nous vous envoyons vos plans pour permis en PDF.</strong>
+              <strong className="text-teal-800">Tout se fait en ligne, partout au Québec et au Canada, en français : vous nous envoyez vos idées, nous vous envoyons vos plans pour permis en PDF.</strong>
               {' '}Des plans conçus selon les codes de construction en vigueur.
             </p>
           </div>
