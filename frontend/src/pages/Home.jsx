@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle, Star, Loader2 } from 'lucide-react';
+// Seulement les icônes utilisées (celles au choix dans l'admin, Services de l'accueil) : le site se charge plus vite
+import { Home as IconeHome, Mountain as IconeMountain, Building as IconeBuilding, House as IconeHouse, PlusSquare as IconePlusSquare, Shield as IconeShield, Ruler as IconeRuler, FileText as IconeFileText, Hammer as IconeHammer, Wrench as IconeWrench, Paintbrush as IconePaintbrush, Circle as IconeCircle, Briefcase as IconeBriefcase, LayoutGrid as IconeLayoutGrid } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { approaches, processSteps as defaultSteps } from '../data/mock';
-import * as Icons from 'lucide-react';
 import SEO from '../components/SEO';
 import CardSlideshow from '../components/CardSlideshow';
 import { resolveImageUrl } from '../services/api';
 import useSiteSettings from '../hooks/useSiteSettings';
 import useHasCollection from '../hooks/useHasCollection';
 import useHiddenPages from '../hooks/useHiddenPages';
+const Icons = { Home: IconeHome, Mountain: IconeMountain, Building: IconeBuilding, House: IconeHouse, PlusSquare: IconePlusSquare, Shield: IconeShield, Ruler: IconeRuler, FileText: IconeFileText, Hammer: IconeHammer, Wrench: IconeWrench, Paintbrush: IconePaintbrush, Circle: IconeCircle, Briefcase: IconeBriefcase, LayoutGrid: IconeLayoutGrid };
 
 // Photo d'accueil : celle de Noémie (la forêt d'automne, essayée le 1er décembre, était trop floue en grand)
 const HERO_IMAGE = 'https://customer-assets.emergentagent.com/job_c939612f-c018-47c9-949a-bf666b73ec90/artifacts/s0baspap_Copie%20de%20Copie%20de%20Abrisia.jpg';

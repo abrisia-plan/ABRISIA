@@ -1,4 +1,4 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
@@ -30,9 +30,11 @@ import SERVICE_PAGES from "./data/servicePages.json";
 import MentionsLegales from "./pages/Legal/MentionsLegales";
 import PolitiqueConfidentialite from "./pages/Legal/PolitiqueConfidentialite";
 import ConditionsVente from "./pages/Legal/ConditionsVente";
-import Login from "./pages/Admin/Login";
-import AdminPanel from "./pages/Admin/AdminPanel";
-import { EmployeePortal } from "./pages/EmployeePortal";
+// L'admin et l'espace employé se chargent seulement quand on les ouvre : le site public s'affiche plus vite
+const Login = lazy(() => import("./pages/Admin/Login"));
+const AdminPanel = lazy(() => import("./pages/Admin/AdminPanel"));
+const EmployeePortal = lazy(() => import("./pages/EmployeePortal").then((m) => ({ default: m.EmployeePortal })));
+const Charge = ({ children }) => <Suspense fallback={null}>{children}</Suspense>;
 import Temoignage from "./pages/Temoignage";
 
 function App() {
@@ -81,15 +83,15 @@ function App() {
           } />
           
           {/* Routes admin sans Header/Footer */}
-          <Route path="/admin" element={<Login />} />
+          <Route path="/admin" element={<Charge><Login /></Charge>} />
           <Route path="/admin/dashboard" element={<Navigate to="/admin/panel" replace />} />
           <Route path="/admin/cms" element={<Navigate to="/admin/panel" replace />} />
-          <Route path="/admin/panel" element={<AdminPanel />} />
+          <Route path="/admin/panel" element={<Charge><AdminPanel /></Charge>} />
           <Route path="/temoignage" element={<Temoignage />} />
           
           {/* Routes espace employé */}
           <Route path="/connexion-employe" element={<Navigate to="/admin" replace />} />
-          <Route path="/espace-employe" element={<EmployeePortal />} />
+          <Route path="/espace-employe" element={<Charge><EmployeePortal /></Charge>} />
         </Routes>
         <Toaster />
       </BrowserRouter>

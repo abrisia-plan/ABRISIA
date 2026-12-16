@@ -64,10 +64,12 @@
         <!-- Écran d'accueil avec le logo, au premier chargement seulement (retiré par src/index.js) -->
         <style>
             /* Pendant le chargement (rechargement d'une page) : le texte pour Google est caché (Google le lit quand même),
-               et c'est le même écran qu'à la première visite (le vert d'Abrisia avec le logo) */
+               et un écran simple avec le logo noir, sans animation, retiré dès que le site est prêt */
             .seo-statique { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
             #splash { display: none; }
-            html:has(#root:empty) #splash, html:has(#root > .seo-statique:only-child) #splash, .avec-splash #splash { display: flex; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; background: #0d4f4f; transition: opacity .45s ease; }
+            html:not(.avec-splash):has(#root:empty) #splash, html:not(.avec-splash):has(#root > .seo-statique:only-child) #splash { display: block; position: fixed; inset: 0; z-index: 9999; background: #F5F0E6 url(/logos/logo-noir.png) center / min(40vw, 180px) no-repeat; }
+            html:not(.avec-splash) #splash img { display: none; }
+            .avec-splash #splash { display: flex; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; background: #0d4f4f; transition: opacity .45s ease; }
             #splash.cache { opacity: 0; pointer-events: none; }
             #splash img { width: min(56vw, 240px); height: min(56vw, 240px); object-fit: contain; border-radius: 50%; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.25); animation: splash-entree .6s ease-out both; }
             @keyframes splash-entree { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }

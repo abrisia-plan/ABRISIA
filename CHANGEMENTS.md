@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-16 : Rechargement d'une page : écran avec le logo noir sur le fond crème du site, sans animation, retiré dès que le site est prêt (l'écran de première visite ne change pas). Site plus rapide : le fichier du site passe de 1,6 Mo à 0,7 Mo (la page d'accueil chargeait toutes les icônes ; l'admin et l'espace employé se chargent seulement quand on les ouvre).
 - 2026-12-16 : Devis refusé : courriel automatique « Votre devis Abrisia » (texte demandé, numéro du devis, même style et logo) avec deux boutons. « Recevoir un autre devis » ouvre une petite page (« Dites-nous ce que vous aimeriez changer », bouton « Envoyer ma demande de devis », puis « Merci! Vous recevrez votre nouveau devis dans les 24 heures ouvrables. », sans courriel). Le commentaire va dans le même dossier ; statut « Soumission à réviser » ; avis à Noémie et rappel à l'agenda. « Fermer mon dossier » : page avec un bouton de confirmation, puis statut « Rejeté » (fermé) et avis à Noémie. Nouveau numéro de devis (ex. D-2026-1051), avec un compteur à part des factures. Texte modifiable dans l'admin (Courriels).
 - 2026-12-16 : Robot : la bulle dit « Bonjour ! 👋 Une question pour votre projet ? ».
 - 2026-12-16 : Rechargement d'une page : même écran qu'à la première visite (vert d'Abrisia avec le logo rond) ; l'écran turquoise avec le logo blanc est retiré. Texte pour Google toujours caché.
