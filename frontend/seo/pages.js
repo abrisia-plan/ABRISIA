@@ -32,9 +32,9 @@ module.exports = [
     path: '/',
     title: 'Plans pour permis de construction au Québec | Abrisia Plan',
     description: "Plans pour permis de construction : maison, chalet, mini-maison, plex et garage. Partout au Québec, 100 % en ligne. Plans dès 800 $.",
-    h1: 'Plans pour permis de construction, partout au Québec',
+    h1: 'Abrisia Plan',
     sections: [
-      { p: ["Maison, chalet, mini-maison, plex et garage. 100 % en ligne.", "Abrisia Plan conçoit et dessine les plans de votre projet résidentiel : maison, chalet, mini-maison, garage et meubles sur mesure.", "Tout se fait en ligne, partout au Québec : vous nous envoyez vos idées, nous vous envoyons vos plans pour permis en PDF. Nos plans sont conçus selon le Code de construction du Québec et le Code national du bâtiment du Canada, et selon les règlements de votre municipalité, pour votre demande de permis."] },
+      { p: ["Abrisia Plan conçoit et dessine les plans de votre projet résidentiel : maison, chalet, mini-maison, garage et meubles sur mesure.", "Tout se fait en ligne, partout au Québec : vous nous envoyez vos idées, nous vous envoyons vos plans pour permis en PDF. Nos plans sont conçus selon le Code de construction du Québec et le Code national du bâtiment du Canada, et selon les règlements de votre municipalité, pour votre demande de permis."] },
       { h2: 'Comment pouvons-nous vous aider ?', list: ["Je réalise mon projet : plans sur mesure de maison, chalet ou mini-maison.", "Je suis entrepreneur : sous-traitance de dessin pour vos soumissions et chantiers (Espace Pro).", "Je veux un modèle prêt : plans de la Collection ABRISIA, personnalisables."] },
     ],
     links: [DEVIS, ...SERVICES.map((o) => ({ href: `/${o.slug}`, text: o.h1 })), { href: '/collection', text: 'Voir la Collection de plans' }, { href: '/faq', text: 'Questions fréquentes' }],

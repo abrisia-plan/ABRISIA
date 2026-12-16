@@ -180,12 +180,9 @@ const Home = () => {
 
         {/* Content */}
         <div className="relative z-10 text-center text-white max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]">
-            Plans pour permis de construction, partout au Québec
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]">
+            {homeTexts.hero_title}
           </h1>
-          <p className="text-lg md:text-2xl mb-6 font-semibold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-            Maison, chalet, mini-maison, plex et garage. 100 % en ligne.
-          </p>
           <span className="block w-20 h-0.5 bg-amber-300 mx-auto mb-6 rounded-full" aria-hidden="true"></span>
           <p className="text-xl md:text-3xl mb-12 text-amber-100 font-normal italic leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
             {homeTexts.hero_subtitle}
