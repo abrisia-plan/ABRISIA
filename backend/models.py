@@ -627,7 +627,7 @@ class Devis(BaseDocument):
     project_type: str
     plans_choisis: List[str]
     notes: str
-    status: str = "En attente"
+    status: str = "Nouvelle demande"
     assigned_designer: Optional[str] = None
     assigned_constructor: Optional[str] = None
     priority: str = "normal"
@@ -674,6 +674,9 @@ class DevisUpdate(BaseModel):
     forfait: Optional[str] = None
     # Plans à la carte acceptés (noms), choisis par Noémie dans la fiche : remplacent ceux du formulaire
     plans_contrat: Optional[List[str]] = None
+    # Dossier fermé : « gagne » (gagné et terminé) ou « perdu » ; délai du dessin (texte libre)
+    issue: Optional[str] = None
+    delai_dessin: Optional[str] = None
 
 class DevisResponse(BaseModel):
     success: bool
