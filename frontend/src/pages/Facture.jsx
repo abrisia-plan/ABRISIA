@@ -81,7 +81,14 @@ const Facture = () => {
   const client = `${data.client.prenom} ${data.client.nom}`.trim();
   const solde = data.sorte === 'solde';
   const paye = solde ? data.tout_paye : data.depot_recu;
-  const surface = data.superficie > 0 ? `, ${Number(data.superficie).toLocaleString('fr-CA')} pi²` : '';
+  const surface = data.superficie > 0 ? ` (${Number(data.superficie).toLocaleString('fr-CA')} pi²)` : '';
+  // Ce que comprend le forfait, en mots simples pour le client (ex. « plans prêts pour le permis de la ville, plomberie… »)
+  const motsSimples = {
+    'Ce que la ville exige pour le permis': 'plans prêts pour le permis de la ville',
+    'Équipements et meubles standards': 'équipements et meubles de base',
+  };
+  const comprend = data.inclus.map((l) => motsSimples[l] || (l.charAt(0).toLowerCase() + l.slice(1)));
+  const forfaitNom = data.forfait ? `Forfait ${data.forfait.charAt(0).toUpperCase()}${data.forfait.slice(1)}` : 'Plans';
 
   return (
     <div className="min-h-screen pt-24 pb-16 bg-gradient-to-b from-amber-50 to-stone-50 print:bg-white print:pt-0 print:pb-0">
@@ -123,10 +130,13 @@ const Facture = () => {
               <thead><tr className="text-left text-slate-500 border-b border-stone-200"><th className="py-2 font-medium">Description</th><th className="py-2 font-medium text-right">Montant</th></tr></thead>
               <tbody>
                 <tr><td className="py-2 align-top">
-                  <p className="font-medium">{solde ? 'Solde (50 %)' : 'Dépôt (50 %)'} – plans{data.forfait ? `, forfait ${data.forfait}` : ''}{surface}</p>
-                  {data.inclus.length > 0 && <p className="text-xs text-slate-500 mt-1">Comprend : {data.inclus.join(', ')}.</p>}
+                  <p className="font-medium">{solde ? 'Solde de 50 %' : 'Dépôt de 50 %'} – {forfaitNom}{surface}</p>
+                  {comprend.length > 0 && <p className="text-xs text-slate-500 mt-1">Comprend : {comprend.join(', ')}.</p>}
                   {data.options.length > 0 && <p className="text-xs text-slate-500">Plans à la carte : {data.options.join(', ')}.</p>}
-                  <p className="text-xs text-slate-500">Prix total du contrat : {argent(data.taxes_total.total)}</p>
+                  <p className="text-xs text-slate-500">
+                    Prix total du plan : {argent(data.taxes_total.total)}.{' '}
+                    {solde ? 'Le dépôt de 50 % est déjà payé.' : `Solde de ${argent(data.taxes_solde.total)} à l'approbation de votre plan.`}
+                  </p>
                 </td><td className="py-2 text-right align-top">{argent(solde ? data.taxes_solde.total : data.taxes_depot.total)}</td></tr>
                 <tr className="border-t-2 border-[#0d4f4f] text-lg font-bold"><td className="py-3">Total à payer</td><td className="py-3 text-right whitespace-nowrap text-[#0d4f4f]">{argent(solde ? data.taxes_solde.total : data.taxes_depot.total)}</td></tr>
                 {!solde && !paye && <tr><td className="py-1 text-slate-600">ou le prix complet, en une fois</td><td className="py-1 text-right text-slate-600">{argent(data.taxes_total.total)}</td></tr>}
