@@ -32,7 +32,7 @@ export const processSteps = [
   {
     id: 2,
     title: "Croquis & devis",
-    description: "Premier contact, premiers dessins et estimation détaillée. Soumission et dépôt.",
+    description: "Votre devis par courriel dans les 24 heures ouvrables, puis la signature et le dépôt.",
     icon: "PenTool"
   },
   {
@@ -58,7 +58,7 @@ export const faqItems = [
   {
     id: 2,
     question: "Jusqu'à quelle taille de maison pouvez-vous dessiner ?",
-    answer: "Pour une maison détachée (une seule famille), nous pouvons concevoir des plans pour une grandeur totale de planchers de moins de 6 458 pi² (600 m²), sur 2 étages plus 1 sous-sol, conformément à l'article 16.1 de la Loi sur les architectes du Québec."
+    answer: "Pour une maison détachée (une seule famille), nous pouvons concevoir des plans pour une grandeur totale de planchers de moins de 6 458 pi² (600 m²), sur un rez-de-chaussée et 1 étage, plus 1 sous-sol, conformément à l'article 16.1 de la Loi sur les architectes du Québec."
   },
   {
     id: 3,

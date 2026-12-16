@@ -16,7 +16,7 @@ const heureCorrecte = () => {
 };
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const NOMS_GUIDES = { guide_1: 'Guide 1 : Avant la soumission', guide_2: 'Guide 2 : Démarrage du contrat', guide_3: 'Guide 3 : Votre projet et votre municipalité', croquis: 'Guide de croquis', appareils: 'Guide des appareils', fiche_choix: 'Fiche de choix (sur mesure)' };
+const NOMS_GUIDES = { guide_1: 'Guide 1 : Avant votre devis', guide_2: 'Guide 2 : Démarrage du contrat', guide_3: 'Guide 3 : Votre projet et votre municipalité', croquis: 'Guide de croquis', appareils: 'Guide des appareils', fiche_choix: 'Fiche de choix (sur mesure)' };
 const TYPES = {
   remerciement: { label: 'Remerciement (non)', couleur: 'bg-slate-100 text-slate-700' },
   soumission: { label: 'Soumission', couleur: 'bg-indigo-100 text-indigo-800' },

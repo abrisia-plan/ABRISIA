@@ -31,7 +31,7 @@ const ContentManager = () => {
   // Étapes du processus
   const [processSteps, setProcessSteps] = useState([
     { title: "Parlez-nous de votre idée", description: "Envoyez-nous votre demande de devis avec vos besoins et vos idées." },
-    { title: "Croquis & devis", description: "Premier contact, premiers dessins et estimation détaillée. Soumission et dépôt." },
+    { title: "Croquis & devis", description: "Votre devis par courriel dans les 24 heures ouvrables, puis la signature et le dépôt." },
     { title: "Plans détaillés", description: "Réalisation des plans complets et professionnels selon vos besoins." },
     { title: "Accompagnement & retours", description: "Conseils et références si besoin. Partagez-nous vos commentaires ! ⭐" }
   ]);

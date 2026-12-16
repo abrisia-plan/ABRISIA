@@ -12,7 +12,7 @@ const FAQS = [
   },
   {
     q: "Ai-je besoin d'un architecte pour faire les plans de ma maison ou de mon chalet ?",
-    a: "Pas toujours. Au Québec, l'article 16.1 de la Loi sur les architectes permet de faire dessiner sans architecte : une maison détachée (y compris un chalet, une mini-maison ou une maison avec garage attaché) d'au plus 2 étages, 1 sous-sol et moins de 6 458 pi² (600 m²) de planchers au total ; une maison jumelée ou en rangée, ou un bâtiment de 4 logements au plus (duplex, triplex, quadruplex), d'au plus 2 étages, 1 sous-sol et 3 229 pi² (300 m²) au total. Ces limites comptent après les travaux. Au-delà, un architecte est requis.",
+    a: "Pas toujours. Au Québec, l'article 16.1 de la Loi sur les architectes permet de faire dessiner sans architecte : une maison détachée (y compris un chalet, une mini-maison ou une maison avec garage attaché) d'au plus un rez-de-chaussée et 1 étage, 1 sous-sol et moins de 6 458 pi² (600 m²) de planchers au total ; une maison jumelée ou en rangée, ou un bâtiment de 4 logements au plus (duplex, triplex, quadruplex), d'au plus un rez-de-chaussée et 1 étage, 1 sous-sol et 3 229 pi² (300 m²) au total. Ces limites comptent après les travaux. Au-delà, un architecte est requis.",
   },
   {
     q: "Quels plans faut-il pour obtenir un permis de construction ?",

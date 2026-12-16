@@ -82,7 +82,7 @@ DEFAULT_PLAN_CONTENTS = {
 
 DEFAULT_STEPS = [
     {"title": "Parlez-nous de votre idée", "description": "Envoyez votre demande de devis avec vos besoins et vos idées."},
-    {"title": "Croquis et devis", "description": "Premier contact, premiers dessins et estimation détaillée. Soumission et dépôt."},
+    {"title": "Croquis et devis", "description": "Votre devis par courriel dans les 24 heures ouvrables, puis la signature et le dépôt."},
     {"title": "Plans détaillés", "description": "Réalisation des plans complets et professionnels selon vos besoins."},
     {"title": "Accompagnement et retours", "description": "Conseils et références au besoin."},
 ]

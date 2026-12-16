@@ -18,11 +18,11 @@ _TEXTE_COMPLET = ("Nous commençons dès maintenant vos plans techniques. Pour l
 
 # Textes de Noémie (résumé du 3 novembre 2026)
 DEFAULTS = {
-    "confirmation_rappel": "Nous communiquerons avec vous selon le moyen de communication que vous préférez. "
+    "confirmation_rappel": "Nous vous écrivons par courriel. Si vous préférez un appel, dites-le-nous. "
                            "Les messages de suivi de votre projet vous sont envoyés automatiquement par courriel.",
     "depot_objet": "Dépôt reçu – votre projet est lancé !",
     "depot_intro": "Bonjour {prenom}, merci pour votre confiance ! Nous avons bien reçu votre dépôt. Pour la suite, "
-                   "nous restons en contact par {moyen}, et vous recevrez par courriel les messages de suivi de votre projet.",
+                   "nous restons en contact par courriel (ou par téléphone, si vous l'avez demandé), et vous recevrez par courriel les messages de suivi de votre projet.",
     "depot_permis": "Nous commençons dès maintenant vos plans pour permis, et nous vous revenons très bientôt avec une première version.",
     "depot_complet": _TEXTE_COMPLET,
     "depot_sur_mesure": _TEXTE_COMPLET + "\n\nVous trouverez aussi votre fiche de choix. Nous vous accompagnerons dans le choix de vos appareils.",
@@ -34,9 +34,9 @@ DEFAULTS = {
                       "Si quelque chose est à corriger, répondez simplement à ce courriel.\n\n"
                       "« Faites-nous savoir si vous souhaitez être contacté par téléphone. Sinon, les échanges se poursuivront par courriel. »\n\n"
                       "Vous trouverez aussi notre guide, qui explique ce que comprend chaque forfait.",
-    "modele_soumission_objet": "Votre soumission – Abrisia Plan",
+    "modele_soumission_objet": "Votre devis – Abrisia Plan",
     "modele_soumission": "Bonjour {prenom},\n\nVoici notre proposition pour votre projet : {projet}.\n\n"
-                         "Cliquez sur « Voir ma soumission » : vous y trouverez votre forfait, ce qu'il comprend, le prix et le contrat, "
+                         "Cliquez sur « Voir mon devis » : vous y trouverez votre forfait, ce qu'il comprend, le prix et le contrat, "
                          "sur une seule page. Vous pourrez l'accepter en ligne, ou nous dire ce qu'il faudrait changer.\n\n"
                          "N'hésitez pas à nous écrire si vous avez des questions.",
     "modele_relance_objet": "Un petit suivi pour votre projet",
@@ -50,7 +50,7 @@ DEFAULTS = {
                    "• choisir un autre forfait (par exemple le Plan pour permis, puis ajouter des éléments plus tard);\n"
                    "• retirer certaines options pour l'instant;\n"
                    "• étaler le paiement en plusieurs versements.\n\n"
-                   "Seriez-vous disponible pour un court appel afin d'en discuter ? Nous ajusterons la soumission selon ce qui vous convient.",
+                   "Répondez-nous par courriel avec ce qui vous convient, ou demandez-nous un appel. Nous ajusterons votre devis.",
     "modele_contrat_objet": "Votre contrat et votre facture – Abrisia Plan",
     "modele_contrat": "Bonjour {prenom},\n\nMerci d'avoir accepté notre proposition ! C'est un plaisir de travailler avec vous.\n\n"
                       "Votre contrat est prêt. En cliquant sur le bouton ci-dessous, vous pourrez :\n"

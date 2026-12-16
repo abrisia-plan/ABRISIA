@@ -225,7 +225,7 @@ async def get_process_steps():
             # Retourner les étapes par défaut
             default_steps = [
                 {"id": "1", "order": 1, "title": "Parlez-nous de votre idée", "description": "Envoyez-nous votre demande de devis avec vos besoins et vos idées.", "is_active": True},
-                {"id": "2", "order": 2, "title": "Croquis & devis", "description": "Premier contact, premiers dessins et estimation détaillée. Soumission et dépôt.", "is_active": True},
+                {"id": "2", "order": 2, "title": "Croquis & devis", "description": "Votre devis par courriel dans les 24 heures ouvrables, puis la signature et le dépôt.", "is_active": True},
                 {"id": "3", "order": 3, "title": "Plans détaillés", "description": "Réalisation des plans complets et professionnels selon vos besoins.", "is_active": True},
                 {"id": "4", "order": 4, "title": "Accompagnement & retours", "description": "Conseils et références si besoin. Partagez-nous vos commentaires ! ⭐", "is_active": True},
             ]

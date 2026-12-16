@@ -73,7 +73,7 @@ export const ETAPES = {
     titre: 'Votre dossier',
     intro: 'Complétez ce qui manque et joignez vos photos, croquis, certificat de localisation, PDF ou DWG. Tout s\'ajoute à votre demande.',
     guides: [
-      ['Abrisia — Guide 1 : Avant la soumission', '/guides/guide-1-avant-la-soumission.pdf'],
+      ['Abrisia — Guide 1 : Avant votre devis', '/guides/guide-1-avant-la-soumission.pdf'],
       ['Guide de croquis — Abrisia Plan', '/guides/guide-de-croquis.pdf'],
     ],
   },

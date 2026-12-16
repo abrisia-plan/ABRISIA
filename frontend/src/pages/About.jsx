@@ -18,7 +18,7 @@ const About = () => {
       subtitle: "Une maison pour une famille, qui ne touche à aucune autre",
       details: [
         "Grandeur totale de tous les planchers : Moins de 6 458 pi² (600 m²)",
-        "Hauteur maximale : 2 étages au-dessus du sol et 1 étage de sous-sol"
+        "Hauteur maximale : rez-de-chaussée et 1 étage, plus 1 sous-sol"
       ]
     },
     {
@@ -28,7 +28,7 @@ const About = () => {
       details: [
         "Configuration : Maximum de 4 logements par bâtiment",
         "Grandeur totale de tous les planchers : 3 229 pi² (300 m²) au plus",
-        "Hauteur maximale : 2 étages au-dessus du sol et 1 étage de sous-sol"
+        "Hauteur maximale : rez-de-chaussée et 1 étage, plus 1 sous-sol"
       ]
     },
     {
@@ -37,7 +37,7 @@ const About = () => {
       subtitle: "Maisons qui partagent un mur avec la voisine",
       details: [
         "Grandeur totale de tous les planchers : 3 229 pi² (300 m²) au plus pour le bâtiment",
-        "Hauteur maximale : 2 étages au-dessus du sol et 1 étage de sous-sol"
+        "Hauteur maximale : rez-de-chaussée et 1 étage, plus 1 sous-sol"
       ]
     },
     {
@@ -46,7 +46,7 @@ const About = () => {
       subtitle: "Commerces, bureaux, ateliers",
       details: [
         "Grandeur totale de tous les planchers : 3 229 pi² (300 m²) au plus",
-        "Hauteur maximale : 2 étages au-dessus du sol et 1 étage de sous-sol"
+        "Hauteur maximale : rez-de-chaussée et 1 étage, plus 1 sous-sol"
       ]
     }
   ];

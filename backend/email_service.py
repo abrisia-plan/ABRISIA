@@ -24,7 +24,7 @@ def _format_size(size):
 
 # Guides envoyés aux clients (frontend/public/guides), en liens dans les courriels.
 # Le Guide des dimensions et les documents internes ne sont jamais envoyés.
-GUIDE_1 = ('Abrisia — Guide 1 : Avant la soumission', 'guide-1-avant-la-soumission.pdf')
+GUIDE_1 = ('Abrisia — Guide 1 : Avant votre devis', 'guide-1-avant-la-soumission.pdf')
 GUIDE_CROQUIS = ('Guide de croquis — Abrisia Plan', 'guide-de-croquis.pdf')
 GUIDE_2 = ('Abrisia — Guide 2 : Démarrage du contrat', 'guide-2-demarrage-du-contrat.pdf')
 GUIDE_3 = ('Abrisia — Guide 3 : Votre projet et votre municipalité', 'guide-3-votre-projet-et-votre-municipalite.pdf')
@@ -597,7 +597,7 @@ class EmailService:
     def _bloc_boutons(self, devis_data, modele):
         # Soumission et contrat : un seul bouton, vers la page « Ma soumission » (soumission + contrat, réponse en ligne)
         if modele in ('soumission', 'contrat') and devis_data.get('client_token'):
-            return self._gros_bouton(self.lien_contrat(devis_data), 'Voir ma soumission',
+            return self._gros_bouton(self.lien_contrat(devis_data), 'Voir mon devis',
                                      'Votre forfait, ce qu\'il comprend, le prix et le contrat, sur une seule page. '
                                      'Vous pouvez y revenir quand vous voulez.')
         # Remerciement : un bouton vers la page Témoignage du site
@@ -787,7 +787,13 @@ class EmailService:
             if projet:
                 lignes += f'<li>Projet : {projet}</li>'
             if plans:
-                lignes += f'<li>Plans demandés : {esc(", ".join(plans))}</li>'
+                # « Forfait : Plan complet (Selon la superficie) » devient « Forfait demandé : Plan complet »
+                forfaits = [str(p).split(':', 1)[-1].split(' (')[0].strip() for p in plans if str(p).lower().startswith('forfait')]
+                options = [str(p).split(' (')[0].strip() for p in plans if p and not str(p).lower().startswith('forfait')]
+                if forfaits:
+                    lignes += f'<li>Forfait demandé : {esc(", ".join(forfaits))}</li>'
+                if options:
+                    lignes += f'<li>Options demandées : {esc(", ".join(options))}</li>'
             if fichiers:
                 lignes += f'<li>Fichiers reçus : {len(fichiers)}</li>'
             if pref:
