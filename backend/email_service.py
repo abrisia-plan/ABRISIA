@@ -232,7 +232,9 @@ class EmailService:
             ]
         if LOGO_BYTES and f"cid:{LOGO_CID}" in html_content:
             payload.setdefault("attachments", []).append(
-                {"filename": "logo-abrisia.png", "content": base64.b64encode(LOGO_BYTES).decode(), "content_id": LOGO_CID})
+                {"filename": "logo-abrisia.png", "content": base64.b64encode(LOGO_BYTES).decode(), "content_id": LOGO_CID,
+                 # Sans ce type, Resend l'envoie comme « application/octet-stream » et Gmail montre une image cassée
+                 "content_type": "image/png"})
         try:
             resp = requests.post(
                 "https://api.resend.com/emails",
