@@ -116,6 +116,40 @@ Aujourd'hui, le site a 2 listes : les pages masquées du « Menu du site » (`/a
 5. Attention à la tâche « Espace Pro : lien dans le menu du haut » plus haut : Noémie garde l'Espace Pro et la page Plex masquées pour l'instant (16 déc.). Ajouter le lien « Espace Pro » au menu, mais laisser la page masquée dans l'admin. Le lien apparaîtra tout seul quand elle la rendra visible. Avec la façon actuelle de faire (une page cochée invisible dans le menu = page masquée), rendre le lien visible dans le menu rendrait la page visible à Google : ne pas le faire.
 6. Ne rien changer d'autre. Déployer sur Vercel, puis vérifier avec l'Espace Pro (masqué) : aucun bouton ni lien vers `/espace-pro` sur le site, à l'ordi et au téléphone, page absente du sitemap et marquée noindex.
 
+### 2026-12-16 — SEO : viser tout le Québec, et une seule adresse (www)
+
+Noémie a dit oui. Les gens de partout au Québec doivent trouver le site sans hésiter parce qu'Abrisia est au Saguenay. Le Saguenay–Lac-Saint-Jean reste, mais en petit : pied de page, À propos, Contact, Rendez-vous et la page « Plans de maison au Saguenay–Lac-Saint-Jean ». Il sort des titres et descriptions que Google montre.
+
+**A. Une seule adresse : https://www.abrisia-plan.ca**
+
+Vercel renvoie déjà abrisia-plan.ca vers www.abrisia-plan.ca (308). Mais le code donne l'adresse sans www à Google.
+
+1. `frontend/scripts/prerender-seo.js` : `SITE = 'https://www.abrisia-plan.ca'` (adresses canonical, og:url et sitemap).
+2. Même chose partout où l'adresse du site est écrite : `components/SEO.jsx`, `public/index.html` (schema.org `url`, `logo`, `image`), `public/robots.txt` (ligne `Sitemap:`), `public/llms.txt`, les schema.org des pages (`ServicePage.jsx`, `PlansRegion.jsx`, etc.). Chercher « abrisia-plan.ca » dans tout le dépôt (sauf les adresses courriel contact@abrisia-plan.ca, à ne pas toucher).
+3. Après le déploiement : vérifier que `https://www.abrisia-plan.ca/sitemap.xml` liste des adresses avec www, puis renvoyer le sitemap dans Google Search Console.
+
+**B. Titres et descriptions : « partout au Québec, 100 % en ligne »**
+
+Les titres et descriptions sont dans `frontend/seo/pages.js` et `frontend/src/data/servicePages.json`. Changer les deux pareil, et aussi les mêmes textes dans les composants React (`SEO` de chaque page), pour que le site et le texte pour les robots disent la même chose.
+
+1. Accueil `/` : titre inchangé. Description : « Plans de maison, chalet, mini-maison, plex et garage pour votre permis de construction. Partout au Québec, 100 % en ligne. Plans dès 800 $. » Texte : remplacer « Établie au Saguenay–Lac-Saint-Jean, nous travaillons surtout à distance, partout au Québec, et nous pouvons nous déplacer dans certains cas. » par « Tout se fait en ligne, partout au Québec : vous nous envoyez vos idées, nous vous envoyons vos plans en PDF. » (garder la phrase sur les codes qui suit). Retirer le lien « Plans de maison au Saguenay–Lac-Saint-Jean » des liens de l'accueil (il reste dans le pied de page).
+2. `/plan-de-maison` : titre « Plan de maison ou de chalet pour permis au Québec ». Description : « Plan de maison ou de chalet quatre saisons, de plain-pied ou à étages, dessiné selon votre terrain pour votre permis de construction. Partout au Québec, 100 % en ligne. »
+3. `/plan-de-mini-maison` : titre « Plan de mini-maison au Québec : chaque pied carré compte ». Description : garder et ajouter « 100 % en ligne. » à la fin.
+4. `/plan-mini-maison-dans-la-cour` : titre « Plan de mini-maison dans la cour (UHA) au Québec ». Description : « Plan d'unité d'habitation accessoire (UHA) : une petite maison dans votre cour, selon les règles de votre ville. Plans prêts pour le permis, partout au Québec. » Garder les règles de Saguenay plus bas dans la page (exemple utile).
+5. `/plan-de-plex` (page masquée pour l'instant, préparer quand même) : titre « Plan de duplex, triplex ou 4 logements au Québec ». Description : « Plan de duplex, triplex ou 4 logements, de maison jumelée ou en rangée, pour votre permis. Sans architecte, dans les limites permises. Partout au Québec. » H1 : « Plan de duplex, triplex ou 4 logements ».
+6. `/plan-de-garage` : titre « Plan de garage, d'abri ou de remise pour permis ». Description : garder et ajouter « Partout au Québec, 100 % en ligne. » à la fin.
+7. `/espace-pro` (page masquée pour l'instant, préparer quand même) : titre « Espace Pro : dessin AutoCAD pour entrepreneurs ». Description : « Sous-traitance de dessin pour entrepreneurs : plans AutoCAD pour vos soumissions et vos permis, et vos vieux plans PDF ou papier remis en AutoCAD. Partout au Québec. »
+8. `/faq` : titre « Questions fréquentes : plans et permis au Québec ».
+9. `/collection` : ajouter « Partout au Québec. » à la fin de la description.
+10. `/contact` : description « Écrivez-nous pour vos plans de maison, chalet ou mini-maison. Service 100 % en ligne, partout au Québec. » L'adresse de la région reste dans la page et le pied de page.
+11. `/carrieres` : description sans « au Saguenay–Lac-Saint-Jean ».
+12. Toutes les pages de services (`ServicePage.jsx`, ligne sous le titre) : remplacer « Dessinatrice en bâtiment au Saguenay–Lac-Saint-Jean, partout au Québec, à distance ou sur place au besoin. » par « Dessinatrice en bâtiment, partout au Québec, 100 % en ligne. »
+13. schema.org des pages de services (`ServicePage.jsx`) : `areaServed` = seulement « Québec ». Garder l'adresse (Saguenay–Lac-Saint-Jean) dans le schema.org de l'accueil : c'est vrai et ça aide Google à faire confiance.
+14. `public/index.html` (textes de secours) : retirer « extensions » et « kits » de og:description et twitter:description ; utiliser la nouvelle description de l'accueil.
+15. Ne pas toucher : la page « Plans de maison au Saguenay–Lac-Saint-Jean », le pied de page, À propos, Contact (texte), Rendez-vous. Le retrait de « agrandissement » est déjà dans la tâche du 11 décembre : ne pas le refaire ici.
+16. Garder les titres à environ 60 caractères avec « | Abrisia Plan » (Google coupe les titres trop longs).
+17. Déployer sur Vercel, puis vérifier le titre et la description de chaque page dans le code source de la page (`www.abrisia-plan.ca/...`).
+
 ---
 
 ## Décisions à prendre (ne rien faire sans l'accord de Noémie)
