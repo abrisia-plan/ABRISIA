@@ -473,9 +473,9 @@ const Home = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 auto-rows-fr gap-8" data-testid="etapes-grille">
             {processSteps.map((step, index) => (
-              <div key={step.id || index} className="text-center relative">
+              <div key={step.id || index} className="text-center relative h-full">
                 {/* Connecteur */}
                 {index < processSteps.length - 1 && (
                   <div className="hidden lg:block absolute top-12 left-full w-full h-0.5 bg-stone-200 -z-10">
@@ -484,11 +484,11 @@ const Home = () => {
                 )}
                 
                 {/* Étape */}
-                <div className="bg-stone-50 p-8 rounded-2xl shadow-lg border border-stone-200 hover:shadow-xl transition-shadow">
-                  <div className="w-16 h-16 bg-teal-800 text-white rounded-full flex items-center justify-center mx-auto mb-6 text-xl font-bold">
+                <div className="h-full flex flex-col items-center bg-stone-50 p-8 rounded-2xl shadow-lg border border-stone-200 hover:shadow-xl transition-shadow">
+                  <div className="shrink-0 w-16 h-16 bg-teal-800 text-white rounded-full flex items-center justify-center mx-auto mb-6 text-xl font-bold">
                     {index + 1}
                   </div>
-                  <h3 className="text-lg font-semibold text-slate-800 mb-4">{step.title}</h3>
+                  <h3 className="text-lg font-semibold text-slate-800 mb-4 min-h-[3.5rem] flex items-center justify-center">{step.title}</h3>
                   <p className="text-slate-600 text-sm leading-relaxed">{step.description}</p>
                 </div>
               </div>
