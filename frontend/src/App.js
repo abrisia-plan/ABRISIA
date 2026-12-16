@@ -43,7 +43,7 @@ function App() {
         <Routes>
           {/* Routes publiques avec Header et Footer */}
           <Route path="/*" element={
-            <>
+            <div className="site-public">
               <Header />
               <Routes>
                 <Route path="/" element={<Home />} />
@@ -75,7 +75,7 @@ function App() {
               <Footer />
               <CookieBanner />
               <ChatBot />
-            </>
+            </div>
           } />
           
           {/* Routes admin sans Header/Footer */}

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const CACHE_KEY = 'abrisia-pages-cachees';
+// Dernière liste connue, utilisée tant que le serveur (qui peut dormir) n'a pas répondu :
+// une page masquée ne doit jamais apparaître, même une seconde. Garder pareil que scripts/prerender-seo.js.
+const CACHEES_PAR_DEFAUT = ['/a-propos', '/about', '/espace-pro', '/plan-de-plex'];
 
 const readCache = () => {
   try {
@@ -33,7 +36,7 @@ const charger = () => {
  * Ces pages sont marquées « noindex » pour que Google les retire de ses résultats.
  */
 const useHiddenPages = () => {
-  const [hidden, setHidden] = useState(() => readCache() || []);
+  const [hidden, setHidden] = useState(() => readCache() || CACHEES_PAR_DEFAUT);
 
   useEffect(() => {
     let active = true;

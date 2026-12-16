@@ -1,0 +1,111 @@
+/*
+ * Couleurs du site public (pas de l'admin) : tout est sous .site-public (voir App.js).
+ * Clair : fond crème lin, cases crème pâle, petites touches de bronze doré.
+ * Sombre : automatique quand l'appareil du visiteur est en mode sombre (aucun bouton).
+ */
+
+/* ===================== Mode clair ===================== */
+body:has(.site-public) { background: #F5F0E6; }
+.site-public {
+  --background: 40 45% 93%;   /* #F5F0E6 */
+  --card: 40 52% 97%;         /* #FBF8F2 */
+  --popover: 40 52% 97%;
+  background: #F5F0E6;
+}
+
+/* Cases, cartes et champs blancs : crème plus pâle */
+.site-public .bg-white, .site-public .bg-stone-50, .site-public .bg-gray-50, .site-public .bg-slate-50 { background-color: #FBF8F2; }
+/* Grandes bandes de page : crème lin */
+.site-public section.bg-white, .site-public section.bg-stone-50, .site-public section.bg-gray-50, .site-public section.bg-slate-50,
+.site-public .min-h-screen.bg-white, .site-public .min-h-screen.bg-stone-50, .site-public .min-h-screen.bg-gray-50 { background-color: #F5F0E6; }
+.site-public .bg-stone-100 { background-color: #EDE5D6; }
+.site-public .bg-stone-50\/95 { background-color: rgba(245, 240, 230, 0.95); }
+
+/* Touches de bronze doré, en petites doses (jamais sur le texte) */
+.site-public .bg-amber-300 { background-color: #B08D57; }                 /* trait sous « Abrisia Plan » */
+.site-public svg.text-amber-400, .site-public svg.text-amber-500, .site-public svg.text-amber-600,
+.site-public svg.text-amber-700, .site-public svg.text-yellow-400 { color: #B08D57; }  /* petites icônes */
+.site-public .fill-amber-400 { fill: #B08D57; }                          /* étoiles des témoignages */
+.site-public .text-amber-100 { color: #F5F0E6; }                          /* slogan de l'accueil */
+.site-public button.rounded-full:hover, .site-public a.rounded-full:hover { box-shadow: 0 0 0 2px #B08D57; }
+
+/* ===================== Mode sombre automatique ===================== */
+@media screen and (prefers-color-scheme: dark) {
+  body:has(.site-public) { background: #0F1A16; color-scheme: dark; }
+  .site-public {
+    --background: 156 27% 8%;      /* #0F1A16 */
+    --foreground: 40 45% 93%;      /* #F5F0E6 */
+    --card: 159 22% 12%;           /* #17241F */
+    --card-foreground: 40 45% 93%;
+    --popover: 159 22% 12%;
+    --popover-foreground: 40 45% 93%;
+    --muted: 156 21% 15%;
+    --muted-foreground: 38 18% 78%;
+    --border: 155 18% 22%;
+    --input: 155 16% 27%;
+    background: #0F1A16;
+    color: #F5F0E6;
+  }
+
+  /* Fonds */
+  .site-public .bg-white, .site-public .bg-stone-50, .site-public .bg-gray-50, .site-public .bg-slate-50,
+  .site-public .bg-gray-100, .site-public .bg-slate-100, .site-public .bg-stone-200, .site-public .bg-gray-200,
+  .site-public .bg-slate-200, .site-public .bg-white\/90, .site-public .bg-white\/80, .site-public .bg-white\/60 { background-color: #17241F; }
+  .site-public section.bg-white, .site-public section.bg-stone-50, .site-public section.bg-gray-50, .site-public section.bg-slate-50,
+  .site-public .min-h-screen.bg-white, .site-public .min-h-screen.bg-stone-50, .site-public .min-h-screen.bg-gray-50 { background-color: #0F1A16; }
+  .site-public .bg-stone-100, .site-public .bg-stone-100\/80 { background-color: #13201B; }
+  .site-public .bg-stone-50\/95 { background-color: rgba(15, 26, 22, 0.95); }
+  .site-public .bg-teal-50, .site-public .bg-teal-100, .site-public .bg-teal-50\/60, .site-public .bg-teal-50\/50,
+  .site-public .bg-teal-50\/40, .site-public .bg-emerald-100 { background-color: #1E2E28; }
+  .site-public .bg-amber-50, .site-public .bg-amber-100, .site-public .bg-amber-50\/60, .site-public .bg-amber-50\/50,
+  .site-public .bg-yellow-100 { background-color: #2A2519; }
+  .site-public [class*="from-amber-50"], .site-public [class*="from-stone-50"], .site-public [class*="from-teal-50"],
+  .site-public [class*="to-stone-50"], .site-public [class*="to-amber-50"], .site-public [class*="to-emerald-50"] { background-image: none; background-color: #17241F; }
+  .site-public [class*="hover:bg-teal-50"]:hover, .site-public [class*="hover:bg-teal-100"]:hover, .site-public [class*="hover:bg-stone"]:hover,
+  .site-public [class*="hover:bg-gray-"]:hover, .site-public [class*="hover:bg-slate-1"]:hover, .site-public [class*="hover:bg-white"]:hover,
+  .site-public [class*="hover:bg-amber-1"]:hover, .site-public [class*="group-hover:bg-teal"] { background-color: #243630; }
+  .site-public [class*="hover:text-slate"]:hover { color: #F5F0E6; }
+
+  /* Textes : crème bien lisible */
+  .site-public .text-slate-900, .site-public .text-slate-800, .site-public .text-slate-700, .site-public .text-gray-900,
+  .site-public .text-gray-800, .site-public .text-gray-700, .site-public .text-black { color: #F5F0E6; }
+  .site-public .text-slate-600, .site-public .text-gray-600 { color: #DDD5C7; }
+  .site-public .text-slate-500, .site-public .text-gray-500 { color: #C4BCAE; }
+  .site-public .text-slate-400, .site-public .text-gray-400 { color: #A89F92; }
+  .site-public .text-teal-600, .site-public .text-teal-700, .site-public .text-teal-800, .site-public .text-teal-900,
+  .site-public .text-teal-950, .site-public .text-emerald-800 { color: #8FCBB8; }
+  .site-public .text-amber-700, .site-public .text-amber-800, .site-public .text-amber-900, .site-public .text-yellow-800 { color: #E8DCC4; }
+  .site-public svg.text-amber-400, .site-public svg.text-amber-500, .site-public svg.text-amber-600,
+  .site-public svg.text-amber-700, .site-public svg.text-yellow-400 { color: #C9A46B; }
+  .site-public .fill-amber-400 { fill: #C9A46B; }
+  .site-public .bg-amber-300 { background-color: #C9A46B; }
+
+  /* Contours */
+  .site-public .border-stone-100, .site-public .border-stone-200, .site-public .border-stone-300, .site-public .border-gray-100,
+  .site-public .border-gray-200, .site-public .border-gray-300, .site-public .border-slate-100, .site-public .border-slate-200,
+  .site-public .border-slate-300, .site-public .border-teal-100, .site-public .border-teal-200, .site-public .border-amber-100,
+  .site-public .border-amber-200, .site-public .border-amber-300, .site-public .border-stone-200\/50 { border-color: #2E423A; }
+
+  /* Champs de formulaire */
+  .site-public input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .site-public textarea, .site-public select {
+    background-color: #17241F; color: #F5F0E6; border-color: #3A5047;
+  }
+  .site-public ::placeholder { color: #9C9488; opacity: 1; }
+
+
+  /* Boîtes de couleur pâle (bleu, vert, rouge…) : fond sombre teinté, texte pâle */
+  .site-public .bg-blue-50, .site-public .bg-blue-100, .site-public .bg-sky-100, .site-public .bg-indigo-100, .site-public .bg-purple-50 { background-color: #1A2733; }
+  .site-public .bg-green-50, .site-public .bg-green-100 { background-color: #18291F; }
+  .site-public .bg-red-50, .site-public .bg-red-100, .site-public .bg-rose-100 { background-color: #2E1C1C; }
+  .site-public .bg-orange-100 { background-color: #2E2418; }
+  .site-public .text-blue-600, .site-public .text-blue-700, .site-public .text-blue-800, .site-public .text-sky-800,
+  .site-public .text-indigo-800, .site-public .text-purple-600, .site-public .text-purple-700 { color: #A9C8E8; }
+  .site-public .text-green-600, .site-public .text-green-700, .site-public .text-green-800 { color: #9FD4AE; }
+  .site-public .text-red-600, .site-public .text-red-700, .site-public .text-red-800, .site-public .text-rose-800 { color: #F2A9A9; }
+  .site-public .text-orange-600, .site-public .text-orange-800 { color: #F0C49A; }
+  .site-public .border-blue-200, .site-public .border-blue-300, .site-public .border-green-200, .site-public .border-green-300,
+  .site-public .border-red-100, .site-public .border-red-200, .site-public .border-red-300, .site-public .border-orange-200,
+  .site-public .border-orange-300, .site-public .border-purple-300 { border-color: #3A5047; }
+
+  .site-public button.rounded-full:hover, .site-public a.rounded-full:hover { box-shadow: 0 0 0 2px #C9A46B; }
+}
