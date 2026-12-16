@@ -113,7 +113,7 @@ body:has(.site-public) { background: #F5F0E6; }
 
 /* ===================== Plus de doré + cartes qui se détachent (2026-12-16) ===================== */
 /* Doré plus lumineux que le bronze #B08D57. Jamais sur le texte ; les boutons restent vert forêt. */
-.site-public { --dore: #C9A24D; --dore-fonce: #A8823A; --dore-pale: rgba(201, 162, 77, 0.55); }
+.site-public { --dore: #C9A24D; --dore-fonce: #A8823A; --dore-pale: #D9CFBE; }
 .site-public .bg-amber-300 { background-color: var(--dore); }
 .site-public svg.text-amber-400, .site-public svg.text-amber-500, .site-public svg.text-amber-600,
 .site-public svg.text-amber-700, .site-public svg.text-yellow-400 { color: var(--dore); }
@@ -136,14 +136,15 @@ body:has(.site-public) { background: #F5F0E6; }
 .site-public .cursor-pointer.border:not(:hover):not(.border-teal-600), .site-public .cursor-pointer.border-2:not(:hover):not(.border-teal-600),
 .site-public a.group.border:not(:hover) {
   border-color: var(--dore-pale);
-  box-shadow: 0 4px 14px rgba(70, 50, 20, 0.12), 0 1px 3px rgba(70, 50, 20, 0.10);
+  box-shadow: 0 4px 14px rgba(60, 50, 35, 0.12), 0 1px 3px rgba(60, 50, 35, 0.10);
 }
+.site-public .cursor-pointer.border, .site-public .cursor-pointer.border-2, .site-public a.group.border { border-width: 1px; }
 .site-public .cursor-pointer.border:hover, .site-public .cursor-pointer.border-2:hover, .site-public a.group.border:hover {
   box-shadow: 0 14px 32px rgba(70, 50, 20, 0.20), 0 3px 8px rgba(70, 50, 20, 0.14);
 }
 
 @media screen {
-  html.theme-sombre .site-public { --dore: #D4B06A; --dore-fonce: #E0BF7A; --dore-pale: rgba(212, 176, 106, 0.45); }
+  html.theme-sombre .site-public { --dore: #D4B06A; --dore-fonce: #E0BF7A; --dore-pale: #3A5047; }
   html.theme-sombre .site-public .bg-amber-300 { background-color: var(--dore); }
   html.theme-sombre .site-public svg.text-amber-400, html.theme-sombre .site-public svg.text-amber-500, html.theme-sombre .site-public svg.text-amber-600,
   html.theme-sombre .site-public svg.text-amber-700, html.theme-sombre .site-public svg.text-yellow-400 { color: var(--dore); }
@@ -158,4 +159,46 @@ body:has(.site-public) { background: #F5F0E6; }
   html.theme-sombre .site-public a.group.border:hover {
     border-color: var(--dore); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
   }
+}
+
+/* ===================== Plus aucun bleu sur le site public (2026-12-16) ===================== */
+/* Les gris « slate » de Tailwind sont bleutés : on les remplace par des tons chauds */
+.site-public .text-slate-900 { color: #1C1917; } .site-public .text-slate-800 { color: #292524; }
+.site-public .text-slate-700 { color: #44403C; } .site-public .text-slate-600 { color: #57534E; }
+.site-public .text-slate-500 { color: #78716C; } .site-public .text-slate-400 { color: #A8A29E; }
+.site-public .text-slate-300 { color: #E8E0D0; }
+.site-public .bg-slate-50 { background-color: #FBF8F2; } .site-public .bg-slate-100 { background-color: #EDE5D6; }
+.site-public .bg-slate-200 { background-color: #E2D8C6; }
+.site-public .border-slate-200, .site-public .border-slate-300 { border-color: #DDD3C2; }
+.site-public [class*="hover:border-slate-7"]:hover { border-color: #123C32; }
+.site-public [class*="hover:bg-slate-2"]:hover, .site-public [class*="group-hover:bg-slate-2"] { background-color: #E2D8C6; }
+.site-public [class*="hover:text-slate-8"]:hover { color: #123C32; }
+/* Grandes bandes foncées (témoignages, À propos) et pied de page : vert forêt foncé */
+.site-public .bg-slate-800, .site-public .bg-slate-900, .site-public footer { background-color: #123C32; background-image: none; }
+.site-public [class*="from-slate-9"] { background-image: none; background-color: #123C32; }
+.site-public .bg-slate-700, .site-public [class*="hover:bg-slate-8"]:hover { background-color: #1B4A3F; }
+.site-public .border-slate-600, .site-public .border-slate-700, .site-public .bg-slate-700.h-px { border-color: #2C5A4E; }
+.site-public .h-px.bg-slate-700 { background-color: #2C5A4E; }
+/* Pied de page : texte crème, titres, icônes et liens dorés */
+.site-public footer { color: #F5F0E6; }
+.site-public footer .text-slate-300, .site-public footer .text-slate-400 { color: #E8E0D0; }
+.site-public footer .text-teal-400, .site-public footer svg.text-teal-400 { color: #D9B76C; }
+.site-public footer a:not([class*="bg-"]) { color: #E3C47E; }
+.site-public footer a:not([class*="bg-"]):hover { color: #F5F0E6; }
+.site-public footer .border-slate-700 { border-color: #2C5A4E; }
+/* Boîtes bleues (ex. questions du devis) : vert pâle de la marque */
+.site-public .bg-blue-50, .site-public .bg-blue-100, .site-public .bg-sky-100, .site-public .bg-indigo-100 { background-color: #EAF3EF; }
+.site-public .border-blue-200, .site-public .border-blue-300 { border-color: #B9D8CC; }
+.site-public .bg-blue-600, .site-public .bg-blue-500 { background-color: #0F766E; }
+.site-public .text-blue-500, .site-public .text-blue-600, .site-public .text-blue-700, .site-public .text-blue-800, .site-public .text-sky-800, .site-public .text-indigo-800 { color: #115E59; }
+
+@media screen {
+  html.theme-sombre .site-public .bg-slate-800, html.theme-sombre .site-public .bg-slate-900, html.theme-sombre .site-public footer,
+  html.theme-sombre .site-public [class*="from-slate-9"] { background-color: #0B2620; background-image: none; }
+  html.theme-sombre .site-public .bg-slate-700 { background-color: #16352D; }
+  html.theme-sombre .site-public .bg-blue-50, html.theme-sombre .site-public .bg-blue-100, html.theme-sombre .site-public .bg-sky-100, html.theme-sombre .site-public .bg-indigo-100 { background-color: #1E2E28; }
+  html.theme-sombre .site-public .text-blue-500, html.theme-sombre .site-public .text-blue-600, html.theme-sombre .site-public .text-blue-700, html.theme-sombre .site-public .text-blue-800,
+  html.theme-sombre .site-public .text-sky-800, html.theme-sombre .site-public .text-indigo-800 { color: #8FCBB8; }
+  html.theme-sombre .site-public .bg-slate-100, html.theme-sombre .site-public .bg-slate-200 { background-color: #17241F; }
+  html.theme-sombre .site-public footer .text-slate-300, html.theme-sombre .site-public footer .text-slate-400 { color: #E8E0D0; }
 }

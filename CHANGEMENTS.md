@@ -58,6 +58,9 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 
+- 2026-12-16 — Cartes « Nos services » : plus l'air jaunies. La bande derrière est crème comme le reste, et toutes les cartes cliquables ont le même contour fin (beige neutre, plus doré) et la même ombre douce ; au survol, elles foncent un peu comme avant.
+- 2026-12-16 — Plus aucun bleu sur le site public : pied de page en vert forêt foncé (texte crème, titres, icônes et liens dorés) ; bandes foncées (témoignages, À propos) en vert forêt ; gris bleutés remplacés par des gris chauds ; boîte bleue du devis en vert pâle. Clair et sombre. L'admin et l'espace équipe ne changent pas.
+
 - 2026-12-16 — Premier courriel automatique au client (confirmation de demande de devis, remerciement du formulaire de contact, et le premier contact quand il sert de confirmation) : une phrase à la fin dit « Ceci est une confirmation automatique. Vous pouvez quand même répondre directement à ce courriel : nous lisons chaque réponse. » Vérifié : les réponses des clients vont au Gmail d'Abrisia (adresse de réponse), pas à une adresse « no-reply ».
 
 - 2026-12-16 — Photo de l'accueil : le voile doré est enlevé (trop jaune). À la place, les couleurs de la photo sont juste un peu plus vives (saturation +15 %, contraste +5 %), sans teinte ajoutée, pour que les jaunes des arbres ressortent un peu. Le fichier de la photo n'est pas modifié.
