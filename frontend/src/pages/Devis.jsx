@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -9,6 +9,7 @@ import { Checkbox } from '../components/ui/checkbox';
 import { Send, CheckCircle, Loader2, Calculator, Paperclip, X } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 import SEO from '../components/SEO';
+import useHiddenPages from '../hooks/useHiddenPages';
 import { devisService, handleApiError } from '../services/api';
 import QuestionFields from '../components/QuestionFields';
 import { NOTE_CHAUFFAGE, QUESTIONNAIRE, QUESTIONS_PROJET, answersToList, sectionDuType, PIECES_SUGGEREES, ETAGES_PIECE, piecesToList } from '../data/questionnaire';
@@ -54,6 +55,7 @@ const arrondi = (n) => Math.round(n / 50) * 50;
 const fourchette = (n) => `${arrondi(n * 0.85).toLocaleString('fr-CA')} $ à ${arrondi(n * 1.15).toLocaleString('fr-CA')} $`;
 
 const Devis = () => {
+  const pagesMasquees = useHiddenPages();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
   const [planOptions, setPlanOptions] = useState([]);
@@ -907,6 +909,10 @@ const Devis = () => {
             <div className="max-w-3xl mx-auto space-y-4 text-slate-600">
               <p className="text-lg">
                 <strong>Contact :</strong> contact@abrisia-plan.ca
+                {!pagesMasquees.includes('/rendez-vous') && (
+                  <> — <Link to="/rendez-vous" className="text-teal-700 font-semibold underline underline-offset-2 hover:text-teal-800"
+                    data-testid="devis-rendez-vous">Prévoyez votre rendez-vous</Link></>
+                )}
               </p>
               <p>
                 Nous étudions votre projet et vous proposons un devis détaillé 
