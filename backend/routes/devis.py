@@ -21,6 +21,7 @@ from file_storage import file_size
 import file_storage
 import mimetypes
 from bson import ObjectId
+import statuts
 import logging
 
 logger = logging.getLogger(__name__)
@@ -150,7 +151,7 @@ def _build_devis_doc(devis_data: DevisCreate, fichiers: list, source: str = "for
         # Jeton du lien personnel envoyé au client (questionnaire, vérification)
         "client_token": secrets.token_urlsafe(24),
         "source": source,
-        "status": "En attente",
+        "status": statuts.NOUVELLE,
         "assigned_to": None,
         "created_at": datetime.utcnow(),
         "updated_at": datetime.utcnow()
@@ -262,7 +263,7 @@ async def _create_devis(devis_data: DevisCreate, fichiers: list, background_task
         message="Devis soumis avec succès. Une confirmation vous a été envoyée.",
         devis={
             "id": str(result.inserted_id),
-            "status": "En attente",
+            "status": statuts.NOUVELLE,
             "createdAt": devis_doc["created_at"].isoformat()
         }
     )
@@ -344,8 +345,8 @@ SUIVI_ETAPES = {
     "questionnaire": ("questionnaire", "Questionnaire du projet"),
     "verification": ("verification", "Vérification avant le début des dessins"),
 }
-# Statut à choisir dans l'admin quand le dépôt est reçu : envoie le lien de vérification
-STATUT_DEPOT = "Dépôt reçu (50 %)"
+# Après le dépôt, le dessin commence : « Plan en cours » (le paiement est une case à part, pas un statut)
+STATUT_DEPOT = statuts.EN_COURS
 FORFAITS = {"permis", "complet", "sur_mesure"}
 
 
@@ -359,8 +360,8 @@ async def _devis_for_client(devis_id: str, token: str) -> dict:
     return devis
 
 
-STATUT_ACCEPTEE = "Soumission acceptée"
-STATUT_REFUSEE = "Dossier fermé"  # un seul statut pour un dossier fermé (refusé, terminé ou test)
+STATUT_ACCEPTEE = statuts.SIGNE
+STATUT_REFUSEE = statuts.FERME  # un seul statut pour un dossier fermé (refusé, terminé ou test)
 REPONSES_CLIENT = {
     "envoyer_soumission": "souhaite recevoir sa soumission",
     "preliminaire_ok": "approuve le plan préliminaire",
@@ -397,14 +398,14 @@ async def reponse_client(devis_id: str, data: dict):
 
     maj = {"updated_at": datetime.utcnow()}
     if choix == "envoyer_soumission":
-        maj["status"] = "Contacté"
+        maj["status"] = statuts.NOUVELLE
     elif choix in ("preliminaire_ok", "preliminaire_changements", "pret_approbation", "approbation_non"):
-        maj["status"] = "En cours"
+        maj["status"] = statuts.EN_COURS
         maj["reponse_dessin"] = {"choix": choix, "date": datetime.utcnow(), "message": message}
     elif choix == "approbation_oui":
         if devis.get("plan_approuve"):
             return SuccessResponse(success=True, message="Votre plan est déjà approuvé. Merci !")
-        maj["status"] = "Plan approuvé"
+        maj["status"] = statuts.EN_COURS
         maj["plan_approuve"] = {"date": datetime.utcnow(), "message": message}
     elif choix == "pas_interesse":
         maj["status"] = STATUT_REFUSEE  # le client reste dans le CRM, rien n'est supprimé
@@ -467,9 +468,9 @@ async def reponse_client(devis_id: str, data: dict):
     return SuccessResponse(success=True, message=merci)
 
 
-STATUT_CONTRAT_SIGNE = "Contrat signé"
-STATUT_A_REVISER = "Soumission à réviser"
-STATUT_SOLDE = "Solde payé"
+STATUT_CONTRAT_SIGNE = statuts.SIGNE
+STATUT_A_REVISER = statuts.A_REVISER
+STATUT_SOLDE = statuts.EN_COURS
 
 
 def _taxes_contrat(montant: float) -> dict:
@@ -666,7 +667,7 @@ async def signer_contrat(devis_id: str, data: dict, request: Request):
     return SuccessResponse(success=True, message="Merci ! Votre contrat est signé. Votre facture vient de vous être envoyée par courriel.")
 
 
-SUITE_NON = "Réponse non : à lire"
+SUITE_NON = statuts.ENVOYE  # le client a dit non : Noémie lit sa réponse (rappel à l'agenda)
 
 
 async def _reponse_non(db, devis: dict, client: str, commentaire: str, suite: str, etape: str):
@@ -676,7 +677,7 @@ async def _reponse_non(db, devis: dict, client: str, commentaire: str, suite: st
     maintenant = datetime.utcnow()
     texte = f"{client} a répondu non ({etape})." + (f" Son commentaire : {commentaire}" if commentaire else " Sans commentaire.")
     await db.devis.update_one({"_id": devis["_id"]}, {"$set": {
-        "status": SUITE_NON, "updated_at": maintenant,
+        "status": SUITE_NON if etape == "soumission" else statuts.NOUVELLE, "updated_at": maintenant,
         "soumission_refusee": {"date": maintenant, "commentaire": commentaire, "etape": etape}},
         "$push": {"historique": {"date": maintenant, "type": "reponse_client", "par": client,
                                  "objet": f"Réponse : non ({etape})", "texte": texte}}})
@@ -1194,6 +1195,9 @@ async def get_all_devis(
                               for q, c in (("Dépôt", "depot_recu"), ("Solde", "solde_paye")) if devis.get(c)],
                 "notesCrm": [{"date": n["date"].isoformat() if hasattr(n.get("date"), "isoformat") else n.get("date"), "par": n.get("par", ""), "texte": n.get("texte", "")} for n in devis.get("notes_crm") or []],
                 "adminNotes": devis.get("admin_notes", ""),
+                "paiement": statuts.paiement(devis),
+                "issue": devis.get("issue"),
+                "delaiDessin": devis.get("delai_dessin", ""),
                 "historique": [
                     {**h, "date": h["date"].isoformat() if isinstance(h.get("date"), datetime) else h.get("date")}
                     for h in devis.get("historique", [])
@@ -1258,10 +1262,13 @@ async def update_devis_status(
         if update_data.plans_contrat is not None and current_user.get("role") == "admin":
             update_fields["plans_contrat"] = [str(n).strip()[:120] for n in update_data.plans_contrat if str(n).strip()][:30]
 
-        if update_data.status == STATUT_DEPOT and "forfait" not in update_fields:
-            existing = await db.devis.find_one({"_id": ObjectId(devis_id)}, {"forfait": 1})
-            if not existing or existing.get("forfait") not in FORFAITS:
-                raise HTTPException(status_code=400, detail="Choisissez le forfait du client avant d'indiquer que le dépôt est reçu : le courriel en dépend.")
+        # Fin d'un dossier fermé (gagné ou perdu) et délai du dessin : des cases à part, pas des statuts
+        if update_data.issue is not None:
+            update_fields["issue"] = update_data.issue if update_data.issue in statuts.ISSUES else None
+        if update_data.delai_dessin is not None:
+            update_fields["delai_dessin"] = str(update_data.delai_dessin).strip()[:120]
+        if update_data.status and update_data.status not in statuts.TOUS:
+            raise HTTPException(status_code=400, detail="Statut inconnu.")
 
         for field in ("priority", "estimated_budget", "admin_notes"):
             value = getattr(update_data, field)
@@ -1277,25 +1284,8 @@ async def update_devis_status(
         if result.matched_count == 0:
             raise HTTPException(status_code=404, detail="Devis non trouvé")
 
-        # Dépôt reçu : le client reçoit (une seule fois) le lien de ce qu'il faut
-        # vérifier avant le début des dessins
-        if update_data.status == STATUT_DEPOT:
-            devis = await db.devis.find_one_and_update(
-                {"_id": ObjectId(devis_id), "verification_envoyee_le": None},
-                {"$set": {"verification_envoyee_le": datetime.utcnow()}},
-            )
-            if devis:
-                if not devis.get("client_token"):
-                    devis["client_token"] = secrets.token_urlsafe(24)
-                    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"client_token": devis["client_token"]}})
-                sent = await run_in_threadpool(email_service.send_verification_request, devis)
-                if sent:
-                    await zoho_note(devis, "Courriel envoyé : confirmation du dépôt", sent)
-                else:
-                    # Le courriel n'est pas parti : on pourra réessayer en remettant le statut
-                    await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"verification_envoyee_le": None}})
-                    raise HTTPException(status_code=502, detail="Statut enregistré, mais le courriel de dépôt n'a pas pu partir. Réessayez.")
-        
+        # Le courriel de dépôt part quand Noémie coche le paiement (case Paiement), plus avec le statut
+
         # Mettre à jour le compteur de projets actifs du dessinateur
         if update_data.assigned_designer:
             await update_designer_active_projects()
@@ -1330,8 +1320,8 @@ async def update_devis_status(
 
 # ========== COURRIELS ENVOYÉS À LA MAIN DEPUIS LA FICHE DU CLIENT ==========
 
-STATUT_CONTACTE = "Contacté"
-STATUT_SOUMISSION = "Soumission envoyée"
+STATUT_CONTACTE = statuts.NOUVELLE
+STATUT_SOUMISSION = statuts.ENVOYE
 
 
 def _resume_besoins(devis: dict) -> str:
@@ -1454,10 +1444,8 @@ async def _envoyer_courriel(devis_id: str, data: dict, current_user: dict, attac
     # Le statut avance tout seul : premier courriel -> Contacté ; soumission -> Soumission envoyée
     if modele == "soumission" and not devis.get("soumission_envoyee_le"):
         update["$set"]["soumission_envoyee_le"] = datetime.utcnow()  # pour savoir si les prix fonctionnent
-    if modele == "soumission" and devis.get("status") in ("En attente", STATUT_CONTACTE):
+    if modele == "soumission" and devis.get("status") in (statuts.NOUVELLE, statuts.A_REVISER):
         update["$set"]["status"] = STATUT_SOUMISSION
-    elif devis.get("status") == "En attente":
-        update["$set"]["status"] = STATUT_CONTACTE
     await db.devis.update_one({"_id": devis["_id"]}, update)
     await zoho_note(devis, f"Courriel envoyé : {objet}", sent)
     logger.info(f"✅ Courriel « {objet} » envoyé au client du devis {devis_id} par {current_user.get('name')}")
@@ -1507,9 +1495,9 @@ async def get_dashboard_stats(current_user: dict = Depends(require_admin)):
         
         # Compter les devis par statut
         total_devis = await db.devis.count_documents({})
-        pending_devis = await db.devis.count_documents({"status": "En attente"})
-        active_devis = await db.devis.count_documents({"status": "En cours"})
-        completed_devis = await db.devis.count_documents({"status": "Terminé"})
+        pending_devis = await db.devis.count_documents({"status": statuts.NOUVELLE})
+        active_devis = await db.devis.count_documents({"status": statuts.EN_COURS})
+        completed_devis = await db.devis.count_documents({"status": statuts.FERME, "issue": "gagne"})
         
         # Compter les autres entités
         total_designers = await db.designers.count_documents({})
@@ -1543,7 +1531,7 @@ async def update_designer_active_projects():
             # Compter les devis actifs assignés à ce dessinateur
             active_count = await db.devis.count_documents({
                 "assigned_to": designer["name"],
-                "status": "En cours"
+                "status": statuts.EN_COURS
             })
             
             # Mettre à jour le compteur
