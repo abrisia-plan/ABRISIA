@@ -5,6 +5,7 @@ import { Button } from './ui/button';
 import useSiteSettings from '../hooks/useSiteSettings';
 import useMenu from '../hooks/useMenu';
 import useHiddenPages from '../hooks/useHiddenPages';
+import ThemeBouton from './ThemeBouton';
 import { enregistrerVisite, enregistrerPage } from '../lib/visits';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -69,6 +70,7 @@ const Header = () => {
                 {item.name}
               </Link>
             ))}
+            <ThemeBouton />
             <Link
               to="/admin"
               className="flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-teal-700 transition-colors border border-slate-300 hover:border-teal-400 rounded-full px-3 py-1.5"
@@ -79,7 +81,8 @@ const Header = () => {
             </Link>
           </nav>
 
-          <div className="lg:hidden">
+          <div className="lg:hidden flex items-center gap-2">
+            <ThemeBouton />
             <Button
               variant="ghost"
               size="icon"

@@ -59,7 +59,8 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ## Fait
 
 - 2026-12-16 — Nouvelles couleurs du site public : fond crème lin (#F5F0E6), cases crème pâle (#FBF8F2), petites touches de bronze doré (#B08D57) sur le trait sous « Abrisia Plan », les petites icônes, les étoiles et le contour des boutons au survol ; slogan de l'accueil en crème. Boutons toujours vert forêt, aucun texte en doré.
-- 2026-12-16 — Mode sombre automatique sur le site public : quand l'appareil du visiteur est en mode sombre, le site passe en vert forêt très foncé avec texte crème, sans bouton. L'admin n'a pas changé. (Fichier `frontend/src/theme-public.css`.)
+- 2026-12-16 — Mode sombre automatique sur le site public : quand l'appareil du visiteur est en mode sombre, le site passe en vert forêt très foncé avec texte crème, L'admin n'a pas changé. (Fichier `frontend/src/theme-public.css`.)
+- 2026-12-16 — Petit bouton lune/soleil dans le menu du haut (ordi et téléphone) pour passer soi-même en mode sombre ou clair. Par défaut, le site suit l'appareil ; le choix du visiteur est retenu sur son appareil.
 - 2026-12-16 — Assistant du site (clavardage) : sur la page de demande de devis seulement, il ne s'ouvre plus en bulle, ne sautille plus et n'affiche plus la pastille « 1 » quand la personne ne lui a pas écrit. Sur les autres pages, rien ne change.
 - 2026-12-16 — Retrait du service « agrandissement / verrière / solarium » : page supprimée, redirection 301 vers /plan-de-maison, retirée du sitemap, des liens, du formulaire de devis, de l'assistant, de llms.txt et des textes Google.
 - 2026-12-16 — Page À propos : photo de Noémie retirée (et le fichier supprimé), la page signe « Noémie, fondatrice d'Abrisia ». Le nom de famille reste seulement dans le contrat client (document légal) et dans un exemple de l'admin.

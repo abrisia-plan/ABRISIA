@@ -71,6 +71,8 @@
             @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } #splash { transition: none; } }
         </style>
         <script>
+            /* Mode sombre du site public : choix du visiteur (bouton lune/soleil) ou, sinon, réglage de son appareil */
+            try { var choixTheme = localStorage.getItem('abrisia-theme'); if (choixTheme === 'sombre' || (choixTheme !== 'clair' && window.matchMedia('(prefers-color-scheme: dark)').matches)) { document.documentElement.classList.add('theme-sombre'); } } catch (e) {}
             try { if (!sessionStorage.getItem('abrisia-splash')) { document.documentElement.classList.add('avec-splash'); sessionStorage.setItem('abrisia-splash', '1'); } } catch (e) {}
         </script>
     </head>
