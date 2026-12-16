@@ -9,6 +9,12 @@ import { useToast } from '../../hooks/use-toast';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
+// La nuit (20 h à 8 h, heure du Québec), un courriel au client peut attendre 8 h
+const estLaNuit = () => {
+  const h = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+  return h < 8 || h >= 20;
+};
+
 // Guides proposés selon le modèle choisi (on peut toujours cocher ou décocher)
 const GUIDES_PAR_MODELE = {
   contact: ['guide_1'],
@@ -77,7 +83,9 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
   const basculerGuide = (key) =>
     setChoisis(prev => (prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]));
 
-  const envoyer = async () => {
+  const nuit = estLaNuit();
+
+  const envoyer = async (envoi = 'maintenant') => {
     setSending(true);
     try {
       let res;
@@ -88,6 +96,7 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
         form.append('guides', JSON.stringify(choisis));
         form.append('modele', modele || '');
         form.append('de', de);
+        form.append('envoi', envoi);
         fichiers.forEach(f => form.append('fichiers', f));
         res = await fetch(`${BACKEND_URL}/api/admin/devis/${devis.id}/courriel-fichiers`, {
           method: 'POST',
@@ -98,12 +107,16 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
         res = await fetch(`${BACKEND_URL}/api/admin/devis/${devis.id}/courriel`, {
           method: 'POST',
           headers: headers(),
-          body: JSON.stringify({ objet, texte, guides: choisis, modele: modele || null, de }),
+          body: JSON.stringify({ objet, texte, guides: choisis, modele: modele || null, de, envoi }),
         });
       }
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.detail || "Le courriel n'est pas parti");
-      toast({ title: '✅ Courriel envoyé', description: `Envoyé à ${devis.email}` });
+      if ((data.message || '').startsWith('Programmé')) {
+        toast({ title: '🕗 Courriel programmé', description: data.message });
+      } else {
+        toast({ title: '✅ Courriel envoyé', description: `Envoyé à ${devis.email}` });
+      }
       onSent && onSent();
       onClose(false);
     } catch (e) {
@@ -200,12 +213,32 @@ const CourrielClientModal = ({ isOpen, onClose, devis, onSent }) => {
               </p>
             </div>
 
-            <div className="flex gap-3 pt-4 border-t">
-              <Button onClick={envoyer} disabled={sending || tropGros || !objet.trim() || !texte.trim()}
-                className="flex-1 bg-teal-700 hover:bg-teal-800">
-                {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
-                Envoyer à {devis.email}
-              </Button>
+            {nuit && (
+              <p className="text-sm text-slate-600 pt-4 border-t" data-testid="courriel-nuit">
+                Il est la nuit (heure du Québec). Le courriel peut attendre 8 h pour arriver chez {devis.email}.
+                {fichiers.length > 0 && ' Avec des fichiers joints, il doit partir maintenant (ou revenez après 8 h).'}
+              </p>
+            )}
+            <div className={`flex flex-wrap gap-3 ${nuit ? 'pt-2' : 'pt-4 border-t'}`}>
+              {nuit ? (
+                <>
+                  <Button onClick={() => envoyer('8h')} disabled={sending || tropGros || fichiers.length > 0 || !objet.trim() || !texte.trim()}
+                    className="flex-1 bg-teal-700 hover:bg-teal-800" data-testid="courriel-envoyer-8h">
+                    {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+                    Envoyer à 8 h
+                  </Button>
+                  <Button variant="outline" onClick={() => envoyer('maintenant')} disabled={sending || tropGros || !objet.trim() || !texte.trim()}
+                    data-testid="courriel-envoyer-maintenant">
+                    Envoyer maintenant
+                  </Button>
+                </>
+              ) : (
+                <Button onClick={() => envoyer('auto')} disabled={sending || tropGros || !objet.trim() || !texte.trim()}
+                  className="flex-1 bg-teal-700 hover:bg-teal-800">
+                  {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+                  Envoyer à {devis.email}
+                </Button>
+              )}
               <Button variant="outline" onClick={() => onClose(false)}>Annuler</Button>
             </div>
           </div>

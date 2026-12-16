@@ -32,7 +32,7 @@ DEFAULTS = {
                       "Voici ce que nous avons compris :\n{resume}\n\n"
                       "Nous préparons votre devis et vous l'envoyons dans les 24 heures ouvrables. "
                       "Si quelque chose est à corriger, répondez simplement à ce courriel.\n\n"
-                      "« Faites-nous savoir si vous souhaitez être contacté par téléphone. Sinon, les échanges se poursuivront par courriel. »\n\n"
+                      "Faites-nous savoir si vous souhaitez être contacté par téléphone. Sinon, les échanges se poursuivront par courriel.\n\n"
                       "Vous trouverez aussi notre guide, qui explique ce que comprend chaque forfait.",
     "modele_soumission_objet": "Votre devis – Abrisia Plan",
     "modele_soumission": "Bonjour {prenom},\n\nVoici notre proposition pour votre projet : {projet}.\n\n"
@@ -49,7 +49,7 @@ DEFAULTS = {
                    "Voici quelques possibilités :\n"
                    "• choisir un autre forfait (par exemple le Plan pour permis, puis ajouter des éléments plus tard);\n"
                    "• retirer certaines options pour l'instant;\n"
-                   "• étaler le paiement en plusieurs versements.\n\n"
+                   "• payer en deux fois, comme prévu au contrat : un dépôt de 50 % pour commencer, puis le reste quand vous approuvez votre plan.\n\n"
                    "Répondez-nous par courriel avec ce qui vous convient, ou demandez-nous un appel. Nous ajusterons votre devis.",
     "modele_contrat_objet": "Votre contrat et votre facture – Abrisia Plan",
     "modele_contrat": "Bonjour {prenom},\n\nMerci d'avoir accepté notre proposition ! C'est un plaisir de travailler avec vous.\n\n"

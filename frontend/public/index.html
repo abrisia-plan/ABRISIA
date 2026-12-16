@@ -76,12 +76,15 @@
             #splash.cache { opacity: 0; pointer-events: none; }
             #splash img { width: min(56vw, 240px); height: min(56vw, 240px); object-fit: contain; border-radius: 50%; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.25); animation: splash-entree .6s ease-out both; }
             @keyframes splash-entree { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+            /* Rechargement d'une page : le même écran reste affiché 0,5 s, puis s'efface (retiré par src/index.js) */
+            .recharge #splash { display: flex; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; background: #0d4f4f; transition: opacity .3s ease; }
+            .recharge { background: #0d4f4f; }
             @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } #splash { transition: none; } }
         </style>
         <script>
             /* Mode sombre du site public : choix du visiteur (bouton lune/soleil) ou, sinon, réglage de son appareil */
             try { var choixTheme = localStorage.getItem('abrisia-theme'); if (choixTheme === 'sombre' || (choixTheme !== 'clair' && window.matchMedia('(prefers-color-scheme: dark)').matches)) { document.documentElement.classList.add('theme-sombre'); } } catch (e) {}
-            try { if (!sessionStorage.getItem('abrisia-splash')) { document.documentElement.classList.add('avec-splash'); sessionStorage.setItem('abrisia-splash', '1'); } } catch (e) {}
+            try { if (!sessionStorage.getItem('abrisia-splash')) { document.documentElement.classList.add('avec-splash'); sessionStorage.setItem('abrisia-splash', '1'); } else { document.documentElement.classList.add('recharge'); } } catch (e) {}
         </script>
     </head>
     <body>

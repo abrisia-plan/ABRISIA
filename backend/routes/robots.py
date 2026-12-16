@@ -67,8 +67,9 @@ def _quand_lisible(utc: datetime) -> str:
     jour = "aujourd'hui" if local.date() == aujourdhui else "demain" if local.date() == aujourdhui + timedelta(days=1) else local.strftime("%d/%m")
     return f"{jour} à {local.hour} h"
 LIBELLES = {
+    "manuel": "Courriel écrit dans la fiche",
     "remerciement": "Remerciement (le client a dit non)",
-    "demande": "Courriel préparé à votre demande", "soumission": "Soumission préparée", "premier_contact": "Premier contact préparé",
+    "demande": "Courriel préparé à votre demande", "soumission": "Devis préparé", "premier_contact": "Premier contact préparé",
             "relance": "Relance préparée", "contrat": "Contrat préparé"}
 
 
@@ -494,7 +495,7 @@ async def preparer_soumission(db, devis: dict):
             if action:
                 try:
                     await approuver(str(action["_id"]), {}, {"name": ROBOT_DEVIS, "role": "admin"})
-                    await ecrire_journal(db, ROBOT_DEVIS, f"Projet simple : soumission envoyée toute seule à {v['prenom']} ({_montant(total)}).", devis["_id"])
+                    await ecrire_journal(db, ROBOT_DEVIS, f"Projet simple : devis envoyé tout seul à {v['prenom']} ({_montant(total)}).", devis["_id"])
                 except Exception as e:
                     logger.warning(f"Envoi automatique non fait, la soumission attend votre approbation : {e}")
     elif not forfait_du_devis(devis) and any(prix_option(o) for o in (devis.get("plans_noms") or [])):
@@ -555,7 +556,7 @@ async def preparer_contrat(db, devis: dict):
     v = _valeurs(devis)
     await _preparer(db, devis, "contrat", email_texts.fill(email_texts.get("modele_contrat_objet"), **v),
                     email_texts.fill(email_texts.get("modele_contrat"), **v), ["guide_2"],
-                    "Le client a accepté la soumission ! Le courriel contient le bouton « Lire et signer mon contrat » "
+                    "Le client a accepté le devis ! Le courriel contient le bouton « Lire et signer mon contrat » "
                     "(contrat, facture du dépôt et paiement en ligne). Vérifiez le « Prix convenu » dans sa fiche avant d'approuver. Guide 2 ajouté.")
     try:
         from routes.agenda import ajouter_rappel
@@ -630,10 +631,10 @@ CONSIGNES_ROBOT = (
 
 CONSIGNES_VENDEUR = (
     "Tu es aussi un bon vendeur, honnête : tu sais où le client est rendu et tu le fais avancer vers l'étape suivante "
-    "avec une action claire (répondre d'un clic, accepter la soumission, signer, payer le dépôt). "
-    "Au premier contact, tu ne parles jamais de prix ni de montant : le prix vient avec la soumission. "
+    "avec une action claire (répondre d'un clic, accepter le devis, signer, payer le dépôt). "
+    "Au premier contact, tu ne parles jamais de prix ni de montant : le prix vient avec le devis. "
     "Au premier contact, tu fais seulement ceci : tu montres que nous avons bien compris ses besoins (le résumé de sa demande), "
-    "tu lui fournis les guides, et tu lui demandes s'il est prêt à recevoir sa soumission ou s'il a des changements à faire avant. "
+    "et tu lui fournis les guides. Tu ne lui demandes pas s'il est prêt à recevoir son devis : le devis suit tout seul. "
     "Tu ne fais aucune proposition (pas d'autre forfait, pas de plan en plus, pas d'appel), "
     "SAUF si le dossier montre que le client a répondu non : là seulement, tu peux proposer une ou deux options utiles "
     "pour son projet, sans jamais écrire de nouveau prix (c'est Noémie qui choisit le prix). "
@@ -958,7 +959,7 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
         await ecrire_journal(db, ROBOT_MARKETING, f"Publication marquée publiée par {current_user.get('name', '')}.")
         return {"success": True, "message": "Publication marquée comme publiée"}
     if action.get("type") == "soumission" and current_user.get("role") != "admin":
-        raise HTTPException(status_code=403, detail="Les soumissions avec prix sont approuvées par Noémie.")
+        raise HTTPException(status_code=403, detail="Les devis avec prix sont approuvés par Noémie.")
     if not heure_correcte():
         # La nuit : approuvé maintenant, envoyé au client le matin (8 h, heure du Québec)
         quand = prochain_envoi()
@@ -983,11 +984,24 @@ async def approuver(action_id: str, data: dict, current_user: dict = Depends(req
 async def _envoyer_action(db, action: dict, data: dict, current_user: dict, remettre: str = "a_approuver"):
     """Envoi réel du courriel approuvé (tout de suite, ou le matin pour un courriel programmé)."""
     from routes.devis import _envoyer_courriel
+    if action.get("type") == "manuel":
+        # Courriel écrit dans la fiche du client pendant la nuit : il part tel quel, avec son modèle et sa signature
+        try:
+            await _envoyer_courriel(action["devis_id"], {
+                "objet": data.get("objet") or action["objet"], "texte": data.get("texte") or action["texte"],
+                "guides": action.get("guides", []), "modele": action.get("modele"), "de": action.get("de") or "contact",
+                "envoi": "maintenant"}, current_user)
+        except Exception:
+            await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {"statut": remettre}})
+            raise
+        await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {"statut": "envoye", "envoye_le": datetime.utcnow()}})
+        await ecrire_journal(db, ROBOT_DEVIS, f"{action['client']} : {action['objet']} — envoyé.", action["devis_id"])
+        return
     modele = await modele_boutons(db, action)
     try:
         await _envoyer_courriel(action["devis_id"], {
             "objet": data.get("objet") or action["objet"], "texte": data.get("texte") or action["texte"],
-            "guides": action.get("guides", []), "modele": modele, "de": "devis"}, current_user)
+            "guides": action.get("guides", []), "modele": modele, "de": "devis", "envoi": "maintenant"}, current_user)
     except Exception:
         await db.robot_actions.update_one({"_id": action["_id"]}, {"$set": {"statut": remettre}})
         raise
@@ -1057,13 +1071,13 @@ async def verifier_promesses_48h(db):
         client = f"{d.get('prenom', '')} {d.get('nom', '')}".strip() or d.get("email", "")
         echeance = _quand_lisible(d["soumission_echeance"])
         try:
-            _avertir_noemie(f"⏰ Soumission promise : {client}",
-                            f"<p><strong>{client}</strong> attend sa soumission : nous lui avons promis une réponse dans les "
+            _avertir_noemie(f"⏰ Devis promis : {client}",
+                            f"<p><strong>{client}</strong> attend son devis : nous lui avons promis une réponse dans les "
                             f"24 heures ouvrables (échéance : {echeance}).</p><p>Elle est prête dans « Mes robots » : relisez-la et approuvez-la.</p>")
         except Exception as e:
             logger.warning(f"Rappel 48 h non envoyé : {e}")
         await db.devis.update_one({"_id": d["_id"]}, {"$set": {"rappel_48h_envoye": maintenant}})
-        await ecrire_journal(db, ROBOT_DEVIS, f"⏰ {client} : soumission promise pas encore envoyée (échéance {echeance}). Rappel envoyé.", d["_id"])
+        await ecrire_journal(db, ROBOT_DEVIS, f"⏰ {client} : devis promis pas encore envoyé (échéance {echeance}). Rappel envoyé.", d["_id"])
 
 
 async def reveil_robots(db):
@@ -1519,8 +1533,8 @@ async def preparer_appel(devis_id: str, current_user: dict = Depends(require_equ
         "questions": questions,
         "demarches": ["Appeler l'urbanisme de sa municipalité : est-ce permis, et quels documents faut-il ?",
                       "« Je vous envoie un guide par courriel. »"],
-        "prix": "« Le prix dépend de la grandeur et du forfait. Je vous envoie une soumission détaillée d'ici deux jours, avec tout ce qui est compris. »",
-        "fin": "« Je vous envoie le guide par courriel tout de suite, et votre soumission d'ici deux jours. Avez-vous d'autres questions ? »",
+        "prix": "« Le prix dépend de la grandeur et du forfait. Je vous envoie votre devis dans les 24 heures ouvrables, avec tout ce qui est compris. »",
+        "fin": "« Je vous envoie le guide par courriel tout de suite, et votre devis dans les 24 heures ouvrables. Avez-vous d'autres questions ? »",
     }}
 
 
@@ -1540,4 +1554,4 @@ async def enregistrer_appel(devis_id: str, data: dict, current_user: dict = Depe
         {"section": "Appel", "question": r["question"], "reponse": r["reponse"]} for r in reponses]}}})
     await ajouter_note(db, devis_id, texte, current_user.get("name", ""))
     await ecrire_journal(db, ROBOT_DEVIS, f"Appel noté dans le dossier ({len(reponses)} réponses).", devis_id)
-    return {"success": True, "message": "Réponses enregistrées dans le dossier. Le Robot Vendeur s'en servira pour la soumission."}
+    return {"success": True, "message": "Réponses enregistrées dans le dossier. Le Robot Vendeur s'en servira pour le devis."}

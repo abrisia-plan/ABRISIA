@@ -41,7 +41,6 @@ const GROUPES = [
       { titre: 'Facture', quand: 'Après la signature (dépôt ou 100 %), puis le solde après l\'approbation.', champs: [['facture_objet', 'Objet'], ['facture_texte', 'Facture du dépôt'], ['facture_solde_texte', 'Facture du solde']] },
       { titre: 'Paiement', quand: 'La façon de payer, sur la facture et dans le courriel.', champs: [['contrat_paiement', 'Comment payer']] },
       { titre: 'Contrat', quand: 'Les articles du contrat ({delai} = délai selon le forfait).', champs: [['contrat_conditions', 'Les articles du contrat']] },
-      { titre: 'Dépôt reçu', quand: 'Quand le paiement est reçu.', champs: [['depot_objet', 'Objet'], ['depot_intro', 'Début (pour tous)'], ['depot_permis', 'Plan pour permis'], ['depot_complet', 'Plan complet'], ['depot_sur_mesure', 'Sur mesure']] },
       { titre: 'Rappel de paiement', quand: 'Quand une facture n\'est pas encore payée.', objet: 'modele_paiement_objet', texte: 'modele_paiement' },
     ],
   },

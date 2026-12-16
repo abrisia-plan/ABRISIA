@@ -363,16 +363,16 @@ async def _devis_for_client(devis_id: str, token: str) -> dict:
 STATUT_ACCEPTEE = statuts.SIGNE
 STATUT_REFUSEE = statuts.FERME  # un seul statut pour un dossier fermé (refusé, terminé ou test)
 REPONSES_CLIENT = {
-    "envoyer_soumission": "souhaite recevoir sa soumission",
+    "envoyer_soumission": "souhaite recevoir son devis",
     "preliminaire_ok": "approuve le plan préliminaire",
     "preliminaire_changements": "a des changements au plan préliminaire",
     "pret_approbation": "est prêt à passer en mode approbation",
     "approbation_oui": "approuve son plan (le solde est facturé)",
     "approbation_non": "dit qu'il manque quelque chose au plan d'approbation",
     "pas_interesse": "n'est plus intéressé pour l'instant",
-    "accepte": "a accepté la soumission",
-    "refuse": "a refusé la soumission",
-    "question": "a une question sur la soumission",
+    "accepte": "a accepté le devis",
+    "refuse": "a refusé le devis",
+    "question": "a une question sur le devis",
     "satisfait": "est satisfait de son expérience",
     "insatisfait": "n'est pas tout à fait satisfait",
 }
@@ -647,12 +647,12 @@ async def signer_contrat(devis_id: str, data: dict, request: Request):
         "contrat_signe": signature, "status": STATUT_CONTRAT_SIGNE, "updated_at": maintenant,
         "reponse_client": {"choix": "accepte", "date": maintenant, "message": commentaire}},
         "$push": {"historique": {"date": maintenant, "type": "reponse_client", "par": client,
-                                 "objet": "Soumission acceptée et contrat signé en ligne",
-                                 "texte": f"{client} a accepté la soumission et signé le contrat (signature : {nom})."
+                                 "objet": "Devis accepté et contrat signé en ligne",
+                                 "texte": f"{client} a accepté le devis et signé le contrat (signature : {nom})."
                                  + (f"\nSon commentaire : {commentaire}" if commentaire else "")}}})
     if commentaire:
         await ajouter_note(db, devis["_id"], f"Commentaire du client à la signature : {commentaire}", client)
-    await ecrire_journal(db, ROBOT_DEVIS, f"{client} a accepté la soumission et signé son contrat. Facture envoyée.", devis["_id"])
+    await ecrire_journal(db, ROBOT_DEVIS, f"{client} a accepté le devis et signé son contrat. Facture envoyée.", devis["_id"])
     try:
         from routes.agenda import ajouter_rappel
         await ajouter_rappel(db, f"Vérifier le paiement de {client} (le premier contact de dessin part tout seul au paiement)",
@@ -662,7 +662,7 @@ async def signer_contrat(devis_id: str, data: dict, request: Request):
     devis = await db.devis.find_one({"_id": devis["_id"]})
     await envoyer_facture(db, devis, "depot")
     try:
-        await run_in_threadpool(email_service.send_reponse_client_notification, devis, "contrat_signe", "a accepté la soumission et signé son contrat", commentaire)
+        await run_in_threadpool(email_service.send_reponse_client_notification, devis, "contrat_signe", "a accepté le devis et signé son contrat", commentaire)
     except Exception as e:
         logger.warning(f"Avis de contrat signé non envoyé : {e}")
     return SuccessResponse(success=True, message="Merci ! Votre contrat est signé. Votre facture vient de vous être envoyée par courriel.")
@@ -686,7 +686,7 @@ async def _reponse_non(db, devis: dict, client: str, commentaire: str, suite: st
     await ecrire_journal(db, ROBOT_DEVIS, texte, devis["_id"])
     try:
         from routes.agenda import ajouter_rappel
-        await ajouter_rappel(db, f"Lire la réponse de {client} et décider : fermer, relancer ou revoir la soumission",
+        await ajouter_rappel(db, f"Lire la réponse de {client} et décider : fermer, relancer ou revoir le devis",
                              maintenant.date().isoformat(), ROBOT_DEVIS, devis["_id"])
     except Exception as e:
         logger.warning(f"Rappel non ajouté : {e}")
@@ -1384,6 +1384,7 @@ async def envoyer_courriel_avec_fichiers(
     guides: str = Form("[]"),
     modele: str = Form(""),
     de: str = Form("contact"),
+    envoi: str = Form(""),
     fichiers: List[UploadFile] = File(default=[]),
     current_user: dict = Depends(require_equipe),
 ):
@@ -1405,7 +1406,7 @@ async def envoyer_courriel_avec_fichiers(
         guides_liste = json.loads(guides or "[]")
     except ValueError:
         guides_liste = []
-    data = {"objet": objet, "texte": texte, "guides": guides_liste, "modele": modele or None, "de": de}
+    data = {"objet": objet, "texte": texte, "guides": guides_liste, "modele": modele or None, "de": de, "envoi": envoi}
     return await _envoyer_courriel(devis_id, data, current_user, attachments)
 
 
@@ -1424,6 +1425,21 @@ async def _envoyer_courriel(devis_id: str, data: dict, current_user: dict, attac
         raise HTTPException(status_code=404, detail="Devis non trouvé")
 
     de = data.get("de") if data.get("de") in email_service_module.EXPEDITEURS else "contact"
+    # La nuit (20 h à 8 h, heure du Québec), le courriel au client attend 8 h, sauf « Envoyer maintenant »
+    from routes.robots import heure_correcte, prochain_envoi, _quand_lisible, ecrire_journal as journal_robot, ROBOT_DEVIS as ROBOT
+    if data.get("envoi") != "maintenant" and not heure_correcte():
+        if attachments:
+            raise HTTPException(status_code=400, detail="La nuit, un courriel avec des fichiers joints ne peut pas attendre 8 h : "
+                                                        "choisissez « Envoyer maintenant », ou revenez après 8 h.")
+        quand = prochain_envoi()
+        client = f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip() or devis.get("email", "")
+        await db.robot_actions.insert_one({
+            "robot": ROBOT, "type": "manuel", "devis_id": str(devis["_id"]), "modele": modele, "de": de,
+            "client": client, "email": devis.get("email", ""), "objet": objet, "texte": texte, "guides": guides,
+            "note": "Écrit dans la fiche du client, la nuit.", "statut": "programme", "envoyer_a": quand,
+            "created_at": datetime.utcnow(), "decided_at": datetime.utcnow(), "decided_by": current_user.get("name", "")})
+        await journal_robot(db, ROBOT, f"{client} : {objet} — écrit par {current_user.get('name', '')}, partira {_quand_lisible(quand)}.", devis["_id"])
+        return SuccessResponse(success=True, message=f"Programmé : il partira {_quand_lisible(quand)} (pas de courriel la nuit).")
     # Soumission et remerciement : le client répond en un clic avec son lien personnel
     if modele in email_service_module.EmailService.BOUTONS_REPONSE and not devis.get("client_token"):
         devis["client_token"] = secrets.token_urlsafe(24)

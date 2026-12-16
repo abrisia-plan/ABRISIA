@@ -768,7 +768,7 @@ class EmailService:
             client = html.escape(f"{devis_data.get('prenom', '')} {devis_data.get('nom', '')}".strip() or 'Un client')
             emoji = {'contrat_signe': '✍️', 'accepte': '🎉', 'refuse': '🙁', 'question': '❓', 'satisfait': '⭐', 'insatisfait': '⚠️', 'autre_devis': '🔁', 'dossier_ferme': '📁'}.get(choix, '🔔')
             suite = {'accepte': "Le Robot Vendeur a préparé le contrat dans « À approuver » de l'admin.",
-                     'contrat_signe': "Vérifiez la réception du dépôt, puis envoyez le courriel « Dessin 1 · Premier contact ».",
+                     'contrat_signe': "Vérifiez la réception du dépôt.",
                      'question': "Répondez-lui avec « Envoyer un courriel » dans sa fiche.",
                      'autre_devis': "Son commentaire est dans son dossier. Envoyez-lui son nouveau devis dans les 24 heures ouvrables."}.get(choix, '')
             body = f"""
