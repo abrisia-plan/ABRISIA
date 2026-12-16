@@ -45,6 +45,7 @@ import PlanOptionsManager from './PlanOptionsManager';
 import CandidaturesManager from './CandidaturesManager';
 import MessagesManager from './MessagesManager';
 import PartenairesManager from './PartenairesManager';
+import CalculateurMateriaux from './CalculateurMateriaux';
 import DevisManager from './DevisManager';
 import ChatbotNotesManager from './ChatbotNotesManager';
 import EmailTextsManager from './EmailTextsManager';
@@ -254,12 +255,7 @@ const AdminPanel = () => {
               {activeTab === 'reports' && (
                 <ReportsTab />
               )}
-              {activeTab === 'materiaux' && (
-                <div className="space-y-4 max-w-2xl" data-testid="calculateur-materiaux">
-                  <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Calculator className="w-6 h-6 text-teal-700" /> Calculateur de matériaux</h2>
-                  <Card><CardContent className="p-6 text-slate-600">À venir : le calculateur sera bâti à partir des notes de cours de Noémie.</CardContent></Card>
-                </div>
-              )}
+              {activeTab === 'materiaux' && <CalculateurMateriaux />}
               
               {activeTab === 'projects' && (
                 <ProjectsManager />
