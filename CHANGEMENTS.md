@@ -58,6 +58,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 
+- 2026-12-16 — Étages : « 1 ou 2 étages » remplacé (accueil, service Maisons ; option « Maison unifamiliale » du formulaire, nom gardé) par « rez-de-chaussée, avec mezzanine, avec demi-étage ou avec 1 étage ». Le menu du calculateur avait déjà ces 4 choix, avec leurs suppléments de la grille (mezzanine +2 %, demi-étage +2 %, 1 étage +5 %) : aucun prix ni calcul changé.
 - 2026-12-16 — Courriel 1 : le résumé reprend toutes les informations de la demande de devis (type, dimensions et étages, sous-sol, forfait, plans à la carte, adresse, style, présentation, réponses du questionnaire, description, fichiers reçus, moyen de contact). Guide 1 et Guide de croquis toujours joints. Aucun prix changé. Prix estimé dans le courriel 1 : en attente de la réponse de Noémie (fourchette ou montant).
 - 2026-12-16 — Pièces jointes : le courriel 2 (devis) part avec le Guide 2 (plus le Guide 3 au besoin) et ne renvoie plus jamais le Guide de croquis, même sans dessin du client. Le courriel 1 garde le Guide 1 et le Guide de croquis. Aucun prix changé.
 - 2026-12-16 — Logo blanc (sans rond noir) sur le bandeau vert des courriels, intégré au courriel (il s'affiche sans « Afficher les images ») ; logo blanc aussi dans le bas foncé du site. Le logo vert forêt reste pour les fonds clairs ; l'écran d'accueil avec le logo est inchangé.
