@@ -4,20 +4,20 @@
 export const approaches = [
   {
     id: 1,
-    title: "Plans sur mesure",
-    description: "Chaque plan est unique, conçu pour votre mode de vie, votre terrain et votre budget.",
+    title: "Sur mesure",
+    description: "Un plan fait pour votre terrain, votre façon de vivre et votre budget.",
     icon: "PenTool"
   },
   {
     id: 2,
-    title: "À distance, ou sur place au besoin",
-    description: "Téléphone, courriel ou texto, où que vous soyez au Québec. Déplacement possible dans certains cas pour prendre des mesures.",
+    title: "100 % en ligne",
+    description: "Partout au Québec, surtout par courriel.",
     icon: "Globe"
   },
   {
     id: 3,
-    title: "Selon les codes",
-    description: "Plans conçus selon le Code de construction du Québec et les règlements de votre municipalité, pour votre demande de permis.",
+    title: "Prêt pour le permis",
+    description: "Selon le Code de construction du Québec et les règlements de votre ville.",
     icon: "ShieldCheck"
   }
 ];
@@ -25,26 +25,26 @@ export const approaches = [
 export const processSteps = [
   {
     id: 1,
-    title: "Parlez-nous de votre idée",
-    description: "Envoyez-nous votre demande de devis avec vos besoins et vos idées.",
+    title: "Demandez votre devis",
+    description: "Remplissez le formulaire. Vous recevez tout de suite une confirmation par courriel.",
     icon: "MessageCircle"
   },
   {
     id: 2,
-    title: "Croquis & devis",
-    description: "Votre devis par courriel dans les 24 heures ouvrables, puis la signature et le dépôt.",
+    title: "Recevez votre devis",
+    description: "Votre devis par courriel dans les 24 heures ouvrables. Vous l'acceptez ou le refusez en ligne.",
     icon: "PenTool"
   },
   {
     id: 3,
-    title: "Plans détaillés",  
-    description: "Réalisation des plans complets et professionnels selon vos besoins.",
+    title: "Signez et lancez le projet",
+    description: "Vous signez le contrat en ligne et payez le dépôt de 50 %.",
     icon: "FileText"
   },
   {
     id: 4,
-    title: "Accompagnement & retours",
-    description: "Conseils et références si besoin. Partagez-nous vos commentaires ! ⭐",
+    title: "Recevez vos plans",
+    description: "Un plan préliminaire, vos modifications, puis vos plans finaux.",
     icon: "Star"
   }
 ];

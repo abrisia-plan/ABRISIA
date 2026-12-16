@@ -224,10 +224,10 @@ async def get_process_steps():
         if not steps:
             # Retourner les étapes par défaut
             default_steps = [
-                {"id": "1", "order": 1, "title": "Parlez-nous de votre idée", "description": "Envoyez-nous votre demande de devis avec vos besoins et vos idées.", "is_active": True},
-                {"id": "2", "order": 2, "title": "Croquis & devis", "description": "Votre devis par courriel dans les 24 heures ouvrables, puis la signature et le dépôt.", "is_active": True},
-                {"id": "3", "order": 3, "title": "Plans détaillés", "description": "Réalisation des plans complets et professionnels selon vos besoins.", "is_active": True},
-                {"id": "4", "order": 4, "title": "Accompagnement & retours", "description": "Conseils et références si besoin. Partagez-nous vos commentaires ! ⭐", "is_active": True},
+                {"id": "1", "order": 1, "title": "Demandez votre devis", "description": "Remplissez le formulaire. Vous recevez tout de suite une confirmation par courriel.", "is_active": True},
+                {"id": "2", "order": 2, "title": "Recevez votre devis", "description": "Votre devis par courriel dans les 24 heures ouvrables. Vous l'acceptez ou le refusez en ligne.", "is_active": True},
+                {"id": "3", "order": 3, "title": "Signez et lancez le projet", "description": "Vous signez le contrat en ligne et payez le dépôt de 50 %.", "is_active": True},
+                {"id": "4", "order": 4, "title": "Recevez vos plans", "description": "Un plan préliminaire, vos modifications, puis vos plans finaux.", "is_active": True},
             ]
             return {"success": True, "data": default_steps}
         
