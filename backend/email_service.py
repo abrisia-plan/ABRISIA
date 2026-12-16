@@ -5,6 +5,7 @@ import email_texts
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.mime.application import MIMEApplication
+from email.mime.image import MIMEImage
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import logging
@@ -24,6 +25,14 @@ def _format_size(size):
 
 # Guides envoyés aux clients (frontend/public/guides), en liens dans les courriels.
 # Le Guide des dimensions et les documents internes ne sont jamais envoyés.
+# Logo blanc du bandeau vert des courriels, intégré au courriel (cid)
+LOGO_CID = "logo-abrisia"
+try:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "logo-email-blanc.png"), "rb") as _f:
+        LOGO_BYTES = _f.read()
+except OSError:
+    LOGO_BYTES = b""
+
 GUIDE_1 = ('Abrisia — Guide 1 : Avant votre devis', 'guide-1-avant-la-soumission.pdf')
 GUIDE_CROQUIS = ('Guide de croquis — Abrisia Plan', 'guide-de-croquis.pdf')
 GUIDE_2 = ('Abrisia — Guide 2 : Démarrage du contrat', 'guide-2-demarrage-du-contrat.pdf')
@@ -85,7 +94,7 @@ class EmailService:
         <div style="background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); padding: 24px 30px; text-align: center;">
             <table style="margin: 0 auto;"><tr>
                 <td style="padding-right: 12px; vertical-align: middle;">
-                    <img src="{self.app_url}/logo-email.png" alt="Abrisia" width="48" height="48" style="display: block; width: 48px; height: 48px; border-radius: 50%; background: white;">
+                    <img src="cid:{LOGO_CID}" alt="Abrisia" width="56" height="55" style="display: block; width: 56px; height: 55px; border: 0;">
                 </td>
                 <td style="vertical-align: middle;">
                     <span style="color: white; font-size: 22px; font-weight: bold; letter-spacing: 1px;">ABRISIA PLAN</span>
@@ -147,6 +156,9 @@ class EmailService:
         </html>"""
     
     def _send_email(self, to_email, subject, html_content, attachments=None, expediteur=None):
+        # Le logo blanc voyage dans le courriel (image intégrée) : il s'affiche sans « Afficher les images »
+        if f"cid:{LOGO_CID}" in (html_content or "") and not LOGO_BYTES:
+            html_content = html_content.replace(f"cid:{LOGO_CID}", f"{self.app_url}/logo-email-blanc.png")
         """Méthode interne pour envoyer un email.
 
         attachments : liste de (nom du fichier, contenu en bytes), envoyés en pièces jointes.
@@ -156,6 +168,8 @@ class EmailService:
             return self._send_email_resend(to_email, subject, html_content, attachments, expediteur)
         try:
             message = MIMEMultipart("mixed")
+            corps = MIMEMultipart("related")
+            message.attach(corps)
             message["Subject"] = subject
             message["From"] = f"Abrisia Plan <{self.sender_email}>"
             message["To"] = to_email
@@ -164,7 +178,12 @@ class EmailService:
                 message["Bcc"] = copie
 
             html_part = MIMEText(html_content, "html")
-            message.attach(html_part)
+            corps.attach(html_part)
+            if LOGO_BYTES and f"cid:{LOGO_CID}" in html_content:
+                logo = MIMEImage(LOGO_BYTES, "png")
+                logo.add_header("Content-ID", f"<{LOGO_CID}>")
+                logo.add_header("Content-Disposition", "inline", filename="logo-abrisia.png")
+                corps.attach(logo)
             for filename, content in attachments or []:
                 part = MIMEApplication(content, Name=filename)
                 part["Content-Disposition"] = f'attachment; filename="{filename}"'
@@ -211,6 +230,9 @@ class EmailService:
                 {"filename": name, "content": base64.b64encode(content).decode()}
                 for name, content in attachments
             ]
+        if LOGO_BYTES and f"cid:{LOGO_CID}" in html_content:
+            payload.setdefault("attachments", []).append(
+                {"filename": "logo-abrisia.png", "content": base64.b64encode(LOGO_BYTES).decode(), "content_id": LOGO_CID})
         try:
             resp = requests.post(
                 "https://api.resend.com/emails",
@@ -645,7 +667,9 @@ class EmailService:
 
     def apercu_courriel_manuel(self, devis_data, subject, text, guide_keys, expediteur_key='contact', modele=None):
         """Aperçu exact (HTML complet) d'un courriel, sans l'envoyer."""
-        return self._wrap_email(self.corps_courriel_manuel(devis_data, text, guide_keys, expediteur_key, modele))
+        # Dans l'aperçu (navigateur), le logo vient du site
+        return self._wrap_email(self.corps_courriel_manuel(devis_data, text, guide_keys, expediteur_key, modele)).replace(
+            f"cid:{LOGO_CID}", f"{self.app_url}/logo-email-blanc.png")
 
     def send_manual_email(self, devis_data, subject, text, guide_keys, expediteur_key='contact', attachments=None, modele=None):
         """Courriel écrit (ou choisi parmi les modèles) dans l'admin, envoyé au client
