@@ -7,12 +7,17 @@ import { Label } from '../components/ui/label';
 import { useToast } from '../hooks/use-toast';
 import {
   Briefcase, CheckCircle, ArrowRight, Building2, FileText,
-  Users, Shield, Loader2, Phone, Mail, Send, Calendar
+  Users, Shield, Loader2, Phone, Mail, Send, Calendar, Paperclip, X
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import useSiteSettings from '../hooks/useSiteSettings';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+// Mêmes fichiers et mêmes limites que la demande de devis
+const ACCEPTED_FILES = '.jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.bmp,.tif,.tiff,.pdf,.dwg,.dxf,.skp,.rvt,.ifc,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.rtf,.zip';
+const MAX_FILES = 10;
+const MAX_TOTAL_MB = 18;
+const formatSize = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} Ko` : `${(n / 1024 / 1024).toFixed(1)} Mo`);
 
 const EspacePro = () => {
   const site = useSiteSettings();
@@ -23,6 +28,31 @@ const EspacePro = () => {
   // Le tarif entrepreneur n'est plus affiché (choix de Noémie) ; il reste enregistré dans l'admin
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [files, setFiles] = useState([]);
+  const [fileError, setFileError] = useState('');
+  const [survol, setSurvol] = useState(false);
+
+  // Ajoute les fichiers glissés ou choisis, sans dépasser les limites
+  const ajouterFichiers = (liste) => {
+    const permis = ACCEPTED_FILES.split(',');
+    const maxBytes = MAX_TOTAL_MB * 1024 * 1024;
+    const accepted = [...files];
+    const refused = [];
+    let total = files.reduce((t, f) => t + f.size, 0);
+    Array.from(liste || []).forEach((f) => {
+      const ext = (f.name.match(/\.[^.]+$/) || [''])[0].toLowerCase();
+      if (permis.includes(ext) && accepted.length < MAX_FILES && total + f.size <= maxBytes) {
+        accepted.push(f);
+        total += f.size;
+      } else {
+        refused.push(f.name);
+      }
+    });
+    setFileError(refused.length
+      ? `Non ajouté (type non accepté, ou plus de ${MAX_FILES} fichiers ou ${MAX_TOTAL_MB} Mo au total) : ${refused.join(', ')}. Vous pourrez nous les envoyer par courriel ensuite.`
+      : '');
+    setFiles(accepted);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,17 +62,26 @@ const EspacePro = () => {
     }
     setLoading(true);
     try {
-      const res = await fetch(`${BACKEND_URL}/api/pro-contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          company: formData.company,
-          contact_name: formData.contact_name,
-          email: formData.email,
-          phone: formData.phone,
-          message: formData.message,
-        }),
-      });
+      const champs = {
+        company: formData.company,
+        contact_name: formData.contact_name,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message,
+      };
+      let res;
+      if (files.length) {
+        const envoi = new FormData();
+        envoi.append('data', JSON.stringify(champs));
+        files.forEach((f) => envoi.append('files', f));
+        res = await fetch(`${BACKEND_URL}/api/pro-contact/avec-fichiers`, { method: 'POST', body: envoi });
+      } else {
+        res = await fetch(`${BACKEND_URL}/api/pro-contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(champs),
+        });
+      }
       const data = await res.json();
       if (data.success) {
         setSubmitted(true);
@@ -316,6 +355,50 @@ const EspacePro = () => {
                       data-testid="pro-message"
                     />
                   </div>
+                  {/* Fichiers : glisser-déposer, ou bouton pour choisir (téléphone) */}
+                  <div>
+                    <Label htmlFor="pro-files">Joindre des fichiers (optionnel)</Label>
+                    <p className="text-xs text-stone-500 mt-1">Plans PDF ou DWG, croquis, photos, etc. Maximum {MAX_FILES} fichiers et {MAX_TOTAL_MB} Mo au total.</p>
+                    <label
+                      htmlFor="pro-files"
+                      onDragOver={(e) => { e.preventDefault(); setSurvol(true); }}
+                      onDragLeave={() => setSurvol(false)}
+                      onDrop={(e) => { e.preventDefault(); setSurvol(false); ajouterFichiers(e.dataTransfer.files); }}
+                      className={`mt-2 flex flex-col items-center justify-center gap-1 w-full p-5 border-2 border-dashed rounded-lg cursor-pointer text-center text-sm text-stone-700 transition-colors ${survol ? 'border-slate-800 bg-stone-100' : 'border-stone-300 hover:border-slate-800 hover:bg-stone-50'}`}
+                      data-testid="pro-files-zone"
+                    >
+                      <Paperclip className="h-5 w-5" />
+                      <span className="font-medium">Glissez vos fichiers ici</span>
+                      <span className="text-stone-500">ou touchez pour les choisir</span>
+                    </label>
+                    <input
+                      id="pro-files"
+                      type="file"
+                      multiple
+                      accept={ACCEPTED_FILES}
+                      onChange={(e) => { ajouterFichiers(e.target.files); e.target.value = ''; }}
+                      className="hidden"
+                      data-testid="pro-files-input"
+                    />
+                    {fileError && (
+                      <p className="mt-2 text-sm text-red-700 bg-red-50 border border-red-200 rounded p-3" role="alert">{fileError}</p>
+                    )}
+                    {files.length > 0 && (
+                      <ul className="mt-2 space-y-2" data-testid="pro-files-list">
+                        {files.map((file, index) => (
+                          <li key={`${file.name}-${index}`} className="flex items-center justify-between gap-3 p-2 bg-stone-50 border border-stone-200 rounded text-sm">
+                            <span className="truncate">{file.name}</span>
+                            <span className="flex items-center gap-2 shrink-0 text-stone-500">
+                              {formatSize(file.size)}
+                              <button type="button" onClick={() => setFiles((prev) => prev.filter((_, i) => i !== index))} className="p-1 rounded hover:bg-stone-200" aria-label={`Retirer ${file.name}`}>
+                                <X className="h-4 w-4" />
+                              </button>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                   <Button
                     type="submit"
                     className="w-full bg-teal-700 hover:bg-teal-800"
@@ -323,7 +406,7 @@ const EspacePro = () => {
                     data-testid="pro-submit-btn"
                   >
                     {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
-                    Envoyer ma demande
+                    {loading && files.length ? 'Envoi des fichiers en cours...' : 'Envoyer ma demande'}
                   </Button>
                 </form>
               </CardContent>

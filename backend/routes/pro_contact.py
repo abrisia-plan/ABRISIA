@@ -1,6 +1,7 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, EmailStr
-from typing import Optional
+from fastapi import APIRouter, HTTPException, File, Form, UploadFile
+from pydantic import BaseModel, EmailStr, ValidationError
+from typing import Optional, List
+import json
 from datetime import datetime
 from database import get_database
 from email_service import email_service
@@ -21,6 +22,25 @@ class ProContactRequest(BaseModel):
 @router.post("/pro-contact")
 async def submit_pro_contact(data: ProContactRequest):
     """Soumettre une demande entrepreneur (Espace Pro) — sauvegarde en DB + email"""
+    return await _create_pro_contact(data, [], None)
+
+
+@router.post("/pro-contact/avec-fichiers")
+async def submit_pro_contact_with_files(
+    data: str = Form(...),
+    files: List[UploadFile] = File(default=[]),
+):
+    """Demande entrepreneur avec fichiers glissés ou choisis (mêmes limites que la demande de devis)."""
+    try:
+        contact = ProContactRequest(**json.loads(data))
+    except (ValueError, ValidationError):
+        raise HTTPException(status_code=422, detail="Informations du formulaire invalides. Vérifiez votre courriel.")
+    from routes.devis import _read_uploads
+    attachments, fichiers = await _read_uploads(files)
+    return await _create_pro_contact(contact, fichiers, attachments)
+
+
+async def _create_pro_contact(data: ProContactRequest, fichiers: list, attachments):
     try:
         db = get_database()
 
@@ -32,13 +52,14 @@ async def submit_pro_contact(data: ProContactRequest):
             "message": data.message or "",
             "source": "Espace Pro",
             "status": "Nouveau",
+            "fichiers": fichiers,
             "created_at": datetime.utcnow(),
         }
         await db.pro_contacts.insert_one(contact_doc)
 
         # Envoyer l'email de notification
         try:
-            email_service.send_pro_contact_notification(contact_doc)
+            email_service.send_pro_contact_notification(contact_doc, attachments)
             logger.info(f"Email entrepreneur envoyé pour {data.company} ({data.email})")
         except Exception as e:
             logger.error(f"Erreur email entrepreneur: {e}")
@@ -64,6 +85,7 @@ async def submit_pro_contact(data: ProContactRequest):
                 "phone": data.phone,
                 "message": f"[ESPACE PRO] Entreprise: {data.company}\n{data.message}",
                 "source": "Espace Pro",
+                "fichiers": fichiers,
             }, zoho_record)
         except Exception as e:
             logger.warning(f"Zoho lead pro non créé: {e}")

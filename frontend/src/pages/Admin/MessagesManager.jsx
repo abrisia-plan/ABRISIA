@@ -212,6 +212,20 @@ const MessagesManager = () => {
                               <React.Fragment key={k}><dt className="text-gray-500">{k.replace(/_/g, ' ')}</dt><dd className="whitespace-pre-wrap break-words">{String(v)}</dd></React.Fragment>
                             ))}
                           </dl>
+                          {Array.isArray(l.data?.fichiers) && l.data.fichiers.length > 0 && (
+                            <div className="mt-3">
+                              <div className="text-gray-500 mb-1">Fichiers joints (touchez un fichier pour l'ouvrir)</div>
+                              <ul className="space-y-1">
+                                {l.data.fichiers.map((f, i) => (
+                                  <li key={f.id || `${f.filename}-${i}`} onClick={(e) => e.stopPropagation()}>
+                                    {f.url
+                                      ? <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline break-all">{f.filename}</a>
+                                      : <span className="break-all">{f.filename} <span className="text-xs text-gray-500">(dans le courriel reçu)</span></span>}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
                         </td>
                       </tr>
                     )}
