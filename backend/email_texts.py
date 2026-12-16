@@ -196,6 +196,7 @@ MODELES = {
     "prix": ("Devis 4 · Discuter du prix", "modele_prix_objet", "modele_prix"),
     "contrat": ("Devis 5 · Contrat", "modele_contrat_objet", "modele_contrat"),
     "remerciement_non": ("Devis 6 · Remerciement (le client dit non)", "modele_remerciement_non_objet", "modele_remerciement_non"),
+    "refus_devis": ("Devis 7 · Devis refusé (boutons « Recevoir un autre devis » et « Fermer mon dossier »)", "refus_devis_objet", "refus_devis_texte"),
     "bienvenue": ("Dessin 1 · Premier contact : félicitations", "modele_bienvenue_objet", "modele_bienvenue"),
     "preliminaires": ("Dessin 2 · Plan préliminaire", "modele_preliminaires_objet", "modele_preliminaires"),
     "mise_a_jour": ("Dessin 3 · Mise à jour du plan préliminaire", "modele_mise_a_jour_objet", "modele_mise_a_jour"),

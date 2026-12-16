@@ -259,7 +259,7 @@ async def update_project_status(
         allowed_statuses = {
             "designer": ["En cours", "Plans terminés", "En attente validation"],
             "constructor": ["En construction", "En pause", "Terminé"],
-            "admin": ["En attente", "En cours", "En construction", "Terminé", "Rejeté"]
+            "admin": ["En attente", "En cours", "En construction", "Terminé", "Dossier fermé"]
         }
         
         if status not in allowed_statuses.get(current_user["role"], []):

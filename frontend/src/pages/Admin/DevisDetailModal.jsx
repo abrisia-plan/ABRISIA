@@ -6,7 +6,7 @@ import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
-import { FileText, User, Home, Check, Loader2, Mail } from 'lucide-react';
+import { FileText, User, Home, Check, Loader2, Mail, FolderClosed } from 'lucide-react';
 import NotesEtRobot from './NotesEtRobot';
 import PreparerAppel from './PreparerAppel';
 import PaiementsInterac from './PaiementsInterac';
@@ -193,7 +193,7 @@ const DevisDetailModal = ({
                     <SelectItem value="Solde payé">Solde payé</SelectItem>
                     <SelectItem value="Dépôt reçu (50 %)">Dépôt reçu (50 %) : envoie le courriel de dépôt</SelectItem>
                     <SelectItem value="Terminé">Terminé</SelectItem>
-                    <SelectItem value="Rejeté">Rejeté</SelectItem>
+                    <SelectItem value="Dossier fermé">Dossier fermé</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -290,7 +290,7 @@ const DevisDetailModal = ({
               {selectedDevis.reponseNon && !selectedDevis.contratSigne && (
                 <p className="text-amber-800">Le client a répondu <strong>non</strong>{selectedDevis.reponseNon.date ? ` le ${new Date(selectedDevis.reponseNon.date).toLocaleDateString('fr-CA')}` : ''}.
                   <span className="block text-slate-600">Son commentaire : {selectedDevis.reponseNon.commentaire || '(aucun)'}</span>
-                  <span className="block text-slate-600">À vous de décider : mettre le statut « Rejeté » (fermer), « À relancer », ou réviser avec « Demander au Robot Vendeur » plus bas.</span></p>
+                  <span className="block text-slate-600">À vous de décider : « Fermer le dossier », « À relancer », ou réviser avec « Demander au Robot Vendeur » plus bas.</span></p>
               )}
               {(selectedDevis.factures || []).map(f => (
                 <p key={f.numero} className="text-slate-700">🧾 Facture <strong>no {f.numero}</strong> ({f.quoi.toLowerCase()}){f.date ? ` envoyée le ${new Date(f.date).toLocaleDateString('fr-CA')}` : ''}</p>
@@ -342,6 +342,12 @@ const DevisDetailModal = ({
                 <><Check className="w-4 h-4 mr-2" /> Enregistrer</>
               )}
             </Button>
+            {selectedDevis.status !== 'Dossier fermé' && (
+              <Button variant="outline" onClick={() => onUpdate('Dossier fermé')} disabled={updating}
+                title="Range le dossier dans « Dossiers fermés ». Rien n'est effacé." data-testid="devis-fermer-dossier">
+                <FolderClosed className="w-4 h-4 mr-2" /> Fermer le dossier
+              </Button>
+            )}
             <Button variant="outline" onClick={() => onClose(false)}>
               Fermer
             </Button>

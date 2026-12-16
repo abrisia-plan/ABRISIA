@@ -358,7 +358,7 @@ async def _devis_for_client(devis_id: str, token: str) -> dict:
 
 
 STATUT_ACCEPTEE = "Soumission acceptée"
-STATUT_REFUSEE = "Rejeté"
+STATUT_REFUSEE = "Dossier fermé"  # un seul statut pour un dossier fermé (refusé, terminé ou test)
 REPONSES_CLIENT = {
     "envoyer_soumission": "souhaite recevoir sa soumission",
     "preliminaire_ok": "approuve le plan préliminaire",
@@ -1331,7 +1331,7 @@ def _resume_besoins(devis: dict) -> str:
 
 
 def _valeurs_client(devis: dict) -> dict:
-    return {"prenom": devis.get("prenom") or "", "projet": (devis.get("project_type") or "votre projet").lower(),
+    return {"prenom": devis.get("prenom") or "", "nom": devis.get("nom") or "", "projet": (devis.get("project_type") or "votre projet").lower(),
             "resume": _resume_besoins(devis)}
 
 
@@ -1422,7 +1422,14 @@ async def _envoyer_courriel(devis_id: str, data: dict, current_user: dict, attac
     if modele in email_service_module.EmailService.BOUTONS_REPONSE and not devis.get("client_token"):
         devis["client_token"] = secrets.token_urlsafe(24)
         await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"client_token": devis["client_token"]}})
-    sent = await run_in_threadpool(email_service.send_manual_email, devis, objet, texte, guides, de, attachments, modele)
+    if modele == "refus_devis":
+        # Même courriel que celui qui part tout seul au refus : numéro du devis et les deux boutons
+        if not devis.get("client_token"):
+            devis["client_token"] = secrets.token_urlsafe(24)
+            await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"client_token": devis["client_token"]}})
+        sent = await run_in_threadpool(email_service.send_refus_devis, devis, objet, texte, await _numero_devis(db, devis))
+    else:
+        sent = await run_in_threadpool(email_service.send_manual_email, devis, objet, texte, guides, de, attachments, modele)
     if not sent:
         raise HTTPException(status_code=502, detail="Le courriel n'a pas pu partir. Réessayez dans un instant.")
 

@@ -35,11 +35,13 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 // Les étapes du dessin (après la signature) ; toutes les autres sont celles du vendeur
 const ETAPES_DESSIN = ['Contrat signé', 'Dépôt reçu (50 %)', 'En cours', 'Plan approuvé', 'Solde payé', 'Terminé'];
-const phaseDe = (statut) => (ETAPES_DESSIN.includes(statut) ? 'dessin' : 'vendeur');
+// « Dossier fermé » (refusé, terminé ou test) : rangé à part, dans « Dossiers fermés », rien n'est effacé
+export const STATUT_FERME = 'Dossier fermé';
+const phaseDe = (statut) => (statut === STATUT_FERME ? 'ferme' : ETAPES_DESSIN.includes(statut) ? 'dessin' : 'vendeur');
 
 // Toutes les étapes d'un client, dans l'ordre du parcours (pour le filtre)
 const STATUTS_FILTRE = ['En attente', 'Contacté', 'Soumission envoyée', 'Réponse non : à lire', 'Soumission à réviser', 'À relancer',
-  'Soumission acceptée', 'Contrat signé', 'Dépôt reçu (50 %)', 'En cours', 'Plan approuvé', 'Solde payé', 'Terminé', 'Rejeté'];
+  'Soumission acceptée', 'Contrat signé', 'Dépôt reçu (50 %)', 'En cours', 'Plan approuvé', 'Solde payé', 'Terminé', 'Dossier fermé'];
 
 const DevisManager = () => {
   const { toast } = useToast();
@@ -142,8 +144,10 @@ const DevisManager = () => {
     setIsModalOpen(true);
   };
 
-  const handleUpdateDevis = async () => {
+  // statutForce : le bouton « Fermer le dossier » (sinon, le statut choisi dans la liste)
+  const handleUpdateDevis = async (statutForce) => {
     if (!selectedDevis) return;
+    const statut = typeof statutForce === 'string' ? statutForce : updateForm.status;
     
     try {
       setUpdating(true);
@@ -156,7 +160,7 @@ const DevisManager = () => {
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
-          status: updateForm.status,
+          status: statut,
           assigned_designer: updateForm.assigned_designer || null,
           priority: updateForm.priority,
           estimated_budget: updateForm.estimated_budget ? parseFloat(updateForm.estimated_budget) : null,
@@ -214,7 +218,7 @@ const DevisManager = () => {
       'En cours': { color: 'bg-blue-100 text-blue-800', icon: FileText },
       'Dépôt reçu (50 %)': { color: 'bg-teal-100 text-teal-800', icon: Check },
       'Terminé': { color: 'bg-green-100 text-green-800', icon: Check },
-      'Rejeté': { color: 'bg-red-100 text-red-800', icon: X },
+      'Dossier fermé': { color: 'bg-slate-200 text-slate-700', icon: X },
     };
     const config = statusConfig[status] || statusConfig['En attente'];
     const Icon = config.icon;
@@ -237,7 +241,8 @@ const DevisManager = () => {
 
   const filteredDevis = devis.filter(d => {
     // Onglet Vendeur (avant la signature) ou Dessin (après la signature)
-    if (phase !== 'tous' && phaseDe(d.status) !== phase) return false;
+    // « Tous les clients » : sans les dossiers fermés (sauf si on choisit cette étape dans le filtre)
+    if (phase === 'tous' ? (phaseDe(d.status) === 'ferme' && filterStatus === 'all') : phaseDe(d.status) !== phase) return false;
     // Filtre recherche
     if (searchTerm) {
       const search = searchTerm.toLowerCase();
@@ -268,8 +273,8 @@ const DevisManager = () => {
     enAttente: devis.filter(d => d.status === 'En attente').length,
     enCours: devis.filter(d => d.status === 'En cours').length,
     termines: devis.filter(d => d.status === 'Terminé').length,
-    // Clients manqués : ils ont dit non ou le dossier est fermé (Rejeté), sans contrat signé
-    manques: devis.filter(d => !d.contratSigne && (d.status === 'Rejeté' || String(d.status || '').startsWith('Réponse non') || d.reponseNon)).length
+    // Clients manqués : ils ont dit non ou le dossier est fermé, sans contrat signé
+    manques: devis.filter(d => !d.contratSigne && (d.status === STATUT_FERME || String(d.status || '').startsWith('Réponse non') || d.reponseNon)).length
   };
   const estAdminListe = (() => { try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; } })();
 
@@ -389,10 +394,10 @@ const DevisManager = () => {
         </select>
       </div>
       <div className="flex flex-wrap gap-2" role="tablist" data-testid="devis-phases">
-        {[['tous', 'Tous les clients'], ['vendeur', 'Vendeur (avant la signature)'], ['dessin', 'Dessin (après la signature)']].map(([cle, nom]) => (
+        {[['tous', 'Tous les clients'], ['vendeur', 'Vendeur (avant la signature)'], ['dessin', 'Dessin (après la signature)'], ['ferme', 'Dossiers fermés']].map(([cle, nom]) => (
           <button key={cle} type="button" role="tab" aria-selected={phase === cle} onClick={() => setPhase(cle)}
             className={`rounded-full px-4 py-1.5 text-sm font-semibold border ${phase === cle ? 'bg-[#0d4f4f] text-white border-[#0d4f4f]' : 'bg-white text-slate-700 border-stone-300 hover:bg-stone-50'}`}>
-            {nom} <span className="font-normal opacity-75">({cle === 'tous' ? devis.length : devis.filter(d => phaseDe(d.status) === cle).length})</span>
+            {nom} <span className="font-normal opacity-75">({cle === 'tous' ? devis.filter(d => phaseDe(d.status) !== 'ferme').length : devis.filter(d => phaseDe(d.status) === cle).length})</span>
           </button>
         ))}
       </div>

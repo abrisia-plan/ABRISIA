@@ -1050,7 +1050,7 @@ async def verifier_promesses_48h(db):
     # 2) Soumissions promises
     async for d in db.devis.find({"soumission_echeance": {"$lte": maintenant + timedelta(hours=12)},
                                   "soumission_envoyee_le": {"$exists": False}, "rappel_48h_envoye": {"$exists": False},
-                                  "status": {"$ne": "Rejeté"}}).limit(20):
+                                  "status": {"$ne": "Dossier fermé"}}).limit(20):
         client = f"{d.get('prenom', '')} {d.get('nom', '')}".strip() or d.get("email", "")
         echeance = _quand_lisible(d["soumission_echeance"])
         try:
