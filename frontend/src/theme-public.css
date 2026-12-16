@@ -73,6 +73,12 @@ body:has(.site-public) { background: #F5F0E6; }
   html.theme-sombre .site-public .text-slate-600, html.theme-sombre .site-public .text-gray-600 { color: #DDD5C7; }
   html.theme-sombre .site-public .text-slate-500, html.theme-sombre .site-public .text-gray-500 { color: #C4BCAE; }
   html.theme-sombre .site-public .text-slate-400, html.theme-sombre .site-public .text-gray-400 { color: #A89F92; }
+  /* Textes « stone » (Espace Pro et autres) : clairs en mode sombre pour bien se lire */
+  html.theme-sombre .site-public .text-stone-900, html.theme-sombre .site-public .text-stone-800, html.theme-sombre .site-public .text-stone-700 { color: #F5F0E6; }
+  html.theme-sombre .site-public .text-stone-600 { color: #DDD5C7; }
+  html.theme-sombre .site-public .text-stone-500 { color: #C4BCAE; }
+  html.theme-sombre .site-public .text-stone-400 { color: #A89F92; }
+  html.theme-sombre .site-public [class*="hover:text-stone"]:hover { color: #F5F0E6; }
   html.theme-sombre .site-public .text-teal-600, html.theme-sombre .site-public .text-teal-700, html.theme-sombre .site-public .text-teal-800, html.theme-sombre .site-public .text-teal-900,
   html.theme-sombre .site-public .text-teal-950, html.theme-sombre .site-public .text-emerald-800 { color: #8FCBB8; }
   html.theme-sombre .site-public .text-amber-700, html.theme-sombre .site-public .text-amber-800, html.theme-sombre .site-public .text-amber-900, html.theme-sombre .site-public .text-yellow-800 { color: #E8DCC4; }

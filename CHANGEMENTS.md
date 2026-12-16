@@ -58,6 +58,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 
+- 2026-12-16 — Mode sombre : les textes de l'Espace Pro (titres et cartes) étaient foncés sur fond foncé ; ils sont maintenant clairs et lisibles. Vérifié sur 13 pages publiques. Le bouton « Prendre rendez-vous » du bas de page est un peu plus foncé pour que le texte blanc se lise mieux.
 - 2026-12-16 — Promesse de soumission : « dans les 24 heures ouvrables » au lieu de « dans les 48 heures » (texte par défaut du courriel Devis 1). L'échéance notée dans le dossier et le rappel à Noémie suivent : 24 heures sans compter la fin de semaine (rappel 12 h avant). ⚠ Si le texte Devis 1 a été modifié dans l'admin (Courriels), il faut y changer « 48 heures » à la main.
 - 2026-12-16 — Petit trait doré sous les titres de section : il a maintenant la largeur du titre.
 - 2026-12-16 — Toutes les cartes et cases du site public (cliquables ou non : maisons, services, « Quel est votre projet ? », Espace Pro…) ont le même contour doré fin et la même ombre douce ; au survol, les cartes cliquables foncent un peu. Une case choisie garde son contour vert. Les boutons ne changent pas.

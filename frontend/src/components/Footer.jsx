@@ -126,7 +126,7 @@ const Footer = () => {
               )}
             </div>
             {visible('/rendez-vous') && (
-            <Link to="/rendez-vous" onClick={scrollTop} className="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-500 text-white font-semibold rounded-full px-5 py-2.5 transition-colors" data-testid="footer-rdv">
+            <Link to="/rendez-vous" onClick={scrollTop} className="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-600 text-white font-semibold rounded-full px-5 py-2.5 transition-colors" data-testid="footer-rdv">
               Prendre rendez-vous
             </Link>
             )}
