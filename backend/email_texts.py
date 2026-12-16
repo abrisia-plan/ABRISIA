@@ -32,7 +32,7 @@ DEFAULTS = {
                       "Votre demande de devis nous est bien parvenue.\n\n"
                       "Voici ce que nous avons compris :\n{resume}\n\n"
                       "Souhaitez-vous que nous préparions votre soumission ? Quelque chose à ajouter ou à corriger ? "
-                      "Répondez d'un clic ci-dessous. Votre soumission vous arrive dans les 48 heures.\n\n"
+                      "Répondez d'un clic ci-dessous. Votre soumission vous arrive dans les 24 heures ouvrables.\n\n"
                       "En attendant, notre guide vous explique ce que comprend chaque forfait.",
     "modele_soumission_objet": "Votre soumission – Abrisia Plan",
     "modele_soumission": "Bonjour {prenom},\n\nVoici notre proposition pour votre projet : {projet}.\n\n"

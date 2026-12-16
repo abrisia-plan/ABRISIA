@@ -154,6 +154,23 @@ def _build_devis_doc(devis_data: DevisCreate, fichiers: list, source: str = "for
     }
 
 
+def _plus_24h_ouvrables(depart: datetime) -> datetime:
+    """Départ + 24 heures, sans compter le samedi ni le dimanche (heure du Québec, approximative)."""
+    fin = depart
+    reste = timedelta(hours=24)
+    while reste > timedelta(0):
+        local = fin - timedelta(hours=5)
+        if local.weekday() >= 5:  # samedi ou dimanche : on saute au lundi 0 h (heure du Québec)
+            lundi = (local + timedelta(days=7 - local.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+            fin = lundi + timedelta(hours=5)
+            continue
+        minuit = (local + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        pas = min(reste, minuit - local)
+        fin += pas
+        reste -= pas
+    return fin
+
+
 def _wants_sms(devis_doc: dict) -> bool:
     pref = (devis_doc.get("contact_preference") or "").lower()
     return "texto" in pref or "sms" in pref
@@ -402,13 +419,14 @@ async def reponse_client(devis_id: str, data: dict):
             from routes.robots import preparer_soumission, ajouter_note
             if message:
                 await ajouter_note(db, devis["_id"], f"Commentaire du client (premier contact) : {message}", client)
-            # Promesse de 48 heures : l'échéance est notée, avec un rappel à l'agenda le jour limite
-            echeance = datetime.utcnow() + timedelta(hours=48)
+            # Promesse de 24 heures ouvrables (la fin de semaine ne compte pas) : l'échéance est notée,
+            # avec un rappel à l'agenda le jour limite
+            echeance = _plus_24h_ouvrables(datetime.utcnow())
             await db.devis.update_one({"_id": devis["_id"]}, {"$set": {"soumission_demandee_le": datetime.utcnow(),
                                                                       "soumission_echeance": echeance},
                                                              "$unset": {"rappel_48h_envoye": ""}})
             from routes.agenda import ajouter_rappel
-            await ajouter_rappel(db, f"⏰ Envoyer la soumission de {client} (promise dans les 48 h)",
+            await ajouter_rappel(db, f"⏰ Envoyer la soumission de {client} (promise dans les 24 h ouvrables)",
                                  echeance.date().isoformat(), "Robot Vendeur", devis["_id"])
             await preparer_soumission(db, await db.devis.find_one({"_id": devis["_id"]}))
     except Exception as e:

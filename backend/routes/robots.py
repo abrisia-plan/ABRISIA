@@ -995,9 +995,9 @@ def _avertir_noemie(sujet: str, html_corps: str):
 
 
 async def verifier_promesses_48h(db):
-    """Le filet de sécurité des 48 heures. Une fois par dossier, Noémie reçoit un courriel quand :
+    """Le filet de sécurité des délais promis. Une fois par dossier, Noémie reçoit un courriel quand :
     1) une demande (devis ou contact) attend depuis 24 h sans aucun courriel envoyé au client ;
-    2) une soumission promise dans les 48 h n'est pas encore partie, 24 h avant l'échéance."""
+    2) une soumission promise dans les 24 h ouvrables n'est pas encore partie, 12 h avant l'échéance."""
     maintenant = datetime.utcnow()
     # 1) Nouvelles demandes sans réponse
     async for d in db.devis.find({"status": "En attente", "historique": {"$exists": False},
@@ -1015,7 +1015,7 @@ async def verifier_promesses_48h(db):
         await db.devis.update_one({"_id": d["_id"]}, {"$set": {"rappel_reponse_envoye": maintenant}})
         await ecrire_journal(db, ROBOT_DEVIS, f"⏰ {client} : {sorte} sans réponse depuis 24 h. Rappel envoyé à Noémie.", d["_id"])
     # 2) Soumissions promises
-    async for d in db.devis.find({"soumission_echeance": {"$lte": maintenant + timedelta(hours=24)},
+    async for d in db.devis.find({"soumission_echeance": {"$lte": maintenant + timedelta(hours=12)},
                                   "soumission_envoyee_le": {"$exists": False}, "rappel_48h_envoye": {"$exists": False},
                                   "status": {"$ne": "Rejeté"}}).limit(20):
         client = f"{d.get('prenom', '')} {d.get('nom', '')}".strip() or d.get("email", "")
@@ -1023,7 +1023,7 @@ async def verifier_promesses_48h(db):
         try:
             _avertir_noemie(f"⏰ Soumission promise : {client}",
                             f"<p><strong>{client}</strong> attend sa soumission : nous lui avons promis une réponse dans les "
-                            f"48 heures (échéance : {echeance}).</p><p>Elle est prête dans « Mes robots » : relisez-la et approuvez-la.</p>")
+                            f"24 heures ouvrables (échéance : {echeance}).</p><p>Elle est prête dans « Mes robots » : relisez-la et approuvez-la.</p>")
         except Exception as e:
             logger.warning(f"Rappel 48 h non envoyé : {e}")
         await db.devis.update_one({"_id": d["_id"]}, {"$set": {"rappel_48h_envoye": maintenant}})

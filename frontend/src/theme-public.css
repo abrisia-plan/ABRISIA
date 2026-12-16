@@ -113,7 +113,7 @@ body:has(.site-public) { background: #F5F0E6; }
 
 /* ===================== Plus de doré + cartes qui se détachent (2026-12-16) ===================== */
 /* Doré plus lumineux que le bronze #B08D57. Jamais sur le texte ; les boutons restent vert forêt. */
-.site-public { --dore: #C9A24D; --dore-fonce: #A8823A; --dore-pale: #D9CFBE; }
+.site-public { --dore: #C9A24D; --dore-fonce: #A8823A; --dore-pale: rgba(201, 162, 77, 0.6); }
 .site-public .bg-amber-300 { background-color: var(--dore); }
 .site-public svg.text-amber-400, .site-public svg.text-amber-500, .site-public svg.text-amber-600,
 .site-public svg.text-amber-700, .site-public svg.text-yellow-400 { color: var(--dore); }
@@ -124,8 +124,9 @@ body:has(.site-public) { background: #F5F0E6; }
 .hero-photo { filter: saturate(1.15) contrast(1.05); }
 
 /* Petit trait doré sous les titres de section centrés */
+.site-public section h2.text-center { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
 .site-public section h2.text-center::after {
-  content: ""; display: block; width: 3.5rem; height: 3px; margin: 0.75rem auto 0;
+  content: ""; display: block; width: 100%; height: 3px; margin: 0.75rem auto 0;
   border-radius: 9999px; background: var(--dore);
 }
 /* Mince ligne dorée en haut du pied de page */
@@ -144,7 +145,7 @@ body:has(.site-public) { background: #F5F0E6; }
 }
 
 @media screen {
-  html.theme-sombre .site-public { --dore: #D4B06A; --dore-fonce: #E0BF7A; --dore-pale: #3A5047; }
+  html.theme-sombre .site-public { --dore: #D4B06A; --dore-fonce: #E0BF7A; --dore-pale: rgba(212, 176, 106, 0.5); }
   html.theme-sombre .site-public .bg-amber-300 { background-color: var(--dore); }
   html.theme-sombre .site-public svg.text-amber-400, html.theme-sombre .site-public svg.text-amber-500, html.theme-sombre .site-public svg.text-amber-600,
   html.theme-sombre .site-public svg.text-amber-700, html.theme-sombre .site-public svg.text-yellow-400 { color: var(--dore); }
@@ -201,4 +202,37 @@ body:has(.site-public) { background: #F5F0E6; }
   html.theme-sombre .site-public .text-sky-800, html.theme-sombre .site-public .text-indigo-800 { color: #8FCBB8; }
   html.theme-sombre .site-public .bg-slate-100, html.theme-sombre .site-public .bg-slate-200 { background-color: #17241F; }
   html.theme-sombre .site-public footer .text-slate-300, html.theme-sombre .site-public footer .text-slate-400 { color: #E8E0D0; }
+}
+
+/* Toutes les cartes et cases (cliquables ou non) : le même contour doré fin et la même ombre douce, partout.
+   Les boutons, les champs et les fenêtres flottantes ne changent pas ; une case choisie garde son contour vert. */
+.site-public :is(.rounded-xl, .rounded-2xl, .rounded-lg).border:not(.fixed):not(.border-teal-600):not(.border-dashed):not(input):not(textarea):not(select):not(button),
+.site-public :is(.rounded-xl, .rounded-2xl).border-2:not(.fixed):not(.border-teal-600):not(.border-dashed) {
+  border-width: 1px; border-color: var(--dore-pale);
+  box-shadow: 0 4px 14px rgba(60, 50, 35, 0.12), 0 1px 3px rgba(60, 50, 35, 0.10);
+}
+.site-public :is(.rounded-xl, .rounded-2xl, .rounded-lg).border.cursor-pointer:hover, .site-public :is(.rounded-xl, .rounded-2xl).border-2.cursor-pointer:hover,
+.site-public a.group.border:hover {
+  border-color: var(--dore-fonce);
+  box-shadow: 0 14px 32px rgba(60, 50, 35, 0.20), 0 3px 8px rgba(60, 50, 35, 0.14);
+}
+@media screen {
+  html.theme-sombre .site-public :is(.rounded-xl, .rounded-2xl, .rounded-lg).border:not(.fixed):not(.border-teal-600):not(.border-dashed):not(input):not(textarea):not(select):not(button),
+  html.theme-sombre .site-public :is(.rounded-xl, .rounded-2xl).border-2:not(.fixed):not(.border-teal-600):not(.border-dashed) {
+    border-color: var(--dore-pale); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+  html.theme-sombre .site-public :is(.rounded-xl, .rounded-2xl, .rounded-lg).border.cursor-pointer:hover,
+  html.theme-sombre .site-public :is(.rounded-xl, .rounded-2xl).border-2.cursor-pointer:hover { border-color: var(--dore); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6); }
+}
+
+/* Pied de page et bandes foncées : le même vert forêt que le haut du site (#115E59), en un peu plus foncé */
+.site-public .bg-slate-800, .site-public .bg-slate-900, .site-public [class*="from-slate-9"] { background-color: #0F524D; background-image: none; }
+.site-public .bg-slate-700 { background-color: #156B64; }
+.site-public footer { background-color: #0C4440; background-image: none; }
+.site-public footer .border-slate-700, .site-public .border-slate-600, .site-public .border-slate-700 { border-color: #1F635E; }
+.site-public .h-px.bg-slate-700 { background-color: #1F635E; }
+@media screen {
+  html.theme-sombre .site-public footer { background-color: #082E2B; }
+  html.theme-sombre .site-public .bg-slate-800, html.theme-sombre .site-public .bg-slate-900, html.theme-sombre .site-public [class*="from-slate-9"] { background-color: #0B3B37; }
+  html.theme-sombre .site-public .bg-slate-700 { background-color: #114F4A; }
 }
