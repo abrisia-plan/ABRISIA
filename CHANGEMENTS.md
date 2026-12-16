@@ -58,6 +58,8 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 
+- 2026-12-16 — Premier courriel automatique au client (confirmation de demande de devis, remerciement du formulaire de contact, et le premier contact quand il sert de confirmation) : une phrase à la fin dit « Ceci est une confirmation automatique. Vous pouvez quand même répondre directement à ce courriel : nous lisons chaque réponse. » Vérifié : les réponses des clients vont au Gmail d'Abrisia (adresse de réponse), pas à une adresse « no-reply ».
+
 - 2026-12-16 — Photo de l'accueil : le voile doré est enlevé (trop jaune). À la place, les couleurs de la photo sont juste un peu plus vives (saturation +15 %, contraste +5 %), sans teinte ajoutée, pour que les jaunes des arbres ressortent un peu. Le fichier de la photo n'est pas modifié.
 
 - 2026-12-16 — Cartes cliquables (« Quel est votre projet ? », « Nos services », les maisons, les cartes de service) : contour doré et ombre douce en tout temps, pour bien les voir sur le fond crème ; au survol, elles foncent un peu comme avant. Clair et sombre. Les boutons normaux ne changent pas.

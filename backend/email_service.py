@@ -803,6 +803,7 @@ class EmailService:
                 {email_texts.as_html(email_texts.get('confirmation_rappel'), prenom=devis_data.get('prenom'))}
                 <p>Vous avez oublié un détail ou un fichier ? Répondez simplement à ce courriel.</p>
                 <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
+                <p style="color: #64748b; font-size: 13px;">Ceci est une confirmation automatique. Vous pouvez quand même répondre directement à ce courriel : nous lisons chaque réponse.</p>
             """
             subject = "Nous avons bien reçu votre demande de devis – Abrisia Plan"
             if not self._send_email(to, subject, self._wrap_email(body)):
@@ -952,6 +953,7 @@ class EmailService:
                 <h2 style="color: #0f766e; margin: 0 0 16px 0;">Merci pour votre message</h2>
                 {email_texts.as_html(email_texts.get('contact_confirmation'), prenom=prenom)}
                 <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
+                <p style="color: #64748b; font-size: 13px;">Ceci est une confirmation automatique. Vous pouvez quand même répondre directement à ce courriel : nous lisons chaque réponse.</p>
             """
             return self._send_email(to, email_texts.get('contact_confirmation_objet'), self._wrap_email(body))
         except Exception as e:

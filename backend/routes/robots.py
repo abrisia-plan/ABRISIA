@@ -365,6 +365,8 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
             extra.append(f"• Pour en discuter : {str(devis['contact_preference']).lower()}")
         if extra and v["resume"] in texte:
             texte = texte.replace(v["resume"], v["resume"] + "\n" + "\n".join(extra), 1)
+        texte += ("\n\nCeci est une confirmation automatique. Vous pouvez quand même répondre directement à ce courriel : "
+                  "nous lisons chaque réponse.")
     # Le client a demandé qu'on l'appelle : on le lui confirme
     if re.search(r"t[ée]l[ée]phone|appel", _simple(devis.get("contact_preference") or "")):
         texte = texte.replace("Répondez d'un clic ci-dessous.", "Nous vous appellerons pour en discuter. Vous pouvez aussi répondre d'un clic ci-dessous.", 1)
