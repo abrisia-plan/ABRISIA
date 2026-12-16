@@ -20,7 +20,7 @@ const SEO = ({
   // Page cachée dans l'admin (Menu du site) : Google ne doit pas l'afficher
   const pagesCachees = useHiddenPages();
   const cachee = noindex || pagesCachees.includes(path);
-  const defaultDescription = "Service professionnel de plans architecturaux au Québec. Plans de mini-maisons, chalets, maisons unifamiliales, extensions et dessins techniques.";
+  const defaultDescription = "Plans de maisons, chalets, mini-maisons et garages au Québec. Des plans clairs pour obtenir votre permis.";
   const desc = description || defaultDescription;
 
   return (

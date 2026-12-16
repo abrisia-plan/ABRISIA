@@ -7,8 +7,8 @@ import SERVICE_PAGES from '../data/servicePages.json';
 const NOMS_COURTS = {
   'plan-de-maison': 'Maisons et chalets',
   'plan-de-mini-maison': 'Mini-maisons',
-  'plan-mini-maison-dans-la-cour': 'Mini-maison dans la cour (UHA)',
-  'plan-de-plex': 'Plex et jumelés',
+  'plan-mini-maison-dans-la-cour': 'Mini-maison dans la cour',
+  'plan-de-plex': 'Duplex, triplex et maisons collées',
   'plan-agrandissement-maison': 'Agrandissements',
   'plan-de-garage': 'Garages et remises',
 };

@@ -14,38 +14,38 @@ const About = () => {
   const competences = [
     {
       icon: <Home className="w-7 h-7 text-teal-700" />,
-      title: "Habitations unifamiliales isolées",
-      subtitle: "Maisons détachées",
+      title: "Maisons détachées",
+      subtitle: "Une maison pour une famille, qui ne touche à aucune autre",
       details: [
-        "Superficie brute totale des planchers : Moins de 6 458 pi² (600 m²)",
+        "Grandeur totale de tous les planchers : Moins de 6 458 pi² (600 m²)",
         "Hauteur maximale : 2 étages au-dessus du sol et 1 étage de sous-sol"
       ]
     },
     {
       icon: <Building2 className="w-7 h-7 text-teal-700" />,
-      title: "Habitations multifamiliales",
-      subtitle: "Duplex, Triplex, Quadruplex",
+      title: "Bâtiments de 2 à 4 logements",
+      subtitle: "Duplex, triplex, quadruplex",
       details: [
         "Configuration : Maximum de 4 logements par bâtiment",
-        "Superficie brute totale des planchers : 3 229 pi² (300 m²) au plus",
+        "Grandeur totale de tous les planchers : 3 229 pi² (300 m²) au plus",
         "Hauteur maximale : 2 étages au-dessus du sol et 1 étage de sous-sol"
       ]
     },
     {
       icon: <LayoutGrid className="w-7 h-7 text-teal-700" />,
-      title: "Habitations jumelées ou en rangée",
-      subtitle: "Unifamiliales jumelées / rangées",
+      title: "Maisons collées (jumelées ou en rangée)",
+      subtitle: "Maisons qui partagent un mur avec la voisine",
       details: [
-        "Superficie brute totale des planchers : 3 229 pi² (300 m²) au plus pour le bâtiment",
+        "Grandeur totale de tous les planchers : 3 229 pi² (300 m²) au plus pour le bâtiment",
         "Hauteur maximale : 2 étages au-dessus du sol et 1 étage de sous-sol"
       ]
     },
     {
       icon: <Warehouse className="w-7 h-7 text-teal-700" />,
-      title: "Bâtiments commerciaux et industriels légers",
+      title: "Petits commerces et ateliers",
       subtitle: "Commerces, bureaux, ateliers",
       details: [
-        "Superficie brute totale des planchers : 3 229 pi² (300 m²) au plus",
+        "Grandeur totale de tous les planchers : 3 229 pi² (300 m²) au plus",
         "Hauteur maximale : 2 étages au-dessus du sol et 1 étage de sous-sol"
       ]
     }
@@ -54,28 +54,28 @@ const About = () => {
   const livrables = [
     {
       icon: <MapPin className="w-6 h-6 text-teal-700" />,
-      title: "Plan d'implantation projeté",
-      desc: "Position prévue du bâtiment sur le terrain, dessinée à partir de votre certificat de localisation."
+      title: "Plan du terrain",
+      desc: "Où sera placé le bâtiment sur votre terrain, dessinée à partir de votre certificat de localisation."
     },
     {
       icon: <Layers className="w-6 h-6 text-teal-700" />,
-      title: "Fondation et vues en plan",
+      title: "Fondation et plans des étages",
       desc: "Une représentation de la fondation (mesures approximatives, déterminées par l'entrepreneur), puis chaque étage avec les pièces, portes, fenêtres, appareils et mobilier de base."
     },
     {
       icon: <Eye className="w-6 h-6 text-teal-700" />,
-      title: "Élévations des façades",
+      title: "Les 4 façades",
       desc: "Les 4 façades, avec les niveaux des planchers, la hauteur des murs et de la fondation, et le toit."
     },
     {
       icon: <PenTool className="w-6 h-6 text-teal-700" />,
-      title: "Coupes et vue du toit",
-      desc: "Coupe de mur et coupe transversale (composition des murs, des planchers et du toit), et vue en plan du toit."
+      title: "Vue en coupe et plan du toit",
+      desc: "Le bâtiment vu comme si on le tranchait : ce qu'il y a dans les murs, les planchers et le toit. Et la forme du toit vue de dessus."
     },
     {
       icon: <FileCheck className="w-6 h-6 text-teal-700" />,
-      title: "Cartouche réglementaire",
-      desc: "Identification professionnelle claire apposée sur l'ensemble des feuillets."
+      title: "Identification sur chaque feuille",
+      desc: "Le nom du projet, l'adresse, l'échelle et la date, sur chaque feuille."
     }
   ];
 
@@ -246,7 +246,7 @@ const About = () => {
                 Emplacement des appareils
               </h3>
               <p className="text-slate-300 leading-relaxed text-base">
-                Sur la vue en plan, nous indiquons l'emplacement des appareils (salle de bain, cuisine, buanderie)
+                Sur le plan des étages, nous indiquons l'emplacement des appareils (salle de bain, cuisine, buanderie)
                 pour que votre plombier et votre électricien <strong className="text-white">comprennent tout de suite la distribution de l'espace</strong>
                 et planifient leurs réseaux. Nos plans incluent des schémas électriques et de plomberie de base.
               </p>

@@ -13,7 +13,7 @@ export const QUESTIONNAIRE = [
       { id: 'municipalite', label: 'Municipalité', placeholder: 'Ex. : Alma' },
       { id: 'services', label: 'Services sur le terrain', options: ['Égout et aqueduc municipaux', 'Installation septique et puits', NE_SAIS_PAS] },
       { id: 'pente', label: 'Le terrain est…', options: ['Plat', 'En pente douce', 'En pente forte', NE_SAIS_PAS] },
-      { id: 'zonage', label: 'Avez-vous vérifié le zonage auprès de la municipalité ?', options: ['Oui, j\'ai les règles (marges, hauteur, superficie)', 'Pas encore', 'Je ne sais pas comment faire'] },
+      { id: 'zonage', label: 'Avez-vous vérifié auprès de votre ville ce que vous avez le droit de construire sur votre terrain (zonage) ?', options: ['Oui, j\'ai les règles (marges, hauteur, superficie)', 'Pas encore', 'Je ne sais pas comment faire'] },
       { id: 'certificat', label: 'Avez-vous un certificat de localisation ?', options: ['Oui, je le joins plus bas', 'Oui, mais pas sous la main', 'Non', NE_SAIS_PAS] },
     ],
   },
@@ -34,7 +34,7 @@ export const VERIFICATION = [
   {
     section: 'Auprès de la municipalité',
     questions: [
-      { id: 'v_zonage', label: 'Règles de zonage confirmées par écrit (marges, hauteur, superficie, matériaux)', options: ETAT },
+      { id: 'v_zonage', label: 'Règles de la ville pour votre terrain (zonage) confirmées par écrit (marges, hauteur, superficie, matériaux)', options: ETAT },
       { id: 'v_exigences', label: 'Documents exigés pour le permis (liste de la municipalité)', options: ETAT },
       { id: 'v_environnement', label: 'Rive, zone inondable ou milieu humide : autorisations vérifiées', options: ETAT },
     ],
@@ -42,7 +42,7 @@ export const VERIFICATION = [
   {
     section: 'Votre terrain et l\'existant',
     questions: [
-      { id: 'v_certificat', label: 'Certificat de localisation ou plan d\'implantation', options: ETAT },
+      { id: 'v_certificat', label: 'Certificat de localisation ou plan du terrain (implantation)', options: ETAT },
       { id: 'v_septique', label: 'Étude de sol / installation septique (si pas d\'égout municipal)', options: ETAT },
       { id: 'v_existant', label: 'Agrandissement ou rénovation : mesures et photos de l\'existant', options: ETAT },
       { id: 'v_anciens_plans', label: 'Anciens plans de la maison, si vous en avez', options: ETAT },

@@ -1,6 +1,6 @@
 # Abrisia Plan
 
-> Abrisia Plan (ABRISIA-PLAN) est un studio indépendant de conception et de dessin de plans établie au Saguenay–Lac-Saint-Jean (Québec). Elle conçoit des plans de maisons unifamiliales, chalets, mini-maisons, agrandissements, garages et abris, ainsi que des plans de meubles sur mesure. Services à distance (déplacement possible au besoin), partout au Québec.
+> Abrisia Plan (ABRISIA-PLAN) est un studio indépendant de conception et de dessin de plans établie au Saguenay–Lac-Saint-Jean (Québec). Elle conçoit des plans de maisons, chalets, mini-maisons, agrandissements, garages et abris, ainsi que des plans de meubles sur mesure. Services à distance (déplacement possible au besoin), partout au Québec.
 
 Langue : services offerts en français ; l'équipe comprend l'anglais et peut correspondre en anglais par courriel.
 
@@ -14,7 +14,7 @@ Langue : services offerts en français ; l'équipe comprend l'anglais et peut co
 ## Normes
 - Code de construction du Québec (chapitre Bâtiment), basé sur le Code national du bâtiment du Canada.
 - Règlements municipaux du client (zonage, marges, hauteur).
-- Au Québec, l'article 16.1 de la Loi sur les architectes permet de préparer sans architecte les plans de plusieurs types de bâtiments (maison unifamiliale, chalet, mini-maison, garage, petit agrandissement). Au-delà, un architecte est requis.
+- Au Québec, l'article 16.1 de la Loi sur les architectes permet de préparer sans architecte les plans de plusieurs types de bâtiments (maison, chalet, mini-maison, garage, petit agrandissement). Au-delà, un architecte est requis.
 
 ## Ce qui n'est pas inclus
 Calculs de structure et plans scellés (par un ingénieur : nous vous disons dès le départ si votre projet en demande un), certificat de localisation (arpenteur-géomètre), étude de sol et installation septique, construction et surveillance de chantier.
@@ -26,7 +26,7 @@ Calculs de structure et plans scellés (par un ingénieur : nous vous disons dè
 - [Plan de maison ou de chalet](https://abrisia-plan.ca/plan-de-maison)
 - [Plan de mini-maison et optimisation des espaces](https://abrisia-plan.ca/plan-de-mini-maison)
 - [Plan de mini-maison dans la cour (UHA)](https://abrisia-plan.ca/plan-mini-maison-dans-la-cour)
-- [Plan multilogement et à murs mitoyens](https://abrisia-plan.ca/plan-de-plex)
+- [Plan de duplex, triplex et maisons collées](https://abrisia-plan.ca/plan-de-plex)
 - [Plan d'agrandissement, de verrière ou de solarium](https://abrisia-plan.ca/plan-agrandissement-maison)
 - [Plan de garage détaché, d'abri ou de remise](https://abrisia-plan.ca/plan-de-garage)
 - [Plans de maison au Saguenay–Lac-Saint-Jean](https://abrisia-plan.ca/plans-maison-saguenay-lac-saint-jean)
