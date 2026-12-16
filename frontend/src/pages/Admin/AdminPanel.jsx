@@ -24,7 +24,8 @@ import {
   X,
   Check,
   CalendarDays,
-  Calculator
+  Calculator,
+  Briefcase
 } from 'lucide-react';
 import ModeSombre from '../../components/ModeSombre';
 import SERVICE_PAGES from '../../data/servicePages.json';
@@ -43,6 +44,7 @@ import KitOrdersManager from './KitOrdersManager';
 import PlanOptionsManager from './PlanOptionsManager';
 import CandidaturesManager from './CandidaturesManager';
 import MessagesManager from './MessagesManager';
+import PartenairesManager from './PartenairesManager';
 import DevisManager from './DevisManager';
 import ChatbotNotesManager from './ChatbotNotesManager';
 import EmailTextsManager from './EmailTextsManager';
@@ -327,6 +329,8 @@ const AdminPanel = () => {
                 <MessagesManager />
               )}
               
+              {activeTab === 'partenaires' && <PartenairesManager onOpen={setActiveTab} />}
+
               {activeTab === 'branchements' && <BranchementsManager />}
               {activeTab === 'assistant' && (
                 <ChatbotNotesManager />
@@ -362,6 +366,7 @@ const MENU_ADMIN = [
     { id: 'devis', label: 'Demandes de devis', icone: FileText, travail: true },
     { id: 'kit-orders', label: 'Commandes Collection', icone: ShoppingCart, travail: true },
     { id: 'messages', label: 'Messages', icone: MessageSquare, travail: true },
+    { id: 'partenaires', label: 'Espace Pro (partenaires)', icone: Briefcase, travail: true },
     { id: 'courriels', label: 'Courriels et modèles', icone: Mail, travail: true },
   ] },
   { titre: 'Apparence du site', items: [
@@ -406,6 +411,7 @@ const MENU_EQUIPE = [
   { id: 'agenda', label: 'Agenda et rappels', icone: CalendarDays },
   { id: 'devis', label: 'Demandes de devis', icone: FileText },
   { id: 'messages', label: 'Messages', icone: MessageSquare },
+  { id: 'partenaires', label: 'Espace Pro (partenaires)', icone: Briefcase },
   { id: 'projects', label: 'Inspirations', icone: ImageIcon },
 ];
 

@@ -105,7 +105,7 @@ const MessagesManager = () => {
     <div className="space-y-8" data-testid="messages-manager">
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Messages</h2>
-        <p className="text-gray-600 mt-1">Les messages reçus par le formulaire de contact du site. Les demandes de devis sont dans « Demandes de devis ».</p>
+        <p className="text-gray-600 mt-1">Les messages reçus par le formulaire de contact du site. Les demandes de devis sont dans « Demandes de devis », et celles des entrepreneurs dans « Espace Pro (partenaires) ».</p>
       </div>
 
       <section className="space-y-3">
