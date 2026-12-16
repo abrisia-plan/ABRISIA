@@ -607,13 +607,14 @@ async def _donnees_client(db, devis: dict) -> dict:
 
 @router.get("/devis/contrat/{devis_id}")
 async def get_contrat(devis_id: str, t: str = ""):
-    """« Voir ma soumission » : sa soumission (forfait, ce qu'il comprend, prix) puis le contrat, sur une seule page."""
+    """« Voir mon devis » : son devis (forfait, ce qu'il comprend, prix), ses boutons accepter/refuser, puis le contrat s'il accepte."""
     devis = await _devis_for_client(devis_id, t)
     db = get_database()
     data = await _donnees_client(db, devis)
     from routes.robots import forfait_du_devis
     data["conditions"] = _conditions_contrat().replace("{delai}", await _delai_forfait(db, forfait_du_devis(devis)))
     data["refus"] = devis.get("soumission_refusee")
+    data["ferme"] = bool(devis.get("dossier_ferme"))
     return data
 
 

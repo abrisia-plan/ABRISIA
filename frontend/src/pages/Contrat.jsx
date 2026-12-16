@@ -27,9 +27,9 @@ export const EnTete = ({ droite }) => (
 );
 
 
-// « Voir mon devis » (bouton du courriel) : son devis puis le contrat, sur une seule page.
-// En bas : la case « J'ai lu le contrat et je l'accepte », puis « Oui, j'accepte » (avec sa signature) ou « Non »,
-// et un commentaire facultatif. Pas de facture ici : elle part par courriel après la signature.
+// « Voir mon devis » (bouton du courriel) : le devis, puis « J'accepte le devis » ou « Je refuse le devis ».
+// J'accepte : le contrat s'ouvre en dessous ; il écrit son nom dans l'encadré « Le client » et signe (la facture part par courriel).
+// Je refuse : « Demander une révision » ou « Fermer mon dossier » (Noémie est avertie, rien n'est effacé).
 const Contrat = () => {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -39,7 +39,8 @@ const Contrat = () => {
   const [nom, setNom] = useState('');
   const [accepte, setAccepte] = useState(false);
   const [commentaire, setCommentaire] = useState('');
-  const [non, setNon] = useState(false);
+  const [etape, setEtape] = useState(''); // '' : les deux boutons ; 'oui' : le contrat à signer ; 'non' : révision ou fermer
+  const [changements, setChangements] = useState('');
   const [envoi, setEnvoi] = useState('');
   const [message, setMessage] = useState('');
 
@@ -61,7 +62,27 @@ const Contrat = () => {
       const j = await r.json();
       if (!r.ok) throw new Error(j.detail || 'Votre réponse n\'a pas pu être envoyée.');
       setMessage(j.message);
-      setNon(false);
+      await charger();
+    } catch (err) {
+      setMessage(err.message);
+    } finally {
+      setEnvoi('');
+    }
+  };
+
+  // Il refuse : « Demander une révision » (avec ce qu'il aimerait changer) ou « Fermer mon dossier ». Noémie est avertie.
+  const repondreRefus = async (choix) => {
+    setEnvoi(choix); setMessage('');
+    try {
+      const r = await fetch(`${BACKEND_URL}/api/devis/autre-devis/${id}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ t: token, choix, commentaire: changements }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.detail || 'Votre réponse n\'a pas pu être envoyée.');
+      setEtape('');
+      setChangements('');
+      setMessage(j.message);
       await charger();
     } catch (err) {
       setMessage(err.message);
@@ -84,7 +105,6 @@ const Contrat = () => {
 
   const client = `${data.client.prenom} ${data.client.nom}`.trim();
   const signe = data.signe;
-  const exemple = non ? "Ex. : Vous pouvez fermer mon dossier. Ou : relancez-moi au printemps. Ou : pourriez-vous revoir le prix ou enlever un plan ?" : 'Ex. : Pouvez-vous commencer en janvier ? J\'aimerais aussi une galerie à l\'avant.';
 
   return (
     <div className="min-h-screen pt-24 pb-16 bg-gradient-to-b from-amber-50 to-stone-50 print:bg-white print:pt-0 print:pb-0">
@@ -107,7 +127,7 @@ const Contrat = () => {
           <div className="px-6 md:px-10 py-8 space-y-8 text-slate-800">
             <div>
               <h1 className="text-3xl font-bold text-slate-900">Votre devis</h1>
-              <p className="text-slate-500">Préparée pour {client || data.client.email} · {dateFr(data.date)}</p>
+              <p className="text-slate-500">Préparé pour {client || data.client.email} · {dateFr(data.date)}</p>
             </div>
 
             <section>
@@ -171,93 +191,132 @@ const Contrat = () => {
               {data.prix > 0 && !data.taxes_total.inscrite && <p className="text-xs text-slate-500 mt-1">Sans taxes.</p>}
             </section>
 
-            <section>
-              <Titre>Le contrat</Titre>
-              <p className="text-sm text-slate-700 mb-3">Ce contrat est conclu entre <strong>Abrisia Plan</strong>, entreprise individuelle de <strong>Noémie Gaudreault</strong> (la prestataire), et <strong>{client || data.client.email}</strong> (le client).
-                Les deux parties conviennent de ce qui suit.</p>
-              <div className="text-sm space-y-3">
-                {data.conditions.split('\n\n').map((bloc) => {
-                  const [titre, ...reste] = bloc.split('\n');
-                  return <div key={titre}><p className="font-semibold">{titre}</p><p className="text-slate-700">{reste.join(' ')}</p></div>;
-                })}
-              </div>
-            </section>
+            {/* Sa réponse au devis : « J'accepte le devis » ou « Je refuse le devis ». Le contrat s'ouvre seulement s'il accepte. */}
+            {!signe && (
+              <section className="space-y-4 print:hidden" data-testid="devis-reponse">
+                <Titre>Votre réponse</Titre>
+                {data.ferme && <p className="text-sm text-amber-800">Votre dossier est fermé. Vous pouvez quand même accepter le devis ici.</p>}
+                {!data.ferme && data.refus && <p className="text-sm text-amber-800">Vous nous avez répondu non le {dateFr(data.refus.date)}. Vous pouvez quand même accepter le devis ici.</p>}
+                {!(data.prix > 0) && (
+                  <p className="text-sm text-amber-900" data-testid="contrat-attente-prix">
+                    Vous pourrez accepter le devis ici dès que le prix sera confirmé.
+                  </p>
+                )}
+                {!etape && (
+                  <div className="flex flex-wrap gap-3">
+                    {data.prix > 0 && (
+                      <button type="button" onClick={() => { setEtape('oui'); setMessage(''); }}
+                        className="inline-flex items-center gap-2 rounded-full bg-[#0d9488] hover:bg-teal-700 text-white px-6 py-3 font-semibold" data-testid="devis-accepter">
+                        <CheckCircle className="h-5 w-5" /> J'accepte le devis
+                      </button>
+                    )}
+                    <button type="button" onClick={() => { setEtape('non'); setMessage(''); }}
+                      className="inline-flex items-center gap-2 rounded-full border-2 border-slate-300 text-slate-700 hover:bg-slate-50 px-6 py-3 font-semibold" data-testid="devis-refuser">
+                      <X className="h-5 w-5" /> Je refuse le devis
+                    </button>
+                  </div>
+                )}
+                {etape === 'non' && (
+                  <div className="rounded-xl border-2 border-stone-200 bg-stone-50 p-5 space-y-4" data-testid="devis-refus">
+                    <p className="font-semibold text-slate-900">Que souhaitez-vous faire ?</p>
+                    <label className="block text-sm">
+                      <span className="text-slate-700">Ce que vous aimeriez changer dans le devis</span>
+                      <textarea value={changements} onChange={(e) => setChangements(e.target.value)} rows={3}
+                        className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 placeholder:text-slate-400"
+                        placeholder="Ex. : Pourriez-vous enlever un plan ou revoir le prix ?" data-testid="devis-changements" />
+                    </label>
+                    <div className="flex flex-wrap gap-3">
+                      <button type="button" onClick={() => repondreRefus('autre')} disabled={!!envoi || changements.trim().length < 3}
+                        className="inline-flex items-center gap-2 rounded-full bg-slate-700 hover:bg-slate-800 disabled:opacity-50 text-white px-6 py-3 font-semibold" data-testid="devis-revision">
+                        {envoi === 'autre' && <Loader2 className="h-5 w-5 animate-spin" />} Demander une révision
+                      </button>
+                      <button type="button" onClick={() => repondreRefus('fermer')} disabled={!!envoi}
+                        className="inline-flex items-center gap-2 rounded-full border-2 border-slate-300 text-slate-700 hover:bg-white disabled:opacity-50 px-6 py-3 font-semibold" data-testid="devis-fermer">
+                        {envoi === 'fermer' && <Loader2 className="h-5 w-5 animate-spin" />} Fermer mon dossier
+                      </button>
+                    </div>
+                    <p className="text-xs text-slate-500">Pour une révision, écrivez ce que vous aimeriez changer. Vous recevrez votre nouveau devis dans les 24 heures ouvrables.</p>
+                    <button type="button" onClick={() => setEtape('')} className="text-sm text-teal-700 underline">Revenir au devis</button>
+                  </div>
+                )}
+                {message && !etape && <p className="text-sm text-teal-900" role="status">{message}</p>}
+              </section>
+            )}
 
-            {/* Signatures et réponse */}
-            <section className="space-y-4">
-              <Titre>Votre réponse</Titre>
-              <div className="grid sm:grid-cols-2 gap-4 text-sm">
-                <div className="rounded-xl border border-stone-200 p-4">
-                  <p className="text-slate-500">La prestataire</p>
-                  <p className="text-xl italic text-slate-900 mt-2" style={{ fontFamily: 'cursive' }}>Abrisia Plan</p>
-                  <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500">Devis émis le {dateFr(data.date)}</div>
+            {/* Le contrat : visible seulement quand le client accepte le devis (ou une fois signé) */}
+            {(signe || etape === 'oui') && (
+              <section data-testid="contrat-texte">
+                <Titre>Le contrat</Titre>
+                <p className="text-sm text-slate-700 mb-3">Ce contrat est conclu entre <strong>Abrisia Plan</strong>, entreprise individuelle de <strong>Noémie Gaudreault</strong> (la prestataire), et <strong>{client || data.client.email}</strong> (le client).
+                  Les deux parties conviennent de ce qui suit.</p>
+                <div className="text-sm space-y-3">
+                  {data.conditions.split('\n\n').map((bloc) => {
+                    const [titre, ...reste] = bloc.split('\n');
+                    return <div key={titre}><p className="font-semibold">{titre}</p><p className="text-slate-700">{reste.join(' ')}</p></div>;
+                  })}
                 </div>
-                <div className={`rounded-xl border p-4 ${signe ? 'border-teal-300 bg-teal-50/60' : 'border-dashed border-teal-400 bg-teal-50/40'}`}>
-                  <p className="text-slate-500">Le client</p>
-                  <p className={`text-xl italic mt-2 ${signe ? 'text-slate-900' : 'text-slate-400'}`} style={{ fontFamily: 'cursive' }}>{signe ? signe.nom : (nom || ' ')}</p>
-                  <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500 flex items-center gap-1">
-                    {signe ? <><CheckCircle className="h-3.5 w-3.5 text-teal-700" /> Accepté et signé électroniquement le {dateFr(signe.date)}</> : `${client || 'Votre nom'} · à signer ci-dessous`}
+              </section>
+            )}
+
+            {(signe || etape === 'oui') && (
+              <section className="space-y-4">
+                <Titre>Signatures</Titre>
+                <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                  <div className="rounded-xl border border-stone-200 p-4">
+                    <p className="text-slate-500">La prestataire</p>
+                    <p className="text-xl italic text-slate-900 mt-2" style={{ fontFamily: 'cursive' }}>Abrisia Plan</p>
+                    <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500">Devis émis le {dateFr(data.date)}</div>
+                  </div>
+                  <div className={`rounded-xl border p-4 ${signe ? 'border-teal-300 bg-teal-50/60' : 'border-2 border-teal-500 bg-white'}`}>
+                    <p className="text-slate-500">Le client {!signe && <span className="text-teal-800 font-medium">· écrivez votre nom complet ici</span>}</p>
+                    {signe ? (
+                      <p className="text-xl italic mt-2 text-slate-900" style={{ fontFamily: 'cursive' }}>{signe.nom}</p>
+                    ) : (
+                      <input value={nom} onChange={(e) => setNom(e.target.value)} autoFocus
+                        aria-label="Votre nom complet (signature)"
+                        className="mt-2 w-full bg-transparent border-0 border-b-2 border-slate-400 focus:border-teal-700 focus:outline-none px-0 py-1 text-xl italic text-slate-900 placeholder:text-slate-300"
+                        style={{ fontFamily: 'cursive' }} placeholder={client || 'Prénom Nom'} data-testid="contrat-nom" />
+                    )}
+                    <div className={`${signe ? 'border-t border-slate-400 ' : ''}mt-1 pt-1 text-xs text-slate-500 flex items-center gap-1`}>
+                      {signe ? <><CheckCircle className="h-3.5 w-3.5 text-teal-700" /> Accepté et signé électroniquement le {dateFr(signe.date)}</> : 'Signature électronique'}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {signe ? (
-                <div className="rounded-xl bg-teal-50 border border-teal-200 p-4 text-sm text-teal-900 print:hidden">
-                  Merci ! Votre facture vous a été envoyée par courriel.{' '}
-                  <Link to={`/facture/${id}?t=${encodeURIComponent(token)}`} className="underline font-medium">Voir ma facture et payer</Link>
-                </div>
-              ) : (
-                <div className="rounded-xl border-2 border-teal-200 bg-teal-50/50 p-5 space-y-4 print:hidden">
-                  {data.refus && <p className="text-sm text-amber-800">Vous nous avez répondu non le {dateFr(data.refus.date)}. Vous pouvez quand même accepter le devis ici.</p>}
-                  {!(data.prix > 0) && (
-                    <p className="text-sm text-amber-900" data-testid="contrat-attente-prix">
-                      Vous pourrez accepter et signer ici dès que le prix sera confirmé. En attendant, vous pouvez nous laisser un commentaire ou nous répondre non.
-                    </p>
-                  )}
-                  {!non && data.prix > 0 && (
-                    <>
-                      <label className="flex items-start gap-2 text-sm">
-                        <input type="checkbox" checked={accepte} onChange={(e) => setAccepte(e.target.checked)} className="mt-1" data-testid="contrat-accepte" />
-                        <span>J'ai lu le contrat et je l'accepte. Je comprends que ma signature électronique a la même valeur qu'une signature à la main.</span>
-                      </label>
-                      <label className="block text-sm">
-                        <span className="text-slate-700">Votre nom complet (signature)</span>
-                        <input value={nom} onChange={(e) => setNom(e.target.value)}
-                          className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-lg italic" style={{ fontFamily: 'cursive' }}
-                          placeholder="Prénom Nom" data-testid="contrat-nom" />
-                      </label>
-                    </>
-                  )}
-                  <label className="block text-sm">
-                    <span className="text-slate-700">Un commentaire ? (facultatif)</span>
-                    <textarea value={commentaire} onChange={(e) => setCommentaire(e.target.value)} rows={2}
-                      className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 placeholder:text-slate-400" placeholder={exemple} data-testid="contrat-commentaire" />
-                  </label>
-                  {!non ? (
-                    <div className="flex flex-wrap gap-3">
-                      {data.prix > 0 && <button type="button" onClick={() => repondre('accepte')} disabled={!!envoi || !accepte || nom.trim().length < 3}
+                {signe ? (
+                  <div className="rounded-xl bg-teal-50 border border-teal-200 p-4 text-sm text-teal-900 print:hidden">
+                    Merci ! Votre facture vous a été envoyée par courriel.{' '}
+                    <Link to={`/facture/${id}?t=${encodeURIComponent(token)}`} className="underline font-medium">Voir ma facture et payer</Link>
+                  </div>
+                ) : (
+                  <div className="rounded-xl border-2 border-teal-200 bg-teal-50/50 p-5 space-y-4 print:hidden">
+                    <label className="flex items-start gap-2 text-sm">
+                      <input type="checkbox" checked={accepte} onChange={(e) => setAccepte(e.target.checked)} className="mt-1" data-testid="contrat-accepte" />
+                      <span>J'ai lu le contrat et je l'accepte. Je comprends que ma signature électronique a la même valeur qu'une signature à la main.</span>
+                    </label>
+                    <label className="block text-sm">
+                      <span className="text-slate-700">Un commentaire ? (facultatif)</span>
+                      <textarea value={commentaire} onChange={(e) => setCommentaire(e.target.value)} rows={2}
+                        className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 placeholder:text-slate-400"
+                        placeholder="Ex. : Pouvez-vous commencer en janvier ?" data-testid="contrat-commentaire" />
+                    </label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button type="button" onClick={() => repondre('accepte')} disabled={!!envoi || !accepte || nom.trim().length < 3}
                         className="inline-flex items-center gap-2 rounded-full bg-[#0d9488] hover:bg-teal-700 disabled:opacity-50 text-white px-6 py-3 font-semibold" data-testid="contrat-signer">
-                        {envoi === 'accepte' ? <Loader2 className="h-5 w-5 animate-spin" /> : <PenLine className="h-5 w-5" />} Oui, j'accepte le devis
-                      </button>}
-                      <button type="button" onClick={() => setNon(true)} disabled={!!envoi}
-                        className="inline-flex items-center gap-2 rounded-full border-2 border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 px-6 py-3 font-semibold" data-testid="contrat-non">
-                        <X className="h-5 w-5" /> Non
+                        {envoi === 'accepte' ? <Loader2 className="h-5 w-5 animate-spin" /> : <PenLine className="h-5 w-5" />} Je signe le contrat
                       </button>
+                      <button type="button" onClick={() => setEtape('')} className="text-sm text-teal-700 underline">Revenir au devis</button>
                     </div>
-                  ) : (
-                    <div className="flex flex-wrap gap-3">
-                      <button type="button" onClick={() => repondre('refuse')} disabled={!!envoi}
-                        className="inline-flex items-center gap-2 rounded-full bg-slate-700 hover:bg-slate-800 disabled:opacity-50 text-white px-6 py-3 font-semibold" data-testid="contrat-refuser">
-                        {envoi === 'refuse' && <Loader2 className="h-5 w-5 animate-spin" />} Envoyer ma réponse
-                      </button>
-                      <button type="button" onClick={() => setNon(false)} className="text-sm text-teal-700 underline">Revenir à la signature</button>
-                    </div>
-                  )}
-                  {!non && data.prix > 0 && <p className="text-xs text-slate-500">« Oui » demande la case cochée et votre nom.</p>}
-                </div>
-              )}
-              {message && <p className="text-sm text-teal-900" role="status">{message}</p>}
-            </section>
+                    {(!accepte || nom.trim().length < 3) && (
+                      <p className="text-sm text-slate-600" data-testid="contrat-manque">
+                        Pour signer : {[!accepte && 'cochez la case', nom.trim().length < 3 && 'écrivez votre nom complet dans l\'encadré « Le client »'].filter(Boolean).join(' et ')}.
+                      </p>
+                    )}
+                  </div>
+                )}
+                {message && <p className="text-sm text-teal-900" role="status">{message}</p>}
+              </section>
+            )}
           </div>
         </article>
       </div>
