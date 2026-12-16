@@ -167,13 +167,11 @@ const Home = () => {
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
         {/* Background Image - Norwegian Fjord */}
         <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat hero-photo"
           style={{
             backgroundImage: `url('${site.hero_image || HERO_IMAGE}')`
           }}
         >
-          {/* Voile doré chaud par-dessus la photo (le fichier image n'est pas modifié) */}
-          <div className="absolute inset-0 hero-voile-dore" aria-hidden="true"></div>
           {/* Voile sombre neutre, pour que le texte reste lisible */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/45"></div>
           {/* Halo sombre derrière le texte, pour que le titre et le slogan ressortent */}

@@ -58,8 +58,10 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 
+- 2026-12-16 — Photo de l'accueil : le voile doré est enlevé (trop jaune). À la place, les couleurs de la photo sont juste un peu plus vives (saturation +15 %, contraste +5 %), sans teinte ajoutée, pour que les jaunes des arbres ressortent un peu. Le fichier de la photo n'est pas modifié.
+
 - 2026-12-16 — Cartes cliquables (« Quel est votre projet ? », « Nos services », les maisons, les cartes de service) : contour doré et ombre douce en tout temps, pour bien les voir sur le fond crème ; au survol, elles foncent un peu comme avant. Clair et sombre. Les boutons normaux ne changent pas.
-- 2026-12-16 — Plus de doré : doré plus lumineux (#C9A24D) sur les icônes, les étoiles et le trait sous « Abrisia Plan » (plus épais), un petit trait doré sous les titres de section, une ligne dorée en haut du pied de page, et un voile doré chaud sur la photo de l'accueil (le fichier de la photo n'est pas modifié). Boutons toujours vert forêt.
+- 2026-12-16 — Plus de doré : doré plus lumineux (#C9A24D) sur les icônes, les étoiles et le trait sous « Abrisia Plan » (plus épais), un petit trait doré sous les titres de section, une ligne dorée en haut du pied de page. Boutons toujours vert forêt.
 - 2026-12-16 — Espace Pro : plus de bleu. Le haut de la page est en vert forêt et les gris bleutés sont maintenant des tons chauds, comme le reste du site.
 - 2026-12-16 — Espace Pro : le faux numéro « 418-XXX-XXXX » est enlevé. Le téléphone s'affiche seulement si Noémie l'inscrit dans l'admin (Paramètres du site, même numéro que le pied de page).
 
