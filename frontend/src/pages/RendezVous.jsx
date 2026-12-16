@@ -11,8 +11,8 @@ const RendezVous = () => {
   const site = useSiteSettings();
   const lien = String(site.rdv_lien_appel || '').startsWith('https://calendar.google.com/') ? site.rdv_lien_appel : AGENDA;
   const choix = [
-    { icone: Phone, titre: 'Par téléphone', texte: 'Partout au Canada' },
-    { icone: Video, titre: 'En vidéo', texte: 'Partout au Canada' },
+    { icone: Phone, titre: 'Par téléphone', texte: 'Partout au Canada, en français' },
+    { icone: Video, titre: 'En vidéo', texte: 'Partout au Canada, en français' },
     { icone: MapPin, titre: 'En personne', texte: 'Saguenay–Lac-Saint-Jean seulement' },
   ];
 

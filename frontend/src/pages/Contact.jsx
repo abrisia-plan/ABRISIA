@@ -91,7 +91,7 @@ const Contact = () => {
     <div className="min-h-screen pt-20 bg-stone-50" data-testid="contact-page">
       <SEO 
         title="Contact"
-        description="Écrivez-nous pour vos plans pour permis de maison, chalet ou mini-maison. Service 100 % en ligne, partout au Québec."
+        description="Écrivez-nous pour vos plans pour permis de maison, chalet ou mini-maison. Service 100 % en ligne, partout au Canada, en français."
         path="/contact"
       />
       <section className="py-16 bg-gradient-to-r from-teal-800 to-teal-900 text-white">
@@ -120,7 +120,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-slate-800">Adresse</h3>
-                    <p className="text-slate-600">{site.contact_address || "Saguenay–Lac-Saint-Jean"} — Service dans tout le Québec</p>
+                    <p className="text-slate-600">{site.contact_address || "Saguenay–Lac-Saint-Jean"} — Service partout au Canada, en français</p>
                   </div>
                 </div>
 
@@ -157,7 +157,7 @@ const Contact = () => {
 
               <div className="bg-stone-100 rounded-lg p-5">
                 <h3 className="font-semibold text-slate-800 mb-2">Zone de service</h3>
-                <p className="text-slate-600 text-sm">Nous offrons nos services dans tout le Québec. Consultations virtuelles disponibles.</p>
+                <p className="text-slate-600 text-sm">Nous offrons nos services partout au Canada, en français. Consultations virtuelles disponibles.</p>
               </div>
             </div>
 

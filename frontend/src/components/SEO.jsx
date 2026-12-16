@@ -20,7 +20,7 @@ const SEO = ({
   // Page cachée dans l'admin (Menu du site) : Google ne doit pas l'afficher
   const pagesCachees = useHiddenPages();
   const cachee = noindex || pagesCachees.includes(path);
-  const defaultDescription = "Plans pour permis de construction : maison, chalet, mini-maison, plex et garage. Partout au Québec, 100 % en ligne. Plans dès 800 $.";
+  const defaultDescription = "Plans pour permis de construction : maison, chalet, mini-maison, plex et garage. Partout au Canada, en français, 100 % en ligne. Plans dès 800 $.";
   const desc = description || defaultDescription;
 
   return (

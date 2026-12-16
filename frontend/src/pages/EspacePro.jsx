@@ -86,7 +86,7 @@ const EspacePro = () => {
     <div className="min-h-screen pt-20">
       <SEO
         title="Espace Pro : plans pour permis sur AutoCAD, pour entrepreneurs"
-        description="Sous-traitance de dessin pour entrepreneurs : plans pour permis et soumissions sur AutoCAD, et vos vieux plans PDF ou papier remis en AutoCAD. Partout au Québec."
+        description="Sous-traitance de dessin pour entrepreneurs : plans pour permis et soumissions sur AutoCAD, et vos vieux plans PDF ou papier remis en AutoCAD. Partout au Canada, en français."
         path="/espace-pro"
       />
 
@@ -171,7 +171,7 @@ const EspacePro = () => {
             Le programme entrepreneur Abrisia
           </h2>
           <p className="text-stone-600 text-center max-w-2xl mx-auto mb-10">
-            Pour les entrepreneurs et constructeurs qui ont des projets réguliers au Saguenay–Lac-Saint-Jean et ailleurs au Québec.
+            Pour les entrepreneurs et constructeurs qui ont des projets réguliers au Saguenay–Lac-Saint-Jean et partout au Canada.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {[
