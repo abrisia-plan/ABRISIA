@@ -172,7 +172,9 @@ const Home = () => {
             backgroundImage: `url('${site.hero_image || HERO_IMAGE}')`
           }}
         >
-          {/* Voile sombre neutre : la photo garde ses vraies couleurs */}
+          {/* Voile doré chaud par-dessus la photo (le fichier image n'est pas modifié) */}
+          <div className="absolute inset-0 hero-voile-dore" aria-hidden="true"></div>
+          {/* Voile sombre neutre, pour que le texte reste lisible */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/45"></div>
           {/* Halo sombre derrière le texte, pour que le titre et le slogan ressortent */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0)_60%)]"></div>
@@ -183,7 +185,7 @@ const Home = () => {
           <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]">
             {homeTexts.hero_title}
           </h1>
-          <span className="block w-20 h-0.5 bg-amber-300 mx-auto mb-6 rounded-full" aria-hidden="true"></span>
+          <span className="block w-24 h-1 bg-amber-300 mx-auto mb-6 rounded-full" aria-hidden="true"></span>
           <p className="text-xl md:text-3xl mb-12 text-amber-100 font-normal italic leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
             {homeTexts.hero_subtitle}
           </p>

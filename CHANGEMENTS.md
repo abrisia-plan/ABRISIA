@@ -58,6 +58,11 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 
+- 2026-12-16 — Cartes cliquables (« Quel est votre projet ? », « Nos services », les maisons, les cartes de service) : contour doré et ombre douce en tout temps, pour bien les voir sur le fond crème ; au survol, elles foncent un peu comme avant. Clair et sombre. Les boutons normaux ne changent pas.
+- 2026-12-16 — Plus de doré : doré plus lumineux (#C9A24D) sur les icônes, les étoiles et le trait sous « Abrisia Plan » (plus épais), un petit trait doré sous les titres de section, une ligne dorée en haut du pied de page, et un voile doré chaud sur la photo de l'accueil (le fichier de la photo n'est pas modifié). Boutons toujours vert forêt.
+- 2026-12-16 — Espace Pro : plus de bleu. Le haut de la page est en vert forêt et les gris bleutés sont maintenant des tons chauds, comme le reste du site.
+- 2026-12-16 — Espace Pro : le faux numéro « 418-XXX-XXXX » est enlevé. Le téléphone s'affiche seulement si Noémie l'inscrit dans l'admin (Paramètres du site, même numéro que le pied de page).
+
 - 2026-12-16 — Nouvelles couleurs du site public : fond crème lin (#F5F0E6), cases crème pâle (#FBF8F2), petites touches de bronze doré (#B08D57) sur le trait sous « Abrisia Plan », les petites icônes, les étoiles et le contour des boutons au survol ; slogan de l'accueil en crème. Boutons toujours vert forêt, aucun texte en doré.
 - 2026-12-16 — Mode sombre automatique sur le site public : quand l'appareil du visiteur est en mode sombre, le site passe en vert forêt très foncé avec texte crème, L'admin n'a pas changé. (Fichier `frontend/src/theme-public.css`.)
 - 2026-12-16 — Petit bouton lune/soleil dans le menu du haut (ordi et téléphone) pour passer soi-même en mode sombre ou clair. Par défaut, le site suit l'appareil ; le choix du visiteur est retenu sur son appareil.

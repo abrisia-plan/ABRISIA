@@ -110,3 +110,59 @@ body:has(.site-public) { background: #F5F0E6; }
 
   html.theme-sombre .site-public button.rounded-full:hover, html.theme-sombre .site-public a.rounded-full:hover { box-shadow: 0 0 0 2px #C9A46B; }
 }
+
+/* ===================== Plus de doré + cartes qui se détachent (2026-12-16) ===================== */
+/* Doré plus lumineux que le bronze #B08D57. Jamais sur le texte ; les boutons restent vert forêt. */
+.site-public { --dore: #C9A24D; --dore-fonce: #A8823A; --dore-pale: rgba(201, 162, 77, 0.55); }
+.site-public .bg-amber-300 { background-color: var(--dore); }
+.site-public svg.text-amber-400, .site-public svg.text-amber-500, .site-public svg.text-amber-600,
+.site-public svg.text-amber-700, .site-public svg.text-yellow-400 { color: var(--dore); }
+.site-public .fill-amber-400 { fill: var(--dore); }
+.site-public button.rounded-full:hover, .site-public a.rounded-full:hover { box-shadow: 0 0 0 2px var(--dore); }
+
+/* Voile doré sur la photo de l'accueil */
+.hero-voile-dore {
+  background: linear-gradient(180deg, rgba(232, 188, 98, 0.55) 0%, rgba(214, 168, 80, 0.45) 50%, rgba(170, 120, 45, 0.55) 100%);
+  mix-blend-mode: overlay;
+}
+.hero-voile-dore::after {
+  content: ""; position: absolute; inset: 0;
+  background: rgba(201, 150, 60, 0.14);
+}
+
+/* Petit trait doré sous les titres de section centrés */
+.site-public section h2.text-center::after {
+  content: ""; display: block; width: 3.5rem; height: 3px; margin: 0.75rem auto 0;
+  border-radius: 9999px; background: var(--dore);
+}
+/* Mince ligne dorée en haut du pied de page */
+.site-public footer { border-top: 3px solid var(--dore); }
+
+/* Cartes et tuiles cliquables (maisons, « Nos services », « Quel est votre projet ? »…) :
+   contour doré et ombre douce EN TOUT TEMPS ; au survol, l'effet d'avant (contour plus foncé, grosse ombre) reste. */
+.site-public .cursor-pointer.border:not(:hover):not(.border-teal-600), .site-public .cursor-pointer.border-2:not(:hover):not(.border-teal-600),
+.site-public a.group.border:not(:hover) {
+  border-color: var(--dore-pale);
+  box-shadow: 0 4px 14px rgba(70, 50, 20, 0.12), 0 1px 3px rgba(70, 50, 20, 0.10);
+}
+.site-public .cursor-pointer.border:hover, .site-public .cursor-pointer.border-2:hover, .site-public a.group.border:hover {
+  box-shadow: 0 14px 32px rgba(70, 50, 20, 0.20), 0 3px 8px rgba(70, 50, 20, 0.14);
+}
+
+@media screen {
+  html.theme-sombre .site-public { --dore: #D4B06A; --dore-fonce: #E0BF7A; --dore-pale: rgba(212, 176, 106, 0.45); }
+  html.theme-sombre .site-public .bg-amber-300 { background-color: var(--dore); }
+  html.theme-sombre .site-public svg.text-amber-400, html.theme-sombre .site-public svg.text-amber-500, html.theme-sombre .site-public svg.text-amber-600,
+  html.theme-sombre .site-public svg.text-amber-700, html.theme-sombre .site-public svg.text-yellow-400 { color: var(--dore); }
+  html.theme-sombre .site-public .fill-amber-400 { fill: var(--dore); }
+  html.theme-sombre .site-public button.rounded-full:hover, html.theme-sombre .site-public a.rounded-full:hover { box-shadow: 0 0 0 2px var(--dore); }
+  html.theme-sombre .site-public .cursor-pointer.border:not(:hover):not(.border-teal-600), html.theme-sombre .site-public .cursor-pointer.border-2:not(:hover):not(.border-teal-600),
+  html.theme-sombre .site-public a.group.border:not(:hover) {
+    border-color: var(--dore-pale);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+  html.theme-sombre .site-public .cursor-pointer.border:hover, html.theme-sombre .site-public .cursor-pointer.border-2:hover,
+  html.theme-sombre .site-public a.group.border:hover {
+    border-color: var(--dore); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+  }
+}

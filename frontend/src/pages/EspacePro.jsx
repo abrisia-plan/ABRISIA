@@ -10,10 +10,12 @@ import {
   Users, Shield, Loader2, Phone, Mail, Send
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import useSiteSettings from '../hooks/useSiteSettings';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const EspacePro = () => {
+  const site = useSiteSettings();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     company: '', contact_name: '', email: '', phone: '', message: ''
@@ -89,7 +91,7 @@ const EspacePro = () => {
       />
 
       {/* Hero */}
-      <section className="py-16 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
+      <section className="py-16 bg-gradient-to-r from-teal-900 to-teal-800 text-white">
         <div className="max-w-5xl mx-auto text-center px-4 sm:px-6 lg:px-8">
           <div className="inline-flex items-center gap-2 bg-teal-700/30 text-teal-300 px-4 py-1.5 rounded-full text-sm font-medium mb-6">
             <Briefcase className="w-4 h-4" />
@@ -98,7 +100,7 @@ const EspacePro = () => {
           <h1 className="text-4xl md:text-6xl font-bold mb-6">
             Votre service de dessin, sans avoir à l'embaucher
           </h1>
-          <p className="text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg text-stone-200 max-w-3xl mx-auto leading-relaxed">
             Envoyez vos croquis et vos mesures, et recevez des plans propres sur AutoCAD, prêts à déposer à la municipalité.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mt-10 text-left" data-testid="pro-avantages-hero">
@@ -111,7 +113,7 @@ const EspacePro = () => {
                   <CheckCircle className="w-5 h-5 text-teal-300 mt-0.5 flex-shrink-0" />
                   {titre}
                 </h2>
-                <p className="text-sm text-slate-300">{texte}</p>
+                <p className="text-sm text-stone-200">{texte}</p>
               </div>
             ))}
           </div>
@@ -121,7 +123,7 @@ const EspacePro = () => {
       {/* Pour qui ? */}
       <section className="py-14 bg-stone-50" data-testid="pour-qui">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-800 text-center mb-8">Pour qui ?</h2>
+          <h2 className="text-3xl font-bold text-stone-800 text-center mb-8">Pour qui ?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {[
               ["Entrepreneurs en construction", "Plans pour vos soumissions, vos permis et vos chantiers."],
@@ -132,8 +134,8 @@ const EspacePro = () => {
             ].map(([titre, texte]) => (
               <div key={titre} className="bg-white rounded-xl p-5 border border-stone-200 text-center">
                 <CheckCircle className="w-6 h-6 text-teal-600 mx-auto mb-2" />
-                <h3 className="font-semibold text-slate-800 mb-1">{titre}</h3>
-                <p className="text-sm text-slate-600">{texte}</p>
+                <h3 className="font-semibold text-stone-800 mb-1">{titre}</h3>
+                <p className="text-sm text-stone-600">{texte}</p>
               </div>
             ))}
           </div>
@@ -143,18 +145,18 @@ const EspacePro = () => {
       {/* Avantages */}
       <section className="py-16 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-800 text-center mb-12">
+          <h2 className="text-3xl font-bold text-stone-800 text-center mb-12">
             Pourquoi choisir Abrisia pour vos projets ?
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {advantages.map((adv) => (
-              <Card key={adv.title} className="border-slate-200 hover:border-teal-300 hover:shadow-lg transition-all">
+              <Card key={adv.title} className="border-stone-200 hover:border-teal-300 hover:shadow-lg transition-all">
                 <CardContent className="p-6 text-center">
                   <div className="w-12 h-12 bg-teal-50 rounded-xl flex items-center justify-center mx-auto mb-4">
                     <adv.icon className="w-6 h-6 text-teal-700" />
                   </div>
-                  <h3 className="font-semibold text-slate-800 mb-2">{adv.title}</h3>
-                  <p className="text-sm text-slate-600">{adv.desc}</p>
+                  <h3 className="font-semibold text-stone-800 mb-2">{adv.title}</h3>
+                  <p className="text-sm text-stone-600">{adv.desc}</p>
                 </CardContent>
               </Card>
             ))}
@@ -165,10 +167,10 @@ const EspacePro = () => {
       {/* Programme entrepreneur : l'offre Abrisia */}
       <section className="py-16 bg-stone-50" data-testid="programme-entrepreneur">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-800 text-center mb-3">
+          <h2 className="text-3xl font-bold text-stone-800 text-center mb-3">
             Le programme entrepreneur Abrisia
           </h2>
-          <p className="text-slate-600 text-center max-w-2xl mx-auto mb-10">
+          <p className="text-stone-600 text-center max-w-2xl mx-auto mb-10">
             Pour les entrepreneurs et constructeurs qui ont des projets réguliers au Saguenay–Lac-Saint-Jean et ailleurs au Québec.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -185,16 +187,16 @@ const EspacePro = () => {
                 key={titre}
                 className={`bg-white rounded-xl p-6 border border-stone-200 ${cartes.length % 2 === 1 && i === cartes.length - 1 ? 'md:col-span-2 md:w-1/2 md:mx-auto md:px-6' : ''}`}
               >
-                <h3 className="font-semibold text-slate-800 mb-2 flex items-start gap-2">
+                <h3 className="font-semibold text-stone-800 mb-2 flex items-start gap-2">
                   <CheckCircle className="w-5 h-5 text-teal-600 mt-0.5 flex-shrink-0" />
                   {titre}
                 </h3>
-                <p className="text-sm text-slate-600">{texte}</p>
+                <p className="text-sm text-stone-600">{texte}</p>
                 {prix && <p className="mt-3 text-sm font-semibold text-teal-800">{prix}</p>}
               </div>
             ))}
           </div>
-          <p className="text-xs text-slate-400 text-center mt-6">Les modalités sont établies avec chaque entrepreneur selon le volume et le type de projets.</p>
+          <p className="text-xs text-stone-400 text-center mt-6">Les modalités sont établies avec chaque entrepreneur selon le volume et le type de projets.</p>
         </div>
       </section>
 
@@ -219,14 +221,14 @@ const EspacePro = () => {
       </section>
 
       {/* Ce que nous faisons / ne faisons pas */}
-      <section className="py-16 bg-slate-50">
+      <section className="py-16 bg-stone-50">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="bg-white rounded-xl p-8 border border-teal-200">
               <h3 className="text-xl font-bold text-teal-800 mb-4 flex items-center gap-2">
                 <CheckCircle className="w-5 h-5" /> Ce que fait Abrisia
               </h3>
-              <ul className="space-y-3 text-slate-700">
+              <ul className="space-y-3 text-stone-700">
                 {[
                   "Dessin de plans architecturaux complets",
                   "Plans conçus selon le Code de construction du Québec et le Code national du bâtiment",
@@ -245,7 +247,7 @@ const EspacePro = () => {
               <h3 className="text-xl font-bold text-red-700 mb-4 flex items-center gap-2">
                 <Shield className="w-5 h-5" /> Là où notre mandat s'arrête
               </h3>
-              <ul className="space-y-3 text-slate-700">
+              <ul className="space-y-3 text-stone-700">
                 {[
                   "Nous ne faisons PAS de construction",
                   "Nous ne supervisons pas les chantiers",
@@ -267,10 +269,10 @@ const EspacePro = () => {
       {/* Formulaire de contact Pro */}
       <section className="py-16 bg-white" id="contact-pro">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-800 text-center mb-3">
+          <h2 className="text-3xl font-bold text-stone-800 text-center mb-3">
             Devenir partenaire
           </h2>
-          <p className="text-slate-600 text-center mb-8">
+          <p className="text-stone-600 text-center mb-8">
             Remplissez ce formulaire et un conseiller vous contactera pour établir un partenariat.
           </p>
 
@@ -278,15 +280,15 @@ const EspacePro = () => {
             <Card className="border-teal-200" data-testid="pro-form-success">
               <CardContent className="p-8 text-center">
                 <CheckCircle className="w-16 h-16 text-teal-600 mx-auto mb-4" />
-                <h3 className="text-2xl font-bold text-slate-800 mb-2">Demande reçue !</h3>
-                <p className="text-slate-600 mb-6">Nous vous contacterons dans les prochaines 24 heures ouvrables.</p>
+                <h3 className="text-2xl font-bold text-stone-800 mb-2">Demande reçue !</h3>
+                <p className="text-stone-600 mb-6">Nous vous contacterons dans les prochaines 24 heures ouvrables.</p>
                 <Link to="/">
                   <Button className="bg-teal-700 hover:bg-teal-800">Retour à l'accueil</Button>
                 </Link>
               </CardContent>
             </Card>
           ) : (
-            <Card className="border-slate-200 shadow-lg" data-testid="pro-contact-form">
+            <Card className="border-stone-200 shadow-lg" data-testid="pro-contact-form">
               <CardContent className="p-8">
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
@@ -350,9 +352,11 @@ const EspacePro = () => {
             </Card>
           )}
 
-          <div className="mt-8 flex items-center justify-center gap-6 text-sm text-slate-500">
-            <span className="flex items-center gap-1"><Phone className="w-4 h-4" /> 418-XXX-XXXX</span>
-            <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> contact@abrisia-plan.ca</span>
+          <div className="mt-8 flex items-center justify-center gap-6 text-sm text-stone-500">
+            {site.contact_phone && (
+              <a href={`tel:${site.contact_phone}`} className="flex items-center gap-1 hover:text-teal-700"><Phone className="w-4 h-4" /> {site.contact_phone}</a>
+            )}
+            <a href={`mailto:${site.contact_email || 'contact@abrisia-plan.ca'}`} className="flex items-center gap-1 hover:text-teal-700"><Mail className="w-4 h-4" /> {site.contact_email || 'contact@abrisia-plan.ca'}</a>
           </div>
         </div>
       </section>
