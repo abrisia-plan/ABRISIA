@@ -141,6 +141,7 @@ def _build_devis_doc(devis_data: DevisCreate, fichiers: list, source: str = "for
             "type": (devis_data.calcType or "")[:80] or None,
             "forfait": (devis_data.calcForfait or "")[:40] or None,
         } if has_calc else None,
+        "estimation_affichee": (devis_data.estimationAffichee or "")[:60] or None,
         "notes": devis_data.notes,
         "questionnaire": clean_questionnaire(devis_data.questionnaire),
         "fichiers": fichiers,

@@ -133,7 +133,7 @@ DEFAULTS["contrat_paiement"] = ("Virement Interac à contact@abrisia-plan.ca\n"
                                 "Dans le message du virement, écrivez votre nom et le numéro de la facture.")
 DEFAULTS["contrat_conditions"] = (
     "1. Objet du contrat\nAbrisia Plan, entreprise individuelle (ci-après « Abrisia »), s'engage à concevoir et dessiner les plans "
-    "du projet décrit plus haut, selon le forfait et les options indiqués dans ce contrat (soumission acceptée par le Client).\n\n"
+    "du projet décrit plus haut, selon le forfait et les options indiqués dans ce contrat (devis accepté par le Client).\n\n"
     "2. Ce qui est inclus et ce qui ne l'est pas\nInclus : les plans décrits au forfait choisi, en format PDF, ainsi que les guides Abrisia "
     "utiles au projet. Non inclus, sauf entente écrite : le sceau d'un architecte ou d'un ingénieur, les calculs de structure, le calcul et le "
     "choix du chauffage et de la ventilation, le certificat de localisation, l'arpentage, les études de sol, les frais de permis municipaux, "
@@ -185,7 +185,7 @@ DEFAULTS["facture_solde_texte"] = ("Bonjour {prenom},\n\nMerci d'avoir approuvé
 # dans l'ordre du parcours client
 MODELES = {
     "contact": ("Devis 1 · Premier contact", "modele_contact_objet", "modele_contact"),
-    "soumission": ("Devis 2 · Soumission", "modele_soumission_objet", "modele_soumission"),
+    "soumission": ("Devis 2 · Le devis", "modele_soumission_objet", "modele_soumission"),
     "relance": ("Devis 3 · Relance", "modele_relance_objet", "modele_relance"),
     "prix": ("Devis 4 · Discuter du prix", "modele_prix_objet", "modele_prix"),
     "contrat": ("Devis 5 · Contrat", "modele_contrat_objet", "modele_contrat"),
@@ -213,8 +213,8 @@ LABELS = {
     "depot_sur_mesure": "Dépôt reçu : Sur mesure",
     "modele_contact_objet": "Modèle « Premier contact (devis) » : objet",
     "modele_contact": "Modèle « Premier contact (devis) » : texte",
-    "modele_soumission_objet": "Modèle « Soumission » : objet",
-    "modele_soumission": "Modèle « Soumission » : texte",
+    "modele_soumission_objet": "Modèle « Devis » : objet",
+    "modele_soumission": "Modèle « Devis » : texte",
     "modele_relance_objet": "Modèle « Relance » : objet",
     "modele_relance": "Modèle « Relance » : texte",
     "modele_prix_objet": "Modèle « Discuter du prix » : objet",

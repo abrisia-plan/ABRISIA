@@ -379,6 +379,10 @@ async def preparer_pour_nouvelle_demande(db, devis: dict, comme_confirmation: bo
         return
     v = _valeurs(devis)
     v["resume"] = _resume_complet(devis)  # toutes les informations de sa demande de devis
+    if devis.get("estimation_affichee"):
+        # La même fourchette que celle affichée au client dans le formulaire
+        v["resume"] += (f"\n\nPrix estimé : {devis['estimation_affichee']}. "
+                        "Votre devis final suit dans les 24 heures ouvrables.")
     compris, conseils, _ = analyser_demande(devis)
     prix = await estimer_prix(db, devis)
     note = (f"Client {temperature(devis)}. Premier contact : le résumé de sa demande ; son devis est prêt lui aussi dans « À approuver » (promis dans les 24 h ouvrables). "

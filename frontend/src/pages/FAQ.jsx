@@ -48,11 +48,11 @@ const FAQS = [
   },
   {
     q: "Travaillez-vous à distance ? Dans quelles régions ?",
-    a: "Oui. La plupart des projets se font à distance, par téléphone, courriel ou texto, et nous pouvons nous déplacer dans certains cas. Nous sommes établis au Saguenay–Lac-Saint-Jean et travaillons partout au Québec et au Canada, en français.",
+    a: "Oui. La plupart des projets se font à distance, surtout par courriel, par téléphone si vous le souhaitez, et nous pouvons nous déplacer dans certains cas. Nous sommes établis au Saguenay–Lac-Saint-Jean et travaillons partout au Québec et au Canada, en français.",
   },
   {
     q: "Combien coûtent des plans de maison ou de chalet ?",
-    a: "Le prix dépend de la superficie, du nombre d'étages, de la complexité et des plans requis. Même si votre projet n'est pas encore décidé, décrivez votre projet dans le formulaire de devis et nous vous répondons rapidement.",
+    a: "Le prix dépend de la superficie, du nombre d'étages, de la complexité et des plans requis. Même si votre projet n'est pas encore décidé, décrivez votre projet dans le formulaire de devis et nous vous envoyons votre devis dans les 24 heures ouvrables.",
   },
   {
     q: "Quelle est la différence entre un plan de la Collection et un plan sur mesure ?",

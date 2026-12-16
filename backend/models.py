@@ -657,6 +657,8 @@ class DevisCreate(BaseModel):
     calcEstimate: Optional[float] = None
     calcType: Optional[str] = None
     calcForfait: Optional[str] = None
+    # Fourchette de prix affichée au client dans le formulaire (ex. « 1 250 $ à 1 700 $ »)
+    estimationAffichee: Optional[str] = None
     # Questionnaire du projet (questions posées avant la soumission),
     # ex. [{"section": "Terrain", "question": "Municipalité", "reponse": "Alma"}]
     questionnaire: List[Dict[str, str]] = []

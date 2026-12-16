@@ -72,7 +72,8 @@ for (const page of pages) {
   if (page.path !== '/') html = html.replace('</head>', `<link rel="canonical" href="${url}"/></head>`);
   // Page cachée sur le site : Google la retire de ses résultats
   if (cachee) html = html.replace('</head>', '<meta name="robots" content="noindex, follow"/></head>');
-  html = html.replace('<div id="root"></div>', `<div id="root">${body(page, cachees)}</div>`);
+  // Texte pour Google, caché à l'écran (Google le lit quand même) : plus de page blanche avec du texte au rechargement
+  html = html.replace('<div id="root"></div>', `<div id="root"><div class="seo-statique">${body(page, cachees)}</div></div>`);
 
   const outDir = page.path === '/' ? buildDir : path.join(buildDir, page.path);
   fs.mkdirSync(outDir, { recursive: true });

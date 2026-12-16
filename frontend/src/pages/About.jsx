@@ -83,7 +83,7 @@ const About = () => {
     {
       icon: <Globe className="w-8 h-8 text-teal-700" />,
       title: "Services à distance, déplacement au besoin",
-      desc: "Plus besoin de vous déplacer. Que vous soyez au Saguenay–Lac-Saint-Jean ou ailleurs dans le monde, nous collaborons efficacement par téléphone, courriel ou texto."
+      desc: "Plus besoin de vous déplacer. Que vous soyez au Saguenay–Lac-Saint-Jean ou ailleurs dans le monde, nous collaborons efficacement, surtout par courriel, par téléphone si vous le souhaitez."
     },
     {
       icon: <ShieldCheck className="w-8 h-8 text-teal-700" />,

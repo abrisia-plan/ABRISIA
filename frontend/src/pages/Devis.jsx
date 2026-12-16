@@ -46,7 +46,7 @@ const formatSize = (bytes) => bytes < 1024 * 1024
 const ACCEPTED_FILES = '.jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.bmp,.tif,.tiff,.pdf,.dwg,.dxf,.skp,.rvt,.ifc,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.rtf,.zip';
 
 
-// Estimation affichée : un seul montant (le prix final vient dans la soumission)
+// Estimation affichée : une fourchette (le prix final vient dans le devis)
 // Le rez-de-chaussée ne compte pas comme un étage
 const etagesTexte = (e) => ({ '1': 'Rez-de-chaussée', '1.25': 'Rez-de-chaussée avec mezzanine', '1.5': 'Rez-de-chaussée et demi-étage', '2': 'Rez-de-chaussée et 1 étage' }[String(e)] || `${e} étages`);
 const arrondi = (n) => Math.round(n / 50) * 50;
@@ -363,6 +363,9 @@ const Devis = () => {
         calcSousSol: calcEstimate ? calcSousSol : null,
         calcSurface: calcEstimate ? calcEstimate.surface : null,
         calcEstimate: calcEstimate ? calcEstimate.price : null,
+        // La fourchette exacte affichée au client : reprise telle quelle dans le courriel 1
+        estimationAffichee: (calcEstimate && forfaitChoisi) || totalOptions > 0
+          ? fourchette(((calcEstimate && forfaitChoisi && !alaCarte) ? calcEstimate.price : 0) + totalOptions) : null,
         questionnaire: [...answersToList(questionsProjet, answers), ...piecesToList(pieces), ...answersToList(QUESTIONNAIRE, answers)],
       };
       const response = files.length
@@ -709,7 +712,7 @@ const Devis = () => {
                           <span className="font-semibold text-teal-800">environ {Math.round((((calcEstimate && forfaitChoisi && !alaCarte) ? calcEstimate.price : 0) + totalOptions) / 2).toLocaleString('fr-CA')} $</span>
                         </div>
                       )}
-                      <p className="text-xs text-slate-500 mt-1">Le prix final viendra dans votre soumission. Sans taxes.</p>
+                      <p className="text-xs text-slate-500 mt-1">Le prix final viendra dans votre devis. Sans taxes.</p>
                     </div>
                   )}
                 </div>

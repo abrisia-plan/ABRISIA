@@ -27,7 +27,7 @@ export const EnTete = ({ droite }) => (
 );
 
 
-// « Voir ma soumission » (bouton du courriel) : sa soumission puis le contrat, sur une seule page.
+// « Voir mon devis » (bouton du courriel) : son devis puis le contrat, sur une seule page.
 // En bas : la case « J'ai lu le contrat et je l'accepte », puis « Oui, j'accepte » (avec sa signature) ou « Non »,
 // et un commentaire facultatif. Pas de facture ici : elle part par courriel après la signature.
 const Contrat = () => {
@@ -89,7 +89,7 @@ const Contrat = () => {
   return (
     <div className="min-h-screen pt-24 pb-16 bg-gradient-to-b from-amber-50 to-stone-50 print:bg-white print:pt-0 print:pb-0">
       <Helmet>
-        <title>Ma soumission | Abrisia Plan</title>
+        <title>Mon devis | Abrisia Plan</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
@@ -106,7 +106,7 @@ const Contrat = () => {
 
           <div className="px-6 md:px-10 py-8 space-y-8 text-slate-800">
             <div>
-              <h1 className="text-3xl font-bold text-slate-900">Votre soumission</h1>
+              <h1 className="text-3xl font-bold text-slate-900">Votre devis</h1>
               <p className="text-slate-500">Préparée pour {client || data.client.email} · {dateFr(data.date)}</p>
             </div>
 
@@ -190,7 +190,7 @@ const Contrat = () => {
                 <div className="rounded-xl border border-stone-200 p-4">
                   <p className="text-slate-500">La prestataire</p>
                   <p className="text-xl italic text-slate-900 mt-2" style={{ fontFamily: 'cursive' }}>Abrisia Plan</p>
-                  <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500">Soumission émise le {dateFr(data.date)}</div>
+                  <div className="border-t border-slate-400 mt-1 pt-1 text-xs text-slate-500">Devis émis le {dateFr(data.date)}</div>
                 </div>
                 <div className={`rounded-xl border p-4 ${signe ? 'border-teal-300 bg-teal-50/60' : 'border-dashed border-teal-400 bg-teal-50/40'}`}>
                   <p className="text-slate-500">Le client</p>
@@ -208,7 +208,7 @@ const Contrat = () => {
                 </div>
               ) : (
                 <div className="rounded-xl border-2 border-teal-200 bg-teal-50/50 p-5 space-y-4 print:hidden">
-                  {data.refus && <p className="text-sm text-amber-800">Vous nous avez répondu non le {dateFr(data.refus.date)}. Vous pouvez quand même accepter la soumission ici.</p>}
+                  {data.refus && <p className="text-sm text-amber-800">Vous nous avez répondu non le {dateFr(data.refus.date)}. Vous pouvez quand même accepter le devis ici.</p>}
                   {!(data.prix > 0) && (
                     <p className="text-sm text-amber-900" data-testid="contrat-attente-prix">
                       Vous pourrez accepter et signer ici dès que le prix sera confirmé. En attendant, vous pouvez nous laisser un commentaire ou nous répondre non.
@@ -237,7 +237,7 @@ const Contrat = () => {
                     <div className="flex flex-wrap gap-3">
                       {data.prix > 0 && <button type="button" onClick={() => repondre('accepte')} disabled={!!envoi || !accepte || nom.trim().length < 3}
                         className="inline-flex items-center gap-2 rounded-full bg-[#0d9488] hover:bg-teal-700 disabled:opacity-50 text-white px-6 py-3 font-semibold" data-testid="contrat-signer">
-                        {envoi === 'accepte' ? <Loader2 className="h-5 w-5 animate-spin" /> : <PenLine className="h-5 w-5" />} Oui, j'accepte la soumission
+                        {envoi === 'accepte' ? <Loader2 className="h-5 w-5 animate-spin" /> : <PenLine className="h-5 w-5" />} Oui, j'accepte le devis
                       </button>}
                       <button type="button" onClick={() => setNon(true)} disabled={!!envoi}
                         className="inline-flex items-center gap-2 rounded-full border-2 border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 px-6 py-3 font-semibold" data-testid="contrat-non">

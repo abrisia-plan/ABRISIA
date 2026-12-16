@@ -46,7 +46,7 @@ const EspacePro = () => {
       const data = await res.json();
       if (data.success) {
         setSubmitted(true);
-        toast({ title: "Demande envoyée", description: "Nous vous contacterons dans les 24h." });
+        toast({ title: "Demande envoyée", description: "Nous vous contacterons dans les 24 heures ouvrables." });
       } else {
         toast({ title: "Erreur", description: data.detail || "Veuillez réessayer.", variant: "destructive" });
       }

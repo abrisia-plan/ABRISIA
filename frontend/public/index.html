@@ -63,6 +63,10 @@
         <script defer src="/_vercel/insights/script.js"></script>
         <!-- Écran d'accueil avec le logo, au premier chargement seulement (retiré par src/index.js) -->
         <style>
+            /* Pendant le chargement : le texte pour Google est caché, et le fond a la couleur du site (clair ou foncé), sans flash blanc */
+            .seo-statique { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+            html:has(#root:empty), html:has(#root > .seo-statique:only-child), html:has(#root:empty) body, html:has(#root > .seo-statique:only-child) body { background: #EFEBE3; }
+            html.theme-sombre:has(#root:empty), html.theme-sombre:has(#root > .seo-statique:only-child), html.theme-sombre:has(#root:empty) body, html.theme-sombre:has(#root > .seo-statique:only-child) body { background: #0F1A16; }
             #splash { display: none; }
             .avec-splash #splash { display: flex; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; background: #0d4f4f; transition: opacity .45s ease; }
             #splash.cache { opacity: 0; pointer-events: none; }
