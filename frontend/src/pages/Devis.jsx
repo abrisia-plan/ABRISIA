@@ -19,6 +19,9 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 // Valeurs par défaut; les vraies limites viennent du serveur (/api/devis/limites)
 // Choix du formulaire : modifiables dans l'admin (Formulaire devis). Ces listes servent
 // seulement si le serveur ne répond pas.
+// 2 à 4 logements (duplex, triplex, quadruplex, jumelés) : limite plus petite que pour une maison
+const estMultilogement = (type) => /plex|logement|jumel|rangée/i.test(String(type || ''));
+
 const DEFAULT_FORM_OPTIONS = {
   plan_types: [
     { label: 'Plans techniques détaillés', description: 'Dimensions précises, détails construction, matériaux spécifiés' },
@@ -918,8 +921,12 @@ const Devis = () => {
                 Nous étudions votre projet et vous proposons un devis détaillé 
                 incluant les plans nécessaires (fondation, architecture, etc.) selon vos besoins.
               </p>
-              <p className="text-sm text-slate-500">
-                <strong>Limite :</strong> Maisons de moins de 6 458 pi² (600 m²) — Services à distance, ou sur place au besoin
+              {/* Petit rappel de la limite : il change selon le type de construction choisi */}
+              <p className="text-sm text-slate-500 border-l-2 border-slate-800 pl-3" data-testid="devis-limite">
+                <span className="font-semibold text-slate-800">Limite :</span>{' '}
+                {estMultilogement(`${calcType} ${searchParams.get('service') || ''}`)
+                  ? 'moins de 3 229 pi², rez-de-chaussée + 1 étage.'
+                  : 'moins de 6 458 pi², rez-de-chaussée + 1 étage.'}
               </p>
             </div>
           </div>
