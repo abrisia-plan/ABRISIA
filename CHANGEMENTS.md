@@ -75,7 +75,7 @@ Noémie a dit oui pour offrir ce service aux entrepreneurs.
    - Titre : « Vos vieux plans PDF ou papier, en AutoCAD »
    - Texte : « Vous avez seulement un plan en PDF ou sur papier ? Nous le remettons en AutoCAD (fichier DWG) pour que vous puissiez le modifier. Vous devez être propriétaire du plan ou avoir le droit de le faire modifier. »
 2. Garder la mise en page propre : avec 7 cartes, la dernière ne doit pas avoir l'air oubliée (centrer la dernière carte ou l'équivalent).
-3. Ne pas afficher de prix pour ce service. Si un prix est voulu, le demander à Noémie.
+3. Prix choisi par Noémie (16 décembre) : ajouter sur la carte « À partir de 75 $ par feuille ». Le prix des plans scannés ou papier à redessiner se donne sur devis. N'afficher aucun autre prix pour ce service.
 4. Ne rien changer d'autre sur la page (les accroches du haut sont dans la tâche suivante).
 5. Déployer sur Vercel et vérifier la page Espace Pro.
 
