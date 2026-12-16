@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-16 : Admin, Page d'accueil : flèches monter / descendre pour l'ordre des Catégories d'inspiration (à la place des petits points qui ne fonctionnaient pas) et des Services de l'accueil. Chaque clic enregistre le nouvel ordre tout de suite.
 - 2026-12-16 : Admin : un seul statut « Dossier fermé » (remplace « Rejeté ») pour un dossier refusé, terminé ou de test. Nouvel onglet « Dossiers fermés » : ces dossiers sortent de la liste principale, sans être effacés. Bouton « Fermer le dossier » dans la fiche du client. Le bouton « Fermer mon dossier » du client mène au même statut. Les 2 dossiers « Rejeté » sont passés à « Dossier fermé ».
 - 2026-12-16 : Admin, « Envoyer un courriel » : nouveau modèle « Devis 7 · Devis refusé » pour envoyer soi-même le courriel de refus (même courriel que l'envoi automatique, avec le numéro du devis et les deux boutons).
 - 2026-12-16 : Rechargement d'une page : écran avec le logo noir sur le fond crème du site, sans animation, retiré dès que le site est prêt (l'écran de première visite ne change pas). Site plus rapide : le fichier du site passe de 1,6 Mo à 0,7 Mo (la page d'accueil chargeait toutes les icônes ; l'admin et l'espace employé se chargent seulement quand on les ouvre).

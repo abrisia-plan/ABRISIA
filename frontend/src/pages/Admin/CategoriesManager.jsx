@@ -8,7 +8,8 @@ import {
   Trash2, 
   Save,
   Loader2,
-  GripVertical,
+  ChevronUp,
+  ChevronDown,
   Eye,
   EyeOff,
   FolderOpen,
@@ -93,8 +94,20 @@ const CategoriesManager = () => {
     }
   };
 
-  const saveCategories = async () => {
-    if (categories.some(c => !(c.name || '').trim())) {
+  // Flèches monter / descendre : le nouvel ordre est enregistré tout de suite
+  const moveCategory = (index, sens) => {
+    const cible = index + sens;
+    if (cible < 0 || cible >= categories.length) return;
+    const liste = [...categories];
+    [liste[index], liste[cible]] = [liste[cible], liste[index]];
+    const ordonnee = liste.map((c, i) => ({ ...c, order: i + 1 }));
+    setCategories(ordonnee);
+    saveCategories(ordonnee);
+  };
+
+  const saveCategories = async (liste) => {
+    const categories_ = Array.isArray(liste) ? liste : categories;
+    if (categories_.some(c => !(c.name || '').trim())) {
       toast({
         title: "Une catégorie n'a pas de nom",
         description: "Écrivez son nom ou supprimez-la avec la poubelle avant de sauvegarder.",
@@ -112,7 +125,7 @@ const CategoriesManager = () => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(categories)
+        body: JSON.stringify(categories_)
       });
 
       const data = await response.json();
@@ -187,8 +200,15 @@ const CategoriesManager = () => {
               }`}
             >
               <div className="flex flex-wrap md:flex-nowrap items-center gap-3 md:gap-4">
-                <div className="cursor-move text-gray-400">
-                  <GripVertical className="w-5 h-5" />
+<div className="flex flex-col shrink-0">
+                  <button type="button" onClick={() => moveCategory(index, -1)} disabled={saving || index === 0}
+                    title="Monter" aria-label="Monter" className="p-0.5 rounded hover:bg-stone-100 disabled:opacity-25" data-testid={`categorie-monter-${index}`}>
+                    <ChevronUp className="w-5 h-5 text-slate-600" />
+                  </button>
+                  <button type="button" onClick={() => moveCategory(index, 1)} disabled={saving || index === categories.length - 1}
+                    title="Descendre" aria-label="Descendre" className="p-0.5 rounded hover:bg-stone-100 disabled:opacity-25" data-testid={`categorie-descendre-${index}`}>
+                    <ChevronDown className="w-5 h-5 text-slate-600" />
+                  </button>
                 </div>
                 
                 {/* Icône */}

@@ -5,7 +5,7 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Badge } from '../../components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
-import { Plus, Edit, Trash2, Save, X, Loader2, Eye, EyeOff, DollarSign } from 'lucide-react';
+import { Plus, Edit, Trash2, Save, X, Loader2, Eye, EyeOff, DollarSign, ChevronUp, ChevronDown } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -68,6 +68,23 @@ const HomepageServicesManager = () => {
     } catch (err) { toast({ title: "Erreur", variant: "destructive" }); }
   };
 
+  // Flèches monter / descendre : l'ordre de l'accueil est enregistré tout de suite
+  const moveService = async (index, sens) => {
+    const cible = index + sens;
+    if (cible < 0 || cible >= services.length) return;
+    const liste = [...services];
+    [liste[index], liste[cible]] = [liste[cible], liste[index]];
+    setServices(liste);
+    try {
+      setSaving(true);
+      await Promise.all(liste.map((s, i) => (s.order === i ? null : fetch(`${BACKEND_URL}/api/admin/homepage-services/${s.id}`, {
+        method: 'PUT', headers: { 'Authorization': `Bearer ${getToken()}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order: i })
+      }))));
+      loadServices();
+    } catch (err) { toast({ title: "Erreur", description: "L'ordre n'a pas pu être enregistré", variant: "destructive" }); } finally { setSaving(false); }
+  };
+
   const toggleActive = async (service) => { await handleSave({ ...service, is_active: !service.is_active }); };
 
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-700" /></div>;
@@ -85,7 +102,7 @@ const HomepageServicesManager = () => {
       </div>
 
       <div className="space-y-3">
-        {services.map((service) => (
+        {services.map((service, index) => (
           <Card key={service.id} className={`border ${!service.is_active ? 'opacity-50 border-dashed' : 'border-stone-200'}`} data-testid={`homepage-service-${service.id}`}>
             <CardContent className="p-4">
               {editingService?.id === service.id ? (
@@ -112,6 +129,16 @@ const HomepageServicesManager = () => {
               ) : (
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
+                    <div className="flex flex-col shrink-0">
+                  <button type="button" onClick={() => moveService(index, -1)} disabled={saving || index === 0}
+                    title="Monter" aria-label="Monter" className="p-0.5 rounded hover:bg-stone-100 disabled:opacity-25" data-testid={`service-monter-${index}`}>
+                    <ChevronUp className="w-5 h-5 text-slate-600" />
+                  </button>
+                  <button type="button" onClick={() => moveService(index, 1)} disabled={saving || index === services.length - 1}
+                    title="Descendre" aria-label="Descendre" className="p-0.5 rounded hover:bg-stone-100 disabled:opacity-25" data-testid={`service-descendre-${index}`}>
+                    <ChevronDown className="w-5 h-5 text-slate-600" />
+                  </button>
+                </div>
                     <div className="w-10 h-10 bg-teal-50 rounded-lg flex items-center justify-center">
                       <DollarSign className="w-5 h-5 text-teal-700" />
                     </div>
