@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
@@ -20,25 +20,7 @@ const EspacePro = () => {
   const [formData, setFormData] = useState({
     company: '', contact_name: '', email: '', phone: '', message: ''
   });
-  const [tarif, setTarif] = useState({ tarif_entrepreneur: '1,50', tarif_unite: '$ / pi²' });
-
-  useEffect(() => {
-    const loadTarif = async () => {
-      try {
-        const res = await fetch(`${BACKEND_URL}/api/content/pages/espace_pro`);
-        const data = await res.json();
-        if (data.success && data.content) {
-          setTarif(prev => ({
-            tarif_entrepreneur: data.content.tarif_entrepreneur?.value || prev.tarif_entrepreneur,
-            tarif_unite: data.content.tarif_unite?.value || prev.tarif_unite
-          }));
-        }
-      } catch (err) {
-        console.error('Erreur chargement tarif pro:', err);
-      }
-    };
-    loadTarif();
-  }, []);
+  // Le tarif entrepreneur n'est plus affiché (choix de Noémie) ; il reste enregistré dans l'admin
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -79,7 +61,7 @@ const EspacePro = () => {
     { icon: FileText, title: "Plans sur mesure", desc: "Plans architecturaux adaptés à vos projets de construction" },
     { icon: Users, title: "Partenariat dédié", desc: "Un dessinateur attitré qui connaît vos standards" },
     { icon: Shield, title: "Conformité aux codes", desc: "Plans conçus selon le Code de construction du Québec et le Code national du bâtiment" },
-    { icon: Building2, title: "Volume avantageux", desc: `Tarif préférentiel de ${tarif.tarif_entrepreneur}${tarif.tarif_unite} pour les entrepreneurs réguliers` },
+    { icon: Building2, title: "Volume avantageux", desc: "Tarif préférentiel pour les entrepreneurs réguliers, selon votre volume" },
   ];
 
   return (
@@ -203,13 +185,9 @@ const EspacePro = () => {
       {/* Tarif Pro */}
       <section className="py-12 bg-gradient-to-r from-teal-700 to-teal-800 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-teal-200 text-sm font-medium mb-2">Tarif entrepreneur</p>
-          <div className="flex items-baseline justify-center gap-1 mb-3">
-            <span className="text-6xl font-bold" data-testid="pro-tarif-display">{tarif.tarif_entrepreneur}</span>
-            <span className="text-2xl font-medium">{tarif.tarif_unite}</span>
-          </div>
+          <h2 className="text-3xl font-bold mb-3">Tarif entrepreneur</h2>
           <p className="text-teal-100 text-lg max-w-xl mx-auto mb-6">
-            Un tarif préférentiel pour vos projets résidentiels.
+            Un tarif préférentiel pour vos projets résidentiels, établi selon votre volume.
             Contactez-nous pour une entente de partenariat sur mesure.
           </p>
           <a href="#contact-pro">

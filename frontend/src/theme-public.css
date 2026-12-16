@@ -242,3 +242,28 @@ body:has(.site-public) { background: #F5F0E6; }
   html.theme-sombre .site-public .bg-slate-800, html.theme-sombre .site-public .bg-slate-900, html.theme-sombre .site-public [class*="from-slate-9"] { background-color: #0B3B37; }
   html.theme-sombre .site-public .bg-slate-700 { background-color: #114F4A; }
 }
+
+/* ===================== Mode clair plus doux pour les yeux (2026-12-16) ===================== */
+/* Fond moins blanc (crème grisé, pas jaune), cases crème au lieu de presque blanches, texte noir adouci.
+   Seulement en mode clair : le mode sombre n'est pas touché. */
+html:not(.theme-sombre) body:has(.site-public) { background: #EFEBE3; }
+html:not(.theme-sombre) .site-public {
+  --background: 40 24% 91%;   /* #EFEBE3 */
+  --card: 40 32% 94%;         /* #F5F2EC */
+  --popover: 40 32% 94%;
+  background: #EFEBE3;
+}
+html:not(.theme-sombre) .site-public .bg-white, html:not(.theme-sombre) .site-public .bg-stone-50,
+html:not(.theme-sombre) .site-public .bg-gray-50, html:not(.theme-sombre) .site-public .bg-slate-50,
+html:not(.theme-sombre) .site-public .bg-card { background-color: #F5F2EC; }
+html:not(.theme-sombre) .site-public section.bg-white, html:not(.theme-sombre) .site-public section.bg-stone-50,
+html:not(.theme-sombre) .site-public section.bg-gray-50, html:not(.theme-sombre) .site-public section.bg-slate-50,
+html:not(.theme-sombre) .site-public .min-h-screen.bg-white, html:not(.theme-sombre) .site-public .min-h-screen.bg-stone-50,
+html:not(.theme-sombre) .site-public .min-h-screen.bg-gray-50 { background-color: #EFEBE3; }
+html:not(.theme-sombre) .site-public .bg-stone-100, html:not(.theme-sombre) .site-public .bg-slate-100 { background-color: #E7E1D6; }
+html:not(.theme-sombre) .site-public .bg-stone-50\/95 { background-color: rgba(239, 235, 227, 0.95); }
+/* Texte le plus foncé : brun-gris doux au lieu de noir (toujours très lisible) */
+html:not(.theme-sombre) .site-public .text-slate-900, html:not(.theme-sombre) .site-public .text-stone-900,
+html:not(.theme-sombre) .site-public .text-gray-900, html:not(.theme-sombre) .site-public .text-black { color: #2E2A26; }
+html:not(.theme-sombre) .site-public .text-slate-800, html:not(.theme-sombre) .site-public .text-stone-800,
+html:not(.theme-sombre) .site-public .text-gray-800 { color: #36312C; }

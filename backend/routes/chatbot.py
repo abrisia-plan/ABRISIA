@@ -228,11 +228,9 @@ async def build_site_knowledge(db) -> str:
             parts.append("PAGES MASQUÉES DU SITE (ne donne pas ces liens et ne présente pas ces services) : "
                          + ", ".join(SITE_URL + h for h in menu_masque + services_masques))
 
-        # page_content : une fiche par section, {section_id, content: {value}}
-        pro = await db.page_content.find({"page_id": "espace_pro"}).to_list(length=10)
-        pro_values = {sec.get("section_id"): (sec.get("content") or {}).get("value") for sec in pro}
-        if pro_values.get("tarif_entrepreneur"):
-            parts.append(f"TARIF ENTREPRENEUR (Espace Pro) : {pro_values['tarif_entrepreneur']} {pro_values.get('tarif_unite') or '$ / pi²'}")
+        # Le tarif entrepreneur n'est plus affiché sur le site : l'assistant ne donne pas de chiffre
+        parts.append("TARIF ENTREPRENEUR (Espace Pro) : ne donne aucun prix au pied carré ; dis que le tarif est "
+                     "préférentiel, établi selon le volume, et invite à remplir le formulaire de l'Espace Pro.")
         notes = await db.site_settings.find_one({"key": "chatbot_notes"})
         if notes and notes.get("text", "").strip():
             parts.append("PRÉCISIONS DE LA PROPRIÉTAIRE (prioritaires sur le reste) :\n" + notes["text"].strip())
