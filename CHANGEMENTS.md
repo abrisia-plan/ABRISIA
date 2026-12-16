@@ -76,8 +76,26 @@ Noémie a dit oui pour offrir ce service aux entrepreneurs.
    - Texte : « Vous avez seulement un plan en PDF ou sur papier ? Nous le remettons en AutoCAD (fichier DWG) pour que vous puissiez le modifier. Vous devez être propriétaire du plan ou avoir le droit de le faire modifier. »
 2. Garder la mise en page propre : avec 7 cartes, la dernière ne doit pas avoir l'air oubliée (centrer la dernière carte ou l'équivalent).
 3. Ne pas afficher de prix pour ce service. Si un prix est voulu, le demander à Noémie.
-4. Ne rien changer d'autre sur la page : le gros titre (accroche) n'est pas encore choisi par Noémie.
+4. Ne rien changer d'autre sur la page (les accroches du haut sont dans la tâche suivante).
 5. Déployer sur Vercel et vérifier la page Espace Pro.
+
+### 2026-12-16 — Espace Pro : nouvelles accroches en haut de la page, et lien dans le menu du haut
+
+Noémie a choisi les 3 accroches.
+
+1. Dans `frontend/src/pages/EspacePro.jsx`, section Hero :
+   - Remplacer le gros titre « Votre partenaire en dessin architectural » par : « Votre service de dessin, sans avoir à l'embaucher »
+   - Remplacer le paragraphe sous le titre par : « Envoyez vos croquis et vos mesures, et recevez des plans propres sur AutoCAD, prêts à déposer à la municipalité. »
+   - Garder la petite étiquette « Espace Pro ABRISIA » au-dessus.
+2. Juste sous le titre (dans le Hero, ou dans une courte bande juste en dessous), ajouter 2 avantages côte à côte (l'un sous l'autre sur téléphone) :
+   - « Vos plans suivent le rythme de vos chantiers » : « Une dessinatrice attitrée qui connaît vos façons de faire et qui planifie vos plans selon vos échéanciers. »
+   - « Montrez son projet à votre client avant qu'il signe » : « Un plan préliminaire pour conclure la vente. Si le projet se confirme, nous le complétons pour le permis. »
+3. Menu du haut : ajouter le lien « Espace Pro » vers `/espace-pro`, juste avant « Contact ».
+   - Le menu affiché vient de l'admin (« Menu du site ») : l'ajouter là, dans le menu enregistré.
+   - L'ajouter aussi à `defaultNav` dans `frontend/src/components/Header.jsx`, pour que le menu de secours soit le même.
+   - Vérifier que le lien apparaît aussi dans le menu téléphone.
+4. Ne rien changer d'autre : pas de prix nouveau, pas d'autres textes de la page.
+5. Déployer sur Vercel et vérifier la page Espace Pro et le menu, à l'ordi et au téléphone.
 
 ---
 
