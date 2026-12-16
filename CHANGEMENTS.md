@@ -40,6 +40,40 @@ Noémie garde la page, mais ne veut plus que sa photo soit visible.
 5. Garder les autres photos (maisons, foyer, région).
 6. Déployer sur Vercel et vérifier la page `/a-propos`.
 
+### 2026-12-16 — URGENT : corriger le courriel « Premier contact » (Devis 1)
+
+Le texte qui part aux clients contient une note oubliée.
+
+1. Ce texte est enregistré dans l'admin (page « Courriels », modèle « Premier contact (devis) »). Ce qui est enregistré là passe avant le texte du code. Il faut donc corriger le texte enregistré, pas seulement `backend/email_texts.py`.
+2. Enlever la ligne « ( Le prix t'estimé à ) ». Ne pas inventer de montant : si Noémie veut une phrase de prix, lui demander laquelle.
+3. Enlever les guillemets « » autour de la phrase sur le téléphone. Phrase proposée : « Dites-nous si vous préférez qu'on vous appelle. Sinon, on continue par courriel. »
+4. Montrer le texte final à Noémie avant de l'enregistrer.
+
+### 2026-12-16 — Courriel « Remerciement (le client dit non) » (Devis 6) : retirer « agrandissement »
+
+1. Remplacer « (agrandissement, garage, chalet…) » par « (chalet, mini-maison, garage…) ».
+2. Le faire dans le texte enregistré dans l'admin (page « Courriels ») et dans la valeur par défaut de `backend/email_texts.py`.
+
+### 2026-12-16 — Guides clients (PDF dans `frontend/public/guides`) : mettre à jour
+
+Garder les versions de Noémie et changer seulement ce qui suit. Si le fichier source des PDF n'est pas dans le dépôt, demander à Noémie où il est avant de commencer.
+
+1. Guide 1, « Les projets que nous dessinons » : retirer « Agrandissement d'une maison existante ». Ajouter « Chalet ».
+2. Guide 1, même liste : remplacer « Maison unifamiliale » par « Maison ».
+3. Guide 1, sous « Multilogement, jusqu'à 4 logements », ajouter : « Sans architecte : 2 étages au plus, 1 sous-sol au plus, et moins de 300 m² (environ 3 230 pi²) de plancher en tout. »
+4. Guide 1, texte du Plan complet : remplacer « Les élévations, les meubles sur mesure et l'électricité ne sont pas inclus » par « Les élévations de la cuisine et de la salle de bain, les meubles sur mesure et l'électricité ne sont pas inclus ».
+5. Guides 1 et 2 : utiliser les mêmes noms d'étapes que les courriels (plan préliminaire, mises à jour, plan d'approbation, plans finaux) à la place de « Esquisse ».
+6. Guide 2, « Révisions » : dire la même chose que le contrat (révisions incluses jusqu'à l'approbation du plan ; 2 recommencements inclus, puis 300 $ par recommencement, avec l'accord écrit du client).
+7. Les 3 guides : écrire la date en français (ex. « 16 décembre 2026 ») au lieu de « Oct 28, 2026 ».
+8. Ne pas toucher au guide 3 sauf la date : la partie « Architecte ou non ? » est correcte.
+
+---
+
+## Décisions à prendre (ne rien faire sans l'accord de Noémie)
+
+### 2026-12-16 — Prix maximums de la grille de prix
+
+La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ complet, 3 000 $ sur mesure) et le prix de la maison (0,45 $/pi²) plus bas que celui du chalet (1,50 $/pi²). Il manque aussi une ligne « Duplex, triplex ou 4 logements » et une ligne « Abri ». Noémie n'a pas encore choisi les nouveaux chiffres : ne pas changer la grille de prix tant qu'elle ne les a pas donnés.
 
 ---
 
