@@ -22,5 +22,7 @@ if (splash && document.documentElement.classList.contains("avec-splash")) {
     }, 500);
   }, 800);
 } else if (splash) {
-  splash.remove();
+  // Rechargement : l'écran se cache tout seul dès que la page est affichée (voir index.html) ;
+  // on le retire seulement après, pour éviter un éclair blanc entre les deux
+  setTimeout(() => splash.remove(), 3000);
 }

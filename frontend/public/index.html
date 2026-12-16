@@ -61,10 +61,13 @@
         </script>
         <!-- Statistiques de visite Vercel (anonymes, sans témoin) : actives quand Web Analytics est activé dans Vercel -->
         <script defer src="/_vercel/insights/script.js"></script>
+        <link rel="preload" as="image" href="/logos/logo-noir.png" />
         <!-- Écran d'accueil avec le logo, au premier chargement seulement (retiré par src/index.js) -->
         <style>
             /* Pendant le chargement (rechargement d'une page) : le texte pour Google est caché (Google le lit quand même),
-               et un écran simple avec le logo noir, sans animation, retiré dès que le site est prêt */
+               et un écran simple avec le logo noir, sans animation, qui s'efface tout seul dès que le site est affiché.
+               Le fond crème est mis tout de suite sur la page : jamais d'éclair blanc */
+            html:not(.avec-splash):has(#root:empty), html:not(.avec-splash):has(#root > .seo-statique:only-child) { background: #F5F0E6; }
             .seo-statique { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
             #splash { display: none; }
             html:not(.avec-splash):has(#root:empty) #splash, html:not(.avec-splash):has(#root > .seo-statique:only-child) #splash { display: block; position: fixed; inset: 0; z-index: 9999; background: #F5F0E6 url(/logos/logo-noir.png) center / min(40vw, 180px) no-repeat; }
