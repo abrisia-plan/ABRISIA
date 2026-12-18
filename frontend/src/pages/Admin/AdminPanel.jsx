@@ -25,7 +25,8 @@ import {
   Check,
   CalendarDays,
   Calculator,
-  Briefcase
+  Briefcase,
+  Printer
 } from 'lucide-react';
 import ModeSombre from '../../components/ModeSombre';
 import SERVICE_PAGES from '../../data/servicePages.json';
@@ -510,6 +511,15 @@ const TableauEquipe = ({ onOpen }) => {
 
 // Tableau de bord : seulement l'essentiel du mois. Les tests de la propriétaire ne sont pas comptés.
 const PERIODES = { mois: 'Ce mois', annee: 'Cette année', tout: 'Depuis le début' };
+const NOMS_MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+// Les 24 derniers mois, du plus récent au plus ancien, écrits AAAA-MM
+const MOIS_CHOIX = (() => {
+  const d = new Date();
+  return Array.from({ length: 24 }, (_, i) => {
+    const x = new Date(d.getFullYear(), d.getMonth() - i, 1);
+    return { cle: `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`, nom: `${NOMS_MOIS[x.getMonth()]} ${x.getFullYear()}` };
+  });
+})();
 
 const DashboardTab = ({ onOpen }) => {
   const [data, setData] = useState(null);
@@ -548,15 +558,29 @@ const DashboardTab = ({ onOpen }) => {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 zone-impression">
+      {/* À l'impression, seul le tableau de bord sort (sans le menu de l'admin) */}
+      <style>{`@media print {
+        body * { visibility: hidden !important; }
+        .zone-impression, .zone-impression * { visibility: visible !important; }
+        .zone-impression { position: absolute; left: 0; top: 0; width: 100%; padding: 8mm; }
+        .pas-imprimer { display: none !important; }
+      }`}</style>
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Tableau de bord</h2>
         <div className="flex flex-wrap items-center gap-3 mt-2">
           <select value={periode} onChange={(e) => setPeriode(e.target.value)}
             className="border border-stone-300 rounded-md px-3 py-1.5 text-sm bg-white text-gray-900" aria-label="Période">
             {Object.entries(PERIODES).map(([cle, nom]) => <option key={cle} value={cle}>{nom}</option>)}
+            <optgroup label="Un mois précis">
+              {MOIS_CHOIX.map(m => <option key={m.cle} value={m.cle}>{m.nom}</option>)}
+            </optgroup>
           </select>
-          <p className="text-gray-600">{periode === 'mois' ? data.mois : periode === 'annee' ? `Année ${data.annee}` : 'Depuis le début'}</p>
+          <p className="text-gray-600">{periode === 'mois' ? data.mois : periode === 'annee' ? `Année ${data.annee}` : periode === 'tout' ? 'Depuis le début'
+            : (MOIS_CHOIX.find(m => m.cle === periode) || {}).nom}</p>
+          <Button type="button" size="sm" variant="outline" className="pas-imprimer" onClick={() => window.print()}>
+            <Printer className="w-4 h-4 mr-1" /> Imprimer / PDF
+          </Button>
         </div>
       </div>
 

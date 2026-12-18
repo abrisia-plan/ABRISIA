@@ -229,10 +229,19 @@ async def dashboard(periode: str = "mois", current_user: dict = Depends(require_
     month_start = datetime(now.year, now.month, 1)
     year_start = datetime(now.year, 1, 1)
     # Période choisie en haut du tableau de bord : ce mois, cette année ou depuis le début
-    if periode not in ("mois", "annee", "tout"):
-        periode = "mois"
-    debut = {"mois": month_start, "annee": year_start, "tout": datetime(2000, 1, 1)}[periode]
-    jour_prefixe = {"mois": now.strftime("%Y-%m"), "annee": str(now.year), "tout": ""}[periode]
+    # ou un mois précis, écrit AAAA-MM (ex. 2026-11)
+    fin = datetime(2100, 1, 1)
+    if re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", periode or ""):
+        a, m = int(periode[:4]), int(periode[5:])
+        debut = datetime(a, m, 1)
+        fin = datetime(a + 1, 1, 1) if m == 12 else datetime(a, m + 1, 1)
+        jour_prefixe = periode
+    else:
+        if periode not in ("mois", "annee", "tout"):
+            periode = "mois"
+        debut = {"mois": month_start, "annee": year_start, "tout": datetime(2000, 1, 1)}[periode]
+        jour_prefixe = {"mois": now.strftime("%Y-%m"), "annee": str(now.year), "tout": ""}[periode]
+    dans_periode = {"$gte": debut, "$lt": fin}
 
     devis_filter = _not_test("email", emails)
     orders_filter = _not_test("customer_email", emails)
@@ -261,7 +270,7 @@ async def dashboard(periode: str = "mois", current_user: dict = Depends(require_
                 continue  # paiement complet noté deux fois avec la même référence
             refs.add(ref)
             date = _as_date(paiement.get("date"))
-            if not date or date < debut:
+            if not date or date < debut or date >= fin:
                 continue
             try:
                 montant = float(paiement.get("montant") or 0)
@@ -272,7 +281,7 @@ async def dashboard(periode: str = "mois", current_user: dict = Depends(require_
             else:
                 revenus_sur_mesure += montant
     revenus_collection_periode = 0.0
-    async for o in db.kit_orders.find({**orders_filter, "created_at": {"$gte": debut},
+    async for o in db.kit_orders.find({**orders_filter, "created_at": dans_periode,
                                         "status": {"$in": ["paid", "completed"]}}, {"total_amount": 1}):
         revenus_collection_periode += float(o.get("total_amount") or 0)
     revenus_annee = 0.0
@@ -302,9 +311,9 @@ async def dashboard(periode: str = "mois", current_user: dict = Depends(require_
         "devis_mois": devis_mois,
         "devis_attente": devis_attente,
         "periode": periode,
-        "devis_periode": await db.devis.count_documents({**devis_filter, "created_at": {"$gte": debut}}),
-        "commandes_periode": await db.kit_orders.count_documents({**orders_filter, "created_at": {"$gte": debut}}),
-        "pro_periode": await db.pro_contacts.count_documents({**pro_filter, "created_at": {"$gte": debut}}),
+        "devis_periode": await db.devis.count_documents({**devis_filter, "created_at": dans_periode}),
+        "commandes_periode": await db.kit_orders.count_documents({**orders_filter, "created_at": dans_periode}),
+        "pro_periode": await db.pro_contacts.count_documents({**pro_filter, "created_at": dans_periode}),
         "revenus_collection_periode": round(revenus_collection_periode, 2),
         "visiteurs_periode": len(await db.visits.distinct(
             "visitor_id", {"day": {"$regex": f"^{jour_prefixe}"}} if jour_prefixe else {})),
