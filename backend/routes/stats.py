@@ -185,6 +185,11 @@ async def dashboard(current_user: dict = Depends(require_admin)):
     devis_attente = await db.devis.count_documents({**devis_filter, "status": statuts.NOUVELLE})
     commandes_mois = await db.kit_orders.count_documents({**orders_filter, "created_at": {"$gte": month_start}})
     commandes_annee = await db.kit_orders.count_documents({**orders_filter, "created_at": {"$gte": year_start}})
+    # Demandes Pro (Espace Pro) : un bloc à part, ce ne sont pas des devis de particuliers
+    pro_filter = _not_test("email", emails)
+    pro_mois = await db.pro_contacts.count_documents({**pro_filter, "created_at": {"$gte": month_start}})
+    pro_a_traiter = await db.pro_contacts.count_documents(
+        {**pro_filter, "suivi": {"$nin": ["Partenaire actif", "Dossier fermé"]}})
     revenus_annee = 0.0
     async for o in db.kit_orders.find({**orders_filter, "created_at": {"$gte": year_start},
                                         "status": {"$in": ["paid", "completed"]}}, {"total_amount": 1}):
@@ -211,6 +216,8 @@ async def dashboard(current_user: dict = Depends(require_admin)):
         "annee": now.year,
         "devis_mois": devis_mois,
         "devis_attente": devis_attente,
+        "pro_mois": pro_mois,
+        "pro_a_traiter": pro_a_traiter,
         "commandes_mois": commandes_mois,
         "commandes_annee": commandes_annee,
         "revenus_annee": round(revenus_annee, 2),

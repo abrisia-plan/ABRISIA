@@ -485,9 +485,11 @@ const DashboardTab = ({ onOpen }) => {
         <p className="text-gray-600 mt-1">Ce mois-ci : {data.mois}</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <Tuile titre="Demandes de devis" valeur={data.devis_mois} detail={`${data.devis_attente} en attente au total`}
           Icone={FileText} couleur="text-amber-600" onClick={() => onOpen('devis')} />
+        <Tuile titre="Demandes Pro" valeur={data.pro_mois ?? 0} detail={`${data.pro_a_traiter ?? 0} à traiter au total`}
+          Icone={Briefcase} couleur="text-teal-700" onClick={() => onOpen('partenaires')} />
         <Tuile titre="Commandes Collection" valeur={data.commandes_mois} detail={`${data.commandes_annee} depuis janvier ${data.annee}`}
           Icone={ShoppingCart} couleur="text-teal-700" onClick={() => onOpen('kit-orders')} />
         <Tuile titre="Revenus Collection" valeur={`${Math.round(data.revenus_annee)} $`} detail={`Commandes payées en ${data.annee}`}
