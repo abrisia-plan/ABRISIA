@@ -142,3 +142,15 @@ async def changer_agenda_google(data: dict, current_user: dict = Depends(require
     await get_database().site_settings.update_one({"key": "agenda_google_equipe"},
                                                   {"$set": {"key": "agenda_google_equipe", "id": ident}}, upsert=True)
     return {"success": True, "id": ident}
+
+
+@router.get("/admin/agenda/personnes")
+async def personnes_agenda(current_user: dict = Depends(require_equipe)):
+    """Les choix de « Pour qui ? » : toute l'équipe, Noémie (la propriétaire) et chaque membre actif de l'équipe."""
+    noms = ["Toute l'équipe", "Noémie"]
+    async for u in get_database().users.find({"role": "editor", "is_active": {"$ne": False}}, {"name": 1}):
+        nom = (u.get("name") or "").strip()
+        if nom and nom not in noms:
+            noms.append(nom)
+    moi = "Noémie" if current_user.get("role") == "admin" else current_user.get("name", "")
+    return {"success": True, "data": noms, "moi": moi}

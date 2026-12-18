@@ -73,6 +73,14 @@ const AgendaGoogle = () => {
 // Agenda de l'équipe : rendez-vous, échéances de plans et rappels (les robots peuvent en ajouter)
 const AgendaManager = () => {
   const { toast } = useToast();
+  // « Pour qui ? » : une liste (Toute l'équipe, Noémie, chaque membre) au lieu d'écrire le nom
+  const [personnes, setPersonnes] = useState(["Toute l'équipe", 'Noémie']);
+  const [moi, setMoi] = useState('');
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/admin/agenda/personnes`, { headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` } })
+      .then(r => r.json()).then(d => { if (d.success) { setPersonnes(d.data); setMoi(d.moi || ''); } })
+      .catch(() => {});
+  }, []);
   const [items, setItems] = useState([]);
   const [ouvertId, setOuvertId] = useState(null);
   const [aujourdhui, setAujourdhui] = useState(new Date().toISOString().slice(0, 10));
@@ -148,6 +156,7 @@ const AgendaManager = () => {
               <Badge className={(TYPES[it.type] || TYPES.rappel).couleur}>{(TYPES[it.type] || TYPES.rappel).label}</Badge>
               <span className="capitalize">{jourLisible(it.jour)}{it.heure ? ` à ${it.heure}` : ''}</span>
               <span>· Pour : {it.pour}</span>
+              {moi && it.pour === moi && <Badge className="bg-amber-100 text-amber-800">Pour vous</Badge>}
               {it.creePar && <span>· Ajouté par {it.creePar}</span>}
             </p>
           </button>
@@ -201,7 +210,10 @@ const AgendaManager = () => {
             <Button type="submit" className="bg-teal-700 hover:bg-teal-800"><Plus className="w-4 h-4 mr-1" /> Ajouter</Button>
             <div className="md:col-span-2">
               <Label htmlFor="ag-pour">Pour qui ?</Label>
-              <Input id="ag-pour" value={form.pour} onChange={e => setForm({ ...form, pour: e.target.value })} className="mt-1" />
+              <select id="ag-pour" value={form.pour} onChange={e => setForm({ ...form, pour: e.target.value })}
+                className="mt-1 w-full h-10 rounded-md border border-stone-300 bg-white px-3 text-sm text-gray-900">
+                {(personnes.includes(form.pour) ? personnes : [...personnes, form.pour]).map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
             </div>
           </form>
         </CardContent>
