@@ -82,8 +82,8 @@ const About = () => {
   const avantages = [
     {
       icon: <Globe className="w-8 h-8 text-teal-700" />,
-      title: "Services à distance, déplacement au besoin",
-      desc: "Plus besoin de vous déplacer. Que vous soyez au Saguenay–Lac-Saint-Jean ou ailleurs dans le monde, nous collaborons efficacement, surtout par courriel, par téléphone si vous le souhaitez."
+      title: "Services 100 % en ligne",
+      desc: "Plus besoin de vous déplacer. Partout au Québec, nous collaborons efficacement, surtout par courriel, par téléphone si vous le souhaitez."
     },
     {
       icon: <ShieldCheck className="w-8 h-8 text-teal-700" />,

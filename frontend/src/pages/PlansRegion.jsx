@@ -99,7 +99,7 @@ const PlansRegion = () => {
 
           <div>
             <h2 className="text-2xl font-bold text-slate-800 mb-4">Où travaillons-nous ?</h2>
-            <p className="text-slate-700 mb-3">Partout dans la région, et ailleurs au Québec et au Canada, à distance, en français :</p>
+            <p className="text-slate-700 mb-3">Partout dans la région, et partout au Québec, 100 % en ligne, en français :</p>
             <ul className="flex flex-wrap gap-2">
               {VILLES.map((v) => (
                 <li key={v} className="bg-white border border-stone-200 rounded-full px-3 py-1 text-sm text-slate-700">{v}</li>

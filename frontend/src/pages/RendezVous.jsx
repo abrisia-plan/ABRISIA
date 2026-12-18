@@ -12,8 +12,8 @@ const RendezVous = () => {
   const site = useSiteSettings();
   const lien = String(site.rdv_lien_appel || '').startsWith('https://calendar.google.com/') ? site.rdv_lien_appel : AGENDA;
   const choix = [
-    { icone: Phone, titre: 'Par téléphone', mot: 'téléphone', texte: 'Partout au Québec et au Canada, en français' },
-    { icone: Video, titre: 'En vidéo', mot: 'vidéo', texte: 'Partout au Québec et au Canada, en français' },
+    { icone: Phone, titre: 'Par téléphone', mot: 'téléphone', texte: 'Partout au Québec, en français' },
+    { icone: Video, titre: 'En vidéo', mot: 'vidéo', texte: 'Partout au Québec, en français' },
     { icone: MapPin, titre: 'En personne', mot: 'en personne, avec l\'adresse du terrain ou de la maison', texte: 'Saguenay–Lac-Saint-Jean seulement' },
   ];
   // Un clic sur une façon de se rencontrer : elle est marquée, et la page descend à l'agenda

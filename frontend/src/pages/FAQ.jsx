@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     q: "Travaillez-vous à distance ? Dans quelles régions ?",
-    a: "Oui. La plupart des projets se font à distance, surtout par courriel, par téléphone si vous le souhaitez, et nous pouvons nous déplacer dans certains cas. Nous sommes établis au Saguenay–Lac-Saint-Jean et travaillons partout au Québec et au Canada, en français.",
+    a: "Oui. Tous nos projets se font à distance, surtout par courriel, ou par téléphone si vous le souhaitez. Nous travaillons partout au Québec, 100 % en ligne, en français.",
   },
   {
     q: "Combien coûtent des plans de maison ou de chalet ?",
