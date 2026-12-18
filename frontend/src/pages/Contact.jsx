@@ -4,7 +4,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
-import { MapPin, Mail, Clock, Send, Upload, FileText, CheckCircle, CalendarDays } from 'lucide-react';
+import { MapPin, Mail, Clock, Send, CalendarDays } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useToast } from '../hooks/use-toast';
 import SEO from '../components/SEO';
@@ -21,19 +21,11 @@ const Contact = () => {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('message');
   const [formData, setFormData] = useState({ nom: '', email: '', telephone: '', sujet: '', message: '' });
-  const [cvData, setCvData] = useState({ nom: '', email: '', telephone: '', message: '' });
-  const [cvFile, setCvFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [cvSubmitted, setCvSubmitted] = useState(false);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleCvChange = (e) => {
-    const { name, value } = e.target;
-    setCvData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
@@ -51,35 +43,6 @@ const Contact = () => {
       }
       toast({ title: "Message envoyé !", description: "Nous vous répondrons dans les plus brefs délais." });
       setFormData({ nom: '', email: '', telephone: '', sujet: '', message: '' });
-    } catch (err) {
-      toast({ title: "Erreur", description: err.message, variant: "destructive" });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleCvSubmit = async (e) => {
-    e.preventDefault();
-    if (!cvFile) {
-      toast({ title: "CV requis", description: "Veuillez joindre votre CV", variant: "destructive" });
-      return;
-    }
-    setIsSubmitting(true);
-    try {
-      const data = new FormData();
-      data.append('nom', cvData.nom);
-      data.append('email', cvData.email);
-      data.append('telephone', cvData.telephone);
-      data.append('message', cvData.message);
-      data.append('cv', cvFile);
-      const res = await fetch(`${BACKEND_URL}/api/employees/candidature`, { method: 'POST', body: data });
-      const result = await res.json();
-      if (result.success) {
-        setCvSubmitted(true);
-        toast({ title: "Candidature envoyée !", description: "Merci, nous vous contacterons." });
-      } else {
-        throw new Error(result.detail || 'Erreur');
-      }
     } catch (err) {
       toast({ title: "Erreur", description: err.message, variant: "destructive" });
     } finally {
@@ -222,66 +185,14 @@ const Contact = () => {
               )}
 
               {activeTab === 'cv' && (
-                cvSubmitted ? (
-                  <Card className="shadow-xl border-stone-200">
-                    <CardContent className="p-12 text-center">
-                      <CheckCircle className="w-16 h-16 text-teal-600 mx-auto mb-6" />
-                      <h2 className="text-2xl font-bold text-slate-800 mb-4">Merci !</h2>
-                      <p className="text-slate-600">Votre candidature a été envoyée. Nous vous contacterons si votre profil correspond à nos besoins.</p>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <Card className="shadow-xl border-stone-200" data-testid="cv-form-card">
-                    <CardHeader className="bg-stone-50 border-b border-stone-200">
-                      <CardTitle className="text-xl text-slate-800">Envoyez votre CV</CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-6">
-                      <p className="text-slate-500 mb-4 text-sm">Vous souhaitez offrir vos services de dessin ? Dessinateurs, technologues et autres pros du bâtiment sont les bienvenus. Il s'agit de contrats à la pige (freelance), 100 % en ligne.</p>
-                      <form onSubmit={handleCvSubmit} className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div className="space-y-1.5">
-                            <Label>Nom complet *</Label>
-                            <Input name="nom" value={cvData.nom} onChange={handleCvChange} required placeholder="Votre nom" className="bg-white border-stone-300" data-testid="cv-nom" />
-                          </div>
-                          <div className="space-y-1.5">
-                            <Label>Courriel *</Label>
-                            <Input name="email" type="email" value={cvData.email} onChange={handleCvChange} required placeholder="votre@courriel.ca" className="bg-white border-stone-300" data-testid="cv-email" />
-                          </div>
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label>Téléphone</Label>
-                          <Input name="telephone" value={cvData.telephone} onChange={handleCvChange} placeholder="514-000-0000" className="bg-white border-stone-300" data-testid="cv-phone" />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label>Message (optionnel)</Label>
-                          <Textarea name="message" value={cvData.message} onChange={handleCvChange} placeholder="Votre expérience, compétences..." rows={3} className="bg-white border-stone-300" data-testid="cv-message" />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label>CV (PDF, DOC ou DOCX, 10 Mo maximum) *</Label>
-                          <div className="border-2 border-dashed border-stone-300 rounded-lg p-5 text-center hover:border-teal-500 transition-colors cursor-pointer"
-                            onClick={() => document.getElementById('cv-upload').click()}>
-                            <input id="cv-upload" type="file" accept=".pdf,.doc,.docx" className="hidden"
-                              onChange={(e) => setCvFile(e.target.files[0])} data-testid="cv-file-input" />
-                            {cvFile ? (
-                              <div className="flex items-center justify-center space-x-2 text-teal-700">
-                                <FileText className="w-5 h-5" />
-                                <span className="font-medium">{cvFile.name}</span>
-                              </div>
-                            ) : (
-                              <div className="text-slate-400">
-                                <Upload className="w-7 h-7 mx-auto mb-1" />
-                                <p className="text-sm">Cliquez pour joindre votre CV</p>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        <Button type="submit" disabled={isSubmitting} className="w-full bg-teal-700 hover:bg-teal-800 text-white py-3 text-lg rounded-lg" data-testid="cv-submit">
-                          {isSubmitting ? 'Envoi...' : <><Upload className="mr-2 h-5 w-5" /> Envoyer ma candidature</>}
-                        </Button>
-                      </form>
-                    </CardContent>
-                  </Card>
-                )
+                <Card className="shadow-xl border-stone-200" data-testid="cv-carrieres-card">
+                  <CardContent className="p-8 text-center space-y-4">
+                    <p className="text-slate-700">Vous souhaitez offrir vos services de dessin ? Dessinateurs, technologues et autres pros du bâtiment sont les bienvenus. Il s'agit de contrats à la pige (freelance), 100 % en ligne.</p>
+                    <Link to="/carrieres" className="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-full px-5 py-2.5 transition-colors" data-testid="lien-carrieres">
+                      Voir la page Carrières et postuler
+                    </Link>
+                  </CardContent>
+                </Card>
               )}
             </div>
           </div>
