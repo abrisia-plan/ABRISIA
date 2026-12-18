@@ -170,6 +170,18 @@ async def _demandes_populaires(db, depuis, devis_filter) -> dict:
     return {"options_populaires": top(options), "types_populaires": top(types), "forfaits_populaires": top(forfaits)}
 
 
+async def _mes_modeles(db, current_user: dict) -> dict:
+    nom = (current_user.get("name") or "").strip()
+    conditions = [{"propose_par_id": current_user.get("id")}]
+    if nom:
+        conditions.append({"designer_name": re.compile(f"^{re.escape(nom)}$", re.I)})
+    modeles, vendus = 0, 0
+    async for p in db.products.find({"$or": conditions}, {"sales_count": 1}):
+        modeles += 1
+        vendus += int(p.get("sales_count") or 0)
+    return {"mes_modeles": modeles, "mes_modeles_vendus": vendus}
+
+
 @router.get("/admin/tableau-equipe")
 async def tableau_equipe(current_user: dict = Depends(require_equipe)):
     """Petit tableau de bord de l'équipe (Claudia…) : le travail à faire et les visites.
@@ -199,6 +211,8 @@ async def tableau_equipe(current_user: dict = Depends(require_equipe)):
         "pro_a_traiter": await db.pro_contacts.count_documents(
             {**pro_filter, "suivi": {"$nin": ["Partenaire actif", "Dossier fermé"]}}),
         "modeles_en_attente": await db.products.count_documents({"en_attente": True}),
+        # Ses modèles de la Collection (ajoutés par elle, ou à son nom comme dessinatrice) : le nombre vendu seulement
+        **(await _mes_modeles(db, current_user)),
         # Graphiques des visiteurs (30 jours, provenance, pages) et ce que les clients demandent : aucun montant
         **(await _graphique_visites(db, now)),
         # Ce que les clients demandent le plus : les types de projet seulement (choix de Noémie)

@@ -434,7 +434,7 @@ async def create_product(
         equipe = current_user.get("role") != "admin"
         if equipe:
             product_doc.update({"is_active": False, "is_featured": False, "en_attente": True,
-                                "propose_par": current_user.get("name", "")})
+                                "propose_par": current_user.get("name", ""), "propose_par_id": current_user.get("id", "")})
         
         result = await db.products.insert_one(product_doc)
         
