@@ -185,6 +185,13 @@ async def _mes_modeles(db, current_user: dict) -> dict:
         modeles += 1
         vendus += ventes.get(str(p["_id"]), 0)
         vues += int(p.get("views_count") or 0)
+    # Ses variantes d'un modèle de quelqu'un d'autre : leurs achats comptent aussi pour elle
+    mes_variantes = {str(v["_id"]) async for v in db.variants.find({"createur_id": current_user.get("id")}, {"_id": 1})}
+    if mes_variantes:
+        modeles += len(mes_variantes)
+        async for o in db.kit_orders.find({"status": {"$in": ["paid", "completed"]}, "items.variant_id": {"$in": list(mes_variantes)}},
+                                          {"items": 1}):
+            vendus += sum(1 for it in o.get("items") or [] if str(it.get("variant_id")) in mes_variantes)
     return {"mes_modeles": modeles, "mes_modeles_vendus": vendus, "mes_modeles_vues": vues}
 
 

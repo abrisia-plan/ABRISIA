@@ -3,7 +3,7 @@ from typing import Optional, List
 from datetime import datetime, timezone
 import uuid
 from database import get_database
-from auth import require_admin
+from auth import require_admin, require_equipe
 from bson import ObjectId
 from sales_tax import compute_taxes
 import logging
@@ -21,64 +21,118 @@ def serialize(doc):
 
 
 # ==================== VARIANTES ====================
+# Une variante = une version d'un modèle de base (ex. « Avec garage », « Sur sous-sol ») avec son prix,
+# son plan PDF et ses photos. Mêmes règles que les modèles : « Créé par », et une variante ajoutée
+# par l'équipe reste cachée (« en attente ») jusqu'à ce que Noémie la publie.
+
+PRIVES_VARIANTE = ("plan_file_url", "plan_file_name", "createur_id", "propose_par", "propose_par_id", "en_attente")
+CHAMPS_VARIANTE = ("name", "price", "surface_area", "bedrooms", "bathrooms", "description", "main_image",
+                   "gallery_images", "plan_file_url", "plan_file_name", "createur_id", "order")
+
+
+def _variante_publique(doc):
+    v = serialize(doc)
+    for k in PRIVES_VARIANTE:
+        v.pop(k, None)
+    return v
+
+
+def _champs_variante(data: dict) -> dict:
+    champs = {k: data[k] for k in CHAMPS_VARIANTE if k in data}
+    if "price" in champs:
+        try:
+            champs["price"] = round(float(champs["price"] or 0), 2)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="Prix invalide")
+    if "name" in champs:
+        champs["name"] = str(champs["name"] or "").strip()[:120]
+    return champs
+
 
 @router.get("/models/{product_id}/variants")
 async def get_variants(product_id: str):
-    """Obtenir les variantes d'un modèle"""
+    """Variantes publiées d'un modèle (public : sans le plan ni les infos internes)"""
     db = get_database()
     variants = await db.variants.find(
         {"product_id": product_id, "is_active": True}
     ).sort("order", 1).to_list(length=50)
+    return {"success": True, "data": [_variante_publique(v) for v in variants]}
+
+
+@router.get("/admin/models/{product_id}/variants")
+async def admin_variants(product_id: str, current_user: dict = Depends(require_equipe)):
+    """Toutes les variantes d'un modèle (publiées, cachées et en attente)"""
+    db = get_database()
+    variants = await db.variants.find({"product_id": product_id}).sort([("order", 1), ("created_at", 1)]).to_list(length=100)
     return {"success": True, "data": [serialize(v) for v in variants]}
 
 
 @router.post("/admin/models/{product_id}/variants")
-async def create_variant(product_id: str, variant: dict, current_user: dict = Depends(require_admin)):
-    """Créer une variante pour un modèle"""
+async def create_variant(product_id: str, variant: dict, current_user: dict = Depends(require_equipe)):
+    """Créer une variante. Ajoutée par l'équipe : cachée jusqu'à ce que Noémie la publie."""
     db = get_database()
+    if not ObjectId.is_valid(product_id):
+        raise HTTPException(status_code=400, detail="ID invalide")
     product = await db.products.find_one({"_id": ObjectId(product_id)})
     if not product:
         raise HTTPException(status_code=404, detail="Modèle non trouvé")
-
+    champs = _champs_variante(variant)
+    if not champs.get("name"):
+        raise HTTPException(status_code=400, detail="Donnez un nom à la variante (ex. Avec garage).")
+    equipe = current_user.get("role") != "admin"
     variant_doc = {
-        "product_id": product_id,
-        "name": variant.get("name", ""),
-        "sku": variant.get("sku", ""),
-        "price": variant.get("price", product.get("price", 0)),
-        "surface_area": variant.get("surface_area", ""),
-        "bedrooms": variant.get("bedrooms"),
-        "bathrooms": variant.get("bathrooms"),
-        "description": variant.get("description", ""),
-        "main_image": variant.get("main_image", ""),
-        "gallery_images": variant.get("gallery_images", []),
-        "characteristics": variant.get("characteristics", {}),
-        "files": variant.get("files", []),
-        "is_active": True,
-        "order": variant.get("order", 0),
-        "created_at": datetime.now(timezone.utc),
-        "updated_at": datetime.now(timezone.utc),
+        "product_id": product_id, "name": "", "sku": "", "price": product.get("price", 0), "surface_area": "",
+        "bedrooms": None, "bathrooms": None, "description": "", "main_image": "", "gallery_images": [],
+        "characteristics": {}, "files": [], "plan_file_url": "", "plan_file_name": "", "order": 0,
+        **champs,
+        "is_active": not equipe,
+        "en_attente": equipe,
+        "propose_par": current_user.get("name", ""), "propose_par_id": current_user.get("id", ""),
+        "created_at": datetime.now(timezone.utc), "updated_at": datetime.now(timezone.utc),
     }
+    if not variant_doc.get("createur_id"):
+        variant_doc["createur_id"] = current_user.get("id", "")
     result = await db.variants.insert_one(variant_doc)
     variant_doc["id"] = str(result.inserted_id)
     variant_doc.pop("_id", None)
+    if equipe:
+        try:
+            from email_service import email_service
+            email_service.send_modele_propose_notification(f"{product.get('name', '')} – {champs['name']} (variante)",
+                                                           current_user.get("name", ""))
+        except Exception as e:
+            logger.error(f"Avis variante proposée non envoyé: {e}")
     return {"success": True, "data": variant_doc}
 
 
 @router.put("/admin/models/variants/{variant_id}")
-async def update_variant(variant_id: str, variant: dict, current_user: dict = Depends(require_admin)):
-    """Modifier une variante"""
+async def update_variant(variant_id: str, variant: dict, current_user: dict = Depends(require_equipe)):
+    """Modifier une variante. L'équipe ne change que ses variantes en attente ; Noémie publie ou cache."""
     db = get_database()
-    variant["updated_at"] = datetime.now(timezone.utc)
-    variant.pop("id", None)
-    variant.pop("_id", None)
-    await db.variants.update_one({"_id": ObjectId(variant_id)}, {"$set": variant})
+    if not ObjectId.is_valid(variant_id):
+        raise HTTPException(status_code=400, detail="ID invalide")
+    existante = await db.variants.find_one({"_id": ObjectId(variant_id)})
+    if not existante:
+        raise HTTPException(status_code=404, detail="Variante introuvable")
+    champs = _champs_variante(variant)
+    if current_user.get("role") != "admin":
+        if not existante.get("en_attente"):
+            raise HTTPException(status_code=403, detail="Cette variante est déjà publiée : seule Noémie peut la changer.")
+    elif "is_active" in variant:
+        champs["is_active"] = bool(variant["is_active"])
+        if champs["is_active"]:
+            champs["en_attente"] = False
+    champs["updated_at"] = datetime.now(timezone.utc)
+    await db.variants.update_one({"_id": ObjectId(variant_id)}, {"$set": champs})
     return {"success": True, "message": "Variante mise à jour"}
 
 
 @router.delete("/admin/models/variants/{variant_id}")
 async def delete_variant(variant_id: str, current_user: dict = Depends(require_admin)):
-    """Supprimer une variante"""
+    """Supprimer une variante (Noémie seulement)"""
     db = get_database()
+    if not ObjectId.is_valid(variant_id):
+        raise HTTPException(status_code=400, detail="ID invalide")
     await db.variants.delete_one({"_id": ObjectId(variant_id)})
     return {"success": True, "message": "Variante supprimée"}
 
@@ -227,7 +281,7 @@ async def compute_cart(db, session_id: str) -> dict:
 
         variant = None
         if item.get("variant_id") and ObjectId.is_valid(str(item["variant_id"])):
-            variant_doc = await db.variants.find_one({"_id": ObjectId(item["variant_id"])})
+            variant_doc = await db.variants.find_one({"_id": ObjectId(item["variant_id"]), "is_active": {"$ne": False}})
             if variant_doc:
                 variant = serialize(variant_doc)
 

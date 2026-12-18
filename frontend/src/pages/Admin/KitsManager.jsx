@@ -4,6 +4,7 @@ import { Plus, Loader2, ShoppingCart } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import KitCard from './KitCard';
 import KitFormModal from './KitFormModal';
+import VariantesManager from './VariantesManager';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -38,6 +39,7 @@ const KitsManager = () => {
     bedrooms: '', bathrooms: '', tags_input: '',
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [kitVariantes, setKitVariantes] = useState(null);
 
   // Catégories de la Collection : les mêmes types que la grille de prix
   const [categories, setCategories] = useState([]);
@@ -433,6 +435,7 @@ const KitsManager = () => {
             onDelete={deleteKit}
             formatPrice={formatPrice}
             admin={admin}
+            onVariantes={setKitVariantes}
           />
         ))}
       </div>
@@ -446,6 +449,10 @@ const KitsManager = () => {
             Ajouter votre premier modèle
           </Button>
         </div>
+      )}
+
+      {kitVariantes && (
+        <VariantesManager kit={kitVariantes} admin={admin} membres={membres} onClose={() => setKitVariantes(null)} />
       )}
 
       <KitFormModal

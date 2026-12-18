@@ -9,7 +9,7 @@ import {
 import { resolveImageUrl } from '../../services/api';
 
 // admin = Noémie ; l'équipe voit ses modèles proposés « En attente » et ne publie, masque ni supprime rien
-const KitCard = ({ kit, onToggleActive, onToggleFeatured, onEdit, onDelete, formatPrice, admin = true }) => {
+const KitCard = ({ kit, onToggleActive, onToggleFeatured, onEdit, onDelete, formatPrice, admin = true, onVariantes }) => {
   return (
     <Card data-testid={`kit-card-${kit.id}`} className={`overflow-hidden ${!kit.isActive ? 'opacity-60' : ''}`}>
       <div className="relative h-48 bg-gray-100">
@@ -86,6 +86,11 @@ const KitCard = ({ kit, onToggleActive, onToggleFeatured, onEdit, onDelete, form
           </span>
         </div>
         
+        {onVariantes && (
+          <Button size="sm" variant="outline" className="w-full mb-2" onClick={() => onVariantes(kit)} data-testid={`variantes-${kit.id}`}>
+            Variantes
+          </Button>
+        )}
         {kit.enAttente && (
           <p className="text-sm text-amber-800 mb-3">
             {kit.proposePar ? `Proposé par ${kit.proposePar}. ` : ''}Caché du site tant que Noémie ne l'a pas publié.

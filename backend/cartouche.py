@@ -70,11 +70,19 @@ async def generer_plans_cartouche(db, order: dict) -> list:
     import file_storage
     client = (order.get("customer_name") or "").strip()
     adresse = (order.get("project_address") or "").strip()
-    ids = [it.get("product_id") for it in (order.get("items") or []) if it.get("product_id")] or [order.get("kit_id")]
+    paires = [(it.get("product_id"), it.get("variant_id")) for it in (order.get("items") or []) if it.get("product_id")] \
+        or [(order.get("kit_id"), None)]
     plans, erreurs = [], []
-    for pid in dict.fromkeys(i for i in ids if i and ObjectId.is_valid(str(i))):
+    for pid, vid in dict.fromkeys((p, v) for p, v in paires if p and ObjectId.is_valid(str(p))):
         produit = await db.products.find_one({"_id": ObjectId(str(pid))}, {"name": 1, "plan_file_url": 1})
-        fid = _id_fichier((produit or {}).get("plan_file_url"))
+        url_plan = (produit or {}).get("plan_file_url")
+        if vid and ObjectId.is_valid(str(vid)):
+            # Variante achetée : son propre plan s'il y en a un, sinon celui du modèle de base
+            variante = await db.variants.find_one({"_id": ObjectId(str(vid))}, {"name": 1, "plan_file_url": 1})
+            if variante:
+                produit = {**(produit or {}), "name": f"{(produit or {}).get('name', '')} – {variante.get('name', '')}"}
+                url_plan = variante.get("plan_file_url") or url_plan
+        fid = _id_fichier(url_plan)
         if not fid:
             erreurs.append(f"{(produit or {}).get('name', 'Modèle')} : pas de plan PDF dans la fiche du modèle")
             continue
