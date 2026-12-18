@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
-import { Calculator } from 'lucide-react';
+import { Calculator, Printer, FolderPlus, Trash2 } from 'lucide-react';
+import { imprimerCalcul } from '../../lib/pdfCalcul';
 import { CHAMPS, valeursDepart, appliquerExemple, calculer, texteListe, PRIX_MATERIAUX, prixDepart, couts, argent } from '../../lib/calculateurMateriaux';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -104,6 +105,60 @@ const CalculateurMateriaux = () => {
       dire('Prix enregistrés.');
     } catch (e) { dire(`Prix non enregistrés : ${e.message}`); }
   };
+  // Dossier du client : garder ce calcul, le rouvrir, en faire un PDF
+  const [clients, setClients] = useState([]);
+  const [clientId, setClientId] = useState(() => { try { return sessionStorage.getItem('abrisia-calcul-client') || ''; } catch { return ''; } });
+  const [titre, setTitre] = useState(`Calcul du ${new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })}`);
+  const [calculs, setCalculs] = useState([]);
+  const nomClient = (d) => `${d.prenom || ''} ${d.nom || ''}`.trim() || d.email;
+  const clientChoisi = clients.find(d => d.id === clientId);
+
+  useEffect(() => {
+    try { sessionStorage.removeItem('abrisia-calcul-client'); } catch { /* rien */ }
+    fetch(`${BACKEND_URL}/api/admin/devis?per_page=300`, { headers: entetesAuth() })
+      .then(res => res.json())
+      .then(d => { if (d.success) setClients(d.data || []); })
+      .catch(() => {});
+  }, []);
+
+  const chargerCalculs = (id) => {
+    if (!id) { setCalculs([]); return; }
+    fetch(`${BACKEND_URL}/api/admin/calculs-materiaux?devis_id=${id}`, { headers: entetesAuth() })
+      .then(res => res.json())
+      .then(d => setCalculs(d.success ? d.data : []))
+      .catch(() => setCalculs([]));
+  };
+  useEffect(() => { chargerCalculs(clientId); }, [clientId]);
+
+  const enregistrerCalcul = async () => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/calculs-materiaux`, {
+        method: 'POST', headers: entetesAuth(),
+        body: JSON.stringify({ devisId: clientId, titre, vals, prix, total: Math.round(c.total * 100) / 100 }),
+      });
+      const d = await res.json();
+      if (!res.ok || !d.success) throw new Error(d.detail || 'Erreur');
+      dire('Calcul enregistré dans le dossier du client.');
+      chargerCalculs(clientId);
+    } catch (e) { dire(`Calcul non enregistré : ${e.message}`); }
+  };
+  const ouvrirCalcul = (k) => {
+    setVals({ ...valeursDepart(), ...k.vals });
+    setPrix(p => ({ ...p, ...k.prix }));
+    setTitre(k.titre);
+    dire(`« ${k.titre} » ouvert (avec ses prix).`);
+  };
+  const supprimerCalcul = async (k) => {
+    if (!window.confirm(`Supprimer « ${k.titre} » du dossier ?`)) return;
+    await fetch(`${BACKEND_URL}/api/admin/calculs-materiaux/${k.id}`, { method: 'DELETE', headers: entetesAuth() }).catch(() => {});
+    chargerCalculs(clientId);
+  };
+  const pdf = (v = vals, p = prix, t = titre, date = new Date()) => {
+    if (!imprimerCalcul({ vals: v, prix: p, client: clientChoisi ? nomClient(clientChoisi) : '', titre: t, date })) {
+      dire('Le navigateur a bloqué la fenêtre : autorisez les fenêtres pour ce site.');
+    }
+  };
+
   const prixDuMarche = () => { setPrix(prixDepart()); setPrixModifie(true); dire('Prix du marché remis. Cliquez sur Enregistrer pour les garder.'); };
 
   useEffect(() => {
@@ -132,6 +187,49 @@ const CalculateurMateriaux = () => {
         </div>
         <p role="status" className="min-h-[1.25rem] text-sm font-semibold">{message}</p>
       </div>
+
+      <Card>
+        <CardContent className="p-5 space-y-3">
+          <h3 className="text-xl font-bold text-gray-900">Dossier du client</h3>
+          <p className="text-sm text-stone-600">Choisissez le client, puis gardez ce calcul dans son dossier. Le bouton PDF ouvre une page à imprimer ou à enregistrer en PDF.</p>
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className="text-sm font-medium space-y-1">
+              <span>Client</span>
+              <select value={clientId} onChange={(e) => setClientId(e.target.value)}
+                className="w-full h-11 px-2 rounded-md border border-stone-300 bg-white text-gray-900">
+                <option value="">— Aucun client (calcul libre) —</option>
+                {clientId && !clientChoisi && <option value={clientId}>Client choisi dans sa fiche</option>}
+                {clients.map(d => <option key={d.id} value={d.id}>{nomClient(d)}{d.projectType ? ` — ${d.projectType}` : ''}</option>)}
+              </select>
+            </label>
+            <label className="text-sm font-medium space-y-1">
+              <span>Nom du calcul</span>
+              <input value={titre} onChange={(e) => setTitre(e.target.value)}
+                className="w-full h-11 px-2 rounded-md border border-stone-300 bg-white text-gray-900" />
+            </label>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={enregistrerCalcul} disabled={!clientId}><FolderPlus className="w-4 h-4 mr-1" /> Enregistrer dans le dossier</Button>
+            <Button variant="outline" onClick={() => pdf()}><Printer className="w-4 h-4 mr-1" /> Imprimer / PDF</Button>
+          </div>
+          {clientId && (
+            calculs.length === 0
+              ? <p className="text-sm text-stone-500">Aucun calcul gardé pour ce client.</p>
+              : (
+                <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white" data-testid="calculs-client">
+                  {calculs.map(k => (
+                    <li key={k.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm text-gray-900">
+                      <span className="flex-1 min-w-[12rem]"><b>{k.titre}</b><span className="block text-xs text-stone-500">{k.date ? new Date(k.date).toLocaleDateString('fr-CA') : ''} · {argent(k.total)}</span></span>
+                      <Button size="sm" variant="outline" onClick={() => ouvrirCalcul(k)}>Ouvrir</Button>
+                      <Button size="sm" variant="outline" onClick={() => pdf({ ...valeursDepart(), ...k.vals }, { ...prixDepart(), ...k.prix }, k.titre, k.date || new Date())}><Printer className="w-4 h-4" /></Button>
+                      <Button size="sm" variant="ghost" aria-label={`Supprimer ${k.titre}`} onClick={() => supprimerCalcul(k)}><Trash2 className="w-4 h-4" /></Button>
+                    </li>
+                  ))}
+                </ul>
+              )
+          )}
+        </CardContent>
+      </Card>
 
       <Feuille titre="Cotes du projet" sousTitre="Dimensions extérieures. A est le côté du pignon (portée des fermes), B la longueur du bâtiment."
         gauche={champs('projet')}

@@ -82,6 +82,12 @@ const AdminPanel = () => {
     }
   };
   useEffect(() => { setMenuOuvert(false); }, [activeTab]);
+  // « Faire un calcul de matériaux » dans la fiche d'un client : ouvre le calculateur avec ce client
+  useEffect(() => {
+    const ouvrir = () => { setActiveTab('materiaux'); window.scrollTo(0, 0); };
+    window.addEventListener('abrisia-ouvrir-calculateur', ouvrir);
+    return () => window.removeEventListener('abrisia-ouvrir-calculateur', ouvrir);
+  }, []);
   // Les demandes reçues arrivent par courriel (et dans Zoho) : ici, seulement des copies de sauvegarde
 
   useEffect(() => {

@@ -10,6 +10,7 @@ import { FileText, User, Home, Check, Loader2, Mail, FolderClosed } from 'lucide
 import NotesEtRobot from './NotesEtRobot';
 import PreparerAppel from './PreparerAppel';
 import PaiementsInterac from './PaiementsInterac';
+import CalculsClient from './CalculsClient';
 import { STATUTS, STATUT_FERME } from '../../lib/statuts';
 
 // L'équipe (rôle « editor ») ne voit pas les prix : seule la propriétaire fixe le forfait et le budget
@@ -318,6 +319,10 @@ const DevisDetailModal = ({
 
           <div className="border-t pt-4">
             <PreparerAppel key={`appel-${selectedDevis.id}`} devisId={selectedDevis.id} />
+            {estAdmin() && (
+              <CalculsClient key={`calc-${selectedDevis.id}`} devisId={selectedDevis.id}
+                client={`${selectedDevis.prenom || ''} ${selectedDevis.nom || ''}`.trim()} />
+            )}
             <NotesEtRobot key={selectedDevis.id} devisId={selectedDevis.id} notesInitiales={selectedDevis.notesCrm || []} />
           </div>
 

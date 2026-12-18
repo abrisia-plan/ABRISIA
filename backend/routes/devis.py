@@ -1559,3 +1559,66 @@ async def update_designer_active_projects():
             
     except Exception as e:
         logger.error(f"❌ Erreur mise à jour compteurs: {e}")
+
+# ---------- Calculs de matériaux gardés dans le dossier d'un client (admin) ----------
+
+def _calcul_public(c: dict) -> dict:
+    return {
+        "id": str(c["_id"]), "devisId": c.get("devis_id"), "client": c.get("client", ""),
+        "titre": c.get("titre", ""), "vals": c.get("vals", {}), "prix": c.get("prix", {}),
+        "total": c.get("total", 0), "par": c.get("par", ""),
+        "date": c["created_at"].isoformat() if hasattr(c.get("created_at"), "isoformat") else None,
+    }
+
+
+@router.get("/admin/calculs-materiaux")
+async def lister_calculs(devis_id: str, current_user: dict = Depends(require_admin)):
+    """Calculs de matériaux enregistrés pour un client"""
+    db = get_database()
+    docs = await db.calculs_materiaux.find({"devis_id": devis_id}).sort("created_at", -1).to_list(length=100)
+    return {"success": True, "data": [_calcul_public(c) for c in docs]}
+
+
+@router.post("/admin/calculs-materiaux")
+async def enregistrer_calcul(data: dict, current_user: dict = Depends(require_admin)):
+    """Garde un calcul (cotes, prix utilisés et total) dans le dossier du client"""
+    devis_id = str(data.get("devisId") or "")
+    if not ObjectId.is_valid(devis_id):
+        raise HTTPException(status_code=400, detail="Choisissez un client.")
+    db = get_database()
+    devis = await db.devis.find_one({"_id": ObjectId(devis_id)}, {"prenom": 1, "nom": 1})
+    if not devis:
+        raise HTTPException(status_code=404, detail="Client introuvable")
+
+    def _petit_dict(d, maxi):
+        if not isinstance(d, dict) or len(d) > maxi:
+            raise HTTPException(status_code=400, detail="Calcul invalide.")
+        return {str(k)[:40]: str(v)[:20] for k, v in d.items()}
+
+    try:
+        total = round(float(data.get("total") or 0), 2)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="Total invalide.")
+    doc = {
+        "devis_id": devis_id,
+        "client": f"{devis.get('prenom', '')} {devis.get('nom', '')}".strip(),
+        "titre": str(data.get("titre") or "Calcul de matériaux").strip()[:120],
+        "vals": _petit_dict(data.get("vals") or {}, 100),
+        "prix": _petit_dict(data.get("prix") or {}, 60),
+        "total": total,
+        "par": current_user.get("name", ""),
+        "created_at": datetime.utcnow(),
+    }
+    res = await db.calculs_materiaux.insert_one(doc)
+    doc["_id"] = res.inserted_id
+    return {"success": True, "message": "Calcul enregistré dans le dossier", "data": _calcul_public(doc)}
+
+
+@router.delete("/admin/calculs-materiaux/{calcul_id}")
+async def supprimer_calcul(calcul_id: str, current_user: dict = Depends(require_admin)):
+    if not ObjectId.is_valid(calcul_id):
+        raise HTTPException(status_code=400, detail="ID invalide")
+    res = await get_database().calculs_materiaux.delete_one({"_id": ObjectId(calcul_id)})
+    if not res.deleted_count:
+        raise HTTPException(status_code=404, detail="Calcul introuvable")
+    return {"success": True, "message": "Calcul supprimé"}
