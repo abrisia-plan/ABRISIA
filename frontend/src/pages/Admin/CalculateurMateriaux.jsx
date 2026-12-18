@@ -204,7 +204,7 @@ const CalculateurMateriaux = () => {
       <Card>
         <CardContent className="p-5 space-y-3">
           <h3 className="text-xl font-bold text-gray-900">Prix des matériaux</h3>
-          <p className="text-sm text-stone-600">Prix du marché au Québec (décembre 2026, avant taxes). Mettez vos prix de constructeur, puis cliquez sur Enregistrer : ils seront gardés pour tous vos ordinateurs. ⚠️ = prix estimé, à confirmer.</p>
+          <p className="text-sm text-stone-600">Prix du marché au Québec (décembre 2026, avant taxes), dans le haut des prix relevés : baissez-les quand il y a un rabais. Mettez vos prix de constructeur, puis cliquez sur Enregistrer : ils seront gardés pour tous vos ordinateurs. ⚠️ = prix estimé, à confirmer.</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {PRIX_MATERIAUX.map(([cle, nom, format, , aConfirmer]) => (
               <div key={cle} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 items-center px-3 py-1.5 rounded-lg border border-stone-200 bg-white">

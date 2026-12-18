@@ -119,30 +119,31 @@ export function calculer(vals) {
 
 export const texteListe = (liste) => `LISTE DE MATÉRIAUX — ABRISIA\n${liste.map(r => `${r[0]}  ${r[1]} : ${r[2].q} ${r[2].u}`).join('\n')}`;
 
-// Prix du marché (Québec, décembre 2026, avant taxes) : modifiables dans l'admin.
+// Prix du marché (Québec, décembre 2026, avant taxes), pris dans le haut des prix relevés : sans rabais.
+// Modifiables dans l'admin.
 // [clé, matériau, format, prix, à confirmer]
 export const PRIX_MATERIAUX = [
-  ['beton', 'Béton', 'vg³ (sans livraison)', 200, false],
-  ['bardeaux', 'Bardeaux d’asphalte', 'paquet', 43, false],
-  ['contreplaque', 'Contreplaqué 5/8 po 4 × 8', 'feuille', 51, false],
-  ['membrane', 'Membrane de départ', 'rouleau 36 po × 65 pi', 140, false],
-  ['souscouche', 'Sous-couche synthétique', 'rouleau', 80, false],
+  ['beton', 'Béton', 'vg³ (sans livraison)', 220, false],
+  ['bardeaux', 'Bardeaux d’asphalte', 'paquet', 47, false],
+  ['contreplaque', 'Contreplaqué 5/8 po 4 × 8', 'feuille', 52, false],
+  ['membrane', 'Membrane de départ', 'rouleau 36 po × 65 pi', 170, false],
+  ['souscouche', 'Sous-couche synthétique', 'rouleau', 93, false],
   ['solin', 'Solin de départ', 'longueur', 11, false],
   ['fascia', 'Fascia aluminium 6 po', 'longueur', 12.95, false],
-  ['soffite', 'Soffite ventilé 16 po × 12 pi', 'feuille', 25.98, false],
-  ['moulurej', 'Moulure en J 12 pi', 'longueur', 5.45, false],
+  ['soffite', 'Soffite ventilé 16 po × 12 pi', 'feuille', 29.27, false],
+  ['moulurej', 'Moulure en J 12 pi', 'longueur', 10, false],
   ['laineplafond', 'Laine isolante plafond', 'paquet', 86.98, false],
-  ['lainemurs', 'Laine isolante murs R-20', 'paquet', 35, false],
-  ['carton', 'Carton fibre 4 × 8', 'panneau', 20, true],
-  ['parevapeur', 'Pare-vapeur', 'rouleau', 22, true],
+  ['lainemurs', 'Laine isolante murs R-20', 'paquet', 36, false],
+  ['carton', 'Carton fibre 4 × 8', 'panneau', 22, true],
+  ['parevapeur', 'Pare-vapeur', 'rouleau', 25, true],
   ['pareair', 'Pare-air 9 × 100 pi', 'rouleau', 140, false],
-  ['fourrure', 'Fourrure 1 × 3', 'morceau', 2.29, false],
-  ['lisse', 'Lisse 2 × 6 × 12', 'morceau', 11.99, false],
-  ['gypse', 'Gypse 1/2 po 4 × 12', 'panneau', 26, false],
-  ['peinture', 'Peinture', 'gallon', 45, false],
+  ['fourrure', 'Fourrure 1 × 3', 'morceau', 2.89, false],
+  ['lisse', 'Lisse 2 × 6 × 12', 'morceau', 12.82, false],
+  ['gypse', 'Gypse 1/2 po 4 × 12', 'panneau', 29.98, false],
+  ['peinture', 'Peinture', 'gallon', 55, false],
   ['plinthe', 'Plinthe MDF 12 pi', 'longueur', 34, false],
-  ['rigideext', 'Isolant rigide 1 1/2 po 2 × 8', 'panneau', 21.58, false],
-  ['rigidedalle', 'Isolant rigide 2 po 2 × 8 (sous la dalle)', 'panneau', 29.59, false],
+  ['rigideext', 'Isolant rigide 1 1/2 po 2 × 8', 'panneau', 22.48, false],
+  ['rigidedalle', 'Isolant rigide 2 po 2 × 8 (sous la dalle)', 'panneau', 32.99, false],
   ['ceramique', 'Céramique', 'carreau', 8, true],
 ];
 
