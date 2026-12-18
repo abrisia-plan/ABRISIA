@@ -511,15 +511,18 @@ const TableauEquipe = ({ onOpen }) => {
 
 // Tableau de bord : seulement l'essentiel du mois. Les tests de la propriétaire ne sont pas comptés.
 const PERIODES = { mois: 'Ce mois', annee: 'Cette année', tout: 'Depuis le début' };
-const NOMS_MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-// Les 24 derniers mois, du plus récent au plus ancien, écrits AAAA-MM
-const MOIS_CHOIX = (() => {
-  const d = new Date();
-  return Array.from({ length: 24 }, (_, i) => {
-    const x = new Date(d.getFullYear(), d.getMonth() - i, 1);
-    return { cle: `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`, nom: `${NOMS_MOIS[x.getMonth()]} ${x.getFullYear()}` };
-  });
+const NOMS_MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+// Années offertes : depuis le lancement du site (2026) jusqu'à cette année
+const ANNEES_CHOIX = (() => {
+  const fin = new Date().getFullYear();
+  return Array.from({ length: Math.max(1, fin - 2026 + 1) }, (_, i) => fin - i);
 })();
+const nomPeriode = (periode, data) => {
+  if (periode === 'mois') return `${NOMS_MOIS[new Date().getMonth()]} ${new Date().getFullYear()}`;
+  if (periode === 'annee') return `Année ${data.annee}`;
+  if (periode === 'tout') return 'Depuis le début';
+  return `${NOMS_MOIS[Number(periode.slice(5)) - 1]} ${periode.slice(0, 4)}`;
+};
 
 const DashboardTab = ({ onOpen }) => {
   const [data, setData] = useState(null);
@@ -569,15 +572,34 @@ const DashboardTab = ({ onOpen }) => {
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Tableau de bord</h2>
         <div className="flex flex-wrap items-center gap-3 mt-2">
-          <select value={periode} onChange={(e) => setPeriode(e.target.value)}
-            className="border border-stone-300 rounded-md px-3 py-1.5 text-sm bg-white text-gray-900" aria-label="Période">
-            {Object.entries(PERIODES).map(([cle, nom]) => <option key={cle} value={cle}>{nom}</option>)}
-            <optgroup label="Un mois précis">
-              {MOIS_CHOIX.map(m => <option key={m.cle} value={m.cle}>{m.nom}</option>)}
-            </optgroup>
-          </select>
-          <p className="text-gray-600">{periode === 'mois' ? data.mois : periode === 'annee' ? `Année ${data.annee}` : periode === 'tout' ? 'Depuis le début'
-            : (MOIS_CHOIX.find(m => m.cle === periode) || {}).nom}</p>
+          <div className="inline-flex rounded-lg border border-stone-300 overflow-hidden pas-imprimer" role="group" aria-label="Période">
+            {Object.entries(PERIODES).map(([cle, nom]) => (
+              <button key={cle} type="button" onClick={() => setPeriode(cle)}
+                className={`px-3 py-1.5 text-sm border-l first:border-l-0 border-stone-300 ${periode === cle ? 'bg-foret text-white' : 'bg-white text-stone-700 hover:bg-stone-100'}`}>
+                {nom}
+              </button>
+            ))}
+          </div>
+          <div className={`flex items-center gap-2 rounded-lg border px-2 py-1 pas-imprimer ${/^\d{4}-\d{2}$/.test(periode) ? 'border-foret bg-stone-50' : 'border-stone-300 bg-white'}`}>
+            <span className="text-sm text-stone-600">Mois :</span>
+            <select aria-label="Mois" className="text-sm bg-transparent text-stone-800 focus:outline-none"
+              value={/^\d{4}-\d{2}$/.test(periode) ? Number(periode.slice(5)) - 1 : new Date().getMonth()}
+              onChange={(e) => {
+                const an = /^\d{4}-\d{2}$/.test(periode) ? periode.slice(0, 4) : String(new Date().getFullYear());
+                setPeriode(`${an}-${String(Number(e.target.value) + 1).padStart(2, '0')}`);
+              }}>
+              {NOMS_MOIS.map((nom, i) => <option key={nom} value={i}>{nom}</option>)}
+            </select>
+            <select aria-label="Année" className="text-sm bg-transparent text-stone-800 focus:outline-none"
+              value={/^\d{4}-\d{2}$/.test(periode) ? periode.slice(0, 4) : String(new Date().getFullYear())}
+              onChange={(e) => {
+                const m = /^\d{4}-\d{2}$/.test(periode) ? periode.slice(5) : String(new Date().getMonth() + 1).padStart(2, '0');
+                setPeriode(`${e.target.value}-${m}`);
+              }}>
+              {ANNEES_CHOIX.map(a => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </div>
+          <p className="text-stone-700 font-medium">{nomPeriode(periode, data)}</p>
           <Button type="button" size="sm" variant="outline" className="pas-imprimer" onClick={() => window.print()}>
             <Printer className="w-4 h-4 mr-1" /> Imprimer / PDF
           </Button>
