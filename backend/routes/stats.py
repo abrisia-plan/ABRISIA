@@ -190,6 +190,31 @@ async def dashboard(current_user: dict = Depends(require_admin)):
     pro_mois = await db.pro_contacts.count_documents({**pro_filter, "created_at": {"$gte": month_start}})
     pro_a_traiter = await db.pro_contacts.count_documents(
         {**pro_filter, "suivi": {"$nin": ["Partenaire actif", "Dossier fermé"]}})
+    # Revenus des plans sur mesure et des entrepreneurs (Pro) : paiements notés cette année
+    # (dépôt et solde). Pro = devis fait avec le courriel d'un entrepreneur de l'Espace Pro.
+    courriels_pro = {str(e).strip().lower() for e in await db.pro_contacts.distinct("email") if e}
+    revenus_sur_mesure, revenus_pro = 0.0, 0.0
+    async for d in db.devis.find({**devis_filter, "$or": [{"depot_recu": {"$ne": None}}, {"solde_paye": {"$ne": None}}]},
+                                 {"email": 1, "depot_recu": 1, "solde_paye": 1}):
+        refs = set()
+        for paiement in (d.get("depot_recu"), d.get("solde_paye")):
+            if not isinstance(paiement, dict):
+                continue
+            ref = paiement.get("reference")
+            if ref and ref in refs:
+                continue  # paiement complet noté deux fois avec la même référence
+            refs.add(ref)
+            date = _as_date(paiement.get("date"))
+            if not date or date.year != now.year:
+                continue
+            try:
+                montant = float(paiement.get("montant") or 0)
+            except (TypeError, ValueError):
+                montant = 0.0
+            if str(d.get("email") or "").strip().lower() in courriels_pro:
+                revenus_pro += montant
+            else:
+                revenus_sur_mesure += montant
     revenus_annee = 0.0
     async for o in db.kit_orders.find({**orders_filter, "created_at": {"$gte": year_start},
                                         "status": {"$in": ["paid", "completed"]}}, {"total_amount": 1}):
@@ -216,6 +241,8 @@ async def dashboard(current_user: dict = Depends(require_admin)):
         "annee": now.year,
         "devis_mois": devis_mois,
         "devis_attente": devis_attente,
+        "revenus_sur_mesure": round(revenus_sur_mesure, 2),
+        "revenus_pro": round(revenus_pro, 2),
         "pro_mois": pro_mois,
         "pro_a_traiter": pro_a_traiter,
         "commandes_mois": commandes_mois,
