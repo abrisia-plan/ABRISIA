@@ -236,7 +236,7 @@ const Contact = () => {
                       <CardTitle className="text-xl text-slate-800">Envoyez votre CV</CardTitle>
                     </CardHeader>
                     <CardContent className="p-6">
-                      <p className="text-slate-500 mb-4 text-sm">Vous êtes dessinateur ou technicien en architecture ? Joignez-vous à notre équipe.</p>
+                      <p className="text-slate-500 mb-4 text-sm">Vous souhaitez offrir vos services de dessin ? Dessinateurs, technologues et autres pros du bâtiment sont les bienvenus. Il s'agit de contrats à la pige (freelance), 100 % en ligne.</p>
                       <form onSubmit={handleCvSubmit} className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-1.5">
