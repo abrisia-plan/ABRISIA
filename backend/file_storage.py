@@ -152,6 +152,14 @@ def r2_download_url(doc: dict, expires: int = 3600) -> str:
     )
 
 
+async def read_bytes(doc: dict) -> bytes:
+    """Contenu d'un fichier, où qu'il soit gardé (R2 ou la base)."""
+    if doc.get("backend") == "r2":
+        obj = await run_in_threadpool(_r2().get_object, Bucket=R2_BUCKET, Key=doc["key"])
+        return await run_in_threadpool(obj["Body"].read)
+    return await read_gridfs(doc)
+
+
 async def read_gridfs(doc: dict) -> bytes:
     stream = await _gridfs().open_download_stream(doc["_id"])
     return await stream.read()

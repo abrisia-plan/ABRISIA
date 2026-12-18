@@ -123,3 +123,5 @@ websockets==16.0
 yarl==1.23.0
 zipp==3.23.0
 openpyxl==3.1.5
+pypdf==7.4.1
+reportlab==5.1.3

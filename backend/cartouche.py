@@ -1,0 +1,96 @@
+"""Plans de la Collection : écrire le nom du client et l'adresse du projet dans la cartouche.
+
+Quand une commande est payée, chaque plan PDF acheté est copié avec, sur chaque page,
+« Client : … » et « Adresse du projet : … » dans une case réservée de la cartouche.
+L'original n'est jamais modifié. Rien n'est envoyé au client : Noémie envoie le plan comme avant.
+
+Case réservée (à laisser vide dans Plan7), mesurée depuis le coin en bas à droite de chaque feuille :
+largeur 3,5 po, hauteur 0,75 po, à 0,5 po du bord droit et 0,5 po du bas. Marche avec tous les formats.
+"""
+from io import BytesIO
+import logging
+import re
+from datetime import datetime
+
+from bson import ObjectId
+
+logger = logging.getLogger(__name__)
+
+POUCE = 72.0
+LARGEUR = 3.5 * POUCE
+HAUTEUR = 0.75 * POUCE
+MARGE_DROITE = 0.5 * POUCE
+MARGE_BAS = 0.5 * POUCE
+
+
+def _ligne(c, texte: str, x: float, y: float, largeur: float):
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    taille = 9.0
+    while taille > 5 and stringWidth(texte, "Helvetica", taille) > largeur:
+        taille -= 0.5
+    while stringWidth(texte, "Helvetica", taille) > largeur and len(texte) > 4:
+        texte = texte[:-2] + "…"
+    c.setFont("Helvetica", taille)
+    c.drawString(x, y, texte)
+
+
+def tamponner(pdf: bytes, client: str, adresse: str) -> bytes:
+    """Retourne une copie du PDF avec le client et l'adresse dans la case réservée de chaque page."""
+    from pypdf import PdfReader, PdfWriter, Transformation
+    from reportlab.pdfgen import canvas
+
+    ecrivain = PdfWriter(clone_from=PdfReader(BytesIO(pdf)))
+    for page in ecrivain.pages:
+        if page.rotation:
+            page.transfer_rotation_to_content()
+        boite = page.mediabox
+        l, h = float(boite.width), float(boite.height)
+        tampon = BytesIO()
+        c = canvas.Canvas(tampon, pagesize=(l, h))
+        x = l - MARGE_DROITE - LARGEUR + 6
+        haut = MARGE_BAS + HAUTEUR
+        _ligne(c, f"Client : {client}", x, haut - 18, LARGEUR - 12)
+        _ligne(c, f"Adresse du projet : {adresse or '—'}", x, haut - 36, LARGEUR - 12)
+        c.save()
+        tampon.seek(0)
+        calque = PdfReader(tampon).pages[0]
+        page.merge_transformed_page(calque, Transformation().translate(float(boite.left), float(boite.bottom)))
+    sortie = BytesIO()
+    ecrivain.write(sortie)
+    return sortie.getvalue()
+
+
+def _id_fichier(url: str):
+    m = re.search(r"/api/fichiers/([0-9a-f]{24})", url or "")
+    return m.group(1) if m else None
+
+
+async def generer_plans_cartouche(db, order: dict) -> list:
+    """Pour chaque plan acheté : copie avec la cartouche remplie, gardée en privé et notée sur la commande."""
+    import file_storage
+    client = (order.get("customer_name") or "").strip()
+    adresse = (order.get("project_address") or "").strip()
+    ids = [it.get("product_id") for it in (order.get("items") or []) if it.get("product_id")] or [order.get("kit_id")]
+    plans, erreurs = [], []
+    for pid in dict.fromkeys(i for i in ids if i and ObjectId.is_valid(str(i))):
+        produit = await db.products.find_one({"_id": ObjectId(str(pid))}, {"name": 1, "plan_file_url": 1})
+        fid = _id_fichier((produit or {}).get("plan_file_url"))
+        if not fid:
+            erreurs.append(f"{(produit or {}).get('name', 'Modèle')} : pas de plan PDF dans la fiche du modèle")
+            continue
+        try:
+            doc = await file_storage.get_file_doc(fid)
+            if not doc or not doc.get("filename", "").lower().endswith(".pdf"):
+                erreurs.append(f"{produit.get('name')} : le plan n'est pas un PDF")
+                continue
+            original = await file_storage.read_bytes(doc)
+            copie = tamponner(original, client, adresse)
+            info = await file_storage.save_file(copie, f"{order.get('order_number', 'commande')} - {produit.get('name', 'plan')}.pdf",
+                                                "application/pdf", "collection-cartouche", public=False)
+            plans.append({"modele": produit.get("name", ""), "filename": info["filename"], "url": info["url"], "id": info["id"]})
+        except Exception as e:
+            logger.error(f"Cartouche {order.get('order_number')} / {pid} : {e}")
+            erreurs.append(f"{(produit or {}).get('name', 'Modèle')} : la cartouche n'a pas pu être remplie ({type(e).__name__})")
+    await db.kit_orders.update_one({"_id": order["_id"]}, {"$set": {
+        "plans_cartouche": plans, "plans_cartouche_erreurs": erreurs, "plans_cartouche_le": datetime.utcnow()}})
+    return plans

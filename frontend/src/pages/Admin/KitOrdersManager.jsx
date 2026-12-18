@@ -27,6 +27,45 @@ import { useToast } from '../../hooks/use-toast';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
+// Plan avec la cartouche remplie (nom du client et adresse du projet), fait quand la commande est payée.
+// Rien n'est envoyé au client : Noémie télécharge le plan et l'envoie comme avant.
+const PlansCartouche = ({ order, onDone }) => {
+  const [occupe, setOccupe] = React.useState(false);
+  const [adresse, setAdresse] = React.useState(order.projectAddress || '');
+  const refaire = async () => {
+    setOccupe(true);
+    try {
+      const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/admin/kit-orders/${order.id}/plans-cartouche`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` },
+        body: JSON.stringify({ project_address: adresse }),
+      });
+      const d = await res.json();
+      if (res.ok) onDone({ plansCartouche: d.plans || [], plansCartoucheErreurs: d.erreurs || [], projectAddress: adresse });
+    } finally { setOccupe(false); }
+  };
+  const plans = order.plansCartouche || [];
+  const erreurs = order.plansCartoucheErreurs || [];
+  return (
+    <div className="mt-3 pt-3 border-t space-y-2 text-sm">
+      <span className="text-gray-500">Plan avec la cartouche remplie :</span>
+      {plans.length === 0 && erreurs.length === 0 && <p className="text-gray-500">Se fait tout seul quand la commande est payée.</p>}
+      {plans.map(p => (
+        <p key={p.id}><a href={p.url} target="_blank" rel="noopener noreferrer" className="text-teal-700 underline">{p.filename}</a></p>
+      ))}
+      {erreurs.map((e, i) => <p key={i} className="text-red-700">{e}</p>)}
+      <div className="flex flex-wrap items-center gap-2">
+        <input value={adresse} onChange={e => setAdresse(e.target.value)} placeholder="Adresse du projet"
+          className="flex-1 min-w-[12rem] h-9 rounded-md border border-stone-300 bg-white px-2 text-gray-900" />
+        <button type="button" onClick={refaire} disabled={occupe}
+          className="h-9 px-3 rounded-md border border-teal-300 text-teal-800 bg-white">
+          {occupe ? 'En cours…' : 'Refaire le plan'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
 const KitOrdersManager = () => {
   const { toast } = useToast();
   const [orders, setOrders] = useState([]);
@@ -372,7 +411,12 @@ const KitOrdersManager = () => {
                       <span className="text-gray-500">Date commande:</span>
                       <p className="font-medium">{formatDate(selectedOrder.createdAt)}</p>
                     </div>
+                    <div className="col-span-2">
+                      <span className="text-gray-500">Adresse du projet:</span>
+                      <p className="font-medium">{selectedOrder.projectAddress || '-'}</p>
+                    </div>
                   </div>
+                  <PlansCartouche order={selectedOrder} onDone={(maj) => setSelectedOrder(o => ({ ...o, ...maj }))} />
                   {selectedOrder.notes && (
                     <div className="mt-3 pt-3 border-t">
                       <span className="text-gray-500">Notes client:</span>

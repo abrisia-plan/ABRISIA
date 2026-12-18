@@ -56,7 +56,7 @@ const Collection = () => {
 
   // Checkout modal
   const [showCheckout, setShowCheckout] = useState(false);
-  const [checkoutForm, setCheckoutForm] = useState({ name: '', email: '', phone: '' });
+  const [checkoutForm, setCheckoutForm] = useState({ name: '', email: '', phone: '', address: '' });
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   // Case obligatoire avant de payer ou de commander
   const [conditionsAcceptees, setConditionsAcceptees] = useState(false);
@@ -102,6 +102,7 @@ const Collection = () => {
           customer_name: checkoutForm.name,
           customer_email: checkoutForm.email,
           customer_phone: checkoutForm.phone,
+          project_address: checkoutForm.address,
         }),
       });
       const data = await res.json();
@@ -279,7 +280,7 @@ const Collection = () => {
     if (cart.items.length === 0) return;
     setShowCart(false);
     setShowCheckout(true);
-    setCheckoutForm({ name: '', email: '', phone: '' });
+    setCheckoutForm({ name: '', email: '', phone: '', address: '' });
   };
 
   const payWithStripe = async () => {
@@ -302,6 +303,7 @@ const Collection = () => {
           customer_name: checkoutForm.name,
           customer_email: checkoutForm.email,
           customer_phone: checkoutForm.phone,
+          project_address: checkoutForm.address,
           include_materials: false,
           success_url: window.location.origin + '/collection?payment=success',
           cancel_url: window.location.origin + '/collection?payment=cancel',
@@ -972,6 +974,16 @@ const Collection = () => {
                 placeholder="418-555-1234"
                 data-testid="checkout-phone"
               />
+            </div>
+            <div>
+              <Label>Adresse du projet</Label>
+              <Input
+                value={checkoutForm.address}
+                onChange={(e) => setCheckoutForm(f => ({ ...f, address: e.target.value }))}
+                placeholder="123, rue des Érables, Alma"
+                data-testid="checkout-address"
+              />
+              <p className="text-xs text-slate-500 mt-1">Votre nom et cette adresse seront inscrits dans la cartouche de votre plan.</p>
             </div>
 
             <label className="flex items-start gap-2 text-sm text-slate-700" data-testid="checkout-conditions">

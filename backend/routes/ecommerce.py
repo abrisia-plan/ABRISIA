@@ -307,9 +307,10 @@ async def ventes_par_modele(db) -> dict:
     """Nombre d'achats payés de chaque modèle de la Collection (commandes payées ou terminées).
     Calculé à partir des commandes, donc juste aussi pour les modèles ajoutés plus tard."""
     ventes = {}
-    async for r in db.kit_orders.aggregate([{"$match": {"status": {"$in": ["paid", "completed"]}}},
-                                            {"$group": {"_id": "$kit_id", "n": {"$sum": 1}}}]):
-        ventes[str(r["_id"])] = r["n"]
+    async for o in db.kit_orders.find({"status": {"$in": ["paid", "completed"]}}, {"kit_id": 1, "items": 1}):
+        ids = {str(it.get("product_id")) for it in (o.get("items") or []) if it.get("product_id")} or {str(o.get("kit_id"))}
+        for pid in ids:
+            ventes[pid] = ventes.get(pid, 0) + 1
     return ventes
 
 
@@ -597,6 +598,7 @@ class KitOrderCreate(PydanticBaseModel):
     customer_name: str
     customer_email: str
     customer_phone: Optional[str] = None
+    project_address: Optional[str] = None
     include_materials: bool = False
     notes: Optional[str] = None
 
@@ -643,6 +645,7 @@ async def create_kit_order(order_data: KitOrderCreate):
             "customer_name": order_data.customer_name,
             "customer_email": order_data.customer_email,
             "customer_phone": order_data.customer_phone,
+            "project_address": (order_data.project_address or "").strip()[:200],
             "include_materials": order_data.include_materials,
             "base_price": base_price,
             "materials_price": materials_price,
@@ -754,6 +757,9 @@ async def get_kit_orders(
                 "customerName": order["customer_name"],
                 "customerEmail": order["customer_email"],
                 "customerPhone": order.get("customer_phone"),
+                "projectAddress": order.get("project_address", ""),
+                "plansCartouche": order.get("plans_cartouche", []),
+                "plansCartoucheErreurs": order.get("plans_cartouche_erreurs", []),
                 "includeMaterials": order["include_materials"],
                 "basePrice": order["base_price"],
                 "materialsPrice": order["materials_price"],
@@ -786,6 +792,24 @@ async def get_kit_orders(
             detail="Erreur lors de la récupération des commandes"
         )
 
+@router.post("/admin/kit-orders/{order_id}/plans-cartouche")
+async def refaire_plans_cartouche(order_id: str, data: dict = None, current_user: dict = Depends(require_admin)):
+    """Refaire la copie du plan avec la cartouche remplie (après avoir corrigé l'adresse ou le plan)."""
+    from cartouche import generer_plans_cartouche
+    if not ObjectId.is_valid(order_id):
+        raise HTTPException(status_code=400, detail="ID commande invalide")
+    db = get_database()
+    if data and "project_address" in data:
+        await db.kit_orders.update_one({"_id": ObjectId(order_id)},
+                                       {"$set": {"project_address": str(data.get("project_address") or "").strip()[:200]}})
+    order = await db.kit_orders.find_one({"_id": ObjectId(order_id)})
+    if not order:
+        raise HTTPException(status_code=404, detail="Commande non trouvée")
+    plans = await generer_plans_cartouche(db, order)
+    order = await db.kit_orders.find_one({"_id": ObjectId(order_id)})
+    return {"success": True, "plans": plans, "erreurs": order.get("plans_cartouche_erreurs", [])}
+
+
 class KitOrderUpdate(PydanticBaseModel):
     status: Optional[str] = None
     payment_method: Optional[str] = None
@@ -806,11 +830,13 @@ async def update_kit_order(
             raise HTTPException(status_code=400, detail="ID commande invalide")
         
         update_fields = {"updated_at": datetime.utcnow()}
+        cartouche_a_faire = False
         
         if update_data.status:
             update_fields["status"] = update_data.status
             if update_data.status == "paid":
                 update_fields["payment_confirmed_at"] = datetime.utcnow()
+                cartouche_a_faire = True
         
         if update_data.payment_method:
             update_fields["payment_method"] = update_data.payment_method
@@ -832,6 +858,13 @@ async def update_kit_order(
             raise HTTPException(status_code=404, detail="Commande non trouvée")
         
         logger.info(f"✅ Commande kit {order_id} mise à jour par {current_user['name']}")
+        if cartouche_a_faire:
+            # Copie du plan avec le client et l'adresse du projet dans la cartouche (rien n'est envoyé au client)
+            try:
+                from cartouche import generer_plans_cartouche
+                await generer_plans_cartouche(db, await db.kit_orders.find_one({"_id": ObjectId(order_id)}))
+            except Exception as e:
+                logger.warning(f"⚠️ Cartouche non remplie pour la commande {order_id}: {e}")
         
         return {
             "success": True,

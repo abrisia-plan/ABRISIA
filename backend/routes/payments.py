@@ -23,6 +23,7 @@ class CreateCheckoutSession(BaseModel):
     customer_name: str
     customer_email: str
     customer_phone: Optional[str] = None
+    project_address: Optional[str] = None
     include_materials: bool = False
     notes: Optional[str] = None
     success_url: str
@@ -87,6 +88,7 @@ async def create_checkout_session(data: CreateCheckoutSession):
             "customer_name": data.customer_name,
             "customer_email": data.customer_email,
             "customer_phone": data.customer_phone,
+            "project_address": (data.project_address or "").strip()[:200],
             "include_materials": False,
             "base_price": cart["subtotal"],
             "materials_price": 0.0,
@@ -166,6 +168,12 @@ async def _mark_order_paid(db, order: dict) -> bool:
     if res.modified_count == 0:
         return False
     order["status"] = "paid"
+    # Copie du plan avec le nom du client et l'adresse du projet dans la cartouche (rien n'est envoyé)
+    try:
+        from cartouche import generer_plans_cartouche
+        await generer_plans_cartouche(db, order)
+    except Exception as e:
+        logger.warning(f"⚠️ Cartouche non remplie pour {order.get('order_number')}: {e}")
     if order.get("cart_session_id"):
         await db.carts.delete_one({"session_id": order["cart_session_id"]})
     try:
@@ -274,6 +282,7 @@ class OrderRequest(BaseModel):
     customer_name: str
     customer_email: str
     customer_phone: Optional[str] = None
+    project_address: Optional[str] = None
     notes: Optional[str] = None
 
 
@@ -302,6 +311,7 @@ async def order_request(data: OrderRequest):
             "customer_name": data.customer_name.strip(),
             "customer_email": data.customer_email.strip(),
             "customer_phone": data.customer_phone,
+            "project_address": (data.project_address or "").strip()[:200],
             "include_materials": False,
             "base_price": cart["subtotal"],
             "materials_price": 0.0,
