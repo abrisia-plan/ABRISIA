@@ -10,7 +10,7 @@ import re
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException
 
-from auth import require_equipe
+from auth import require_equipe, require_admin
 from database import get_database
 
 logger = logging.getLogger(__name__)
@@ -107,3 +107,38 @@ async def supprimer(item_id: str, current_user: dict = Depends(require_equipe)):
         raise HTTPException(status_code=403, detail="Seule la personne qui l'a créé (ou Noémie) peut l'effacer.")
     await db.agenda.delete_one({"_id": item["_id"]})
     return {"success": True}
+
+
+# ---------- Agenda Google « Abrisia » de l'équipe (affiché dans l'admin) ----------
+# Noémie crée l'agenda dans Google Agenda et le partage elle-même ; ici on garde seulement son identifiant.
+
+_ID_AGENDA = re.compile(r"^[A-Za-z0-9._%+-]{1,200}@(group\.calendar\.google\.com|gmail\.com|[A-Za-z0-9.-]+\.[A-Za-z]{2,})$")
+
+
+def _id_depuis(texte: str) -> str:
+    """Accepte l'identifiant de l'agenda, ou le lien « intégrer » de Google Agenda (on garde seulement src=…)."""
+    from urllib.parse import urlparse, parse_qs, unquote
+    texte = (texte or "").strip()
+    if texte.startswith("http"):
+        url = urlparse(texte)
+        if url.hostname != "calendar.google.com":
+            raise HTTPException(status_code=400, detail="Collez l'identifiant de l'agenda ou le lien de Google Agenda.")
+        texte = (parse_qs(url.query).get("src") or parse_qs(url.query).get("cid") or [""])[0]
+        texte = unquote(texte)
+    if texte and not _ID_AGENDA.match(texte):
+        raise HTTPException(status_code=400, detail="Identifiant d'agenda non reconnu (ex. ...@group.calendar.google.com).")
+    return texte
+
+
+@router.get("/admin/agenda-google")
+async def lire_agenda_google(current_user: dict = Depends(require_equipe)):
+    doc = await get_database().site_settings.find_one({"key": "agenda_google_equipe"})
+    return {"success": True, "id": (doc or {}).get("id", "")}
+
+
+@router.put("/admin/agenda-google")
+async def changer_agenda_google(data: dict, current_user: dict = Depends(require_admin)):
+    ident = _id_depuis(str(data.get("id") or ""))
+    await get_database().site_settings.update_one({"key": "agenda_google_equipe"},
+                                                  {"$set": {"key": "agenda_google_equipe", "id": ident}}, upsert=True)
+    return {"success": True, "id": ident}

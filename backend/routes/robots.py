@@ -767,11 +767,9 @@ async def retenir_lecon(db, instruction: str, objet: str = "", robot: str = "ven
         return
     if await db.robot_lecons.find_one({"texte": instruction, "robot": robot}):
         return
+    # Toutes les leçons sont gardées (choix de Noémie, 18 déc.) : seul le bouton « Oublier » en enlève une.
+    # Elles sont à part du Journal des robots : effacer le journal ne fait rien oublier.
     await db.robot_lecons.insert_one({"texte": instruction[:500], "objet": str(objet)[:120], "robot": robot, "date": datetime.utcnow()})
-    # On garde les 30 plus récentes
-    vieilles = [l["_id"] async for l in db.robot_lecons.find(_filtre_robot(robot), {"_id": 1}).sort("date", -1).skip(30)]
-    if vieilles:
-        await db.robot_lecons.delete_many({"_id": {"$in": vieilles}})
 
 
 # Les guides qu'on peut demander au robot, et les mots pour les reconnaître
@@ -849,7 +847,7 @@ def _filtre_robot(robot: str) -> dict:
 
 
 async def lecons_texte(db, robot: str = "vendeur") -> str:
-    lecons = [l.get("texte", "") async for l in db.robot_lecons.find(_filtre_robot(robot)).sort("date", -1).limit(30)]
+    lecons = [l.get("texte", "") async for l in db.robot_lecons.find(_filtre_robot(robot)).sort("date", -1).limit(100)]
     if not lecons:
         return ""
     return ("Ce que Noémie t'a appris en corrigeant tes courriels (applique-le à tous tes courriels, sauf si c'était "
@@ -1187,7 +1185,7 @@ async def lire_lecons(current_user: dict = Depends(require_admin)):
     db = get_database()
     return {"success": True, "data": [{"id": str(l["_id"]), "texte": l.get("texte", ""), "robot": l.get("robot") or "vendeur",
                                        "date": l["date"].isoformat() if l.get("date") else None}
-                                      async for l in db.robot_lecons.find().sort("date", -1).limit(30)]}
+                                      async for l in db.robot_lecons.find().sort("date", -1).limit(200)]}
 
 
 @router.delete("/admin/robots/lecons/{lecon_id}")

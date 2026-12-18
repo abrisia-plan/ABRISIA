@@ -16,6 +16,60 @@ const TYPES = {
 
 const jourLisible = (j) => new Date(`${j}T12:00`).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
 
+// Agenda Google « Abrisia » : Noémie le crée et le partage dans Google Agenda, puis colle son identifiant ici.
+// Chacun le voit s'il est connecté à un compte Google avec qui l'agenda est partagé.
+const AgendaGoogle = () => {
+  const admin = (() => { try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; } })();
+  const [ident, setIdent] = useState(null);
+  const [champ, setChamp] = useState('');
+  const [message, setMessage] = useState('');
+  const entetes = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` });
+
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/admin/agenda-google`, { headers: entetes() })
+      .then(r => r.json()).then(d => { setIdent(d.id || ''); setChamp(d.id || ''); })
+      .catch(() => setIdent(''));
+  }, []);
+
+  const enregistrer = async () => {
+    const res = await fetch(`${BACKEND_URL}/api/admin/agenda-google`, { method: 'PUT', headers: entetes(), body: JSON.stringify({ id: champ }) });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { setMessage(d.detail || 'Non enregistré.'); return; }
+    setIdent(d.id || ''); setChamp(d.id || ''); setMessage(d.id ? 'Agenda enregistré.' : 'Agenda retiré.');
+  };
+
+  if (ident === null) return null;
+  return (
+    <Card>
+      <CardContent className="p-4 space-y-3">
+        <h3 className="text-lg font-semibold flex items-center gap-2"><CalendarDays className="w-5 h-5 text-teal-700" /> Agenda Google Abrisia</h3>
+        {ident ? (
+          <>
+            <iframe title="Agenda Google Abrisia" className="w-full h-[600px] rounded-lg border border-stone-200 bg-white"
+              src={`https://calendar.google.com/calendar/embed?src=${encodeURIComponent(ident)}&ctz=America%2FToronto&mode=WEEK&hl=fr`} />
+            <p className="text-xs text-stone-500">
+              Pour ajouter ou changer un rendez-vous, ouvrez Google Agenda (même compte Google) : l'agenda « Abrisia » y est.
+              Si rien ne s'affiche, connectez-vous à Google avec le compte avec qui l'agenda est partagé.
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-stone-600">{admin ? "Pas encore d'agenda Google. Créez « Abrisia » dans Google Agenda, partagez-le, puis collez son identifiant ici." : "Noémie n'a pas encore branché l'agenda Google Abrisia."}</p>
+        )}
+        {admin && (
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="flex-1 min-w-[16rem]">
+              <Label htmlFor="agenda-google-id">Identifiant de l'agenda (Paramètres de l'agenda, « Intégrer l'agenda »)</Label>
+              <Input id="agenda-google-id" value={champ} onChange={e => setChamp(e.target.value)} placeholder="...@group.calendar.google.com" className="mt-1" />
+            </div>
+            <Button onClick={enregistrer}>Enregistrer</Button>
+          </div>
+        )}
+        {message && <p role="status" className="text-sm font-semibold">{message}</p>}
+      </CardContent>
+    </Card>
+  );
+};
+
 // Agenda de l'équipe : rendez-vous, échéances de plans et rappels (les robots peuvent en ajouter)
 const AgendaManager = () => {
   const { toast } = useToast();
@@ -118,6 +172,8 @@ const AgendaManager = () => {
         <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><CalendarDays className="w-6 h-6 text-teal-700" /> Agenda et rappels</h2>
         <p className="text-gray-600 mt-1">Rendez-vous, échéances de plans et rappels de toute l'équipe. Le Robot Vendeur y ajoute aussi ses rappels.</p>
       </div>
+
+      <AgendaGoogle />
 
       <Card>
         <CardContent className="p-4">
