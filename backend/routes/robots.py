@@ -929,8 +929,8 @@ async def a_approuver(current_user: dict = Depends(require_equipe)):
                         a["echeance"] = _quand_lisible(ech)
                         a["enRetard"] = ech < datetime.utcnow()
                 a["paye"] = "tout" if (fiche or {}).get("solde_paye") else "depot" if (fiche or {}).get("depot_recu") else ""
-    journal = [{"robot": (j.get("robot") or "").replace("Robot Devis", ROBOT_DEVIS), "message": j.get("message"), "devisId": j.get("devis_id"),
-                "date": j["date"].isoformat()} async for j in db.journal_robots.find().sort("date", -1).limit(30)]
+    journal = [{"id": str(j["_id"]), "robot": (j.get("robot") or "").replace("Robot Devis", ROBOT_DEVIS), "message": j.get("message"),
+                "devisId": j.get("devis_id"), "date": j["date"].isoformat()} async for j in db.journal_robots.find().sort("date", -1).limit(30)]
     programmes = [{"id": str(p["_id"]), "client": p.get("client"), "objet": p.get("objet"), "quand": _quand_lisible(p["envoyer_a"])}
                   async for p in db.robot_actions.find({"statut": "programme"}).sort("envoyer_a", 1).limit(30)]
     sauvegardes = ([{"id": str(p["_id"]), "objet": p.get("objet", ""), "texte": p.get("texte", "")}
@@ -1426,6 +1426,22 @@ async def preparer_publication(db, sujet: str, tout_seul: bool = False):
 async def reglages_robots(db) -> dict:
     doc = await db.site_settings.find_one({"key": "robots_reglages"}) or {}
     return {"envoi_auto_simple": bool(doc.get("envoi_auto_simple", False)), "reponses_auto": bool(doc.get("reponses_auto", False))}
+
+
+@router.delete("/admin/robots/journal/{ligne_id}")
+async def enlever_ligne_journal(ligne_id: str, current_user: dict = Depends(require_admin)):
+    """Enlève une ligne du Journal des robots (sert seulement à l'affichage)."""
+    if not ObjectId.is_valid(ligne_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    await get_database().journal_robots.delete_one({"_id": ObjectId(ligne_id)})
+    return {"success": True}
+
+
+@router.delete("/admin/robots/journal")
+async def effacer_journal(current_user: dict = Depends(require_admin)):
+    """Efface tout le Journal des robots (sert seulement à l'affichage ; rien d'autre n'est touché)."""
+    res = await get_database().journal_robots.delete_many({})
+    return {"success": True, "message": f"{res.deleted_count} ligne(s) effacée(s)"}
 
 
 @router.get("/admin/robots/reglages")

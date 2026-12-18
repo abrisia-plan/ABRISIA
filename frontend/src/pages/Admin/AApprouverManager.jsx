@@ -85,6 +85,17 @@ const AApprouverManager = () => {
   const chargerLecons = () => fetch(`${BACKEND_URL}/api/admin/robots/lecons`, { headers: headers() })
     .then(r => (r.ok ? r.json() : null)).then(d => d && setLecons(d.data || [])).catch(() => {});
   useEffect(() => { chargerLecons(); }, []); // eslint-disable-line
+  // Journal des robots : Noémie peut enlever une ligne ou tout effacer
+  const admin = (() => { try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; } })();
+  const enleverLigne = async (j) => {
+    const res = await fetch(`${BACKEND_URL}/api/admin/robots/journal/${j.id}`, { method: 'DELETE', headers: headers() }).catch(() => null);
+    if (res && res.ok) setJournal(prev => prev.filter(x => x.id !== j.id));
+  };
+  const effacerJournal = async () => {
+    if (!window.confirm('Effacer tout le journal des robots ? Les courriels à approuver ne sont pas touchés.')) return;
+    const res = await fetch(`${BACKEND_URL}/api/admin/robots/journal`, { method: 'DELETE', headers: headers() }).catch(() => null);
+    if (res && res.ok) setJournal([]);
+  };
   const oublierLecon = async (l) => {
     if (!window.confirm('Le robot oubliera cette consigne. Continuer ?')) return;
     await fetch(`${BACKEND_URL}/api/admin/robots/lecons/${l.id}`, { method: 'DELETE', headers: headers() }).catch(() => {});
@@ -442,13 +453,21 @@ const AApprouverManager = () => {
       )}
 
       <section className="space-y-2">
-        <h3 className="text-lg font-semibold flex items-center gap-2"><Bot className="w-5 h-5 text-teal-700" /> Journal des robots</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-lg font-semibold flex items-center gap-2"><Bot className="w-5 h-5 text-teal-700" /> Journal des robots</h3>
+          {admin && journal.length > 0 && (
+            <Button size="sm" variant="outline" className="text-red-700" onClick={effacerJournal}>Tout effacer</Button>
+          )}
+        </div>
         {journal.length === 0 ? <p className="text-gray-500 text-sm">Pas encore d'activité.</p> : (
           <ul className="space-y-1 text-sm">
             {journal.map((j, i) => (
               <li key={`${j.date}-${i}`} className="flex gap-2 border-b border-gray-100 py-1">
                 <span className="text-gray-500 whitespace-nowrap">{new Date(j.date).toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-                <span><strong>{j.robot}</strong> — {j.message}</span>
+                <span className="flex-1"><strong>{j.robot}</strong> — {j.message}</span>
+                {admin && j.id && (
+                  <button type="button" onClick={() => enleverLigne(j)} className="text-xs text-red-700 underline whitespace-nowrap">Enlever</button>
+                )}
               </li>
             ))}
           </ul>
