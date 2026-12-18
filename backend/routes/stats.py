@@ -201,7 +201,8 @@ async def tableau_equipe(current_user: dict = Depends(require_equipe)):
         "modeles_en_attente": await db.products.count_documents({"en_attente": True}),
         # Graphiques des visiteurs (30 jours, provenance, pages) et ce que les clients demandent : aucun montant
         **(await _graphique_visites(db, now)),
-        **(await _demandes_populaires(db, now - timedelta(days=365), devis_filter)),
+        # Ce que les clients demandent le plus : les types de projet seulement (choix de Noémie)
+        "types_populaires": (await _demandes_populaires(db, now - timedelta(days=365), devis_filter))["types_populaires"],
     }
 
 

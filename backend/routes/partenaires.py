@@ -38,6 +38,15 @@ def _fichier(f: dict) -> dict:
     return {"filename": f.get("filename"), "url": f.get("url")}
 
 
+async def _verifier_confie(cle: str, current_user: dict):
+    """L'équipe ne touche qu'aux dossiers Pro que Noémie lui a confiés."""
+    if current_user.get("role") == "admin":
+        return
+    if not await get_database().pro_contacts.find_one(
+            {"email": re.compile(f"^{re.escape(cle)}$", re.IGNORECASE), "confie_equipe": True}):
+        raise HTTPException(status_code=403, detail="Ce dossier Pro ne vous a pas été confié.")
+
+
 @router.get("/admin/partenaires")
 async def lister_partenaires(current_user: dict = Depends(require_equipe)):
     db = get_database()
@@ -53,8 +62,10 @@ async def lister_partenaires(current_user: dict = Depends(require_equipe)):
         p = partenaires.setdefault(cle, {
             "cle": cle, "entreprise": "", "contact": "", "email": c.get("email"), "telephone": "",
             "suivi": "Nouveau", "notes": "", "demandes": [], "fichiers": [], "devis": [], "semaine": [],
-            "premiereDemande": _iso(c.get("created_at")),
+            "premiereDemande": _iso(c.get("created_at")), "confie": False,
         })
+        if c.get("confie_equipe") is not None:
+            p["confie"] = bool(c.get("confie_equipe"))
         # Les infos les plus récentes gagnent
         p["entreprise"] = c.get("company") or p["entreprise"]
         p["contact"] = c.get("contact_name") or p["contact"]
@@ -67,6 +78,10 @@ async def lister_partenaires(current_user: dict = Depends(require_equipe)):
         p["demandes"].append({"date": _iso(c.get("created_at")), "message": c.get("message", ""),
                               "fichiers": [_fichier(f) for f in c.get("fichiers") or []]})
         p["fichiers"].extend(_fichier(f) for f in c.get("fichiers") or [])
+
+    # L'équipe ne voit que les dossiers Pro que Noémie lui a confiés
+    if current_user.get("role") != "admin":
+        partenaires = {k: v for k, v in partenaires.items() if v["confie"]}
 
     if not partenaires:
         return {"success": True, "data": [], "semaine": [], "aujourdhui": aujourdhui.isoformat()}
@@ -141,7 +156,13 @@ async def lister_partenaires(current_user: dict = Depends(require_equipe)):
 async def modifier_partenaire(cle: str, data: dict, current_user: dict = Depends(require_equipe)):
     """Change le suivi ou les notes d'un partenaire (sur toutes ses demandes). Rien n'est effacé."""
     cle = _cle(cle)
+    await _verifier_confie(cle, current_user)
     champs = {}
+    if "confie" in data:
+        # Confier un dossier Pro à l'équipe (ou le lui retirer) : seulement Noémie
+        if current_user.get("role") != "admin":
+            raise HTTPException(status_code=403, detail="Seule Noémie confie les dossiers Pro.")
+        champs["confie_equipe"] = bool(data["confie"])
     if "suivi" in data:
         if data["suivi"] not in SUIVIS:
             raise HTTPException(status_code=400, detail="Suivi inconnu.")
@@ -164,6 +185,7 @@ async def ajouter_rappel_partenaire(cle: str, data: dict, current_user: dict = D
     """Ajoute un rappel à l'agenda de l'équipe, lié à ce partenaire."""
     from routes.agenda import _jour, _heure, _format
     cle = _cle(cle)
+    await _verifier_confie(cle, current_user)
     db = get_database()
     contact = await db.pro_contacts.find_one({"email": re.compile(f"^{re.escape(cle)}$", re.IGNORECASE)},
                                              sort=[("created_at", -1)])

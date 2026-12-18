@@ -31,7 +31,8 @@ const Barres = ({ lignes, couleur }) => {
 };
 
 // Graphique des visiteurs (30 jours), provenance et pages les plus vues
-const GraphiquesVisiteurs = ({ data }) => {
+// typesSeulement : tableau de l'équipe, qui ne montre que les types de projet demandés
+const GraphiquesVisiteurs = ({ data, typesSeulement = false }) => {
   const jours = data.visites_par_jour || [];
   const max = Math.max(1, ...jours.map(j => j.n));
   const total = jours.reduce((s, j) => s + j.n, 0); // pour la description du graphique
@@ -82,7 +83,7 @@ const GraphiquesVisiteurs = ({ data }) => {
           ['Options cochées', data.options_populaires, 'bg-indigo-500'],
           ['Types de projet', data.types_populaires, 'bg-emerald-600'],
           ['Forfaits choisis au calculateur', data.forfaits_populaires, 'bg-rose-500'],
-        ].map(([titre, lignes, couleur]) => (
+        ].filter(([titre]) => !typesSeulement || titre === 'Types de projet').map(([titre, lignes, couleur]) => (
           <Card key={titre} className="border-stone-200">
             <CardContent className="p-6">
               <h4 className="font-semibold text-slate-800 mb-3">{titre}</h4>

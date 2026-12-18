@@ -36,7 +36,13 @@ const ListeFichiers = ({ fichiers }) => (
 );
 
 // Espace Pro de l'admin : les partenaires entrepreneurs, leurs fichiers, leurs devis et ce qui arrive cette semaine
+// Noémie confie un dossier Pro à l'équipe ; l'équipe ne voit que les dossiers confiés
+const estAdmin = () => {
+  try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; }
+};
+
 const PartenairesManager = ({ onOpen }) => {
+  const admin = estAdmin();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [partenaires, setPartenaires] = useState([]);
@@ -142,7 +148,11 @@ const PartenairesManager = ({ onOpen }) => {
           )}
         </div>
 
-        {affiches.length === 0 && <p className="text-gray-500">Aucun partenaire pour le moment.</p>}
+        {affiches.length === 0 && (
+          <p className="text-gray-500">
+            {admin ? 'Aucun partenaire pour le moment.' : 'Aucun dossier Pro ne vous a été confié pour le moment. Noémie vous les confie un à un.'}
+          </p>
+        )}
 
         {affiches.map(p => {
           const estOuvert = ouvert === p.cle;
@@ -160,6 +170,7 @@ const PartenairesManager = ({ onOpen }) => {
                     {prochain && <p className="text-sm mt-1">Prochain : {jourLisible(prochain.jour)}, {prochain.titre}</p>}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
+                    {admin && p.confie && <Badge className="bg-violet-100 text-violet-800">Confié à l'équipe</Badge>}
                     <Badge className={SUIVI_STYLE[p.suivi] || ''}>{p.suivi}</Badge>
                     {estOuvert ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </div>
@@ -193,6 +204,18 @@ const PartenairesManager = ({ onOpen }) => {
                       {p.telephone && <a href={`tel:${p.telephone}`} className="flex items-center gap-1 underline"><Phone className="w-4 h-4" />{p.telephone}</a>}
                       <span className="text-stone-500">Partenaire depuis le {dateLisible(p.premiereDemande)}</span>
                     </div>
+
+                    {admin && (
+                      <div className="flex flex-wrap items-center gap-2 rounded-lg bg-violet-50 p-3">
+                        <p className="text-sm flex-1 min-w-[12rem]">
+                          {p.confie ? "L'équipe voit ce dossier (coordonnées, fichiers, devis)." : "L'équipe ne voit pas ce dossier."}
+                        </p>
+                        <Button size="sm" variant={p.confie ? 'outline' : 'default'}
+                          onClick={() => modifier(p.cle, { confie: !p.confie }, p.confie ? "Dossier retiré à l'équipe" : "Dossier confié à l'équipe")}>
+                          {p.confie ? "Retirer à l'équipe" : "Confier à l'équipe"}
+                        </Button>
+                      </div>
+                    )}
 
                     <div className="space-y-2">
                       <p className="text-sm font-medium">Suivi</p>
