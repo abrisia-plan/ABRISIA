@@ -207,6 +207,8 @@ async def tableau_equipe(current_user: dict = Depends(require_equipe)):
         "devis_en_cours": await db.devis.count_documents(
             {**devis_filter, "status": {"$in": [statuts.ENVOYE, statuts.A_REVISER, statuts.SIGNE, statuts.EN_COURS]}}),
         "a_approuver": await db.robot_actions.count_documents({"statut": "a_approuver", "type": {"$ne": "soumission"}}),
+        "messages_total": await db.contacts.count_documents({}),
+        "messages_a_traiter": await db.contacts.count_documents({"prospect_id": {"$in": [None, ""]}}),
         "rappels": await db.agenda.count_documents({"fait": {"$ne": True}, "jour": {"$lte": aujourdhui},
                                                      "pour": {"$ne": "Noémie seulement"}}),
         "partenaires_actifs": len(await db.pro_contacts.distinct("email", {**pro_filter, "suivi": "Partenaire actif"})),

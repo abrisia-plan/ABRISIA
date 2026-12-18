@@ -38,6 +38,8 @@ const MessagesManager = () => {
   const [zoho, setZoho] = useState(null);
   const [retrying, setRetrying] = useState(null);
   const [ouvert, setOuvert] = useState(null);
+  // L'équipe lit les messages et peut créer le prospect ; seule Noémie supprime
+  const estAdmin = (() => { try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; } })();
 
   const load = async () => {
     setLoading(true);
@@ -120,9 +122,11 @@ const MessagesManager = () => {
                   <p className="font-semibold">{c.nom} {c.sujet && <span className="font-normal text-gray-500">— {c.sujet}</span>}</p>
                   <p className="text-xs text-gray-500">{formatDate(c.created_at)}</p>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => deleteContact(c.id)} aria-label="Supprimer">
-                  <Trash2 className="w-4 h-4 text-red-600" />
-                </Button>
+                {estAdmin && (
+                  <Button variant="ghost" size="sm" onClick={() => deleteContact(c.id)} aria-label="Supprimer">
+                    <Trash2 className="w-4 h-4 text-red-600" />
+                  </Button>
+                )}
               </div>
               <div className="flex flex-wrap gap-4 text-sm">
                 <a href={`mailto:${c.email}`} className="flex items-center gap-1 text-teal-700"><Mail className="w-4 h-4" />{c.email}</a>
