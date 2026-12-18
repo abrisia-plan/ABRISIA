@@ -124,7 +124,7 @@ async def get_products(
                 "fileFormats": product.get("file_formats", ["PDF"]),
                 "tags": product.get("tags", []),
                 # Nouveaux champs Collection ABRISIA
-                "designerName": product.get("designer_name"),
+                # Le nom de la personne qui a dessiné le modèle reste à l'interne (choix de Noémie, 18 déc.)
                 "materialsListEnabled": product.get("materials_list_enabled", False),
                 "materialsListPrice": product.get("materials_list_price"),
                 "modelNumber": product.get("model_number"),
@@ -233,7 +233,7 @@ async def get_product_by_slug(product_slug: str):
             "metaDescription": product.get("meta_description", ""),
             "reviews": formatted_reviews,
             # Nouveaux champs Collection ABRISIA
-            "designerName": product.get("designer_name"),
+            # Le nom de la personne qui a dessiné le modèle reste à l'interne (choix de Noémie, 18 déc.)
             "materialsListEnabled": product.get("materials_list_enabled", False),
             "materialsListPrice": product.get("materials_list_price"),
             "modelNumber": product.get("model_number"),

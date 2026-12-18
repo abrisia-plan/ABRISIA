@@ -532,7 +532,6 @@ const Collection = () => {
                 </div>
                 <CardContent className="p-5">
                   <h3 className="text-lg font-bold text-gray-900 mb-1">{model.name}</h3>
-                  {model.designerName && <p className="text-sm text-gray-500 mb-2">par {model.designerName}</p>}
                   <div className="flex flex-wrap gap-1 mb-3">
                     {model.tags?.slice(0, 3).map(tag => (
                       <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
