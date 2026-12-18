@@ -199,6 +199,9 @@ async def tableau_equipe(current_user: dict = Depends(require_equipe)):
         "pro_a_traiter": await db.pro_contacts.count_documents(
             {**pro_filter, "suivi": {"$nin": ["Partenaire actif", "Dossier fermé"]}}),
         "modeles_en_attente": await db.products.count_documents({"en_attente": True}),
+        # Graphiques des visiteurs (30 jours, provenance, pages) et ce que les clients demandent : aucun montant
+        **(await _graphique_visites(db, now)),
+        **(await _demandes_populaires(db, now - timedelta(days=365), devis_filter)),
     }
 
 

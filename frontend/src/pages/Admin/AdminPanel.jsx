@@ -492,6 +492,7 @@ const TableauEquipe = ({ onOpen }) => {
           </Card>
         ))}
       </div>
+      <GraphiquesVisiteurs data={data} />
     </div>
   );
 };
