@@ -77,20 +77,7 @@ const KitFormModal = ({
               <p className="text-xs text-gray-500 mt-1">Les mêmes types que ta grille de prix. Sur le site, les clients peuvent trier les modèles par catégorie.</p>
             </div>
 
-            <div>
-              <Label htmlFor="designer" className="font-semibold flex items-center">
-                <User className="w-4 h-4 mr-1" />
-                Nom de la dessinatrice
-              </Label>
-              <Input
-                id="designer"
-                value={formData.designer_name}
-                onChange={(e) => onInputChange('designer_name', e.target.value)}
-                placeholder="Ex: Marie Tremblay"
-                className="mt-1"
-              />
-            </div>
-
+            {/* « Nom de la dessinatrice » retiré (doublon de « Créé par ») ; l'ancienne valeur reste gardée telle quelle */}
             <div>
               <Label htmlFor="createur" className="font-semibold flex items-center">
                 <User className="w-4 h-4 mr-1" />
