@@ -122,7 +122,10 @@ const Home = () => {
   const sameCategory = (catName, projectCategory) => {
     const a = normalize(catName);
     const b = normalize(projectCategory);
-    return !!a && !!b && (a === b || a.includes(b) || b.includes(a));
+    // Même nom (accents, majuscules et pluriel ignorés). Plus de « contient » : « Maisons » prenait
+    // la mini-maison de « Mini-maisons et optimisation d'espace ».
+    const sansPluriel = (t) => t.replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(m => m.replace(/s$/, '')).join(' ');
+    return !!a && !!b && sansPluriel(a) === sansPluriel(b);
   };
 
   // Cartes de la section « Inspirations par catégorie »

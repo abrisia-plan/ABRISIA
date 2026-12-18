@@ -444,6 +444,9 @@ const Collection = () => {
         {/* Filters Panel */}
         {showFilters && (
           <div className="bg-white border rounded-lg p-6 mb-8 space-y-4" data-testid="filters-panel">
+            {!(filters.categories?.length || filters.tags?.length || filters.styles?.length || filters.bedrooms?.length) && (
+              <p className="text-sm text-gray-500">Aucun filtre pour l'instant : ils apparaîtront quand plus de modèles seront ajoutés.</p>
+            )}
             {filters.categories?.length > 0 && (
               <div>
                 <h4 className="text-sm font-semibold mb-2 text-gray-700">Catégorie</h4>
@@ -552,6 +555,7 @@ const Collection = () => {
                 </div>
                 <CardContent className="p-5">
                   <h3 className="text-lg font-bold text-gray-900 mb-1">{model.name}</h3>
+                  {model.description && <p className="text-sm text-gray-600 mb-2 line-clamp-2">{model.description}</p>}
                   <div className="flex flex-wrap gap-1 mb-3">
                     {model.tags?.slice(0, 3).map(tag => (
                       <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
@@ -687,7 +691,7 @@ const Collection = () => {
                 </div>
 
                 {selectedModel.description && (
-                  <p className="text-gray-600">{selectedModel.description}</p>
+                  <p className="text-gray-600 whitespace-pre-line">{selectedModel.description}</p>
                 )}
 
                 {/* Variantes */}
