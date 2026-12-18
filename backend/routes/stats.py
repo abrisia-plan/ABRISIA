@@ -175,11 +175,12 @@ async def _mes_modeles(db, current_user: dict) -> dict:
     conditions = [{"propose_par_id": current_user.get("id")}]
     if nom:
         conditions.append({"designer_name": re.compile(f"^{re.escape(nom)}$", re.I)})
-    modeles, vendus = 0, 0
-    async for p in db.products.find({"$or": conditions}, {"sales_count": 1}):
+    modeles, vendus, vues = 0, 0, 0
+    async for p in db.products.find({"$or": conditions}, {"sales_count": 1, "views_count": 1}):
         modeles += 1
         vendus += int(p.get("sales_count") or 0)
-    return {"mes_modeles": modeles, "mes_modeles_vendus": vendus}
+        vues += int(p.get("views_count") or 0)
+    return {"mes_modeles": modeles, "mes_modeles_vendus": vendus, "mes_modeles_vues": vues}
 
 
 @router.get("/admin/tableau-equipe")
