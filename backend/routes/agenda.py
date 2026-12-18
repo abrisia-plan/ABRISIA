@@ -162,3 +162,14 @@ async def personnes_agenda(current_user: dict = Depends(require_equipe)):
             noms.append(nom)
     moi = NOEMIE_SEULEMENT if current_user.get("role") == "admin" else current_user.get("name", "")
     return {"success": True, "data": noms, "moi": moi}
+
+
+@router.get("/admin/equipe/membres")
+async def membres_equipe(current_user: dict = Depends(require_equipe)):
+    """Liste pour « Créé par » (modèles de la Collection) : Noémie et chaque membre actif de l'équipe."""
+    membres = []
+    async for u in get_database().users.find({"role": {"$in": ["admin", "editor"]}, "is_active": {"$ne": False}},
+                                             {"name": 1, "role": 1}):
+        membres.append({"id": str(u["_id"]), "nom": "Noémie" if u.get("role") == "admin" else (u.get("name") or "").strip()})
+    membres.sort(key=lambda m: (m["nom"] != "Noémie", m["nom"].lower()))
+    return {"success": True, "data": membres}

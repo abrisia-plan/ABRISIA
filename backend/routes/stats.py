@@ -172,9 +172,12 @@ async def _demandes_populaires(db, depuis, devis_filter) -> dict:
 
 async def _mes_modeles(db, current_user: dict) -> dict:
     nom = (current_user.get("name") or "").strip()
-    conditions = [{"propose_par_id": current_user.get("id")}]
+    # Le créateur choisi dans la fiche du modèle ; sinon qui l'a ajouté, ou le nom de la dessinatrice
+    sans_createur = {"createur_id": {"$in": [None, ""]}}
+    conditions = [{"createur_id": current_user.get("id")},
+                  {**sans_createur, "propose_par_id": current_user.get("id")}]
     if nom:
-        conditions.append({"designer_name": re.compile(f"^{re.escape(nom)}$", re.I)})
+        conditions.append({**sans_createur, "designer_name": re.compile(f"^{re.escape(nom)}$", re.I)})
     from routes.ecommerce import ventes_par_modele
     ventes = await ventes_par_modele(db)
     modeles, vendus, vues = 0, 0, 0

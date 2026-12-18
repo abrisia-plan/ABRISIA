@@ -360,6 +360,7 @@ async def get_admin_products(
                 # Modèle proposé par l'équipe : caché du site tant que Noémie ne l'a pas publié
                 "enAttente": product.get("en_attente", False),
                 "proposePar": product.get("propose_par", ""),
+                "createurId": product.get("createur_id") or product.get("propose_par_id") or "",
                 "salesCount": ventes.get(str(product["_id"]), 0),
                 "viewsCount": product.get("views_count", 0),
                 "rating": product.get("rating", 0.0),
@@ -446,6 +447,8 @@ async def create_product(
         if equipe:
             product_doc.update({"is_active": False, "is_featured": False, "en_attente": True,
                                 "propose_par": current_user.get("name", ""), "propose_par_id": current_user.get("id", "")})
+            if not product_doc.get("createur_id"):
+                product_doc["createur_id"] = current_user.get("id", "")
         
         result = await db.products.insert_one(product_doc)
         
@@ -499,7 +502,7 @@ async def update_product(
         update_fields = {"updated_at": datetime.utcnow()}
         
         # Ces champs peuvent être vidés volontairement (ex. retirer un fichier)
-        clearable = {"plan_file_url", "plan_file_name", "materials_list_file_url", "materials_list_file_name",
+        clearable = {"createur_id", "plan_file_url", "plan_file_name", "materials_list_file_url", "materials_list_file_name",
                      "designer_name", "materials_list_price", "model_number", "style", "foundation_type",
                      "has_garage", "bedrooms", "bathrooms", "floors", "width_ft", "depth_ft", "discount_percentage"}
         for field, value in update_data.dict(exclude_unset=True).items():

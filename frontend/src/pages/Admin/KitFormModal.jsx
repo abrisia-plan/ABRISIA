@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 const KitFormModal = ({
+  membres = [],
   isOpen,
   onClose,
   editingKit,
@@ -76,6 +77,19 @@ const KitFormModal = ({
                 placeholder="Ex: Marie Tremblay"
                 className="mt-1"
               />
+            </div>
+
+            <div>
+              <Label htmlFor="createur" className="font-semibold flex items-center">
+                <User className="w-4 h-4 mr-1" />
+                Créé par (membre de l'équipe)
+              </Label>
+              <select id="createur" value={formData.createur_id || ''} onChange={(e) => onInputChange('createur_id', e.target.value)}
+                className="mt-1 w-full h-10 rounded-md border border-stone-300 bg-white px-3 text-sm text-gray-900">
+                <option value="">— Choisir —</option>
+                {membres.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}
+              </select>
+              <p className="text-xs text-gray-500 mt-1">Les visites et les achats de ce modèle comptent dans le tableau de bord de cette personne.</p>
             </div>
 
             <div>
