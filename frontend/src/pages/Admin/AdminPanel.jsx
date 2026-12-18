@@ -497,17 +497,21 @@ const TableauEquipe = ({ onOpen }) => {
 };
 
 // Tableau de bord : seulement l'essentiel du mois. Les tests de la propriétaire ne sont pas comptés.
+const PERIODES = { mois: 'Ce mois', annee: 'Cette année', tout: 'Depuis le début' };
+
 const DashboardTab = ({ onOpen }) => {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
+  const [periode, setPeriode] = useState('mois');
 
   useEffect(() => {
     marquerAppareilAdmin();
-    fetch(`${DASHBOARD_URL}/api/admin/dashboard`, { headers: authHeaders() })
+    setError(false);
+    fetch(`${DASHBOARD_URL}/api/admin/dashboard?periode=${periode}`, { headers: authHeaders() })
       .then((r) => r.json())
       .then((d) => (d.success ? setData(d) : setError(true)))
       .catch(() => setError(true));
-  }, []);
+  }, [periode]);
 
   if (error) {
     return <p className="text-slate-500">Le tableau de bord n'a pas pu se charger. Le serveur se réveille peut-être : réessayez dans une minute.</p>;
@@ -535,23 +539,29 @@ const DashboardTab = ({ onOpen }) => {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Tableau de bord</h2>
-        <p className="text-gray-600 mt-1">Ce mois-ci : {data.mois}</p>
+        <div className="flex flex-wrap items-center gap-3 mt-2">
+          <select value={periode} onChange={(e) => setPeriode(e.target.value)}
+            className="border border-stone-300 rounded-md px-3 py-1.5 text-sm bg-white text-gray-900" aria-label="Période">
+            {Object.entries(PERIODES).map(([cle, nom]) => <option key={cle} value={cle}>{nom}</option>)}
+          </select>
+          <p className="text-gray-600">{periode === 'mois' ? data.mois : periode === 'annee' ? `Année ${data.annee}` : 'Depuis le début'}</p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Tuile titre="Demandes de devis" valeur={data.devis_mois} detail={`${data.devis_attente} en attente au total`}
+        <Tuile titre="Demandes de devis" valeur={data.devis_periode ?? data.devis_mois} detail={`${data.devis_attente} en attente au total`}
           Icone={FileText} couleur="text-amber-600" onClick={() => onOpen('devis')} />
-        <Tuile titre="Demandes Pro" valeur={data.pro_mois ?? 0} detail={`${data.pro_a_traiter ?? 0} à traiter au total`}
+        <Tuile titre="Demandes Pro" valeur={data.pro_periode ?? data.pro_mois ?? 0} detail={`${data.pro_a_traiter ?? 0} à traiter au total`}
           Icone={Briefcase} couleur="text-teal-700" onClick={() => onOpen('partenaires')} />
-        <Tuile titre="Commandes Collection" valeur={data.commandes_mois} detail={`${data.commandes_annee} depuis janvier ${data.annee}`}
+        <Tuile titre="Commandes Collection" valeur={data.commandes_periode ?? data.commandes_mois} detail={`${data.commandes_annee} depuis janvier ${data.annee}`}
           Icone={ShoppingCart} couleur="text-teal-700" onClick={() => onOpen('kit-orders')} />
-        <Tuile titre="Revenus Collection" valeur={`${Math.round(data.revenus_annee)} $`} detail={`Commandes payées en ${data.annee}`}
+        <Tuile titre="Revenus Collection" valeur={`${Math.round(data.revenus_collection_periode ?? data.revenus_annee)} $`} detail="Commandes payées"
           Icone={DollarSign} couleur="text-green-700" />
-        <Tuile titre="Revenus sur mesure" valeur={`${Math.round(data.revenus_sur_mesure ?? 0)} $`} detail={`Dépôts et soldes reçus en ${data.annee}`}
+        <Tuile titre="Revenus sur mesure" valeur={`${Math.round(data.revenus_sur_mesure ?? 0)} $`} detail="Dépôts et soldes reçus"
           Icone={DollarSign} couleur="text-green-700" onClick={() => onOpen('devis')} />
-        <Tuile titre="Revenus Pro" valeur={`${Math.round(data.revenus_pro ?? 0)} $`} detail={`Payés par les entrepreneurs en ${data.annee}`}
+        <Tuile titre="Revenus Pro" valeur={`${Math.round(data.revenus_pro ?? 0)} $`} detail="Payés par les entrepreneurs"
           Icone={DollarSign} couleur="text-green-700" onClick={() => onOpen('partenaires')} />
-        <Tuile titre="Visiteurs différents ce mois" valeur={data.visiteurs_mois} detail={`${data.visiteurs_jour} aujourd'hui`}
+        <Tuile titre="Visiteurs différents" valeur={data.visiteurs_periode ?? data.visiteurs_mois} detail={`${data.visiteurs_jour} aujourd'hui`}
           Icone={Users} couleur="text-slate-700" />
       </div>
 
