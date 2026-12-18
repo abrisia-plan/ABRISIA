@@ -437,6 +437,18 @@ class EmailService:
             logger.error(f"Erreur envoi notification candidature: {str(e)}")
             return False
 
+    def send_modele_propose_notification(self, nom_modele, par):
+        """Avis à Noémie : un membre de l'équipe a proposé un modèle pour la Collection"""
+        from html import escape
+        subject = f"🏠 Modèle à approuver - {nom_modele}"
+        body = f"""
+            <h2 style="margin-top: 0;">Un modèle attend ton approbation</h2>
+            <p><strong>{escape(par or "L'équipe")}</strong> a ajouté le modèle <strong>{escape(nom_modele or "")}</strong> à la Collection.</p>
+            <p>Il est caché du site. Pour le publier : Admin, Collection ABRISIA, bouton « Publier ».</p>
+            <p style="text-align: center; margin: 24px 0;"><a href="{self.app_url}/admin" style="display: inline-block; background: #0f766e; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: bold;">Ouvrir l'admin</a></p>
+        """
+        return self._send_email(self.sender_email, subject, self._wrap_email(body))
+
     def send_review_notification(self, review_data):
         """Envoie notification de nouveau temoignage à l'admin"""
         try:

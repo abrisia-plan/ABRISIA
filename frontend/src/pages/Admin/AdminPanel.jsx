@@ -102,9 +102,9 @@ const AdminPanel = () => {
     
     const parsed = JSON.parse(adminUser);
     setUser(parsed);
-    // Équipe (Claudia…) : commence sur les demandes de devis
+    // Équipe (Claudia…) : commence sur son petit tableau de bord
     if (parsed.role === 'editor') {
-      setActiveTab('devis');
+      setActiveTab('tableau');
       setLoading(false);
       return;
     }
@@ -258,6 +258,7 @@ const AdminPanel = () => {
               {activeTab === 'dashboard' && (
                 <DashboardTab onOpen={setActiveTab} />
               )}
+              {activeTab === 'tableau' && <TableauEquipe onOpen={setActiveTab} />}
               {activeTab === 'reports' && (
                 <ReportsTab />
               )}
@@ -409,12 +410,15 @@ const MENU_ADMIN = [
 // Onglets en haut de la page quand l'entrée du menu réunit plusieurs pages
 // Menu de l'équipe (rôle « editor ») : le travail de tous les jours, sans prix ni réglages
 const MENU_EQUIPE = [
+  { id: 'tableau', label: 'Mon tableau de bord', icone: BarChart3 },
   { id: 'a-approuver', label: '🤖 Mes robots (à approuver)', icone: Check },
   { id: 'agenda', label: 'Agenda et rappels', icone: CalendarDays },
   { id: 'devis', label: 'Demandes de devis', icone: FileText },
   { id: 'messages', label: 'Messages', icone: MessageSquare },
   { id: 'partenaires', label: 'Espace Pro (partenaires)', icone: Briefcase },
+  { id: 'materiaux', label: 'Calculateur de matériaux', icone: Calculator },
   { id: 'projects', label: 'Inspirations', icone: ImageIcon },
+  { id: 'kits', label: 'Collection ABRISIA', icone: HomeIcon },
 ];
 
 // Entrées du menu visibles selon le mode (travail = seulement celles marquées « travail »)
@@ -442,6 +446,55 @@ const SousOnglets = ({ activeTab, onChange }) => {
 const DASHBOARD_URL = process.env.REACT_APP_BACKEND_URL;
 
 const authHeaders = () => ({ 'Authorization': `Bearer ${localStorage.getItem('authToken')}` });
+
+// Petit tableau de bord de l'équipe (Claudia…) : le travail à faire et les visites, jamais d'argent
+const TableauEquipe = ({ onOpen }) => {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    fetch(`${DASHBOARD_URL}/api/admin/tableau-equipe`, { headers: authHeaders() })
+      .then((r) => r.json())
+      .then((d) => (d.success ? setData(d) : setError(true)))
+      .catch(() => setError(true));
+  }, []);
+
+  if (error) {
+    return <p className="text-slate-500">Le tableau de bord n'a pas pu se charger. Le serveur se réveille peut-être : réessayez dans une minute.</p>;
+  }
+  if (!data) {
+    return <div className="flex justify-center py-10"><Loader2 className="w-8 h-8 animate-spin text-foret" /></div>;
+  }
+
+  const cases = [
+    { titre: 'Demandes de devis à traiter', valeur: data.devis_a_traiter, detail: 'Nouvelles demandes', onglet: 'devis' },
+    { titre: 'Devis en cours', valeur: data.devis_en_cours, detail: 'Envoyés, à réviser, signés ou plan en cours', onglet: 'devis' },
+    { titre: 'Demandes de devis', valeur: data.devis_mois, detail: `En ${data.mois} · ${data.devis_total} au total`, onglet: 'devis' },
+    { titre: 'Visites du site', valeur: data.visiteurs_mois, detail: `En ${data.mois} · ${data.visiteurs_jour} aujourd'hui` },
+    { titre: 'À approuver', valeur: data.a_approuver, detail: 'Préparé par les robots', onglet: 'a-approuver' },
+    { titre: 'Rappels', valeur: data.rappels, detail: "Aujourd'hui et en retard", onglet: 'agenda' },
+    { titre: 'Partenaires Pro actifs', valeur: data.partenaires_actifs, detail: `${data.pro_a_traiter} demande(s) Pro à traiter`, onglet: 'partenaires' },
+    { titre: 'Modèles en attente', valeur: data.modeles_en_attente, detail: 'Envoyés à Noémie pour la Collection', onglet: 'kits' },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold text-gray-900">Mon tableau de bord</h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {cases.map((c) => (
+          <Card key={c.titre} className={`border-stone-200 ${c.onglet ? 'cursor-pointer hover:shadow-md transition-shadow' : ''}`}
+            onClick={c.onglet ? () => onOpen(c.onglet) : undefined}>
+            <CardContent className="p-5">
+              <p className="text-sm text-slate-600">{c.titre}</p>
+              <p className="text-3xl font-bold text-gray-900 mt-1">{c.valeur}</p>
+              <p className="text-xs text-slate-500 mt-1">{c.detail}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 // Tableau de bord : seulement l'essentiel du mois. Les tests de la propriétaire ne sont pas comptés.
 const DashboardTab = ({ onOpen }) => {

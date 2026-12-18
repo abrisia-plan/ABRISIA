@@ -1572,7 +1572,7 @@ def _calcul_public(c: dict) -> dict:
 
 
 @router.get("/admin/calculs-materiaux")
-async def lister_calculs(devis_id: str, current_user: dict = Depends(require_admin)):
+async def lister_calculs(devis_id: str, current_user: dict = Depends(require_equipe)):
     """Calculs de matériaux enregistrés pour un client"""
     db = get_database()
     docs = await db.calculs_materiaux.find({"devis_id": devis_id}).sort("created_at", -1).to_list(length=100)
@@ -1580,7 +1580,7 @@ async def lister_calculs(devis_id: str, current_user: dict = Depends(require_adm
 
 
 @router.post("/admin/calculs-materiaux")
-async def enregistrer_calcul(data: dict, current_user: dict = Depends(require_admin)):
+async def enregistrer_calcul(data: dict, current_user: dict = Depends(require_equipe)):
     """Garde un calcul (cotes, prix utilisés et total) dans le dossier du client"""
     devis_id = str(data.get("devisId") or "")
     if not ObjectId.is_valid(devis_id):

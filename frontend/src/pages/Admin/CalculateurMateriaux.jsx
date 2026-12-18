@@ -78,8 +78,14 @@ const Feuille = ({ titre, sousTitre, gauche, droite }) => (
   </Card>
 );
 
-// Calculateur de matériaux (admin seulement) : formules du module 14 de Noémie
+// L'équipe (rôle « editor ») calcule et garde ses calculs ; seule la propriétaire change les prix gardés et supprime
+const estAdmin = () => {
+  try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; }
+};
+
+// Calculateur de matériaux (admin et équipe) : formules du module 14 de Noémie
 const CalculateurMateriaux = () => {
+  const admin = estAdmin();
   const [vals, setVals] = useState(lireMemoire);
   const [message, setMessage] = useState('');
   const r = useMemo(() => calculer(vals), [vals]);
@@ -222,7 +228,7 @@ const CalculateurMateriaux = () => {
                       <span className="flex-1 min-w-[12rem]"><b>{k.titre}</b><span className="block text-xs text-stone-500">{k.date ? new Date(k.date).toLocaleDateString('fr-CA') : ''} · {argent(k.total)}</span></span>
                       <Button size="sm" variant="outline" onClick={() => ouvrirCalcul(k)}>Ouvrir</Button>
                       <Button size="sm" variant="outline" onClick={() => pdf({ ...valeursDepart(), ...k.vals }, { ...prixDepart(), ...k.prix }, k.titre, k.date || new Date())}><Printer className="w-4 h-4" /></Button>
-                      <Button size="sm" variant="ghost" aria-label={`Supprimer ${k.titre}`} onClick={() => supprimerCalcul(k)}><Trash2 className="w-4 h-4" /></Button>
+                      {admin && <Button size="sm" variant="ghost" aria-label={`Supprimer ${k.titre}`} onClick={() => supprimerCalcul(k)}><Trash2 className="w-4 h-4" /></Button>}
                     </li>
                   ))}
                 </ul>
@@ -317,10 +323,14 @@ const CalculateurMateriaux = () => {
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Button onClick={enregistrerPrix} disabled={!prixModifie}>Enregistrer les prix</Button>
-            <Button variant="outline" onClick={prixDuMarche}>Remettre les prix du marché</Button>
-          </div>
+          {admin ? (
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button onClick={enregistrerPrix} disabled={!prixModifie}>Enregistrer les prix</Button>
+              <Button variant="outline" onClick={prixDuMarche}>Remettre les prix du marché</Button>
+            </div>
+          ) : (
+            <p className="text-xs text-stone-500 pt-1">Vous pouvez changer un prix pour votre calcul. Les prix gardés pour tout le monde sont gérés par Noémie.</p>
+          )}
           <p role="status" className="min-h-[1.25rem] text-sm font-semibold">{message}</p>
         </CardContent>
       </Card>

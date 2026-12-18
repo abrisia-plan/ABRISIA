@@ -9,7 +9,7 @@ from models import (
     SuccessResponse, ListResponse, PaginatedResponse
 )
 from database import get_database
-from auth import require_admin, get_current_user
+from auth import require_admin, require_equipe, get_current_user
 from bson import ObjectId
 from email_service import email_service
 from video_links import clean_videos, invalid_videos
@@ -309,9 +309,9 @@ async def get_admin_products(
     per_page: int = Query(20, ge=1, le=100),
     category: Optional[str] = None,
     status: Optional[str] = None,  # "active", "inactive", "featured"
-    current_user: dict = Depends(require_admin)
+    current_user: dict = Depends(require_equipe)
 ):
-    """Obtenir tous les produits (admin)"""
+    """Obtenir tous les produits (admin et équipe)"""
     try:
         db = get_database()
         
@@ -346,6 +346,9 @@ async def get_admin_products(
                 "price": product["price"],
                 "isActive": product.get("is_active", True),
                 "isFeatured": product.get("is_featured", False),
+                # Modèle proposé par l'équipe : caché du site tant que Noémie ne l'a pas publié
+                "enAttente": product.get("en_attente", False),
+                "proposePar": product.get("propose_par", ""),
                 "salesCount": product.get("sales_count", 0),
                 "viewsCount": product.get("views_count", 0),
                 "rating": product.get("rating", 0.0),
@@ -400,9 +403,10 @@ async def get_admin_products(
 @router.post("/admin/products", response_model=SuccessResponse)
 async def create_product(
     product_data: ProductCreate,
-    current_user: dict = Depends(require_admin)
+    current_user: dict = Depends(require_equipe)
 ):
-    """Créer un nouveau produit (admin)"""
+    """Créer un nouveau produit (admin). L'équipe peut proposer un modèle :
+    il reste caché du site, en attente, jusqu'à ce que Noémie le publie."""
     try:
         db = get_database()
         
@@ -427,10 +431,23 @@ async def create_product(
             "created_at": datetime.utcnow(),
             "updated_at": datetime.utcnow()
         }
+        equipe = current_user.get("role") != "admin"
+        if equipe:
+            product_doc.update({"is_active": False, "is_featured": False, "en_attente": True,
+                                "propose_par": current_user.get("name", "")})
         
         result = await db.products.insert_one(product_doc)
         
         logger.info(f"✅ Nouveau produit créé: {product_data.name} par {current_user['name']}")
+        if equipe:
+            try:
+                email_service.send_modele_propose_notification(product_data.name, current_user.get("name", ""))
+            except Exception as e:
+                logger.error(f"❌ Avis modèle proposé non envoyé: {e}")
+            return SuccessResponse(
+                success=True,
+                message=f"Modèle « {product_data.name} » envoyé à Noémie. Il paraîtra sur le site quand elle l'aura publié."
+            )
         
         return SuccessResponse(
             success=True,
@@ -450,14 +467,23 @@ async def create_product(
 async def update_product(
     product_id: str,
     update_data: ProductUpdate,
-    current_user: dict = Depends(require_admin)
+    current_user: dict = Depends(require_equipe)
 ):
-    """Mettre à jour un produit (admin)"""
+    """Mettre à jour un produit (admin). L'équipe ne change que ses modèles encore en attente,
+    sans pouvoir les rendre visibles. Quand Noémie rend un modèle visible, il est publié."""
     try:
         db = get_database()
         
         if not ObjectId.is_valid(product_id):
             raise HTTPException(status_code=400, detail="ID produit invalide")
+        
+        equipe = current_user.get("role") != "admin"
+        if equipe:
+            existant = await db.products.find_one({"_id": ObjectId(product_id)}, {"en_attente": 1})
+            if not existant:
+                raise HTTPException(status_code=404, detail="Produit non trouvé")
+            if not existant.get("en_attente"):
+                raise HTTPException(status_code=403, detail="Ce modèle est déjà publié : seule Noémie peut le changer.")
         
         update_fields = {"updated_at": datetime.utcnow()}
         
@@ -471,6 +497,12 @@ async def update_product(
         if update_data.videos is not None:
             _check_videos(update_data.videos)
             update_fields["videos"] = clean_videos(update_data.videos)
+        if equipe:
+            # Seule Noémie publie : l'équipe ne peut pas rendre un modèle visible ni le mettre en vedette
+            update_fields.pop("is_active", None)
+            update_fields.pop("is_featured", None)
+        elif update_fields.get("is_active") is True:
+            update_fields["en_attente"] = False
         
         result = await db.products.update_one(
             {"_id": ObjectId(product_id)},

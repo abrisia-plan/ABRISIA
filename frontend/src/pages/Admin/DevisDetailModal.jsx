@@ -319,10 +319,8 @@ const DevisDetailModal = ({
 
           <div className="border-t pt-4">
             <PreparerAppel key={`appel-${selectedDevis.id}`} devisId={selectedDevis.id} />
-            {estAdmin() && (
-              <CalculsClient key={`calc-${selectedDevis.id}`} devisId={selectedDevis.id}
-                client={`${selectedDevis.prenom || ''} ${selectedDevis.nom || ''}`.trim()} />
-            )}
+            <CalculsClient key={`calc-${selectedDevis.id}`} devisId={selectedDevis.id}
+              client={`${selectedDevis.prenom || ''} ${selectedDevis.nom || ''}`.trim()} />
             <NotesEtRobot key={selectedDevis.id} devisId={selectedDevis.id} notesInitiales={selectedDevis.notesCrm || []} />
           </div>
 

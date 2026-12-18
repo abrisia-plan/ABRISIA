@@ -14,7 +14,7 @@ import time
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from auth import require_admin
+from auth import require_admin, require_equipe
 from database import get_database
 import statuts
 
@@ -168,6 +168,38 @@ async def _demandes_populaires(db, depuis, devis_filter) -> dict:
             forfaits[noms_forfaits.get(f, f)] = forfaits.get(noms_forfaits.get(f, f), 0) + 1
     top = lambda dct: [{"nom": k, "n": v} for k, v in sorted(dct.items(), key=lambda kv: -kv[1])[:8]]
     return {"options_populaires": top(options), "types_populaires": top(types), "forfaits_populaires": top(forfaits)}
+
+
+@router.get("/admin/tableau-equipe")
+async def tableau_equipe(current_user: dict = Depends(require_equipe)):
+    """Petit tableau de bord de l'équipe (Claudia…) : le travail à faire et les visites.
+    Jamais d'argent : ni revenus, ni paiements, ni prix, ni ventes."""
+    from datetime import date
+    db = get_database()
+    emails = await _test_emails(db)
+    now = datetime.utcnow()
+    month_start = datetime(now.year, now.month, 1)
+    devis_filter = _not_test("email", emails)
+    pro_filter = _not_test("email", emails)
+    aujourdhui = date.today().isoformat()  # même jour que l'agenda
+    month_prefix = now.strftime("%Y-%m")
+    return {
+        "success": True,
+        "mois": f"{MOIS[now.month - 1]} {now.year}",
+        "visiteurs_mois": len(await db.visits.distinct("visitor_id", {"day": {"$regex": f"^{month_prefix}"}})),
+        "visiteurs_jour": len(await db.visits.distinct("visitor_id", {"day": now.strftime("%Y-%m-%d")})),
+        "devis_total": await db.devis.count_documents(devis_filter),
+        "devis_mois": await db.devis.count_documents({**devis_filter, "created_at": {"$gte": month_start}}),
+        "devis_a_traiter": await db.devis.count_documents({**devis_filter, "status": statuts.NOUVELLE}),
+        "devis_en_cours": await db.devis.count_documents(
+            {**devis_filter, "status": {"$in": [statuts.ENVOYE, statuts.A_REVISER, statuts.SIGNE, statuts.EN_COURS]}}),
+        "a_approuver": await db.robot_actions.count_documents({"statut": "a_approuver", "type": {"$ne": "soumission"}}),
+        "rappels": await db.agenda.count_documents({"fait": {"$ne": True}, "jour": {"$lte": aujourdhui}}),
+        "partenaires_actifs": len(await db.pro_contacts.distinct("email", {**pro_filter, "suivi": "Partenaire actif"})),
+        "pro_a_traiter": await db.pro_contacts.count_documents(
+            {**pro_filter, "suivi": {"$nin": ["Partenaire actif", "Dossier fermé"]}}),
+        "modeles_en_attente": await db.products.count_documents({"en_attente": True}),
+    }
 
 
 @router.get("/admin/dashboard")

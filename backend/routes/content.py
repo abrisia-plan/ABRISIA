@@ -4,7 +4,7 @@ from datetime import datetime
 from pydantic import BaseModel
 import uuid
 from database import get_database
-from auth import require_admin, require_editor
+from auth import require_admin, require_editor, require_equipe
 import logging
 
 logger = logging.getLogger(__name__)
@@ -1099,13 +1099,13 @@ async def update_grille_prix(grille: GrillePrix):
     return {"success": True, "message": "Grille de prix enregistrée", "data": {**data, "configuree": True}}
 
 
-# ---------- Prix des matériaux du calculateur (admin seulement : prix de constructeur) ----------
+# ---------- Prix des matériaux du calculateur (lecture : équipe ; modification : admin seulement) ----------
 
 class PrixMateriaux(BaseModel):
     prix: dict
 
 
-@router.get("/admin/prix-materiaux", dependencies=[Depends(require_admin)])
+@router.get("/admin/prix-materiaux", dependencies=[Depends(require_equipe)])
 async def get_prix_materiaux():
     """Prix des matériaux enregistrés dans l'admin (vide = prix du marché par défaut du site)"""
     doc = await get_database().site_settings.find_one({"key": "prix_materiaux"})

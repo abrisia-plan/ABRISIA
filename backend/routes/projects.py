@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 from models import Project, ProjectCreate, ProjectUpdate, SuccessResponse, ListResponse
 from database import get_database
-from auth import require_admin, require_editor
+from auth import require_admin, require_editor, require_equipe
 from bson import ObjectId
 import file_storage
 from video_links import clean_videos, invalid_videos
@@ -312,7 +312,7 @@ async def upload_image(
 @router.post("/admin/upload-private")
 async def upload_private_file(
     file: UploadFile = File(...),
-    current_user: dict = Depends(require_admin)
+    current_user: dict = Depends(require_equipe)
 ):
     """Upload d'un fichier PRIVÉ (plans à vendre) : jamais visible du public"""
     try:

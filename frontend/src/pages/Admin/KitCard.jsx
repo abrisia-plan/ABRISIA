@@ -8,7 +8,8 @@ import {
 } from 'lucide-react';
 import { resolveImageUrl } from '../../services/api';
 
-const KitCard = ({ kit, onToggleActive, onToggleFeatured, onEdit, onDelete, formatPrice }) => {
+// admin = Noémie ; l'équipe voit ses modèles proposés « En attente » et ne publie, masque ni supprime rien
+const KitCard = ({ kit, onToggleActive, onToggleFeatured, onEdit, onDelete, formatPrice, admin = true }) => {
   return (
     <Card data-testid={`kit-card-${kit.id}`} className={`overflow-hidden ${!kit.isActive ? 'opacity-60' : ''}`}>
       <div className="relative h-48 bg-gray-100">
@@ -28,10 +29,14 @@ const KitCard = ({ kit, onToggleActive, onToggleFeatured, onEdit, onDelete, form
         )}
         {!kit.isActive && (
           <div className="absolute top-2 right-2">
-            <Badge variant="secondary" className="bg-gray-800 text-white">
-              <EyeOff className="w-3 h-3 mr-1" />
-              Masqué
-            </Badge>
+            {kit.enAttente ? (
+              <Badge className="bg-amber-600 text-white">En attente de Noémie</Badge>
+            ) : (
+              <Badge variant="secondary" className="bg-gray-800 text-white">
+                <EyeOff className="w-3 h-3 mr-1" />
+                Masqué
+              </Badge>
+            )}
           </div>
         )}
         {kit.isFeatured && (
@@ -81,6 +86,24 @@ const KitCard = ({ kit, onToggleActive, onToggleFeatured, onEdit, onDelete, form
           </span>
         </div>
         
+        {kit.enAttente && (
+          <p className="text-sm text-amber-800 mb-3">
+            {kit.proposePar ? `Proposé par ${kit.proposePar}. ` : ''}Caché du site tant que Noémie ne l'a pas publié.
+          </p>
+        )}
+        {admin && kit.enAttente && (
+          <Button size="sm" className="w-full mb-2 bg-teal-700 hover:bg-teal-800" onClick={() => onToggleActive(kit)}
+            data-testid={`publier-kit-${kit.id}`}>
+            Publier sur le site
+          </Button>
+        )}
+        {!admin ? (
+          kit.enAttente && (
+            <Button size="sm" variant="outline" onClick={() => onEdit(kit)} data-testid={`edit-kit-${kit.id}`}>
+              <Edit className="w-4 h-4 mr-1" /> Modifier
+            </Button>
+          )
+        ) : (
         <div className="flex gap-2">
           <Button
             size="sm"
@@ -119,6 +142,7 @@ const KitCard = ({ kit, onToggleActive, onToggleFeatured, onEdit, onDelete, form
             <Trash2 className="w-4 h-4" />
           </Button>
         </div>
+        )}
       </CardContent>
     </Card>
   );

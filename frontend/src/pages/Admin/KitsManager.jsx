@@ -7,8 +7,14 @@ import KitFormModal from './KitFormModal';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
+// L'équipe (rôle « editor ») peut proposer des modèles : ils restent cachés jusqu'à ce que Noémie les publie
+const estAdmin = () => {
+  try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; }
+};
+
 const KitsManager = () => {
   const { toast } = useToast();
+  const admin = estAdmin();
   const [kits, setKits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -299,8 +305,8 @@ const KitsManager = () => {
 
       if (data.success) {
         toast({
-          title: editingKit ? "Modèle mis à jour" : "Modèle créé",
-          description: editingKit ? "Les modifications ont été enregistrées" : "Le nouveau modèle a été ajouté"
+          title: editingKit ? "Modèle mis à jour" : (admin ? "Modèle créé" : "Modèle envoyé à Noémie"),
+          description: editingKit ? "Les modifications ont été enregistrées" : (admin ? "Le nouveau modèle a été ajouté" : "Il paraîtra sur le site quand Noémie l'aura publié.")
         });
         setIsModalOpen(false);
         loadKits();
@@ -323,7 +329,7 @@ const KitsManager = () => {
         body: JSON.stringify({ is_active: !kit.isActive })
       });
       if (response.ok) {
-        toast({ title: "Statut modifié", description: `Le modèle est maintenant ${!kit.isActive ? 'visible' : 'masqué'}` });
+        toast({ title: kit.enAttente ? "Modèle publié" : "Statut modifié", description: `Le modèle est maintenant ${!kit.isActive ? 'visible' : 'masqué'}` });
         loadKits();
       }
     } catch (error) {
@@ -382,7 +388,14 @@ const KitsManager = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Collection ABRISIA</h2>
-          <p className="text-gray-600 mt-1">Gérez vos modèles de plans pré-dessinés</p>
+          <p className="text-gray-600 mt-1">
+            {admin ? 'Gérez vos modèles de plans pré-dessinés' : 'Ajoutez un modèle : il paraîtra sur le site quand Noémie l\'aura publié.'}
+          </p>
+          {admin && kits.some(k => k.enAttente) && (
+            <p className="mt-2 text-sm font-semibold text-amber-800">
+              {kits.filter(k => k.enAttente).length} modèle(s) attendent ton approbation.
+            </p>
+          )}
         </div>
         <Button onClick={openAddModal} className="bg-teal-700 hover:bg-teal-800" data-testid="add-kit-btn">
           <Plus className="w-4 h-4 mr-2" />
@@ -400,6 +413,7 @@ const KitsManager = () => {
             onEdit={openEditModal}
             onDelete={deleteKit}
             formatPrice={formatPrice}
+            admin={admin}
           />
         ))}
       </div>
