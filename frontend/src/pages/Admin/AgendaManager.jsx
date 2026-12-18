@@ -74,7 +74,7 @@ const AgendaGoogle = () => {
 const AgendaManager = () => {
   const { toast } = useToast();
   // « Pour qui ? » : une liste (Toute l'équipe, Noémie, chaque membre) au lieu d'écrire le nom
-  const [personnes, setPersonnes] = useState(["Toute l'équipe", 'Noémie']);
+  const [personnes, setPersonnes] = useState(["Toute l'équipe", 'Noémie seulement']);
   const [moi, setMoi] = useState('');
   useEffect(() => {
     fetch(`${BACKEND_URL}/api/admin/agenda/personnes`, { headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` } })
@@ -206,6 +206,7 @@ const AgendaManager = () => {
                 <option value="rendez-vous">Rendez-vous</option>
                 <option value="echeance">Échéance</option>
               </select>
+              {form.pour === 'Noémie seulement' && <p className="text-xs text-stone-500 mt-1">Seule Noémie verra ce rappel.</p>}
             </div>
             <Button type="submit" className="bg-teal-700 hover:bg-teal-800"><Plus className="w-4 h-4 mr-1" /> Ajouter</Button>
             <div className="md:col-span-2">

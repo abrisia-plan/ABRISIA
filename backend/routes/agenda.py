@@ -50,10 +50,18 @@ async def ajouter_rappel(db, titre: str, jour: str, cree_par: str, devis_id=None
                                 "devis_id": str(devis_id) if devis_id else None, "created_at": datetime.utcnow()})
 
 
+# Un rappel « Noémie seulement » n'est visible que par Noémie (même si un membre de l'équipe l'a créé)
+NOEMIE_SEULEMENT = "Noémie seulement"
+
+
+def filtre_visible(current_user: dict) -> dict:
+    return {} if current_user.get("role") == "admin" else {"pour": {"$ne": NOEMIE_SEULEMENT}}
+
+
 @router.get("/admin/agenda")
 async def lister(current_user: dict = Depends(require_equipe)):
     db = get_database()
-    items = [_format(e) async for e in db.agenda.find().sort([("jour", 1), ("heure", 1)]).limit(500)]
+    items = [_format(e) async for e in db.agenda.find(filtre_visible(current_user)).sort([("jour", 1), ("heure", 1)]).limit(500)]
     return {"success": True, "data": items, "aujourdhui": date.today().isoformat()}
 
 
@@ -88,7 +96,7 @@ async def modifier(item_id: str, data: dict, current_user: dict = Depends(requir
         champs["heure"] = _heure(data["heure"])
     if not champs:
         raise HTTPException(status_code=400, detail="Rien à modifier.")
-    res = await get_database().agenda.update_one({"_id": ObjectId(item_id)}, {"$set": champs})
+    res = await get_database().agenda.update_one({"_id": ObjectId(item_id), **filtre_visible(current_user)}, {"$set": champs})
     if not res.matched_count:
         raise HTTPException(status_code=404, detail="Introuvable")
     return {"success": True}
@@ -99,7 +107,7 @@ async def supprimer(item_id: str, current_user: dict = Depends(require_equipe)):
     if not ObjectId.is_valid(item_id):
         raise HTTPException(status_code=400, detail="Identifiant invalide")
     db = get_database()
-    item = await db.agenda.find_one({"_id": ObjectId(item_id)})
+    item = await db.agenda.find_one({"_id": ObjectId(item_id), **filtre_visible(current_user)})
     if not item:
         raise HTTPException(status_code=404, detail="Introuvable")
     # Chacune peut effacer ce qu'elle a créé ; la propriétaire peut tout effacer
@@ -146,11 +154,11 @@ async def changer_agenda_google(data: dict, current_user: dict = Depends(require
 
 @router.get("/admin/agenda/personnes")
 async def personnes_agenda(current_user: dict = Depends(require_equipe)):
-    """Les choix de « Pour qui ? » : toute l'équipe, Noémie (la propriétaire) et chaque membre actif de l'équipe."""
-    noms = ["Toute l'équipe", "Noémie"]
+    """Les choix de « Pour qui ? » : toute l'équipe, Noémie seulement (caché de l'équipe) et chaque membre actif."""
+    noms = ["Toute l'équipe", NOEMIE_SEULEMENT]
     async for u in get_database().users.find({"role": "editor", "is_active": {"$ne": False}}, {"name": 1}):
         nom = (u.get("name") or "").strip()
         if nom and nom not in noms:
             noms.append(nom)
-    moi = "Noémie" if current_user.get("role") == "admin" else current_user.get("name", "")
+    moi = NOEMIE_SEULEMENT if current_user.get("role") == "admin" else current_user.get("name", "")
     return {"success": True, "data": noms, "moi": moi}

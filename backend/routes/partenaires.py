@@ -117,6 +117,7 @@ async def lister_partenaires(current_user: dict = Depends(require_equipe)):
 
     # Agenda : rappels liés à un devis du partenaire ou au partenaire lui-même
     filtre = {"fait": {"$ne": True}, "jour": {"$lte": fin_semaine.isoformat()},
+              **({} if current_user.get("role") == "admin" else {"pour": {"$ne": "Noémie seulement"}}),
               "$or": [{"devis_id": {"$in": list(devis_par_id)}}, {"partenaire": {"$in": list(partenaires)}}]}
     async for a in db.agenda.find(filtre).sort([("jour", 1), ("heure", 1)]).limit(300):
         p = partenaires.get(a.get("partenaire")) or (devis_par_id.get(a.get("devis_id")) or (None,))[0]
