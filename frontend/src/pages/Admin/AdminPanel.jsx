@@ -466,28 +466,37 @@ const TableauEquipe = ({ onOpen }) => {
     return <div className="flex justify-center py-10"><Loader2 className="w-8 h-8 animate-spin text-foret" /></div>;
   }
 
+  // Même style que le tableau de Noémie : chiffre en couleur et petite icône (jamais de bleu, jamais d'argent)
   const cases = [
-    { titre: 'Demandes de devis à traiter', valeur: data.devis_a_traiter, detail: 'Nouvelles demandes', onglet: 'devis' },
-    { titre: 'Devis en cours', valeur: data.devis_en_cours, detail: 'Envoyés, à réviser, signés ou plan en cours', onglet: 'devis' },
-    { titre: 'Demandes de devis', valeur: data.devis_mois, detail: `En ${data.mois} · ${data.devis_total} au total`, onglet: 'devis' },
-    { titre: 'Visites du site', valeur: data.visiteurs_mois, detail: `En ${data.mois} · ${data.visiteurs_jour} aujourd'hui` },
-    { titre: 'À approuver', valeur: data.a_approuver, detail: 'Préparé par les robots', onglet: 'a-approuver' },
-    { titre: 'Rappels', valeur: data.rappels, detail: "Aujourd'hui et en retard", onglet: 'agenda' },
-    { titre: 'Partenaires Pro actifs', valeur: data.partenaires_actifs, detail: `${data.pro_a_traiter} demande(s) Pro à traiter`, onglet: 'partenaires' },
-    { titre: 'Modèles en attente', valeur: data.modeles_en_attente, detail: 'Envoyés à Noémie pour la Collection', onglet: 'kits' },
+    { titre: 'Demandes de devis à traiter', valeur: data.devis_a_traiter, detail: 'Nouvelles demandes', onglet: 'devis', Icone: FileText, couleur: 'text-amber-600' },
+    { titre: 'Devis en cours', valeur: data.devis_en_cours, detail: 'Envoyés, à réviser, signés ou plan en cours', onglet: 'devis', Icone: FileText, couleur: 'text-teal-700' },
+    { titre: 'Demandes de devis', valeur: data.devis_mois, detail: `En ${data.mois} · ${data.devis_total} au total`, onglet: 'devis', Icone: BarChart3, couleur: 'text-amber-600' },
+    { titre: 'Visiteurs différents', valeur: data.visiteurs_mois, detail: `En ${data.mois} · ${data.visiteurs_jour} aujourd'hui`, Icone: Users, couleur: 'text-slate-700' },
+    { titre: 'À approuver', valeur: data.a_approuver, detail: 'Préparé par les robots', onglet: 'a-approuver', Icone: Check, couleur: 'text-green-700' },
+    { titre: 'Rappels', valeur: data.rappels, detail: "Aujourd'hui et en retard", onglet: 'agenda', Icone: CalendarDays, couleur: 'text-rose-700' },
+    { titre: 'Partenaires Pro actifs', valeur: data.partenaires_actifs, detail: `${data.pro_a_traiter} demande(s) Pro à traiter`, onglet: 'partenaires', Icone: Briefcase, couleur: 'text-teal-700' },
+    { titre: 'Modèles en attente', valeur: data.modeles_en_attente, detail: 'Envoyés à Noémie pour la Collection', onglet: 'kits', Icone: HomeIcon, couleur: 'text-amber-700' },
   ];
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-2xl font-bold text-gray-900">Mon tableau de bord</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cases.map((c) => (
-          <Card key={c.titre} className={`border-stone-200 ${c.onglet ? 'cursor-pointer hover:shadow-md transition-shadow' : ''}`}
-            onClick={c.onglet ? () => onOpen(c.onglet) : undefined}>
-            <CardContent className="p-5">
-              <p className="text-sm text-slate-600">{c.titre}</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">{c.valeur}</p>
-              <p className="text-xs text-slate-500 mt-1">{c.detail}</p>
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900">Mon tableau de bord</h2>
+        <p className="text-gray-600 mt-1">{data.mois}</p>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {cases.map(({ titre, valeur, detail, onglet, Icone, couleur }) => (
+          <Card key={titre} className={`border-stone-200 ${onglet ? 'cursor-pointer hover:shadow-md transition-shadow' : ''}`}
+            onClick={onglet ? () => onOpen(onglet) : undefined}>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-slate-600">{titre}</p>
+                  <p className={`text-3xl font-bold ${couleur}`}>{valeur}</p>
+                  <p className="text-xs text-slate-500 mt-1">{detail}</p>
+                </div>
+                <Icone className={`w-8 h-8 ${couleur}`} />
+              </div>
             </CardContent>
           </Card>
         ))}
