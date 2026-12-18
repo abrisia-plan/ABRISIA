@@ -476,7 +476,6 @@ const TableauEquipe = ({ onOpen }) => {
     { titre: 'À approuver', valeur: data.a_approuver, detail: 'Préparé par les robots', onglet: 'a-approuver', Icone: Check, couleur: 'text-green-700' },
     { titre: 'Rappels', valeur: data.rappels, detail: "Aujourd'hui et en retard", onglet: 'agenda', Icone: CalendarDays, couleur: 'text-rose-700' },
     { titre: 'Partenaires Pro actifs', valeur: data.partenaires_actifs, detail: `${data.pro_a_traiter} demande(s) Pro à traiter`, onglet: 'partenaires', Icone: Briefcase, couleur: 'text-teal-700' },
-    { titre: 'Modèles en attente', valeur: data.modeles_en_attente, detail: 'Envoyés à Noémie pour la Collection', onglet: 'kits', Icone: HomeIcon, couleur: 'text-amber-700' },
     { titre: 'Mes modèles vendus', valeur: data.mes_modeles_vendus ?? 0, detail: `${data.mes_modeles ?? 0} modèle(s) à mon nom dans la Collection`, onglet: 'kits', Icone: ShoppingCart, couleur: 'text-green-700' },
     { titre: 'Visites de mes modèles', valeur: data.mes_modeles_vues ?? 0, detail: 'Fois où mes modèles ont été vus sur le site', onglet: 'kits', Icone: Users, couleur: 'text-slate-700' },
   ];
