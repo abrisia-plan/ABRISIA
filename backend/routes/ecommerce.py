@@ -303,6 +303,16 @@ async def get_product_categories():
 
 # ========== GESTION ADMIN DES PRODUITS ==========
 
+async def ventes_par_modele(db) -> dict:
+    """Nombre d'achats payés de chaque modèle de la Collection (commandes payées ou terminées).
+    Calculé à partir des commandes, donc juste aussi pour les modèles ajoutés plus tard."""
+    ventes = {}
+    async for r in db.kit_orders.aggregate([{"$match": {"status": {"$in": ["paid", "completed"]}}},
+                                            {"$group": {"_id": "$kit_id", "n": {"$sum": 1}}}]):
+        ventes[str(r["_id"])] = r["n"]
+    return ventes
+
+
 @router.get("/admin/products", response_model=PaginatedResponse)
 async def get_admin_products(
     page: int = Query(1, ge=1),
@@ -337,6 +347,7 @@ async def get_admin_products(
         total_pages = (total + per_page - 1) // per_page
         
         # Formater pour admin
+        ventes = await ventes_par_modele(db)
         formatted_products = []
         for product in products:
             formatted_products.append({
@@ -349,7 +360,7 @@ async def get_admin_products(
                 # Modèle proposé par l'équipe : caché du site tant que Noémie ne l'a pas publié
                 "enAttente": product.get("en_attente", False),
                 "proposePar": product.get("propose_par", ""),
-                "salesCount": product.get("sales_count", 0),
+                "salesCount": ventes.get(str(product["_id"]), 0),
                 "viewsCount": product.get("views_count", 0),
                 "rating": product.get("rating", 0.0),
                 "reviewsCount": product.get("reviews_count", 0),

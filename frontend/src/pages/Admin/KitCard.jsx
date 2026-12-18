@@ -78,11 +78,11 @@ const KitCard = ({ kit, onToggleActive, onToggleFeatured, onEdit, onDelete, form
         <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
           <span className="flex items-center">
             <ShoppingCart className="w-4 h-4 mr-1" />
-            {kit.salesCount || 0} ventes
+            {kit.salesCount || 0} achat{(kit.salesCount || 0) > 1 ? 's' : ''}
           </span>
           <span className="flex items-center">
             <Eye className="w-4 h-4 mr-1" />
-            {kit.viewsCount || 0} vues
+            {kit.viewsCount || 0} visite{(kit.viewsCount || 0) > 1 ? 's' : ''}
           </span>
         </div>
         
