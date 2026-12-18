@@ -469,12 +469,7 @@ const TableauEquipe = ({ onOpen }) => {
 
   // Même style que le tableau de Noémie : chiffre en couleur et petite icône (jamais de bleu, jamais d'argent)
   const cases = [
-    { titre: 'Demandes de devis à traiter', valeur: data.devis_a_traiter, detail: 'Nouvelles demandes', onglet: 'devis', Icone: FileText, couleur: 'text-amber-600' },
-    { titre: 'Devis en cours', valeur: data.devis_en_cours, detail: 'Envoyés, à réviser, signés ou plan en cours', onglet: 'devis', Icone: FileText, couleur: 'text-teal-700' },
-    { titre: 'Demandes de devis', valeur: data.devis_mois, detail: `En ${data.mois} · ${data.devis_total} au total`, onglet: 'devis', Icone: BarChart3, couleur: 'text-amber-600' },
     { titre: 'Visiteurs différents', valeur: data.visiteurs_mois, detail: `En ${data.mois} · ${data.visiteurs_jour} aujourd'hui`, Icone: Users, couleur: 'text-slate-700' },
-    { titre: 'Messages', valeur: data.messages_a_traiter ?? 0, detail: `Pas encore prospects · ${data.messages_total ?? 0} au total`, onglet: 'messages', Icone: MessageSquare, couleur: 'text-amber-700' },
-    { titre: 'À approuver', valeur: data.a_approuver, detail: 'Préparé par les robots', onglet: 'a-approuver', Icone: Check, couleur: 'text-green-700' },
     { titre: 'Rappels', valeur: data.rappels, detail: "Aujourd'hui et en retard", onglet: 'agenda', Icone: CalendarDays, couleur: 'text-rose-700' },
     { titre: 'Partenaires Pro actifs', valeur: data.partenaires_actifs, detail: `${data.pro_a_traiter} demande(s) Pro à traiter`, onglet: 'partenaires', Icone: Briefcase, couleur: 'text-teal-700' },
     { titre: 'Mes modèles vendus', valeur: data.mes_modeles_vendus ?? 0, detail: `${data.mes_modeles ?? 0} modèle(s) à mon nom dans la Collection`, onglet: 'kits', Icone: ShoppingCart, couleur: 'text-green-700' },
