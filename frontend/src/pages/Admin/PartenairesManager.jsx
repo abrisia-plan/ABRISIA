@@ -3,7 +3,8 @@ import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Badge } from '../../components/ui/badge';
-import { Loader2, Mail, Phone, ChevronDown, ChevronUp, CalendarDays, Paperclip, FileText } from 'lucide-react';
+import { Loader2, Mail, Phone, ChevronDown, ChevronUp, CalendarDays, Paperclip, FileText, Printer } from 'lucide-react';
+import { imprimerFiche } from '../../lib/imprimerFiche';
 import { useToast } from '../../hooks/use-toast';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -166,6 +167,27 @@ const PartenairesManager = ({ onOpen }) => {
 
                 {estOuvert && (
                   <div className="space-y-5 border-t pt-4">
+                    <div>
+                      <Button size="sm" variant="outline" onClick={() => {
+                        const ok = imprimerFiche({
+                          titre: `Demande Pro — ${p.entreprise || p.contact}`,
+                          sousTitre: `Suivi : ${p.suivi}`,
+                          sections: [
+                            { titre: 'Entrepreneur', lignes: [
+                              ['Entreprise', p.entreprise], ['Personne contact', p.contact], ['Courriel', p.email],
+                              ['Téléphone', p.telephone], ['Partenaire depuis le', dateLisible(p.premiereDemande)],
+                            ] },
+                            ...p.demandes.map((m, i) => ({ titre: `Message ${i + 1} — ${dateLisible(m.date)}`, texte: m.message || '(sans message)' })),
+                            { titre: 'Fichiers reçus', liste: p.fichiers.map(f => f.filename) },
+                            { titre: 'Demandes de devis', liste: p.devis.map(d => [dateLisible(d.date), d.projet, d.adresse, d.statut].filter(Boolean).join(' · ')) },
+                            { titre: 'Notes de suivi', texte: p.notes },
+                          ],
+                        });
+                        if (!ok) toast({ title: 'Fenêtre bloquée', description: 'Autorisez les fenêtres pour ce site.', variant: 'destructive' });
+                      }}>
+                        <Printer className="w-4 h-4 mr-1" /> Imprimer / PDF
+                      </Button>
+                    </div>
                     <div className="flex flex-wrap gap-4 text-sm">
                       <a href={`mailto:${p.email}`} className="flex items-center gap-1 underline"><Mail className="w-4 h-4" />{p.email}</a>
                       {p.telephone && <a href={`tel:${p.telephone}`} className="flex items-center gap-1 underline"><Phone className="w-4 h-4" />{p.telephone}</a>}

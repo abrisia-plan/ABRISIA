@@ -6,7 +6,8 @@ import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
-import { FileText, User, Home, Check, Loader2, Mail, FolderClosed } from 'lucide-react';
+import { FileText, User, Home, Check, Loader2, Mail, FolderClosed, Printer } from 'lucide-react';
+import { imprimerFiche } from '../../lib/imprimerFiche';
 import NotesEtRobot from './NotesEtRobot';
 import PreparerAppel from './PreparerAppel';
 import PaiementsInterac from './PaiementsInterac';
@@ -41,6 +42,31 @@ const DevisDetailModal = ({
             {selectedDevis.projectType}
           </DialogTitle>
         </DialogHeader>
+        <div>
+          <Button type="button" size="sm" variant="outline" onClick={() => {
+            const d = selectedDevis;
+            const ok = imprimerFiche({
+              titre: `Demande de devis — ${`${d.prenom || ''} ${d.nom || ''}`.trim() || d.email}`,
+              sousTitre: `${d.projectType || ''}${d.status ? ` · ${d.status}` : ''}`,
+              sections: [
+                { titre: 'Client', lignes: [
+                  ['Nom', `${d.prenom || ''} ${d.nom || ''}`.trim()], ['Courriel', d.email], ['Téléphone', d.telephone],
+                  ['Adresse du projet', d.adresseProjet], ["Ce qu'il veut recevoir", d.representationType],
+                  ['Moyen de communication', d.contactPreference], ['Date de la demande', formatDate(d.createdAt)],
+                ] },
+                { titre: 'Plans demandés', liste: d.plansChoisis || [] },
+                { titre: 'Description du projet', texte: d.notes },
+                { titre: 'Questionnaire du projet', lignes: (d.questionnaire || []).map(q => [q.question, q.reponse]) },
+                { titre: 'Vérification avant les dessins', lignes: (d.verification || []).map(q => [q.question, q.reponse]) },
+                { titre: 'Fichiers reçus', liste: (d.fichiers || []).map(f => f.filename) },
+                { titre: 'Notes de suivi', texte: d.notesCrm },
+              ],
+            });
+            if (!ok) window.alert('Le navigateur a bloqué la fenêtre : autorisez les fenêtres pour ce site.');
+          }}>
+            <Printer className="w-4 h-4 mr-1" /> Imprimer / PDF
+          </Button>
+        </div>
 
         <div className="space-y-6">
           {/* Infos client */}
