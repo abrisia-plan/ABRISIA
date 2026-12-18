@@ -77,6 +77,7 @@ const Carrieres = () => {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Rejoignez l'équipe Abrisia</h1>
           <p className="text-lg text-teal-100">Vous êtes dessinateur, technicien en architecture ou passionné de construction ? Envoyez-nous votre CV.</p>
+          <p className="mt-6 text-lg font-medium text-white bg-white/10 border border-white/20 rounded-lg px-5 py-4" data-testid="carrieres-pigistes">Vous souhaitez offrir vos services de dessin ? Dessinateurs, technologues et autres pros du bâtiment sont les bienvenus. Il s'agit de contrats à la pige (freelance), 100 % en ligne.</p>
         </div>
       </section>
 
