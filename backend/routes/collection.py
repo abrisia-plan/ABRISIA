@@ -169,7 +169,7 @@ async def get_filter_values():
     products = await db.products.find(
         {"is_active": True},
         {"tags": 1, "bedrooms": 1, "bathrooms": 1, "floors": 1,
-         "foundation_type": 1, "has_garage": 1, "style": 1}
+         "foundation_type": 1, "has_garage": 1, "style": 1, "type_modele": 1}
     ).to_list(length=500)
 
     tags = set()
@@ -178,8 +178,11 @@ async def get_filter_values():
     bedrooms = set()
     bathrooms = set()
     floors_set = set()
+    categories = set()
 
     for p in products:
+        if p.get("type_modele"):
+            categories.add(p["type_modele"])
         for t in p.get("tags", []):
             tags.add(t)
         if p.get("style"):
@@ -196,6 +199,7 @@ async def get_filter_values():
     return {
         "success": True,
         "data": {
+            "categories": sorted(categories),
             "tags": sorted(tags),
             "styles": sorted(styles),
             "foundations": sorted(foundations),

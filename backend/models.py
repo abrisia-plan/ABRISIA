@@ -291,6 +291,7 @@ class Product(BaseDocument):
     # ========== NOUVEAUX CHAMPS COLLECTION ABRISIA ==========
     designer_name: Optional[str] = None
     createur_id: Optional[str] = None  # membre de l'équipe qui a créé le modèle (son tableau de bord)
+    type_modele: Optional[str] = None  # catégorie de la Collection (types de la grille de prix)
     plan_file_url: Optional[str] = None
     plan_file_name: Optional[str] = None
     materials_list_enabled: bool = False
@@ -338,6 +339,7 @@ class ProductCreate(BaseModel):
     # Nouveaux champs Collection
     designer_name: Optional[str] = None
     createur_id: Optional[str] = None  # membre de l'équipe qui a créé le modèle (son tableau de bord)
+    type_modele: Optional[str] = None  # catégorie de la Collection (types de la grille de prix)
     plan_file_url: Optional[str] = None
     plan_file_name: Optional[str] = None
     materials_list_enabled: bool = False
@@ -380,6 +382,7 @@ class ProductUpdate(BaseModel):
     # Nouveaux champs Collection
     designer_name: Optional[str] = None
     createur_id: Optional[str] = None  # membre de l'équipe qui a créé le modèle (son tableau de bord)
+    type_modele: Optional[str] = None  # catégorie de la Collection (types de la grille de prix)
     plan_file_url: Optional[str] = None
     plan_file_name: Optional[str] = None
     materials_list_enabled: Optional[bool] = None

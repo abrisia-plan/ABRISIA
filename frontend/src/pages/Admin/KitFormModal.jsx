@@ -13,6 +13,7 @@ import {
 
 const KitFormModal = ({
   membres = [],
+  categories = [],
   isOpen,
   onClose,
   editingKit,
@@ -63,6 +64,17 @@ const KitFormModal = ({
                 className="mt-1"
                 data-testid="kit-name-input"
               />
+            </div>
+
+            <div>
+              <Label htmlFor="type_modele" className="font-semibold">Catégorie</Label>
+              <select id="type_modele" value={formData.type_modele || ''} onChange={(e) => onInputChange('type_modele', e.target.value)}
+                className="mt-1 w-full h-10 rounded-md border border-stone-300 bg-white px-3 text-sm text-gray-900">
+                <option value="">— Choisir —</option>
+                {(categories.includes(formData.type_modele) || !formData.type_modele ? categories : [...categories, formData.type_modele])
+                  .map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <p className="text-xs text-gray-500 mt-1">Les mêmes types que ta grille de prix. Sur le site, les clients peuvent trier les modèles par catégorie.</p>
             </div>
 
             <div>

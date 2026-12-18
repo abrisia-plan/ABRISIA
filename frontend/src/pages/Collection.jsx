@@ -367,6 +367,7 @@ const Collection = () => {
   };
 
   const filteredModels = models.filter(m => {
+    if (activeFilters.categorie && m.typeModele !== activeFilters.categorie) return false;
     if (activeFilters.tag && !m.tags?.includes(activeFilters.tag)) return false;
     if (activeFilters.bedrooms && m.bedrooms !== activeFilters.bedrooms) return false;
     if (activeFilters.style && m.style !== activeFilters.style) return false;
@@ -443,6 +444,23 @@ const Collection = () => {
         {/* Filters Panel */}
         {showFilters && (
           <div className="bg-white border rounded-lg p-6 mb-8 space-y-4" data-testid="filters-panel">
+            {filters.categories?.length > 0 && (
+              <div>
+                <h4 className="text-sm font-semibold mb-2 text-gray-700">Catégorie</h4>
+                <div className="flex flex-wrap gap-2">
+                  {filters.categories.map(c => (
+                    <Badge
+                      key={c}
+                      variant={activeFilters.categorie === c ? "default" : "outline"}
+                      className={`cursor-pointer ${activeFilters.categorie === c ? 'bg-teal-600' : 'hover:bg-gray-100'}`}
+                      onClick={() => applyFilter('categorie', c)}
+                    >
+                      {c}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
             {filters.tags?.length > 0 && (
               <div>
                 <h4 className="text-sm font-semibold mb-2 text-gray-700">Type</h4>

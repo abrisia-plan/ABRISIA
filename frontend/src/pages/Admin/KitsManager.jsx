@@ -32,12 +32,20 @@ const KitsManager = () => {
     name: '', description: '', dimensions: '', surface_sqft: '',
     width_ft: '', depth_ft: '', floors: '1', rooms: '',
     includes: [''], price: '', main_image: '', gallery_images: [], videos: [],
-    designer_name: '', createur_id: '', plan_file_url: '', plan_file_name: '',
+    designer_name: '', createur_id: '', type_modele: '', plan_file_url: '', plan_file_name: '',
     materials_list_enabled: false, materials_list_price: '', materials_list_file_url: '', materials_list_file_name: '',
     model_number: '', style: '', foundation_type: '', has_garage: null,
     bedrooms: '', bathrooms: '', tags_input: '',
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Catégories de la Collection : les mêmes types que la grille de prix
+  const [categories, setCategories] = useState([]);
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/grille-prix`).then(r => r.json())
+      .then(d => setCategories(((d.data && d.data.types) || []).map(t => t.type).filter(Boolean)))
+      .catch(() => {});
+  }, []);
 
   // « Créé par » : la liste de l'équipe, pour que le modèle compte dans le tableau de bord de cette personne
   const [membres, setMembres] = useState([]);
@@ -85,7 +93,7 @@ const KitsManager = () => {
     name: '', description: '', dimensions: '', surface_sqft: '',
     width_ft: '', depth_ft: '', floors: '1', rooms: '',
     includes: [''], price: '', main_image: '', gallery_images: [], videos: [],
-    designer_name: '', createur_id: '', plan_file_url: '', plan_file_name: '',
+    designer_name: '', createur_id: '', type_modele: '', plan_file_url: '', plan_file_name: '',
     materials_list_enabled: false, materials_list_price: '200', materials_list_file_url: '', materials_list_file_name: '',
     model_number: '', style: '', foundation_type: '', has_garage: null,
     bedrooms: '', bathrooms: '', tags_input: '',
@@ -115,6 +123,7 @@ const KitsManager = () => {
         videos: kitData.videos || [],
         designer_name: kitData.designerName || '',
         createur_id: kitData.createurId || '',
+        type_modele: kitData.typeModele || '',
         plan_file_url: kitData.planFileUrl || '',
         plan_file_name: kitData.planFileName || '',
         width_ft: kitData.widthFt?.toString() || '',
@@ -279,6 +288,7 @@ const KitsManager = () => {
         difficulty_level: 'intermediate',
         designer_name: formData.designer_name || null,
         createur_id: formData.createur_id || null,
+        type_modele: formData.type_modele || null,
         plan_file_url: formData.plan_file_url || null,
         plan_file_name: formData.plan_file_url ? formData.plan_file_name || null : null,
         materials_list_enabled: formData.materials_list_enabled,
@@ -453,6 +463,7 @@ const KitsManager = () => {
         onMakeMainImage={makeMainImage}
         onSubmit={handleSubmit}
         membres={membres}
+        categories={categories}
         saving={saving}
         uploading={uploading}
         uploadingPlan={uploadingPlan}

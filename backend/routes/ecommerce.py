@@ -125,7 +125,8 @@ async def get_products(
                 "tags": product.get("tags", []),
                 # Nouveaux champs Collection ABRISIA
                 # Le nom de la personne qui a dessiné le modèle reste à l'interne (choix de Noémie, 18 déc.)
-                "materialsListEnabled": product.get("materials_list_enabled", False),
+                "typeModele": product.get("type_modele") or "",
+            "materialsListEnabled": product.get("materials_list_enabled", False),
                 "materialsListPrice": product.get("materials_list_price"),
                 "modelNumber": product.get("model_number"),
                 "style": product.get("style"),
@@ -234,6 +235,7 @@ async def get_product_by_slug(product_slug: str):
             "reviews": formatted_reviews,
             # Nouveaux champs Collection ABRISIA
             # Le nom de la personne qui a dessiné le modèle reste à l'interne (choix de Noémie, 18 déc.)
+            "typeModele": product.get("type_modele") or "",
             "materialsListEnabled": product.get("materials_list_enabled", False),
             "materialsListPrice": product.get("materials_list_price"),
             "modelNumber": product.get("model_number"),
@@ -371,7 +373,8 @@ async def get_admin_products(
                 # Nouveaux champs admin Collection ABRISIA
                 "mainImage": product.get("main_image"),
                 "designerName": product.get("designer_name"),
-                "materialsListEnabled": product.get("materials_list_enabled", False),
+                "typeModele": product.get("type_modele") or "",
+            "materialsListEnabled": product.get("materials_list_enabled", False),
                 "materialsListPrice": product.get("materials_list_price"),
                 "modelNumber": product.get("model_number"),
                 "style": product.get("style"),
@@ -503,7 +506,7 @@ async def update_product(
         update_fields = {"updated_at": datetime.utcnow()}
         
         # Ces champs peuvent être vidés volontairement (ex. retirer un fichier)
-        clearable = {"createur_id", "plan_file_url", "plan_file_name", "materials_list_file_url", "materials_list_file_name",
+        clearable = {"createur_id", "type_modele", "plan_file_url", "plan_file_name", "materials_list_file_url", "materials_list_file_name",
                      "designer_name", "materials_list_price", "model_number", "style", "foundation_type",
                      "has_garage", "bedrooms", "bathrooms", "floors", "width_ft", "depth_ft", "discount_percentage"}
         for field, value in update_data.dict(exclude_unset=True).items():
