@@ -111,10 +111,70 @@ export function calculer(vals) {
     ['09 30 13', `Céramique ${f(ft('tw') * 12, 0)} × ${f(ft('tl') * 12, 0)} po`, Q(Ap / tile, 'carreaux', `${f(Ap, 0)} pi² ÷ ${f(tile, 2)} pi²`)],
     ['07 21 13', 'Isolant rigide sous la dalle 2 × 8', Q(Sd / 16, 'panneaux', `${f(Sd, 0)} pi² ÷ 16 pi²`)]];
 
-  const liste = [['03 30 00', 'Béton (mur, semelles, dalle)', { q: f(tot / 27), u: `vg³ (${f(tot, 0)} pi³)` }], ...toit, ...plafond, ...murs, ...plancher]
+  const liste = [['03 30 00', 'Béton (mur, semelles, dalle)', { q: f(tot / 27), u: `vg³ (${f(tot, 0)} pi³)`, n: tot / 27 }], ...toit, ...plafond, ...murs, ...plancher]
     .sort((a, b) => a[0].localeCompare(b[0]));
 
   return { beton, geoToit, toit, plafond, geoMurs, murs, plancher, liste, perimetreToit: Pt, surfaceSoffite: Sof };
 }
 
 export const texteListe = (liste) => `LISTE DE MATÉRIAUX — ABRISIA\n${liste.map(r => `${r[0]}  ${r[1]} : ${r[2].q} ${r[2].u}`).join('\n')}`;
+
+// Prix du marché (Québec, décembre 2026, avant taxes) : modifiables dans l'admin.
+// [clé, matériau, format, prix, à confirmer]
+export const PRIX_MATERIAUX = [
+  ['beton', 'Béton', 'vg³ (sans livraison)', 200, false],
+  ['bardeaux', 'Bardeaux d’asphalte', 'paquet', 43, false],
+  ['contreplaque', 'Contreplaqué 5/8 po 4 × 8', 'feuille', 51, false],
+  ['membrane', 'Membrane de départ', 'rouleau 36 po × 65 pi', 140, false],
+  ['souscouche', 'Sous-couche synthétique', 'rouleau', 80, false],
+  ['solin', 'Solin de départ', 'longueur', 11, false],
+  ['fascia', 'Fascia aluminium 6 po', 'longueur', 12.95, false],
+  ['soffite', 'Soffite ventilé 16 po × 12 pi', 'feuille', 25.98, false],
+  ['moulurej', 'Moulure en J 12 pi', 'longueur', 5.45, false],
+  ['laineplafond', 'Laine isolante plafond', 'paquet', 86.98, false],
+  ['lainemurs', 'Laine isolante murs R-20', 'paquet', 35, false],
+  ['carton', 'Carton fibre 4 × 8', 'panneau', 20, true],
+  ['parevapeur', 'Pare-vapeur', 'rouleau', 22, true],
+  ['pareair', 'Pare-air 9 × 100 pi', 'rouleau', 140, false],
+  ['fourrure', 'Fourrure 1 × 3', 'morceau', 2.29, false],
+  ['lisse', 'Lisse 2 × 6 × 12', 'morceau', 11.99, false],
+  ['gypse', 'Gypse 1/2 po 4 × 12', 'panneau', 26, false],
+  ['peinture', 'Peinture', 'gallon', 45, false],
+  ['plinthe', 'Plinthe MDF 12 pi', 'longueur', 34, false],
+  ['rigideext', 'Isolant rigide 1 1/2 po 2 × 8', 'panneau', 21.58, false],
+  ['rigidedalle', 'Isolant rigide 2 po 2 × 8 (sous la dalle)', 'panneau', 29.59, false],
+  ['ceramique', 'Céramique', 'carreau', 8, true],
+];
+
+export const prixDepart = () => Object.fromEntries(PRIX_MATERIAUX.map(([c, , , p]) => [c, p]));
+
+// Quel prix va avec quelle ligne de la liste (selon le début du nom du matériau)
+const CORRESPONDANCES = [
+  ['Béton', 'beton'], ['Bardeaux', 'bardeaux'], ['Contreplaqué', 'contreplaque'], ['Membrane', 'membrane'],
+  ['Sous-couche', 'souscouche'], ['Solin', 'solin'], ['Fascia', 'fascia'], ['Soffite', 'soffite'], ['Moulure en J', 'moulurej'],
+  ['Laine isolante au plafond', 'laineplafond'], ['Laine isolante murs', 'lainemurs'], ['Carton fibre', 'carton'],
+  ['Pare-vapeur', 'parevapeur'], ['Pare-air', 'pareair'], ['Fourrures', 'fourrure'], ['Lisse', 'lisse'], ['Gypse', 'gypse'],
+  ['Peinture', 'peinture'], ['Plinthe', 'plinthe'], ['Isolant rigide ext', 'rigideext'], ['Isolant rigide sous', 'rigidedalle'],
+  ['Céramique', 'ceramique'],
+];
+export const cleMateriau = (libelle) => (CORRESPONDANCES.find(([debut]) => libelle.startsWith(debut)) || [])[1];
+
+// Les fourrures extérieures dépendent du revêtement : on n'en prend qu'une sorte, donc elles restent hors du total
+export const estOption = (libelle) => /\(si (revêtement|déclin)/.test(libelle);
+
+// Coût de chaque ligne et total (avant taxes)
+export function couts(liste, prix) {
+  let total = 0;
+  const lignes = liste.map((l) => {
+    const cle = cleMateriau(l[1]);
+    const pu = cle !== undefined ? Number(String(prix[cle] ?? '').replace(',', '.')) : NaN;
+    const qte = l[2].n !== undefined ? l[2].n : Number(l[2].q);
+    const cout = Number.isFinite(pu) && Number.isFinite(qte) ? qte * pu : null;
+    const option = estOption(l[1]);
+    if (cout !== null && !option) total += cout;
+    return { pu: Number.isFinite(pu) ? pu : null, cout, option };
+  });
+  return { lignes, total };
+}
+
+export const argent = (x) => `${f(x)} $`;

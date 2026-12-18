@@ -1097,3 +1097,32 @@ async def update_grille_prix(grille: GrillePrix):
     await get_database().site_settings.update_one(
         {"key": "grille_prix"}, {"$set": {"key": "grille_prix", "grille": data}}, upsert=True)
     return {"success": True, "message": "Grille de prix enregistrée", "data": {**data, "configuree": True}}
+
+
+# ---------- Prix des matériaux du calculateur (admin seulement : prix de constructeur) ----------
+
+class PrixMateriaux(BaseModel):
+    prix: dict
+
+
+@router.get("/admin/prix-materiaux", dependencies=[Depends(require_admin)])
+async def get_prix_materiaux():
+    """Prix des matériaux enregistrés dans l'admin (vide = prix du marché par défaut du site)"""
+    doc = await get_database().site_settings.find_one({"key": "prix_materiaux"})
+    return {"success": True, "data": (doc or {}).get("prix") or {}}
+
+
+@router.put("/admin/prix-materiaux", dependencies=[Depends(require_admin)])
+async def update_prix_materiaux(body: PrixMateriaux):
+    """Enregistre les prix des matériaux (admin)"""
+    if len(body.prix) > 60:
+        raise HTTPException(status_code=400, detail="Trop de prix.")
+    prix = {}
+    for cle, valeur in body.prix.items():
+        cle = str(cle).strip()[:40]
+        if not cle.isalnum():
+            raise HTTPException(status_code=400, detail="Nom de matériau invalide.")
+        prix[cle] = _montant(str(valeur).replace(",", "."), 100000)
+    await get_database().site_settings.update_one(
+        {"key": "prix_materiaux"}, {"$set": {"key": "prix_materiaux", "prix": prix}}, upsert=True)
+    return {"success": True, "message": "Prix enregistrés", "data": prix}

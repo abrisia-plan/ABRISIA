@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-18 : Admin, calculateur de matériaux : chaque matériau a son prix du marché au Québec (décembre 2026, avant taxes) et son coût, avec le total des matériaux en bas (Projet Alpha : environ 33 100 $). Nouvelle section « Prix des matériaux » : on change un prix, puis « Enregistrer les prix » (gardés sur le serveur, les mêmes sur tous les ordinateurs) ; « Remettre les prix du marché » revient aux prix de départ. 3 prix sont à confirmer (⚠️) : carton fibre, pare-vapeur, céramique. Les fourrures extérieures (selon le revêtement) restent hors du total.
 - 2026-12-16 : Rechargement d'une page : le même écran vert avec le logo rond qu'à la première visite (sans animation), sans éclair blanc.
 - 2026-12-16 : Admin, « Envoyer un courriel » : les modèles ont des noms clairs (ex. « Confirmation de la demande de devis »), dans le même ordre. Le texte des courriels, les signatures et « Écrivez votre propre courriel » ne changent pas.
 - 2026-12-16 : Admin : 6 statuts simples, dans l'ordre : Nouvelle demande, Devis envoyé, Devis à réviser, Contrat signé, Plan en cours, Dossier fermé. À côté : une case « Paiement » (En attente de paiement, Dépôt reçu 50 %, Payé 100 %), une case « Fin du dossier » pour un dossier fermé (Gagné et terminé, ou Perdu) et le « Délai du dessin » pour un plan en cours. Les anciens dossiers sont passés aux nouveaux statuts (l'ancien est gardé).

@@ -2,7 +2,10 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Calculator } from 'lucide-react';
-import { CHAMPS, valeursDepart, appliquerExemple, calculer, texteListe } from '../../lib/calculateurMateriaux';
+import { CHAMPS, valeursDepart, appliquerExemple, calculer, texteListe, PRIX_MATERIAUX, prixDepart, couts, argent } from '../../lib/calculateurMateriaux';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const entetesAuth = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` });
 
 const CLE_MEMOIRE = 'abrisia-calc2';
 
@@ -79,6 +82,29 @@ const CalculateurMateriaux = () => {
   const [vals, setVals] = useState(lireMemoire);
   const [message, setMessage] = useState('');
   const r = useMemo(() => calculer(vals), [vals]);
+  const [prix, setPrix] = useState(prixDepart);
+  const [prixModifie, setPrixModifie] = useState(false);
+  const c = useMemo(() => couts(r.liste, prix), [r, prix]);
+
+  // Prix enregistrés sur le serveur (les mêmes sur tous les ordinateurs)
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/admin/prix-materiaux`, { headers: entetesAuth() })
+      .then(res => res.json())
+      .then(d => { if (d.success && d.data) setPrix(p => ({ ...p, ...d.data })); })
+      .catch(() => {});
+  }, []);
+
+  const changerPrix = (cle, valeur) => { setPrix(p => ({ ...p, [cle]: valeur })); setPrixModifie(true); };
+  const enregistrerPrix = async () => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/prix-materiaux`, { method: 'PUT', headers: entetesAuth(), body: JSON.stringify({ prix }) });
+      const d = await res.json();
+      if (!res.ok || !d.success) throw new Error(d.detail || 'Erreur');
+      setPrixModifie(false);
+      dire('Prix enregistrés.');
+    } catch (e) { dire(`Prix non enregistrés : ${e.message}`); }
+  };
+  const prixDuMarche = () => { setPrix(prixDepart()); setPrixModifie(true); dire('Prix du marché remis. Cliquez sur Enregistrer pour les garder.'); };
 
   useEffect(() => {
     try { localStorage.setItem(CLE_MEMOIRE, JSON.stringify(vals)); } catch { /* navigation privée */ }
@@ -144,8 +170,60 @@ const CalculateurMateriaux = () => {
         <CardContent className="p-5 space-y-2">
           <h3 className="text-xl font-bold text-gray-900">Liste complète par division du devis</h3>
           <p className="text-sm text-stone-600">Classée selon le DDN (MasterFormat 2004). Quantités arrondies à l'unité supérieure, perte incluse. Le fournisseur et l'entrepreneur confirment la commande.</p>
-          <Tableau entetes={['Code', 'Matériau', 'Quantité']} lignes={r.liste.map(l => [l[0], l[1], `${l[2].q} ${l[2].u}`])} />
-          <p className="text-xs text-stone-500 pt-2">Estimation basée sur le module 14 du cours de dessin de bâtiment (CFP). Sert à estimer, pas à commander sans vérification.</p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="text-left text-xs text-stone-500">
+                  {['Code', 'Matériau', 'Quantité', 'Prix', 'Coût'].map((h, i) => <th key={h} className={`py-2 px-1.5 font-semibold border-b border-stone-200 ${i > 1 ? 'text-right' : ''}`}>{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {r.liste.map((l, i) => {
+                  const k = c.lignes[i];
+                  return (
+                    <tr key={i} className={`align-top ${k.option ? 'text-stone-500' : ''}`}>
+                      <td className="py-2 px-1.5 border-b border-stone-200">{l[0]}</td>
+                      <td className="py-2 px-1.5 border-b border-stone-200">{l[1]}{k.option && <span className="block text-xs">Option : hors du total</span>}</td>
+                      <td className="py-2 px-1.5 border-b border-stone-200 text-right whitespace-nowrap tabular-nums">{`${l[2].q} ${l[2].u}`}</td>
+                      <td className="py-2 px-1.5 border-b border-stone-200 text-right whitespace-nowrap tabular-nums">{k.pu !== null ? argent(k.pu) : '—'}</td>
+                      <td className="py-2 px-1.5 border-b border-stone-200 text-right whitespace-nowrap font-semibold tabular-nums">{k.cout !== null ? argent(k.cout) : '—'}</td>
+                    </tr>
+                  );
+                })}
+                <tr>
+                  <td colSpan={4} className="py-3 px-1.5 text-right font-bold">Total des matériaux (avant taxes)</td>
+                  <td className="py-3 px-1.5 text-right whitespace-nowrap text-lg font-bold text-foret tabular-nums" data-testid="total-materiaux">{argent(c.total)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-stone-500 pt-2">Estimation basée sur le module 14 du cours de dessin de bâtiment (CFP). Prix du marché en quincaillerie au Québec, avant taxes et sans livraison. La charpente et les fenêtres ne sont pas incluses. Sert à estimer, pas à commander sans vérification.</p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-5 space-y-3">
+          <h3 className="text-xl font-bold text-gray-900">Prix des matériaux</h3>
+          <p className="text-sm text-stone-600">Prix du marché au Québec (décembre 2026, avant taxes). Mettez vos prix de constructeur, puis cliquez sur Enregistrer : ils seront gardés pour tous vos ordinateurs. ⚠️ = prix estimé, à confirmer.</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {PRIX_MATERIAUX.map(([cle, nom, format, , aConfirmer]) => (
+              <div key={cle} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 items-center px-3 py-1.5 rounded-lg border border-stone-200 bg-white">
+                <label htmlFor={`prix-${cle}`} className="font-medium leading-tight text-sm">
+                  {nom}{aConfirmer && ' ⚠️'}<span className="block text-xs font-normal text-stone-500">{format}</span>
+                </label>
+                <div className="flex items-center gap-1.5 text-sm text-stone-500">
+                  <input id={`prix-${cle}`} inputMode="decimal" value={prix[cle] ?? ''} onChange={(e) => changerPrix(cle, e.target.value)}
+                    className="w-20 h-11 px-2 text-right rounded-md border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-600" />
+                  <span>$</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Button onClick={enregistrerPrix} disabled={!prixModifie}>Enregistrer les prix</Button>
+            <Button variant="outline" onClick={prixDuMarche}>Remettre les prix du marché</Button>
+          </div>
+          <p role="status" className="min-h-[1.25rem] text-sm font-semibold">{message}</p>
         </CardContent>
       </Card>
     </div>
