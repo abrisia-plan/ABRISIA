@@ -64,6 +64,12 @@ async def _create_pro_contact(data: ProContactRequest, fichiers: list, attachmen
         except Exception as e:
             logger.error(f"Erreur email entrepreneur: {e}")
 
+        # Accusé de réception à l'entrepreneur (aucun prix)
+        try:
+            email_service.send_pro_contact_confirmation(contact_doc)
+        except Exception as e:
+            logger.error(f"Erreur confirmation entrepreneur: {e}")
+
         # Sauvegarder aussi comme lead Zoho (fallback local)
         try:
             from routes.zoho import save_lead

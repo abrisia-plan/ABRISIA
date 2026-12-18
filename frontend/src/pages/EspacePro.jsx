@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
@@ -16,6 +16,17 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const ACCEPTED_FILES = '.jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.bmp,.tif,.tiff,.pdf,.dwg,.dxf,.skp,.rvt,.ifc,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.rtf,.zip';
 const MAX_FILES = 10;
 const MAX_TOTAL_MB = 18;
+// Le serveur gratuit s'endort après 15 minutes sans visite et prend jusqu'à une minute à se réveiller
+const ESSAIS_MAX = 5;
+const PAUSE_ENTRE_ESSAIS_MS = 15000;
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+// Message lisible à partir de la réponse d'erreur du serveur
+const messageErreur = (data) => {
+  if (!data) return '';
+  if (typeof data.detail === 'string') return data.detail;
+  if (Array.isArray(data.detail)) return 'Vérifiez votre courriel et les champs obligatoires.';
+  return '';
+};
 const formatSize = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} Ko` : `${(n / 1024 / 1024).toFixed(1)} Mo`);
 
 const EspacePro = () => {
@@ -53,6 +64,11 @@ const EspacePro = () => {
     setFiles(accepted);
   };
 
+  // Réveille le serveur dès l'arrivée sur la page, pour que l'envoi parte tout de suite
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/`).catch(() => {});
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.company || !formData.contact_name || !formData.email) {
@@ -60,36 +76,59 @@ const EspacePro = () => {
       return;
     }
     setLoading(true);
-    try {
-      const champs = {
-        company: formData.company,
-        contact_name: formData.contact_name,
-        email: formData.email,
-        phone: formData.phone,
-        message: formData.message,
-      };
-      let res;
+    const champs = {
+      company: formData.company,
+      contact_name: formData.contact_name,
+      email: formData.email,
+      phone: formData.phone,
+      message: formData.message,
+    };
+    // Un nouvel envoi à chaque essai (les fichiers sont relus à chaque fois)
+    const envoyer = () => {
       if (files.length) {
         const envoi = new FormData();
         envoi.append('data', JSON.stringify(champs));
         files.forEach((f) => envoi.append('files', f));
-        res = await fetch(`${BACKEND_URL}/api/pro-contact/avec-fichiers`, { method: 'POST', body: envoi });
-      } else {
-        res = await fetch(`${BACKEND_URL}/api/pro-contact`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(champs),
-        });
+        return fetch(`${BACKEND_URL}/api/pro-contact/avec-fichiers`, { method: 'POST', body: envoi });
       }
-      const data = await res.json();
-      if (data.success) {
-        setSubmitted(true);
-        toast({ title: "Demande envoyée", description: "Nous vous contacterons dans les 24 heures ouvrables." });
-      } else {
-        toast({ title: "Erreur", description: data.detail || "Veuillez réessayer.", variant: "destructive" });
+      return fetch(`${BACKEND_URL}/api/pro-contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(champs),
+      });
+    };
+    try {
+      for (let essai = 1; essai <= ESSAIS_MAX; essai += 1) {
+        let res = null;
+        try {
+          res = await envoyer();
+        } catch {
+          res = null; // le serveur ne répond pas encore (il se réveille)
+        }
+        if (res && ![502, 503, 504].includes(res.status)) {
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.success) {
+            setSubmitted(true);
+            toast({ title: "Demande envoyée", description: "Vous recevez une confirmation par courriel. Votre devis suit dans les 24 heures ouvrables." });
+          } else {
+            toast({
+              title: "La demande n'est pas partie",
+              description: messageErreur(data) || "Réessayez, ou écrivez-nous à contact@abrisia-plan.ca.",
+              variant: "destructive",
+            });
+          }
+          return;
+        }
+        if (essai === 1) {
+          toast({ title: "Un instant…", description: "Le serveur se réveille. Votre demande part dans moins d'une minute, gardez la page ouverte." });
+        }
+        if (essai < ESSAIS_MAX) await attendre(PAUSE_ENTRE_ESSAIS_MS);
       }
-    } catch {
-      toast({ title: "Erreur", description: "Veuillez réessayer.", variant: "destructive" });
+      toast({
+        title: "La demande n'est pas partie",
+        description: "Le serveur ne répond pas. Réessayez dans quelques minutes, ou écrivez-nous à contact@abrisia-plan.ca.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -199,7 +238,7 @@ const EspacePro = () => {
               <CardContent className="p-8 text-center">
                 <CheckCircle className="w-16 h-16 text-teal-600 mx-auto mb-4" />
                 <h3 className="text-2xl font-bold text-stone-800 mb-2">Demande reçue !</h3>
-                <p className="text-stone-600 mb-6">Nous vous contacterons dans les prochaines 24 heures ouvrables.</p>
+                <p className="text-stone-600 mb-6">Une confirmation part à votre courriel. Vous recevez votre devis dans les 24 heures ouvrables.</p>
                 <Link to="/">
                   <Button className="bg-teal-700 hover:bg-teal-800">Retour à l'accueil</Button>
                 </Link>

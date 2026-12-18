@@ -122,6 +122,12 @@ DEFAULTS["contact_confirmation_objet"] = "Merci pour votre message – Abrisia P
 DEFAULTS["contact_confirmation"] = (
     "Bonjour {prenom},\n\nMerci d'avoir écrit à Abrisia Plan. Nous avons bien reçu votre message et nous vous répondons très bientôt.\n\n"
     "Vous voulez ajouter un détail ? Répondez simplement à ce courriel.")
+# Espace Pro : accusé de réception envoyé à l'entrepreneur (aucun prix)
+DEFAULTS["pro_confirmation_objet"] = "Nous avons bien reçu votre demande – Abrisia Plan"
+DEFAULTS["pro_confirmation"] = (
+    "Bonjour {prenom},\n\nMerci pour votre demande à l'Espace Pro d'Abrisia Plan. Nous l'avons bien reçue, avec vos fichiers s'il y en avait.\n\n"
+    "Nous la regardons et nous vous envoyons votre devis par courriel dans les 24 heures ouvrables.\n\n"
+    "Vous voulez ajouter un détail ou un fichier ? Répondez simplement à ce courriel.")
 DEFAULTS["modele_remerciement_non_objet"] = "Merci de nous avoir répondu – Abrisia Plan"
 DEFAULTS["modele_remerciement_non"] = (
     "Bonjour {prenom},\n\nMerci d'avoir pris le temps de nous répondre. Nous comprenons tout à fait votre choix "
@@ -213,6 +219,8 @@ LABELS = {
     "confirmation_rappel": "Demande de devis : rappel de communication",
     "contact_confirmation_objet": "Message de contact : objet du remerciement",
     "contact_confirmation": "Message de contact : texte du remerciement",
+    "pro_confirmation_objet": "Espace Pro : objet de l'accusé de réception",
+    "pro_confirmation": "Espace Pro : texte de l'accusé de réception",
     "depot_objet": "Dépôt reçu : objet du courriel",
     "depot_intro": "Dépôt reçu : début commun",
     "depot_permis": "Dépôt reçu : Plan pour permis",

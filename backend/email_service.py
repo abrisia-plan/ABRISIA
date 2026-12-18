@@ -1048,12 +1048,33 @@ class EmailService:
             logger.error(f"Erreur envoi notification contact: {str(e)}")
             return False
 
+    def send_pro_contact_confirmation(self, contact_data):
+        """Accusé de réception envoyé à l'entrepreneur qui écrit par l'Espace Pro (aucun prix)."""
+        try:
+            to = (contact_data.get('email') or '').strip()
+            if not to:
+                return False
+            prenom = str(contact_data.get('contact_name') or '').strip().split(' ')[0]
+            noms = [html.escape(f.get('filename', '')) for f in contact_data.get('fichiers') or [] if f.get('filename')]
+            fichiers = (f'<p><strong>Fichiers reçus :</strong> {", ".join(noms)}</p>') if noms else ''
+            body = f"""
+                <h2 style="color: #0f766e; margin: 0 0 16px 0;">Demande bien reçue</h2>
+                {email_texts.as_html(email_texts.get('pro_confirmation'), prenom=prenom)}
+                {fichiers}
+                <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
+                <p style="color: #64748b; font-size: 13px;">Ceci est une confirmation automatique. Vous pouvez quand même répondre directement à ce courriel : nous lisons chaque réponse.</p>
+            """
+            return self._send_email(to, email_texts.get('pro_confirmation_objet'), self._wrap_email(body))
+        except Exception as e:
+            logger.error(f"Erreur confirmation entrepreneur: {str(e)}")
+            return False
+
     def send_pro_contact_notification(self, contact_data, attachments=None):
         """Envoie notification de demande entrepreneur à l'admin"""
         try:
             recipient_email = "abrisia0plan@gmail.com"
-            company = contact_data.get('company', '')
-            contact_name = contact_data.get('contact_name', 'Entrepreneur')
+            company = html.escape(str(contact_data.get('company') or ''))
+            contact_name = html.escape(str(contact_data.get('contact_name') or 'Entrepreneur'))
             subject = f"Nouvelle demande entrepreneur - {company} ({contact_name}) - {_now_qc().strftime('%d/%m/%Y')}"
             body = f"""
                 <h2 style="color: #0f766e; margin: 0 0 16px 0;">Nouvelle demande — Espace Pro</h2>
@@ -1064,7 +1085,7 @@ class EmailService:
                     <tr><td style="padding: 6px 0; font-weight: bold;">Courriel :</td><td><a href="mailto:{contact_data.get('email', '')}" style="color: #0f766e;">{contact_data.get('email', '')}</a></td></tr>
                     <tr><td style="padding: 6px 0; font-weight: bold;">Téléphone :</td><td>{contact_data.get('phone', 'Non fourni')}</td></tr>
                 </table>
-                {f'<div style="background: #f8f9fa; border-radius: 8px; padding: 15px; border-left: 4px solid #0f766e;"><h4 style="margin: 0 0 8px 0; color: #0f766e;">Message :</h4><p style="margin: 0;">{contact_data.get("message", "")}</p></div>' if contact_data.get('message') else ''}
+                {f'<div style="background: #f8f9fa; border-radius: 8px; padding: 15px; border-left: 4px solid #0f766e;"><h4 style="margin: 0 0 8px 0; color: #0f766e;">Message :</h4><p style="margin: 0;">{html.escape(str(contact_data.get("message") or ""))}</p></div>' if contact_data.get('message') else ''}
                 {('<p style="margin: 16px 0 0 0;"><strong>Fichiers joints :</strong> ' + ', '.join(html.escape(f.get('filename', '')) for f in contact_data.get('fichiers') or []) + '</p>') if contact_data.get('fichiers') else ''}
                 <div style="text-align: center; margin: 24px 0;">
                     <a href="{self.app_url}/admin" style="display: inline-block; background: #0f766e; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: bold;">Voir dans l'admin</a>
