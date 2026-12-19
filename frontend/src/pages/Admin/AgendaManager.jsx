@@ -186,10 +186,10 @@ const AgendaManager = () => {
 
       <Card>
         <CardContent className="p-4">
-          <form onSubmit={ajouter} className="grid gap-3 md:grid-cols-6 items-end">
+          <form onSubmit={ajouter} autoComplete="off" className="grid gap-3 md:grid-cols-6 items-end">
             <div className="md:col-span-2">
               <Label htmlFor="ag-titre">Quoi ?</Label>
-              <Input id="ag-titre" value={form.titre} onChange={e => setForm({ ...form, titre: e.target.value })} placeholder="Ex. : Appeler David pour son chalet" className="mt-1" required />
+              <Input id="ag-titre" autoComplete="off" value={form.titre} onChange={e => setForm({ ...form, titre: e.target.value })} placeholder="Ex. : Appeler David pour son chalet" className="mt-1" required />
             </div>
             <div>
               <Label htmlFor="ag-jour">Jour</Label>

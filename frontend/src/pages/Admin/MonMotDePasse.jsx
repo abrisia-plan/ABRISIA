@@ -54,7 +54,7 @@ const MonMotDePasse = () => {
         <KeyRound className="w-4 h-4 mr-2" /> Mot de passe
       </Button>
       <Dialog open={ouvert} onOpenChange={setOuvert}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Changer mon mot de passe</DialogTitle></DialogHeader>
           <form onSubmit={envoyer} className="space-y-3">
             {champ('actuel', 'Mot de passe actuel')}

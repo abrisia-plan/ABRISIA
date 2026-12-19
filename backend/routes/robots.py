@@ -1344,10 +1344,11 @@ async def mettre_a_jour_dossier(db, devis: dict, instruction: str, par: str) -> 
 
 @router.get("/admin/robots/clients")
 async def clients_pour_robot(current_user: dict = Depends(require_equipe)):
-    """Les clients récents, pour choisir à qui le Robot Vendeur écrit."""
+    """Les clients récents (sans les dossiers fermés), pour choisir à qui le Robot Vendeur écrit."""
     db = get_database()
     clients = []
-    async for d in db.devis.find({}, {"prenom": 1, "nom": 1, "project_type": 1, "status": 1, "created_at": 1}).sort("created_at", -1).limit(100):
+    fermes = [statuts.FERME, "Terminé", "Rejeté"]  # les dossiers fermés ne sont pas offerts au robot
+    async for d in db.devis.find({"status": {"$nin": fermes}}, {"prenom": 1, "nom": 1, "project_type": 1, "status": 1, "created_at": 1}).sort("created_at", -1).limit(100):
         nom = f"{d.get('prenom', '')} {d.get('nom', '')}".strip() or "(sans nom)"
         date = d["created_at"].strftime("%d/%m") if d.get("created_at") else ""
         clients.append({"id": str(d["_id"]), "nom": f"{nom} — {d.get('project_type') or 'projet'} ({date}, {d.get('status', '')})"})

@@ -162,7 +162,7 @@ const HomepageServicesManager = () => {
       </div>
 
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Ajouter un service</DialogTitle></DialogHeader>
           <div className="space-y-4 mt-4">
             <div><Label>Nom *</Label><Input value={newService.name} onChange={(e) => setNewService({ ...newService, name: e.target.value })} placeholder="ex: Mini-maisons" /></div>

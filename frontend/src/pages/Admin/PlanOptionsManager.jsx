@@ -303,7 +303,7 @@ const PlanOptionsManager = () => {
 
       {/* Modal ajout */}
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Ajouter une option de plan</DialogTitle>
           </DialogHeader>

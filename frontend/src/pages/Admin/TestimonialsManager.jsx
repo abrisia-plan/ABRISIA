@@ -436,7 +436,7 @@ const TestimonialsManager = () => {
 
       {/* Modal Ajouter/Modifier */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingTestimonial ? 'Modifier le témoignage' : 'Ajouter un témoignage'}
