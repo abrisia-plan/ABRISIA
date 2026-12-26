@@ -33,6 +33,7 @@ import ConditionsVente from "./pages/Legal/ConditionsVente";
 // L'admin et l'espace employé se chargent seulement quand on les ouvre : le site public s'affiche plus vite
 const Login = lazy(() => import("./pages/Admin/Login"));
 const AdminPanel = lazy(() => import("./pages/Admin/AdminPanel"));
+const Atelier = lazy(() => import("./pages/Admin/Atelier"));
 const EmployeePortal = lazy(() => import("./pages/EmployeePortal").then((m) => ({ default: m.EmployeePortal })));
 const Charge = ({ children }) => <Suspense fallback={null}>{children}</Suspense>;
 import Temoignage from "./pages/Temoignage";
@@ -87,6 +88,7 @@ function App() {
           <Route path="/admin/dashboard" element={<Navigate to="/admin/panel" replace />} />
           <Route path="/admin/cms" element={<Navigate to="/admin/panel" replace />} />
           <Route path="/admin/panel" element={<Charge><AdminPanel /></Charge>} />
+          <Route path="/admin/atelier" element={<Charge><Atelier /></Charge>} />
           <Route path="/temoignage" element={<Temoignage />} />
           
           {/* Routes espace employé */}

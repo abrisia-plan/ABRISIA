@@ -26,7 +26,8 @@ import {
   CalendarDays,
   Calculator,
   Briefcase,
-  Printer
+  Printer,
+  PencilRuler
 } from 'lucide-react';
 import ModeSombre from '../../components/ModeSombre';
 import SERVICE_PAGES from '../../data/servicePages.json';
@@ -234,7 +235,7 @@ const AdminPanel = () => {
                       key={item.id}
                       variant={actif ? 'default' : 'ghost'}
                       className={`w-full justify-start ${actif ? 'bg-foret' : ''}`}
-                      onClick={() => { setActiveTab(item.sous ? item.sous[0].id : item.id); setMenuOuvert(false); }}
+                      onClick={() => { if (item.page) { navigate(item.page); return; } setActiveTab(item.sous ? item.sous[0].id : item.id); setMenuOuvert(false); }}
                     >
                       <Icone className="w-4 h-4 mr-2" />
                       {item.label}
@@ -365,6 +366,7 @@ const MENU_ADMIN = [
     { id: 'dashboard', label: 'Tableau de bord', icone: LayoutDashboard, travail: true },
     { id: 'a-approuver', label: '🤖 Mes robots (à approuver)', icone: Check, travail: true },
     { id: 'agenda', label: 'Agenda et rappels', icone: CalendarDays, travail: true },
+    { id: 'atelier', label: 'Abrisia Atelier (dessin)', icone: PencilRuler, travail: true, page: '/admin/atelier' },
   ] },
   { titre: 'Clients', items: [
     { id: 'devis', label: 'Demandes de devis', icone: FileText, travail: true },

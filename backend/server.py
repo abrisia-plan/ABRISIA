@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 # Imports des modules
 from database import connect_to_mongo, close_mongo_connection, get_database
-from routes import auth, devis, designers, projects, cms, ecommerce, employees, reviews, content, payments, collection, chatbot, zoho, pro_contact, fichiers, contact, stats, robots, agenda, branchements, comptable, partenaires
+from routes import auth, devis, designers, projects, cms, ecommerce, employees, reviews, content, payments, collection, chatbot, zoho, pro_contact, fichiers, contact, stats, robots, agenda, branchements, comptable, partenaires, atelier
 
 # Lifespan manager pour la DB
 @asynccontextmanager
@@ -131,6 +131,9 @@ api_router.include_router(agenda.router)
 
 # Espace Pro dans l'admin : suivi des partenaires entrepreneurs
 api_router.include_router(partenaires.router)
+
+# Abrisia Atelier : l'application de dessin, dans l'admin
+api_router.include_router(atelier.router)
 
 # Inclure le router principal dans l'app
 app.include_router(api_router)
