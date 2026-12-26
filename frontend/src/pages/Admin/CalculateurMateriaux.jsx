@@ -3,6 +3,7 @@ import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Calculator, Printer, FolderPlus, Trash2 } from 'lucide-react';
 import { imprimerCalcul } from '../../lib/pdfCalcul';
+import { STATUT_FERME } from '../../lib/statuts';
 import { CHAMPS, valeursDepart, appliquerExemple, calculer, texteListe, PRIX_MATERIAUX, prixDepart, couts, argent } from '../../lib/calculateurMateriaux';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -123,7 +124,8 @@ const CalculateurMateriaux = () => {
     try { sessionStorage.removeItem('abrisia-calcul-client'); } catch { /* rien */ }
     fetch(`${BACKEND_URL}/api/admin/devis?per_page=300`, { headers: entetesAuth() })
       .then(res => res.json())
-      .then(d => { if (d.success) setClients(d.data || []); })
+      // Seulement les dossiers ouverts : un dossier fermé (et ses anciens noms « Terminé », « Rejeté ») n'est pas offert
+      .then(d => { if (d.success) setClients((d.data || []).filter(c => ![STATUT_FERME, 'Terminé', 'Rejeté'].includes(c.status))); })
       .catch(() => {});
   }, []);
 
