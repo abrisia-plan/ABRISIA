@@ -26,6 +26,8 @@ from routes import auth, devis, designers, projects, cms, ecommerce, employees, 
 async def lifespan(app: FastAPI):
     # Startup
     await connect_to_mongo()
+    from auth import charger_cle
+    await charger_cle()
     import email_texts
     await email_texts.load()
     import file_storage

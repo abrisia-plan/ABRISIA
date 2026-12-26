@@ -4,17 +4,30 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 import os
+import secrets
 import logging
 
 logger = logging.getLogger(__name__)
 
 # Configuration
-SECRET_KEY = os.environ.get("JWT_SECRET_KEY", "abrisia-secret-key-very-secure-2024")
+SECRET_KEY = os.environ.get("JWT_SECRET_KEY", "")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30 * 24 * 60  # 30 jours
 
 # Security scheme
 security = HTTPBearer()
+
+
+async def charger_cle():
+    """Sans JWT_SECRET_KEY sur le serveur, on garde une clé au hasard dans la base (jamais dans le code)."""
+    global SECRET_KEY
+    if SECRET_KEY:
+        return
+    from database import get_database
+    reglages = get_database().settings
+    await reglages.update_one({"_id": "cle_connexion"}, {"$setOnInsert": {"cle": secrets.token_urlsafe(48)}}, upsert=True)
+    SECRET_KEY = (await reglages.find_one({"_id": "cle_connexion"}))["cle"]
+    logger.info("Clé de connexion lue dans la base (JWT_SECRET_KEY absente)")
 
 
 def create_access_token(data: dict, expires_delta: timedelta = None):
