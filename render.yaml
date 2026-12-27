@@ -32,6 +32,19 @@ services:
         source: /*
         destination: /index.html
     headers:
+      # Mêmes protections que sur l'ancien hébergement
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000
       - path: /images/a-propos/noemie.jpg
         name: X-Robots-Tag
         value: noindex, noimageindex
