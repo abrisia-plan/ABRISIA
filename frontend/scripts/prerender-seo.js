@@ -9,7 +9,9 @@ const pages = require('../seo/pages');
 
 const SITE = 'https://www.abrisia-plan.ca';
 const buildDir = path.join(__dirname, '..', 'build');
-const template = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
+// Les statistiques de Vercel n'existent pas sur Render
+const template = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8')
+  .replace(process.env.RENDER ? /<script[^>]*\/_vercel\/insights\/script\.js[^>]*><\/script>/ : '', '');
 
 // Pages cachées dans l'admin (Menu du site) : demandées au serveur au moment de la construction.
 // Si le serveur ne répond pas, on garde la dernière liste connue.
@@ -79,9 +81,6 @@ for (const page of pages) {
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, 'index.html'), html);
 }
-
-// Sur Render : page de secours pour les adresses sans fichier (admin, contrats, factures...). Vercel le fait déjà tout seul.
-if (process.env.RENDER) fs.copyFileSync(path.join(buildDir, 'index.html'), path.join(buildDir, '404.html'));
 
 // Plan du site pour Google : seulement les pages visibles
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

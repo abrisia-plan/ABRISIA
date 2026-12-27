@@ -1,0 +1,41 @@
+# Hébergement du site (Render, gratuit). Le serveur (dossier backend) a ses réglages dans Render, pas ici.
+services:
+  - type: web
+    runtime: static
+    name: abrisia-essai
+    repo: https://github.com/abrisia-plan/ABRISIA
+    branch: main
+    rootDir: frontend
+    buildCommand: yarn install --frozen-lockfile --network-timeout 600000 && yarn build
+    staticPublishPath: build
+    autoDeployTrigger: commit
+    envVars:
+      - key: REACT_APP_BACKEND_URL
+        value: https://abrisia-plan-ca.onrender.com
+      - key: CI
+        value: "false"
+      - key: NODE_VERSION
+        value: "20"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+    domains:
+      - www.abrisia-plan.ca # Render envoie abrisia-plan.ca vers www
+    routes:
+      - type: redirect
+        source: /plan-camp-et-cabane-a-peche
+        destination: /plan-de-maison
+      - type: redirect
+        source: /plan-agrandissement-maison
+        destination: /plan-de-maison
+      # Admin, contrats, factures... : la page d'accueil charge le site, qui affiche la bonne page
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /images/a-propos/noemie.jpg
+        name: X-Robots-Tag
+        value: noindex, noimageindex
+      # Ces fichiers changent de nom à chaque version : l'appareil peut les garder (moins de Go par mois)
+      - path: /static/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
