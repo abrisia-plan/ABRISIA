@@ -203,7 +203,7 @@ const AdminPanel = () => {
               return (
                 <Button key={item.id} variant={actif ? 'default' : 'ghost'}
                   className={`w-full justify-start ${actif ? 'bg-foret' : ''}`}
-                  onClick={() => { setActiveTab(item.id); setMenuOuvert(false); }}>
+                  onClick={() => { if (item.page) { navigate(item.page); return; } setActiveTab(item.id); setMenuOuvert(false); }}>
                   <Icone className="w-4 h-4 mr-2" />
                   {item.label}
                 </Button>
@@ -420,6 +420,7 @@ const MENU_EQUIPE = [
   { id: 'messages', label: 'Messages', icone: MessageSquare },
   { id: 'partenaires', label: 'Espace Pro (partenaires)', icone: Briefcase },
   { id: 'materiaux', label: 'Calculateur de matériaux', icone: Calculator },
+  { id: 'atelier', label: 'Abrisia Atelier (dessin)', icone: PencilRuler, page: '/admin/atelier' },
   { id: 'projects', label: 'Inspirations', icone: ImageIcon },
   { id: 'kits', label: 'Collection ABRISIA', icone: HomeIcon },
 ];

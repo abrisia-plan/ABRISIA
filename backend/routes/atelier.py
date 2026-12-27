@@ -1,33 +1,52 @@
 """Abrisia Atelier (l'application de dessin de plans) dans l'admin.
 
-Réservé à l'administratrice. Le serveur garde :
-- l'application elle-même (une page HTML, mise à jour par le bouton de l'admin,
-  jamais dans ce dépôt, qui est public);
-- les plans (collection `atelier_plans`);
-- les images de terrain (voir file_storage).
+Réservé à l'administratrice et à l'équipe ; chaque personne a ses propres plans.
+- L'application : backend/atelier/*.bin, compressée et chiffrée parce que ce dépôt est public.
+  La clé est dans la base (settings, « atelier_cle »). Mise à jour : backend/atelier/emballer.py.
+- Les plans : collection `atelier_plans`. Les images de terrain : voir file_storage.
 """
-import gzip
 import logging
 import re
-from datetime import datetime, timezone
+import time
+import zlib
+from pathlib import Path
 from typing import Optional
 
+from cryptography.fernet import Fernet, InvalidToken
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 import file_storage
-from auth import require_admin
+from auth import require_equipe
 from database import get_database
+from password_utils import verify_password
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/admin/atelier", tags=["atelier"])
 
-MAX_APP = 8 * 1024 * 1024
 MAX_PLAN = 8 * 1024 * 1024
 MAX_IMAGE = 8 * 1024 * 1024
-ID_PLAN = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+ID_PLAN = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
+DOSSIER = Path(__file__).resolve().parent.parent / "atelier"
+FICHIERS = {"page": "text/html; charset=utf-8", "hors-ligne": "text/javascript; charset=utf-8"}
+
+_verifies = set()  # mots de passe (hachés) déjà vérifiés comme changés
+_fichiers = {}
+
+
+async def acces(current_user: dict = Depends(require_equipe)):
+    """L'atelier reste fermé tant que le compte admin garde le mot de passe de départ du site."""
+    if current_user["role"] == "admin":
+        user = await get_database().users.find_one({"email": current_user["email"]}, {"password": 1})
+        if user["password"] not in _verifies:
+            if await run_in_threadpool(verify_password, "admin123", user["password"]):
+                raise HTTPException(status_code=428, detail="Change d'abord ton mot de passe.")
+            _verifies.add(user["password"])
+    return current_user
+
+
+router = APIRouter(prefix="/admin/atelier", tags=["atelier"])
 
 
 class Plan(BaseModel):
@@ -51,55 +70,42 @@ async def _corps(request: Request, maximum: int) -> bytes:
 
 # ---------- L'application ----------
 
-@router.get("/application")
-async def lire_application(current_user: dict = Depends(require_admin)):
-    fiche = await get_database().settings.find_one({"_id": "atelier_application"})
-    doc = await file_storage.get_file_doc(fiche["file_id"]) if fiche else None
-    if not doc:
-        raise HTTPException(status_code=404, detail="L'application n'est pas encore installée.")
-    return Response(
-        content=await file_storage.read_bytes(doc),
-        media_type="text/html; charset=utf-8",
-        headers={"Content-Encoding": "gzip", "Cache-Control": "no-store"},
-    )
-
-
-@router.put("/application")
-async def installer_application(request: Request, current_user: dict = Depends(require_admin)):
-    """Installe ou met à jour l'application (le fichier index.html). Les plans ne sont pas touchés."""
-    data = await _corps(request, MAX_APP)
-    try:
-        debut = data.decode("utf-8")[:20000]
-    except UnicodeDecodeError:
-        debut = ""
-    if "<title>Abrisia Atelier</title>" not in debut:
-        raise HTTPException(status_code=400, detail="Ce fichier n'est pas Abrisia Atelier.")
-    info = await file_storage.save_file(
-        await run_in_threadpool(gzip.compress, data), "abrisia-atelier.html.gz", "application/gzip", "atelier")
-    ancienne = await get_database().settings.find_one_and_update(
-        {"_id": "atelier_application"},
-        {"$set": {"file_id": info["id"], "updated_at": datetime.now(timezone.utc)}}, upsert=True)
-    if ancienne:
-        await file_storage.delete_file(ancienne["file_id"])
-    logger.info("Abrisia Atelier mis à jour")
-    return {"success": True}
+@router.get("/application/{nom}")
+async def lire_application(nom: str, current_user: dict = Depends(acces)):
+    if nom not in FICHIERS:
+        raise HTTPException(status_code=404, detail="Fichier introuvable.")
+    if nom not in _fichiers:
+        fiche = await get_database().settings.find_one({"_id": "atelier_cle"})
+        try:
+            _fichiers[nom] = Fernet(fiche["cle"]).decrypt((DOSSIER / f"{nom}.bin").read_bytes())
+        except (TypeError, OSError, InvalidToken) as e:
+            logger.error(f"Abrisia Atelier illisible ({nom}) : {type(e).__name__}")
+            raise HTTPException(status_code=503, detail="L'application n'est pas encore installée.")
+    return Response(content=_fichiers[nom], media_type=FICHIERS[nom],
+                    headers={"Content-Encoding": "gzip", "Cache-Control": "no-store"})
 
 
 # ---------- Les plans ----------
 
 @router.get("/plans")
-async def lire_plans(current_user: dict = Depends(require_admin)):
-    curseur = get_database().atelier_plans.find({"user": current_user["id"]})
-    return {"plans": [
-        {"id": p["plan"], "name": p["name"], "updated": p["updated"], "json": p["json"], "deleted": p["deleted"]}
-        async for p in curseur]}
+async def lire_plans(depuis: int = 0, current_user: dict = Depends(acces)):
+    """Tous les plans de la personne, ou seulement ceux reçus depuis la dernière lecture"""
+    maintenant = int(time.time() * 1000)
+    filtre = {"user": current_user["id"]}
+    if depuis:
+        filtre["recu"] = {"$gte": depuis - 10000}
+    return {"lu": maintenant, "plans": [
+        {"id": p["plan"], "name": p["name"], "updated": p["updated"], "deleted": p["deleted"],
+         "json": None if p["json"] is None else zlib.decompress(p["json"]).decode("utf-8")}
+        async for p in get_database().atelier_plans.find(filtre)]}
 
 
 @router.put("/plans/{plan_id}")
-async def garder_plan(plan_id: str, plan: Plan, current_user: dict = Depends(require_admin)):
+async def garder_plan(plan_id: str, plan: Plan, current_user: dict = Depends(acces)):
     if not ID_PLAN.match(plan_id):
         raise HTTPException(status_code=400, detail="Plan invalide.")
-    if plan.json_ and len(plan.json_.encode("utf-8")) > MAX_PLAN:
+    contenu = None if plan.json_ is None else plan.json_.encode("utf-8")
+    if contenu and len(contenu) > MAX_PLAN:
         raise HTTPException(status_code=413, detail="Plan trop gros.")
     plans = get_database().atelier_plans
     cle = f"{current_user['id']}:{plan_id}"
@@ -109,14 +115,15 @@ async def garder_plan(plan_id: str, plan: Plan, current_user: dict = Depends(req
         return {"success": True, "garde": False}
     await plans.replace_one({"_id": cle}, {
         "user": current_user["id"], "plan": plan_id, "name": plan.name, "updated": plan.updated,
-        "json": plan.json_, "deleted": plan.deleted, "recu": datetime.now(timezone.utc)}, upsert=True)
+        "json": None if contenu is None else zlib.compress(contenu), "deleted": plan.deleted,
+        "recu": int(time.time() * 1000)}, upsert=True)
     return {"success": True, "garde": True}
 
 
 # ---------- Les images de terrain ----------
 
 @router.post("/images")
-async def garder_image(request: Request, current_user: dict = Depends(require_admin)):
+async def garder_image(request: Request, current_user: dict = Depends(acces)):
     data = await _corps(request, MAX_IMAGE)
     if not data.startswith(b"\xff\xd8\xff"):
         raise HTTPException(status_code=400, detail="Image JPEG attendue.")
@@ -125,7 +132,7 @@ async def garder_image(request: Request, current_user: dict = Depends(require_ad
 
 
 @router.get("/images/{image_id}")
-async def lire_image(image_id: str, current_user: dict = Depends(require_admin)):
+async def lire_image(image_id: str, current_user: dict = Depends(acces)):
     doc = await file_storage.get_file_doc(image_id)
     if not doc or doc.get("folder") != "atelier-images" or doc.get("user") != current_user["id"]:
         raise HTTPException(status_code=404, detail="Image introuvable.")

@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
-import { ArrowLeft, Loader2, Upload } from 'lucide-react';
-import { useToast } from '../../hooks/use-toast';
+import { ArrowLeft, Loader2 } from 'lucide-react';
+import MonMotDePasse from './MonMotDePasse';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api/admin/atelier`;
 
@@ -37,10 +37,13 @@ const brancher = (fenetre, surSession) => {
       onSnapshot(recevoir, erreur) {
         let arret = false;
         let minuterie = null;
+        let depuis = 0;
         const lire = async () => {
           try {
-            const { plans } = await (await suivi('/plans')).json();
-            if (!arret) recevoir({ docs: plans.map(p => ({ id: p.id, data: () => p })), metadata: { fromCache: false } });
+            const { plans, lu } = await (await suivi(`/plans?depuis=${depuis}`)).json();
+            if (arret) return;
+            depuis = lu;
+            recevoir({ docs: plans.map(p => ({ id: p.id, data: () => p })), metadata: { fromCache: false } });
           } catch (err) {
             // Le serveur gratuit se réveille parfois lentement : on réessaie, le plan reste sur l'appareil
             if (err.status === 401 || err.status === 403) erreur?.(err);
@@ -92,54 +95,68 @@ const brancher = (fenetre, surSession) => {
   fenetre.claude = { use: async (nom) => services[nom] || null };
 };
 
+// L'application garde aussi les plans sur l'appareil. Si une autre personne ouvre l'atelier sur le même
+// ordinateur, on range les plans de la première à part : ils ne se mélangent jamais.
+const COMPTE = 'atelier_compte';
+const changerCompte = (compte) => {
+  const avant = localStorage.getItem(COMPTE);
+  if (avant && avant !== compte) {
+    const cles = Object.keys(localStorage);
+    cles.filter(c => c.startsWith('abrisia-')).forEach(c => {
+      const v = localStorage.getItem(c);
+      localStorage.removeItem(c);
+      localStorage.setItem(`atelier:${avant}:${c}`, v);
+    });
+    const debut = `atelier:${compte}:`;
+    cles.filter(c => c.startsWith(debut)).forEach(c => {
+      const v = localStorage.getItem(c);
+      localStorage.removeItem(c);
+      localStorage.setItem(c.slice(debut.length), v);
+    });
+  }
+  localStorage.setItem(COMPTE, compte);
+};
+
+// La version à télécharger pour l'ordinateur (gros fichier, demandé seulement au besoin)
+const horsLigne = async (script) => {
+  try {
+    script.src = URL.createObjectURL(await (await appel('/application/hors-ligne')).blob());
+  } catch {
+    script.dispatchEvent(new Event('error'));
+  }
+};
+
 // Page « Abrisia Atelier » de l'admin : l'application de dessin en plein écran
 const Atelier = () => {
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const fichier = useRef(null);
   const [page, setPage] = useState(null);
-  const [etat, setEtat] = useState('charge'); // charge | pret | vide | erreur
+  const [etat, setEtat] = useState('charge'); // charge | pret | motdepasse | erreur
   const [session, setSession] = useState(true);
-  const [envoi, setEnvoi] = useState(false);
 
   const charger = useCallback(async () => {
     setEtat('charge');
     try {
-      const html = await (await appel('/application')).text();
+      const html = await (await appel('/application/page')).text();
+      changerCompte(JSON.parse(localStorage.getItem('adminUser') || '{}').email || 'inconnu');
       // <base> : le fichier de la vue 3D est dans /atelier/
-      setPage(html.replace(/<head>/i, '<head><base href="/atelier/"><script>parent.__brancherAtelier(window)</script>'));
+      setPage(html
+        .replace(/<head>/i, '<head><base href="/atelier/"><script>parent.__atelier.brancher(window)</script>')
+        .replace("s.src='hors-ligne.js'", 'parent.__atelier.horsLigne(s)'));
       setEtat('pret');
     } catch (err) {
       if (err.status === 401) { localStorage.removeItem('authToken'); navigate('/admin'); return; }
-      if (err.status === 403) { navigate('/admin/panel'); return; }
-      setEtat(err.status === 404 ? 'vide' : 'erreur');
+      if (err.status === 403) { navigate('/admin'); return; }
+      setEtat(err.status === 428 ? 'motdepasse' : 'erreur');
     }
   }, [navigate]);
 
   useEffect(() => {
     if (!localStorage.getItem('authToken')) { navigate('/admin'); return undefined; }
     document.title = 'Abrisia Atelier';
-    window.__brancherAtelier = (fenetre) => brancher(fenetre, () => setSession(false));
+    window.__atelier = { brancher: (fenetre) => brancher(fenetre, () => setSession(false)), horsLigne };
     charger();
-    return () => { delete window.__brancherAtelier; };
+    return () => { delete window.__atelier; };
   }, [charger, navigate]);
-
-  const installer = async (e) => {
-    const f = e.target.files[0];
-    e.target.value = '';
-    if (!f) return;
-    setEnvoi(true);
-    try {
-      await appel('/application', { method: 'PUT', headers: { 'Content-Type': 'text/html' }, body: f });
-      toast({ title: 'Abrisia Atelier est à jour', description: "Tes plans n'ont pas changé." });
-      setPage(null);
-      await charger();
-    } catch (err) {
-      toast({ title: "Le fichier n'a pas été installé", description: err.message, variant: 'destructive' });
-    } finally {
-      setEnvoi(false);
-    }
-  };
 
   return (
     <div className="h-screen flex flex-col bg-gray-50" style={{ height: '100dvh' }}>
@@ -147,10 +164,6 @@ const Atelier = () => {
         <Button size="sm" variant="ghost" className="text-white hover:bg-teal-800 hover:text-white h-7" onClick={() => navigate('/admin/panel')}>
           <ArrowLeft className="w-4 h-4 mr-1" /> Admin
         </Button>
-        <Button size="sm" variant="ghost" className="text-white hover:bg-teal-800 hover:text-white h-7" disabled={envoi} onClick={() => fichier.current.click()}>
-          {envoi ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Upload className="w-4 h-4 mr-1" />} Mettre à jour
-        </Button>
-        <input ref={fichier} type="file" accept=".html,text/html" className="hidden" data-testid="atelier-fichier" onChange={installer} />
       </div>
 
       {!session && (
@@ -169,10 +182,12 @@ const Atelier = () => {
           <p>L'atelier s'ouvre. Si le serveur dormait, ça peut prendre une minute.</p>
         </div>
       )}
-      {etat === 'vide' && (
+      {etat === 'motdepasse' && (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 px-4 text-center">
-          <p className="text-slate-700">L'application n'est pas encore installée ici. Choisis le fichier d'Abrisia Atelier.</p>
-          <Button className="bg-teal-800 hover:bg-teal-900" disabled={envoi} onClick={() => fichier.current.click()}>Choisir le fichier</Button>
+          <p className="text-lg font-semibold text-slate-800">Une étape avant d'ouvrir l'atelier</p>
+          <p className="text-slate-700 max-w-md">Ton compte a encore le mot de passe de départ du site, et d'autres personnes peuvent le connaître. Choisis-en un nouveau pour protéger tes plans et tes clients.</p>
+          <MonMotDePasse />
+          <Button className="bg-teal-800 hover:bg-teal-900" onClick={charger}>C'est changé, ouvrir l'atelier</Button>
         </div>
       )}
       {etat === 'erreur' && (
