@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-26 : Abrisia Atelier : version 55 (trous d'escaliers à tous les étages, radon dans le mur de plomberie, inventaire « Autres murs »).
 - 2026-12-26 : Abrisia Atelier : version 54 (matériaux de cuisine et de maison, vue 3D).
 - 2026-12-26 : Le site est maintenant hébergé gratuitement chez Render, avec le serveur (réglages dans `render.yaml`). L'adresse abrisia-plan.ca ne change pas.
 - 2026-12-26 : Abrisia Atelier : version 51 (dessins DXF, petite vue 3D à côté du plan, zoom dans les feuilles, « Partir de zéro »).
