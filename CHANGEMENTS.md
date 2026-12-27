@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-27 : Abrisia Atelier : version 61 (fenêtres de toit).
 - 2026-12-27 : Abrisia Atelier : version 60 (un mur différent par façade, flèches de la coupe complètes).
 - 2026-12-27 : Abrisia Atelier : version 59 (choix du client à comparer et à signer, ensembles de cuisine).
 - 2026-12-27 : Abrisia Atelier : version 58 (un étage et demi : chambres sous le toit, lucarnes ouvertes).
