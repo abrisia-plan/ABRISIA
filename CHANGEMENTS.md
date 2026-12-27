@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-26 : Abrisia Atelier : version 51 (dessins DXF, petite vue 3D à côté du plan, zoom dans les feuilles, « Partir de zéro »).
 - 2026-12-26 : Admin : si on est déjà connectée, la page de connexion ouvre le panneau directement (la connexion dure 30 jours par appareil). Atelier : le mot de passe de départ se remplace une seule fois, avec une seule case, et l'atelier s'ouvre tout de suite.
 - 2026-12-26 : Écran de chargement (site et admin) : le vert ne pâlit plus. Il reste pareil, puis la page apparaît d'un coup, sans fondu ; en admin, le mode sombre attend que l'écran soit parti.
 - 2026-12-26 : Admin, calculateur de matériaux : la liste « Client » montre seulement les dossiers ouverts. Les dossiers fermés (Josée Bellavance, David Gaudreault) n'y sont plus. Rien n'est effacé : ils restent dans « Dossiers fermés », avec leurs calculs.

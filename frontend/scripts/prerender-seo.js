@@ -80,6 +80,9 @@ for (const page of pages) {
   fs.writeFileSync(path.join(outDir, 'index.html'), html);
 }
 
+// Sur Render : page de secours pour les adresses sans fichier (admin, contrats, factures...). Vercel le fait déjà tout seul.
+if (process.env.RENDER) fs.copyFileSync(path.join(buildDir, 'index.html'), path.join(buildDir, '404.html'));
+
 // Plan du site pour Google : seulement les pages visibles
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + visibles.map((p) => `  <url><loc>${SITE}${p === '/' ? '/' : p}</loc></url>`).join('\n')
