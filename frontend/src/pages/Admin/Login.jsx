@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -9,6 +9,17 @@ import { useToast } from '../../hooks/use-toast';
 import { authService, handleApiError } from '../../services/api';
 import { marquerAppareilAdmin } from '../../lib/visits';
 import { useModeEquipe } from '../../components/ModeSombre';
+
+// Déjà connectée sur cet appareil (la connexion dure 30 jours) : pas besoin de redonner le mot de passe
+const dejaConnectee = () => {
+  try {
+    const partie = localStorage.getItem('authToken').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { role } = JSON.parse(localStorage.getItem('adminUser'));
+    return JSON.parse(atob(partie)).exp * 1000 > Date.now() && (role === 'admin' || role === 'editor');
+  } catch {
+    return false;
+  }
+};
 
 const Login = () => {
   useModeEquipe(); // même mode (noir ou clair) que le site et l'admin
@@ -20,6 +31,7 @@ const Login = () => {
     password: ''
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [connectee] = useState(dejaConnectee);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -69,6 +81,8 @@ const Login = () => {
       setIsLoading(false);
     }
   };
+
+  if (connectee) return <Navigate to="/admin/panel" replace />;
 
   return (
     <div className="min-h-screen bg-stone-100 flex items-center justify-center py-12 px-4">

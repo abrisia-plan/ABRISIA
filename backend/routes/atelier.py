@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 import file_storage
-from auth import require_equipe
+from auth import MOT_DE_PASSE_DEPART, require_equipe
 from database import get_database
 from password_utils import verify_password
 
@@ -40,7 +40,7 @@ async def acces(current_user: dict = Depends(require_equipe)):
     if current_user["role"] == "admin":
         user = await get_database().users.find_one({"email": current_user["email"]}, {"password": 1})
         if user["password"] not in _verifies:
-            if await run_in_threadpool(verify_password, "admin123", user["password"]):
+            if await run_in_threadpool(verify_password, MOT_DE_PASSE_DEPART, user["password"]):
                 raise HTTPException(status_code=428, detail="Change d'abord ton mot de passe.")
             _verifies.add(user["password"])
     return current_user

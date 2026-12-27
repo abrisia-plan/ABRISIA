@@ -14,6 +14,9 @@ SECRET_KEY = os.environ.get("JWT_SECRET_KEY", "")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30 * 24 * 60  # 30 jours
 
+# Mot de passe des comptes à leur création : il est écrit dans le code, donc à changer
+MOT_DE_PASSE_DEPART = "admin123"
+
 # Security scheme
 security = HTTPBearer()
 

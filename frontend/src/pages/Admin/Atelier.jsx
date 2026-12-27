@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import MonMotDePasse from './MonMotDePasse';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api/admin/atelier`;
 
@@ -27,6 +28,7 @@ const brancher = (fenetre, surSession) => {
     try {
       return await appel(chemin, options);
     } catch (err) {
+      if (err.status === 401) localStorage.removeItem('authToken');
       if (err.status === 401 || err.status === 403) surSession();
       throw err;
     }
@@ -126,6 +128,47 @@ const horsLigne = async (script) => {
   }
 };
 
+// Une seule fois : remplacer le mot de passe de départ, sans le retaper puisqu'elle est déjà connectée
+const PremierMotDePasse = ({ surChange }) => {
+  const [nouveau, setNouveau] = useState('');
+  const [erreur, setErreur] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const envoyer = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setErreur('');
+    try {
+      const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/auth/me/password`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` },
+        body: JSON.stringify({ nouveau }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Erreur');
+      surChange();
+    } catch (err) {
+      setErreur(err.message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={envoyer} className="w-full max-w-sm space-y-3 text-left">
+      <div>
+        <Label htmlFor="premier-mdp">Ton nouveau mot de passe (10 caractères ou plus)</Label>
+        {/* Visible : elle voit ce qu'elle écrit, donc pas besoin de l'écrire deux fois */}
+        <Input id="premier-mdp" type="text" autoComplete="new-password" autoCapitalize="none" spellCheck={false}
+          value={nouveau} onChange={e => setNouveau(e.target.value)} className="mt-1 bg-white" minLength={10} required />
+      </div>
+      {erreur && <p className="text-sm text-red-700">{erreur}</p>}
+      <Button type="submit" disabled={busy} className="w-full bg-teal-800 hover:bg-teal-900">
+        {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Enregistrer et ouvrir l'atelier
+      </Button>
+    </form>
+  );
+};
+
 // Page « Abrisia Atelier » de l'admin : l'application de dessin en plein écran
 const Atelier = () => {
   const navigate = useNavigate();
@@ -184,10 +227,9 @@ const Atelier = () => {
       )}
       {etat === 'motdepasse' && (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 px-4 text-center">
-          <p className="text-lg font-semibold text-slate-800">Une étape avant d'ouvrir l'atelier</p>
-          <p className="text-slate-700 max-w-md">Ton compte a encore le mot de passe de départ du site, et d'autres personnes peuvent le connaître. Choisis-en un nouveau pour protéger tes plans et tes clients.</p>
-          <MonMotDePasse />
-          <Button className="bg-teal-800 hover:bg-teal-900" onClick={charger}>C'est changé, ouvrir l'atelier</Button>
+          <p className="text-lg font-semibold text-slate-800">Une seule fois, puis c'est fini</p>
+          <p className="text-slate-700 max-w-md">Ton compte a encore le mot de passe de départ, et d'autres personnes peuvent le trouver. Choisis le tien et note-le : l'atelier s'ouvre tout de suite après.</p>
+          <PremierMotDePasse surChange={charger} />
         </div>
       )}
       {etat === 'erreur' && (

@@ -4,7 +4,7 @@ from models import (
     SuccessResponse, ListResponse, UserUpdate
 )
 from database import get_database
-from auth import verify_password, create_access_token, get_password_hash, require_admin, get_current_user
+from auth import MOT_DE_PASSE_DEPART, verify_password, create_access_token, get_password_hash, require_admin, get_current_user
 from bson import ObjectId
 from datetime import datetime
 from collections import defaultdict
@@ -199,14 +199,14 @@ async def get_current_user_info(current_user: dict = Depends(get_current_user)):
 
 @router.put("/me/password")
 async def change_my_password(data: dict, current_user: dict = Depends(get_current_user)):
-    """Changer son propre mot de passe (il faut connaître l'actuel)"""
-    actuel = data.get("actuel") or ""
+    """Changer son propre mot de passe (il faut connaître l'actuel, sauf si c'est encore celui de départ)"""
+    actuel = data.get("actuel") or MOT_DE_PASSE_DEPART
     nouveau = data.get("nouveau") or ""
     if len(nouveau) < 10:
         raise HTTPException(status_code=400, detail="Le nouveau mot de passe doit avoir au moins 10 caractères.")
     if nouveau == actuel:
         raise HTTPException(status_code=400, detail="Le nouveau mot de passe doit être différent de l'actuel.")
-    if nouveau.lower() in ("admin123", "abrisia123", "motdepasse", "password123"):
+    if nouveau.lower() in (MOT_DE_PASSE_DEPART, "abrisia123", "motdepasse", "password123"):
         raise HTTPException(status_code=400, detail="Ce mot de passe est trop facile à deviner.")
     db = get_database()
     user = await db.users.find_one({"email": current_user["email"]})
