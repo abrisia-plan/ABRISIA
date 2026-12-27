@@ -6,6 +6,7 @@ La clé est la même que dans la base (settings, « atelier_cle »). Ne jamais l
 """
 import gzip
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -19,3 +20,7 @@ for nom, fichier in {"page": "index.html", "hors-ligne": "hors-ligne.js"}.items(
         sys.exit(f"{fichier} n'est pas Abrisia Atelier")
     (ici / f"{nom}.bin").write_bytes(cle.encrypt(gzip.compress(data, 9, mtime=0)))
     print(nom, (ici / f"{nom}.bin").stat().st_size // 1024, "Ko")
+
+# Bibliothèques libres (licence MIT, avis gardé dans le fichier) : publiques, chargées seulement au besoin
+for fichier in ("three.min.js", "dwg.js"):
+    shutil.copyfile(source / fichier, ici.parents[1] / "frontend" / "public" / "atelier" / fichier)
