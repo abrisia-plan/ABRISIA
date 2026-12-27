@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-27 : Abrisia Atelier : version 59 (choix du client à comparer et à signer, ensembles de cuisine).
 - 2026-12-27 : Abrisia Atelier : version 58 (un étage et demi : chambres sous le toit, lucarnes ouvertes).
 - 2026-12-27 : Abrisia Atelier : version 57 (écran de départ « Où veux-tu aller ? »).
 - 2026-12-27 : Abrisia Atelier : version 56 (ouvre les dessins AutoCAD DWG, liste de vérification du plan, cloisons mieux accotées).
