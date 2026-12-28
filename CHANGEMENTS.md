@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-27 : Abrisia Atelier : version 66 (niveaux sans bulle).
 - 2026-12-27 : Abrisia Atelier : version 65 (feuilles en français ou en anglais).
 - 2026-12-27 : Abrisia Atelier : version 64 (serres, véranda, solarium et verrière).
 - 2026-12-27 : Abrisia Atelier : version 63 (projet d'une seule pièce).
