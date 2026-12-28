@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-27 : Abrisia Atelier : version 70 (maison existante d'après une photo, toit courbé de galerie, volets, feuille de relevé).
 - 2026-12-27 : Abrisia Atelier : version 69 (type « Maison écologique »).
 - 2026-12-27 : Abrisia Atelier : version 68 (branchements, chauffage et conduits placés, besoins par pièce).
 - 2026-12-27 : Abrisia Atelier : version 67 (menu en 5 étapes, palette de couleurs à glisser, bouton Chauffage corrigé).
