@@ -43,6 +43,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-29 : Abrisia Atelier : version 86 (plans de meubles : bois franc, assemblages, meubles mixtes, fichier CNC ; modifications de l'acheteur sur une feuille).
 - 2026-12-29 : Textes harmonisés partout (site, courriels, contrat, Collection), avec l'accord de Noémie : « devis » partout, aucun prix avant le devis (le prix estimé est enlevé du Premier contact), délais clairs, rendez-vous juste après la demande de devis, bandes dorées et ligne verte, pied de courriel vert et doré, article 12 et cases photos au contrat, avis de visite photo, question « Recommanderiez-vous » de 1 à 5 (pour Noémie seulement), courriels de facture et de plans pour la Collection, « agrandissement » retiré du Remerciement (non). Tous les textes ajoutés sont dans l'admin (« Courriels et textes du site »). L'offre de janvier et le parrainage restent cachés tant que Noémie n'a pas choisi les montants.
 - 2026-12-29 : Site : courriel à Noémie et remerciement au client quand quelqu'un veut personnaliser un modèle ; page « Page introuvable » ; la bulle de l'assistant attend que l'avis des cookies soit fermé ; photo d'accueil et photo du chalet copiées sur le site.
 - 2026-12-29 : Achat d'un plan : le courriel reçu par Noémie dit « Paiement reçu par carte » quand c'est payé, et la caisse affiche « Préparation du paiement… » pendant que le serveur se réveille.
