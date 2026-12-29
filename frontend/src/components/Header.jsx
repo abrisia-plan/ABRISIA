@@ -71,7 +71,7 @@ const Header = () => {
 
   return (
     <>
-    <header className="fixed top-0 left-0 right-0 z-50 bg-stone-50/95 backdrop-blur-sm border-b border-stone-200/50 shadow-sm">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-stone-50/95 backdrop-blur-sm border-b border-stone-200/50 shadow-sm pb-1">
       <BandeDoree phrases={phrases} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-2 lg:py-1">
@@ -154,7 +154,8 @@ const Header = () => {
           </div>
         )}
       </div>
-      <div className={`h-1 bg-[#10635c] transition-opacity duration-200 ${enHaut ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" data-testid="ligne-verte" />
+      {/* Elle déborde de 2 px : elle couvre la bordure pâle du menu, à tous les niveaux de zoom */}
+      <div className={`absolute inset-x-0 -bottom-0.5 h-1.5 bg-[#10635c] transition-opacity duration-200 ${enHaut ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" data-testid="ligne-verte" />
     </header>
     {/* Même hauteur que la bande dorée : les pages gardent leur espace sous le menu */}
     {phrases.length > 0 && <div className="h-9" aria-hidden="true" />}

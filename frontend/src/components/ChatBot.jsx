@@ -72,7 +72,7 @@ const ChatBot = () => {
   });
   const [sautille, setSautille] = useState(false);
   const [bulle, setBulle] = useState(false);
-  // La bulle attend que l'avis des cookies soit fermé : sinon elle en cache le texte sur cellulaire
+  // La bulle attend que l'avis des cookies soit fermé : sinon elle en cache le texte sur cellulaire, et le bouton rond cache « Accepter » sur ordinateur
   const [cookiesChoisis, setCookiesChoisis] = useState(() => {
     try { return !!localStorage.getItem('cookieConsent'); } catch { return true; }
   });
@@ -224,7 +224,7 @@ const ChatBot = () => {
           </button>
         </div>
       )}
-      {!isOpen && (
+      {!isOpen && cookiesChoisis && (
         <button
           onClick={() => setIsOpen(true)}
           className={`fixed bottom-6 right-6 z-50 w-14 h-14 bg-teal-700 hover:bg-teal-800 text-white rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110 ${sautille ? 'animate-bounce' : ''}`}
