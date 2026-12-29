@@ -3,7 +3,7 @@
 Réservé à l'administratrice et à l'équipe ; chaque personne a ses propres plans.
 - L'application : backend/atelier/*.bin, compressée et chiffrée parce que ce dépôt est public.
   La clé est dans la base (settings, « atelier_cle »). Mise à jour : backend/atelier/emballer.py.
-- Les plans : collection `atelier_plans`. Les images de terrain : voir file_storage.
+- Les plans : collection `atelier_plans`. Les images de terrain et les plans officiels (PDF) : voir file_storage.
 """
 import logging
 import re
@@ -28,6 +28,7 @@ logger = logging.getLogger(__name__)
 
 MAX_PLAN = 8 * 1024 * 1024
 MAX_IMAGE = 8 * 1024 * 1024
+PLACE_OFFICIELS = 150 * 1024 * 1024  # la base gratuite est petite : on garde de la place pour le reste du site
 ID_PLAN = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 DOSSIER = Path(__file__).resolve().parent.parent / "atelier"
 FICHIERS = {"page": "text/html; charset=utf-8", "hors-ligne": "text/javascript; charset=utf-8"}
@@ -165,3 +166,54 @@ async def lire_image(image_id: str, current_user: dict = Depends(acces)):
     if not doc or doc.get("folder") != "atelier-images" or doc.get("user") != current_user["id"]:
         raise HTTPException(status_code=404, detail="Image introuvable.")
     return Response(content=await file_storage.read_bytes(doc), media_type="image/jpeg")
+
+
+# ---------- Les plans officiels : les PDF terminés, gardés en privé ----------
+
+def _fiche_officielle(doc: dict) -> dict:
+    return {"id": str(doc["_id"]), "nom": doc["nom"], "plan": doc["plan"], "statut": doc["statut"], "client": doc["client"],
+            "date": doc["created_at"].strftime("%Y-%m-%dT%H:%M:%SZ"), "taille": doc["size"]}
+
+
+async def _officiel(fichier_id: str, current_user: dict) -> dict:
+    doc = await file_storage.get_file_doc(fichier_id)
+    if not doc or doc.get("folder") != "atelier-officiels" or doc.get("user") != current_user["id"]:
+        raise HTTPException(status_code=404, detail="Plan officiel introuvable.")
+    return doc
+
+
+@router.post("/officiels")
+async def garder_officiel(request: Request, nom: str = "", plan: str = "", statut: str = "", client: str = "",
+                          current_user: dict = Depends(acces)):
+    """Garde une copie du PDF. Chaque envoi crée une nouvelle copie : rien n'est jamais remplacé."""
+    data = await _corps(request, file_storage.MAX_FILE_SIZE)
+    if not data.startswith(b"%PDF-"):
+        raise HTTPException(status_code=400, detail="Le plan officiel doit être un PDF.")
+    pris = [x async for x in get_database().stored_files.aggregate([
+        {"$match": {"folder": "atelier-officiels"}}, {"$group": {"_id": None, "total": {"$sum": "$size"}}}])]
+    if pris and pris[0]["total"] + len(data) > PLACE_OFFICIELS:
+        raise HTTPException(status_code=413, detail="Il n'y a plus de place pour les plans officiels. Efface une vieille copie.")
+    nom = nom.strip()[:200] or "Plan"
+    fichier = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", nom).strip()[:120] or "Plan"
+    info = await file_storage.save_file(data, f"{fichier}.pdf", "application/pdf", "atelier-officiels", user=current_user["id"],
+                                        nom=nom, plan=plan[:100], statut=statut.strip()[:80], client=client.strip()[:200])
+    return _fiche_officielle(await file_storage.get_file_doc(info["id"]))
+
+
+@router.get("/officiels")
+async def lire_officiels(current_user: dict = Depends(acces)):
+    return [_fiche_officielle(d) async for d in get_database().stored_files.find(
+        {"folder": "atelier-officiels", "user": current_user["id"]}).sort("_id", -1)]
+
+
+@router.get("/officiels/{fichier_id}")
+async def ouvrir_officiel(fichier_id: str, current_user: dict = Depends(acces)):
+    doc = await _officiel(fichier_id, current_user)
+    return Response(content=await file_storage.read_bytes(doc), media_type="application/pdf", headers={"Cache-Control": "no-store"})
+
+
+@router.delete("/officiels/{fichier_id}")
+async def effacer_officiel(fichier_id: str, current_user: dict = Depends(acces)):
+    await _officiel(fichier_id, current_user)
+    await file_storage.delete_file(fichier_id)
+    return {"success": True}

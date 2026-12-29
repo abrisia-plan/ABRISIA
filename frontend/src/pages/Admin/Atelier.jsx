@@ -96,6 +96,20 @@ const brancher = (fenetre, surSession) => {
 
   fenetre.claude = { use: async (nom) => services[nom] || null };
 
+  // Les plans officiels : les PDF terminés, gardés en privé dans le compte de la personne
+  const officiel = (id) => `/officiels/${encodeURIComponent(id)}`;
+  fenetre.claude.officiels = {
+    garder: async ({ nom, pdf, plan, statut, client }) => {
+      const infos = new URLSearchParams({ nom: nom || '', plan: plan || '', statut: statut || '', client: client || '' });
+      return (await suivi(`/officiels?${infos}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: pdf,
+      })).json();
+    },
+    liste: async () => (await suivi('/officiels')).json(),
+    ouvrir: async (id) => (await suivi(officiel(id))).blob(),
+    supprimer: async (id) => { await suivi(officiel(id), { method: 'DELETE' }); },
+  };
+
   // « Remplir avec un acheteur du site » : seulement pour l'administratrice (le serveur le vérifie aussi).
   // Sans cette fonction, l'application cache son bouton.
   let admin = false;
