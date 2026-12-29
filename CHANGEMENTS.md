@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-29 : Abrisia Atelier : version 85 (toit mansarde, feuilles par pièce, millimètres, matériaux d'un agrandissement).
 - 2026-12-29 : Abrisia Atelier : version 84 (rénovation, pièces, décors préférés).
 - 2026-12-29 : Abrisia Atelier : version 83 (plans officiels : une copie figée et son PDF gardés en privé dans l'admin).
 - 2026-12-29 : Abrisia Atelier : version 82 (météo en 3D, vraies fenêtres dans les lucarnes, fermes de toit apparentes).
