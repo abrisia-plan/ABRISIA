@@ -310,8 +310,8 @@ async def ventes_par_modele(db) -> dict:
     Calculé à partir des commandes, donc juste aussi pour les modèles ajoutés plus tard."""
     ventes = {}
     async for o in db.kit_orders.find({"status": {"$in": ["paid", "completed"]}}, {"kit_id": 1, "items": 1, "modification": 1}):
-        if (o.get("modification") or {}).get("plan_deja_paye"):
-            continue  # modifications d'un plan déjà compté comme vendu
+        if (o.get("modification") or {}).get("plan_deja_paye") or (o.get("modification") or {}).get("meubles"):
+            continue  # modifications d'un plan déjà compté comme vendu, ou plans de meubles seulement
         ids = {str(it.get("product_id")) for it in (o.get("items") or []) if it.get("product_id")} or {str(o.get("kit_id"))}
         for pid in ids:
             ventes[pid] = ventes.get(pid, 0) + 1

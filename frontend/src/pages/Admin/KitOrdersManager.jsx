@@ -398,7 +398,7 @@ const KitOrdersManager = () => {
                     <p className="text-2xl font-bold text-teal-700">{formatPrice(order.totalAmount)}</p>
                     <div className="text-sm text-gray-500">
                       <span>Base: {formatPrice(order.basePrice)}</span>
-                      {order.modification && <span> + modifications {formatPrice(order.modification.prix)}</span>}
+                      {order.modification && <span> + {order.modification.meubles ? 'plans de meubles' : 'modifications'} {formatPrice(order.modification.prix)}</span>}
                       {order.includeMaterials && (
                         <span className="text-bois"> + {formatPrice(order.materialsPrice)}</span>
                       )}
@@ -462,7 +462,7 @@ const KitOrdersManager = () => {
                     </div>
                   </div>
                   {selectedOrder.modification ? (
-                    <p className="mt-3 pt-3 border-t text-sm">Plan avec modifications : une fois payé, dessine-le dans l'atelier avec « Remplir avec un acheteur du site », puis envoie-le au client par courriel.</p>
+                    <p className="mt-3 pt-3 border-t text-sm">{selectedOrder.modification.meubles ? 'Plans de meubles : une fois payés, dessine-les' : 'Plan avec modifications : une fois payé, dessine-le'} dans l'atelier avec « Remplir avec un acheteur du site », puis envoie-le au client par courriel.</p>
                   ) : (
                     <>
                       <PlansCartouche order={selectedOrder} onDone={(maj) => setSelectedOrder(o => ({ ...o, ...maj }))} />

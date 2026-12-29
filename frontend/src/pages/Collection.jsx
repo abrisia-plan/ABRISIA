@@ -19,6 +19,7 @@ import VideoEmbed from '../components/VideoEmbed';
 import CardSlideshow from '../components/CardSlideshow';
 import { surfaceAvecPieds } from '../lib/surface';
 import { estMeuble, MeublesEntete, MeubleConstruire } from '../components/MeublesTextes';
+import { DialogueMeubles, InvitationMeubles, LigneMeubles, estMaison } from '../components/DemanderMeubles';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 // Lien PayPal.me de l'entreprise (variable Vercel REACT_APP_PAYPAL_ME_URL, ex. https://paypal.me/MonCompte).
@@ -157,6 +158,14 @@ const Collection = () => {
       .catch(() => {});
     // eslint-disable-next-line
   }, [searchParams]);
+
+  // « Demander mes meubles » : la maison choisie ; le lien du courriel de confirmation ouvre aussi la demande (?meubles=<id>)
+  const [meublesPour, setMeublesPour] = useState(null);
+  const meublesId = searchParams.get('meubles');
+  useEffect(() => {
+    const maison = meublesId && models.find(m => m.id === meublesId);
+    if (maison && estMaison(maison)) setMeublesPour(maison);
+  }, [meublesId, models]);
 
   const loadModels = useCallback(async (filterParams = {}) => {
     try {
@@ -780,12 +789,12 @@ const Collection = () => {
                 )}
 
                 {/* Prix + Ajouter au panier */}
-                <div className="bg-teal-50 p-4 rounded-lg flex items-center justify-between">
+                <div className="bg-teal-50 p-4 rounded-lg flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="text-sm text-gray-500">Prix total</p>
                     <p className="text-3xl font-bold text-teal-800">{formatPrice(getCurrentPrice())}</p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       onClick={addToCart}
                       className="bg-teal-700 hover:bg-teal-800"
@@ -808,6 +817,9 @@ const Collection = () => {
                     ? 'Vous achetez le plan, pas le meuble. Vérifiez toutes les mesures avant de couper.'
                     : "Selon l'emplacement du projet, certaines modifications ou validations supplémentaires peuvent être nécessaires avant la construction."}
                 </p>
+                {estMaison(selectedModel) && (
+                  <LigneMeubles onClick={() => { setSelectedModel(null); setMeublesPour(selectedModel); }} />
+                )}
               </div>
             </>
           )}
@@ -1154,10 +1166,15 @@ const Collection = () => {
               <p>Votre paiement est confirmé (commande {paidOrder.orderNumber}).</p>
               <p>{paidOrder.kitName}</p>
               <p>Une confirmation a été envoyée à <strong>{paidOrder.customerEmail}</strong>. Vos fichiers vous seront envoyés par courriel.</p>
+              {paidOrder.meublesPour && (
+                <InvitationMeubles onClick={() => { setMeublesPour(paidOrder.meublesPour); setPaidOrder(null); }} />
+              )}
             </div>
           )}
         </DialogContent>
       </Dialog>
+
+      {meublesPour && <DialogueMeubles modele={meublesPour} onClose={() => setMeublesPour(null)} />}
     </div>
   );
 };

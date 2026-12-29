@@ -4,6 +4,9 @@
 2. Noémie donne le prix des modifications (admin, Commandes Collection) : le client reçoit un lien personnel.
 3. Il paie le plan et les modifications d'un seul coup : commande kit_orders avec un champ « modification ».
 4. Le dessin commence seulement une fois payé : « Préliminaire », puis « Plan final » quand le client approuve.
+
+Même parcours pour « Demander mes meubles » (demande_type « meubles ») : le client paie seulement les plans
+de ses meubles. La maison est notée, jamais facturée ni dite « payée ».
 """
 from datetime import datetime
 from typing import Optional
@@ -64,11 +67,15 @@ def _nom_plan(plan: dict) -> str:
     return " – ".join(x for x in (plan["product_name"], plan.get("variant_name")) if x)
 
 
+def _meubles(lead: dict) -> bool:
+    return (lead.get("data") or {}).get("demande_type") == "meubles"
+
+
 def _panier(offre: dict) -> dict:
     """Ce que le client paie : le plan (sauf s'il l'a déjà acheté) et les modifications, au prix annoncé dans son courriel."""
-    items = [] if offre["plan_deja_paye"] else [offre["plan"]]
+    items = [] if offre["plan_deja_paye"] or offre.get("meubles") else [offre["plan"]]
     if offre["prix"] > 0:
-        items.append({"product_id": None, "product_name": "Modifications demandées", "variant_name": None, "selected_options": [],
+        items.append({"product_id": None, "product_name": "Plans de meubles" if offre.get("meubles") else "Modifications demandées", "variant_name": None, "selected_options": [],
                       "unit_price": offre["prix"], "options_total": 0, "quantity": 1, "item_total": offre["prix"]})
     sous_total = round(sum(i["item_total"] for i in items), 2)
     return {"items": items, "subtotal": sous_total, **compute_taxes(sous_total)}
@@ -120,7 +127,7 @@ async def lire_demandes(admin=Depends(require_admin)):
         etat = ("final" if payee["modification"].get("statut") == "final" else "a_dessiner") if payee \
             else "prix_envoye" if offre and offre.get("envoyee_le") else "nouvelle"
         fiches.append({
-            "id": str(lead["_id"]), "etat": etat, "date": lead["created_at"].isoformat(),
+            "id": str(lead["_id"]), "meubles": _meubles(lead), "etat": etat, "date": lead["created_at"].isoformat(),
             "nom": f"{d.get('first_name') or ''} {d.get('last_name') or ''}".strip(), "courriel": d.get("email") or "",
             "telephone": d.get("phone") or "", "adresse": (payee or {}).get("project_address") or d.get("project_address") or "",
             "modele": _nom_plan(plan) if plan else d.get("model_name") or "", "demande": d.get("message") or "",
@@ -148,12 +155,12 @@ async def donner_prix(lead_id: str, data: Prix, admin=Depends(require_admin)):
     db = get_database()
     lead = await _demande(lead_id)
     if not data.liste.strip():
-        raise HTTPException(status_code=400, detail="Écris les modifications comprises dans ce prix.")
+        raise HTTPException(status_code=400, detail="Écris les meubles compris dans ce prix." if _meubles(lead) else "Écris les modifications comprises dans ce prix.")
     plan = await _plan_choisi(db, lead.get("data") or {})
     if not plan:
         raise HTTPException(status_code=400, detail="Ce modèle n'est plus dans ta Collection.")
     offre = {"prix": round(data.prix, 2), "liste": data.liste.strip(), "message": data.message.strip(),
-             "plan_deja_paye": data.plan_deja_paye, "plan": plan, "envoyee_le": None}
+             "plan_deja_paye": data.plan_deja_paye and not _meubles(lead), "meubles": _meubles(lead), "plan": plan, "envoyee_le": None}
     if _panier(offre)["total"] < 0.5:
         raise HTTPException(status_code=400, detail="Le total à payer doit être d'au moins 0,50 $.")
     try:
@@ -220,7 +227,8 @@ async def lire_offre(lead_id: str, t: str = ""):
                     break
     d, offre = lead.get("data") or {}, lead["offre"]
     panier = _panier(offre)
-    return {"prenom": d.get("first_name") or "", "modele": _nom_plan(offre["plan"]),
+    from routes.payments import _maison_achetee
+    return {"meubles_pour": await _maison_achetee(db, payee) if payee else None, "meubles": bool(offre.get("meubles")), "prenom": d.get("first_name") or "", "modele": _nom_plan(offre["plan"]),
             "options": [o["name"] for o in offre["plan"]["selected_options"]],
             "prix_plan": offre["plan"]["item_total"], "plan_deja_paye": offre["plan_deja_paye"], "prix_modifications": offre["prix"],
             "liste": offre["liste"], "message": offre.get("message", ""), "taxes": panier["tax_amount"], "total": panier["total"],
@@ -253,13 +261,13 @@ async def payer(lead_id: str, data: Paiement):
         if await _regler_sessions(db, await _commandes(db, lead["_id"])):
             return {"paye": True}
         r = await creer_commande_stripe(
-            db, panier, kit_id=offre["plan"]["product_id"], kit_name=f"{_nom_plan(offre['plan'])} (avec modifications)",
+            db, panier, kit_id=offre["plan"]["product_id"], kit_name=f"{_nom_plan(offre['plan'])} ({'plans de meubles' if offre.get('meubles') else 'avec modifications'})",
             client={"name": f"{d.get('first_name') or ''} {d.get('last_name') or ''}".strip(), "email": d["email"], "phone": d.get("phone")},
             project_address=data.project_address, notes=d.get("message"),
             success_url=retour + "&paiement=ok", cancel_url=retour,
-            extra={"base_price": 0.0 if offre["plan_deja_paye"] else offre["plan"]["item_total"],
+            extra={"base_price": 0.0 if offre["plan_deja_paye"] or offre.get("meubles") else offre["plan"]["item_total"],
                    "modification": {"lead_id": str(lead["_id"]), "liste": offre["liste"], "prix": offre["prix"],
-                                    "plan_deja_paye": offre["plan_deja_paye"], "statut": "preliminaire"}})
+                                    "plan_deja_paye": offre["plan_deja_paye"], "meubles": bool(offre.get("meubles")), "statut": "preliminaire"}})
     except stripe.error.StripeError as e:
         logger.error(f"Paiement des modifications : {e}")
         raise HTTPException(status_code=502, detail="Le paiement n'a pas pu démarrer. Réessayez dans une minute.")

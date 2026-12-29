@@ -266,7 +266,7 @@ class EmailService:
                          f'<td style="{cellule} text-align: right;">{order_data["materials_price"]:.2f} $</td></tr>')
         modif = order_data.get('modification')
         if modif:
-            materiaux += (f'<tr><td style="{cellule}"><strong>Modifications</strong><br><span style="white-space: pre-wrap;">{html.escape(modif["liste"])}</span></td>'
+            materiaux += (f'<tr><td style="{cellule}"><strong>{"Plans de meubles" if modif.get("meubles") else "Modifications"}</strong><br><span style="white-space: pre-wrap;">{html.escape(modif["liste"])}</span></td>'
                           f'<td style="{cellule} text-align: right; vertical-align: top;">{modif["prix"]:.2f} $</td></tr>')
         taxes = ""
         if order_data.get('tax_amount'):
@@ -305,8 +305,11 @@ class EmailService:
             prenom = order_data['customer_name'].split(' ')[0] if order_data['customer_name'] else ''
             subject = email_texts.get('kit_confirmation_objet')
             modif = order_data.get('modification')
-            texte = email_texts.get('modif_payee' if modif else 'kit_confirmation_facture' if awaiting_invoice else 'kit_confirmation_payee')
+            texte = email_texts.get('meubles_payee' if modif and modif.get('meubles') else 'modif_payee' if modif else 'kit_confirmation_facture' if awaiting_invoice else 'kit_confirmation_payee')
             fin = email_texts.get('modif_fin' if modif else 'kit_confirmation_fin')
+            maison = order_data.get('meubles_pour')
+            meubles = (email_texts.as_html(email_texts.get('meubles_invitation'), modele=maison['name'])
+                       + self._gros_bouton(f"{self.app_url}/collection?meubles={maison['id']}", 'Demander mes meubles')) if maison else ''
             body = f"""
                         <p style="font-size: 16px;">Bonjour {prenom},</p>
                         <h2 style="color: #0f766e; margin: 20px 0 10px 0; font-size: 20px;">{'Commande reçue' if awaiting_invoice else 'Commande confirmée'}</h2>
@@ -314,6 +317,7 @@ class EmailService:
                         {self._kit_tableau(order_data)}
                         {email_texts.as_html(fin)}
                         {self._gros_bouton(f"{self.app_url}/rendez-vous", 'Choisir mon rendez-vous')}
+                        {meubles}
                         <p style="margin-top: 20px; font-size: 14px;">Au plaisir,<br><strong>Abrisia Plan</strong></p>
             """
             return self._send_email(order_data['customer_email'], subject, self._wrap_email(body))
@@ -366,10 +370,10 @@ class EmailService:
             subject = f"🛒 Nouvelle commande kit #{order_data['order_number']} - {order_data['customer_name']}"
             
             modif = order_data.get('modification')
-            modif_html = f"""<h3 style="color: #0f766e;">✏️ Modifications à dessiner ({modif['prix']:.2f} $)</h3>
+            modif_html = f"""<h3 style="color: #0f766e;">✏️ {'Meubles' if modif.get('meubles') else 'Modifications'} à dessiner ({modif['prix']:.2f} $)</h3>
                         <p style="white-space: pre-wrap; background: #f8f9fa; border-radius: 8px; padding: 15px;">{html.escape(modif['liste'])}</p>
                         <p><strong>Adresse du projet :</strong> {html.escape(order_data.get('project_address') or 'Non précisée')}</p>""" if modif else ''
-            reste = "Tu peux commencer à dessiner les modifications." if modif else "Il reste à envoyer le plan au client."
+            reste = ("Tu peux commencer à dessiner les meubles." if modif.get('meubles') else "Tu peux commencer à dessiner les modifications.") if modif else "Il reste à envoyer le plan au client."
             materials_info = "❌ Non incluse" if not order_data.get('include_materials') else f"✅ Incluse (+{order_data['materials_price']:.2f} $)"
             
             if order_data.get('status') == 'paid':
@@ -1119,9 +1123,10 @@ class EmailService:
         try:
             esc = lambda key: html.escape(str(demande.get(key) or ''))
             nom = f"{demande.get('first_name') or ''} {demande.get('last_name') or ''}".strip()
-            subject = f"🏠 Modèle à personnaliser - {demande.get('model_name') or 'Collection'} - {nom}".replace('\n', ' ').replace('\r', ' ')
+            meubles = demande.get('demande_type') == 'meubles'
+            subject = f"{'🪑 Meubles demandés' if meubles else '🏠 Modèle à personnaliser'} - {demande.get('model_name') or 'Collection'} - {nom}".replace('\n', ' ').replace('\r', ' ')
             body = f"""
-                <h2 style="color: #0f766e; margin: 0 0 16px 0;">Demande de personnalisation d'un modèle</h2>
+                <h2 style="color: #0f766e; margin: 0 0 16px 0;">{'Demande de meubles pour une maison' if meubles else "Demande de personnalisation d'un modèle"}</h2>
                 <p style="color: #64748b; font-size: 13px; margin: 0 0 16px 0;">{_now_qc().strftime('%d/%m/%Y à %H:%M')}</p>
                 <table style="width: 100%; margin-bottom: 20px;">
                     <tr><td style="padding: 6px 0; font-weight: bold; width: 30%;">Modèle :</td><td>{esc('model_name') or 'Non précisé'}</td></tr>
@@ -1133,7 +1138,7 @@ class EmailService:
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 15px; border-left: 4px solid #0f766e;">
                     <p style="margin: 0; white-space: pre-wrap;">{esc('message') or 'Aucun message'}</p>
                 </div>
-                <p>Le client n'a rien payé. Donne ton prix pour les modifications dans l'admin, à « Commandes Collection » : il recevra un lien pour payer le plan et les modifications.</p>
+                <p>Le client n'a rien payé. Donne ton prix pour les {'plans des meubles' if meubles else 'modifications'} dans l'admin, à « Commandes Collection » : il recevra un lien pour payer {'les plans de ses meubles' if meubles else 'le plan et les modifications'}.</p>
                 {self._gros_bouton(self.app_url + '/admin', "Ouvrir l'admin")}
             """
             return self._send_email(os.getenv('ADMIN_EMAIL', 'abrisia0plan@gmail.com'), subject, self._wrap_email(body))
@@ -1144,12 +1149,13 @@ class EmailService:
     def send_customize_confirmation(self, demande):
         """Au client qui veut modifier un modèle : sa demande est gratuite, et voici la suite."""
         try:
+            cle = 'meubles_recue' if demande.get('demande_type') == 'meubles' else 'modif_recue'
             body = f"""
                 <h2 style="color: #0f766e; margin: 0 0 16px 0;">Votre demande est bien reçue</h2>
-                {email_texts.as_html(email_texts.get('modif_recue'), prenom=demande.get('first_name'), modele=demande.get('model_name') or 'choisi')}
+                {email_texts.as_html(email_texts.get(cle), prenom=demande.get('first_name'), modele=demande.get('model_name') or 'choisi')}
                 <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
             """
-            return self._send_email(demande['email'], email_texts.get('modif_recue_objet'), self._wrap_email(body))
+            return self._send_email(demande['email'], email_texts.get(cle + '_objet'), self._wrap_email(body))
         except Exception as e:
             logger.error(f"Erreur confirmation de personnalisation: {str(e)}")
             return False
@@ -1160,23 +1166,25 @@ class EmailService:
             argent = lambda v: f"{v:,.2f}".replace(',', ' ').replace('.', ',') + ' $'
             case = 'padding: 10px; border-bottom: 1px solid #e5e7eb;'
             ligne = lambda nom, prix: f'<tr><td style="{case}">{nom}</td><td style="{case} text-align: right; white-space: nowrap; vertical-align: top;">{prix}</td></tr>'
+            meubles = bool(offre.get('meubles'))
+            cle = 'meubles_prix' if meubles else 'modif_prix'
             options = ''.join(f'<br>+ {html.escape(o["name"])}' for o in offre['plan']['selected_options'])
             message = f'<p style="white-space: pre-wrap;">{html.escape(offre["message"])}</p>' if offre.get('message') else ''
             body = f"""
-                <h2 style="color: #0f766e; margin: 0 0 16px 0;">Le prix de vos modifications</h2>
-                {email_texts.as_html(email_texts.get('modif_prix'), prenom=demande.get('first_name'), modele=modele)}
+                <h2 style="color: #0f766e; margin: 0 0 16px 0;">Le prix de vos {'plans de meubles' if meubles else 'modifications'}</h2>
+                {email_texts.as_html(email_texts.get(cle), prenom=demande.get('first_name'), modele=modele)}
                 {message}
                 <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-                    {ligne('Plan ' + html.escape(modele) + options, 'Déjà payé' if offre['plan_deja_paye'] else argent(offre['plan']['item_total']))}
-                    {ligne('<strong>Modifications</strong><br><span style="white-space: pre-wrap;">' + html.escape(offre['liste']) + '</span>', argent(offre['prix']))}
+                    {'' if meubles else ligne('Plan ' + html.escape(modele) + options, 'Déjà payé' if offre['plan_deja_paye'] else argent(offre['plan']['item_total']))}
+                    {ligne('<strong>' + ('Plans de meubles' if meubles else 'Modifications') + '</strong><br><span style="white-space: pre-wrap;">' + html.escape(offre['liste']) + '</span>', argent(offre['prix']))}
                     {ligne('Taxes (TPS + TVQ)', argent(panier['tax_amount'])) if panier['tax_amount'] else ''}
                     {ligne('<strong>Total</strong>', '<strong>' + argent(panier['total']) + '</strong>')}
                 </table>
                 {self._gros_bouton(lien, 'Voir et payer', 'Paiement sécurisé par carte. Le dessin commence une fois le paiement reçu.')}
-                {email_texts.as_html(email_texts.get('modif_prix_fin'))}
+                {email_texts.as_html(email_texts.get(cle + '_fin'))}
                 <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
             """
-            return self._send_email(demande['email'], email_texts.get('modif_prix_objet'), self._wrap_email(body))
+            return self._send_email(demande['email'], email_texts.get(cle + '_objet'), self._wrap_email(body))
         except Exception as e:
             logger.error(f"Erreur envoi du prix des modifications: {str(e)}")
             return False

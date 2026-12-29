@@ -8,6 +8,7 @@ from email_service import email_service
 from sales_tax import compute_taxes
 import stripe
 import os
+import re
 import logging
 
 logger = logging.getLogger(__name__)
@@ -166,6 +167,20 @@ async def create_checkout_session(data: CreateCheckoutSession):
         raise HTTPException(status_code=500, detail="Erreur lors de la création du paiement")
 
 
+async def _maison_achetee(db, order: dict):
+    """La première maison de la commande, pour l'invitation « Demander mes meubles » (page de remerciement et courriel).
+    None si la commande n'a que des meubles, des garages… Même règle dans frontend/src/components/DemanderMeubles.jsx."""
+    if (order.get("modification") or {}).get("meubles"):
+        return None
+    for it in order.get("items") or []:
+        pid = str(it.get("product_id") or "")
+        p = await db.products.find_one({"_id": ObjectId(pid)}, {"name": 1, "type_modele": 1}) if ObjectId.is_valid(pid) else None
+        sorte = (p or {}).get("type_modele") or ""
+        if p and (re.search("maison|chalet", sorte, re.I) or not re.search("meuble|garage|remise|cabanon", sorte, re.I)):
+            return {"id": pid, "name": p.get("name", "")}
+    return None
+
+
 async def _mark_order_paid(db, order: dict) -> bool:
     """Passe la commande à « payée » une seule fois, puis envoie courriels et Zoho.
     Retourne False si elle était déjà payée (pas de doublon de courriels)."""
@@ -185,6 +200,7 @@ async def _mark_order_paid(db, order: dict) -> bool:
     if order.get("cart_session_id"):
         await db.carts.delete_one({"session_id": order["cart_session_id"]})
     try:
+        order["meubles_pour"] = await _maison_achetee(db, order)
         email_service.send_kit_order_confirmation_to_client(order)
         email_service.send_kit_order_notification_to_admin(order)
     except Exception as email_error:
@@ -241,7 +257,10 @@ async def verify_payment(order_id: str, session_id: Optional[str] = None):
             except stripe.error.StripeError as e:
                 logger.error(f"❌ Erreur vérification Stripe: {e}")
 
-        return {"success": True, "status": order["status"], "order": _order_summary(order)}
+        resume = _order_summary(order)
+        if order["status"] == "paid":
+            resume["meublesPour"] = await _maison_achetee(db, order)
+        return {"success": True, "status": order["status"], "order": resume}
     except HTTPException:
         raise
     except Exception as e:

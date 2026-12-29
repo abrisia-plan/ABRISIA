@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Loader2, CreditCard, Check } from 'lucide-react';
 import { argent } from './Contrat';
+import { InvitationMeubles } from '../components/DemanderMeubles';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -10,6 +11,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 // modifications, puis paie les deux d'un coup. Le dessin commence seulement une fois payé.
 const Modifications = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const t = params.get('t') || '';
   const retour = params.get('paiement') === 'ok';
@@ -79,26 +81,27 @@ const Modifications = () => {
           <div className="text-center space-y-4" data-testid="modifications-payees">
             <div className="mx-auto w-14 h-14 rounded-full bg-teal-100 flex items-center justify-center"><Check className="w-7 h-7 text-teal-700" /></div>
             <h1 className="text-2xl font-bold">Merci, votre paiement est reçu !</h1>
-            <p>Commande {data.commande} : {data.modele}, avec vos modifications.</p>
-            <p>Nous commençons à dessiner. Vous recevrez d'abord un plan préliminaire à vérifier, puis votre plan final quand vous l'aurez approuvé.</p>
+            <p>Commande {data.commande} : {data.meubles ? `plans de meubles pour la maison ${data.modele}.` : `${data.modele}, avec vos modifications.`}</p>
+            <p>Nous commençons à dessiner. {data.meubles ? "Vous recevrez d'abord des plans préliminaires à vérifier, puis vos plans finaux quand vous les aurez approuvés." : "Vous recevrez d'abord un plan préliminaire à vérifier, puis votre plan final quand vous l'aurez approuvé."}</p>
+            {data.meubles_pour && <InvitationMeubles onClick={() => navigate(`/collection?meubles=${data.meubles_pour.id}`)} />}
           </div>
         ) : (
           <>
-            <h1 className="text-2xl font-bold">Votre plan avec vos modifications</h1>
+            <h1 className="text-2xl font-bold">{data.meubles ? 'Vos plans de meubles' : 'Votre plan avec vos modifications'}</h1>
             {retour && <p className="rounded-lg bg-teal-50 border border-teal-200 p-3 text-teal-900" role="status">Nous vérifions votre paiement. Ne payez pas une deuxième fois : vous recevrez une confirmation par courriel.</p>}
-            <p>Bonjour {data.prenom}, voici le prix pour votre projet.</p>
+            <p>Bonjour {data.prenom}, {data.meubles ? `voici le prix des plans de meubles pour votre maison ${data.modele}. Vous achetez les plans, pas les meubles.` : 'voici le prix pour votre projet.'}</p>
             {data.message && <p className="whitespace-pre-wrap">{data.message}</p>}
             <div className="rounded-lg border border-stone-200 divide-y divide-stone-200">
-              <div className="flex justify-between gap-4 p-3">
+              {!data.meubles && <div className="flex justify-between gap-4 p-3">
                 <div>
                   <p className="font-medium">Plan {data.modele}</p>
                   {data.options.length > 0 && <p className="text-sm text-slate-600">{data.options.join(', ')}</p>}
                 </div>
                 <span className="whitespace-nowrap">{data.plan_deja_paye ? 'Déjà payé' : argent(data.prix_plan)}</span>
-              </div>
+              </div>}
               <div className="flex justify-between gap-4 p-3">
                 <div>
-                  <p className="font-medium">Modifications</p>
+                  <p className="font-medium">{data.meubles ? 'Plans de meubles' : 'Modifications'}</p>
                   <p className="text-sm text-slate-600 whitespace-pre-wrap">{data.liste}</p>
                 </div>
                 <span className="whitespace-nowrap">{argent(data.prix_modifications)}</span>

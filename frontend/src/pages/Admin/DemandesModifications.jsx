@@ -35,7 +35,7 @@ const Demande = ({ d, onChange }) => {
   const [prix, setPrix] = useState(d.offre ? String(d.offre.prix) : '');
   const [liste, setListe] = useState(d.offre?.liste || d.demande);
   const [mot, setMot] = useState(d.offre?.message || '');
-  const [dejaPaye, setDejaPaye] = useState(d.offre ? d.offre.plan_deja_paye : !!d.deja_achete);
+  const [dejaPaye, setDejaPaye] = useState(d.offre ? d.offre.plan_deja_paye : !d.meubles && !!d.deja_achete);
   const [occupe, setOccupe] = useState(false);
   const [nom, couleur] = ETATS[d.etat];
   const montant = prix.trim() === '' ? NaN : Number(prix.replace(/\s/g, '').replace(',', '.'));
@@ -64,7 +64,7 @@ const Demande = ({ d, onChange }) => {
           {d.commande && <span className="font-mono text-sm text-teal-700">{d.commande}</span>}
         </div>
         <div>
-          <p className="font-semibold text-lg">{d.modele || 'Modèle non précisé'}</p>
+          <p className="font-semibold text-lg">{d.meubles && 'Meubles pour : '}{d.modele || 'Modèle non précisé'}</p>
           {d.options.length > 0 && <p className="text-sm text-gray-600">Options : {d.options.join(', ')}</p>}
           <p className="text-sm text-gray-600">
             {d.nom} · <a href={`mailto:${d.courriel}`} className="text-teal-700 underline">{d.courriel}</a>{d.telephone && ` · ${d.telephone}`}
@@ -72,7 +72,7 @@ const Demande = ({ d, onChange }) => {
           <p className="text-sm text-gray-600">Adresse du projet : {d.adresse || 'pas encore donnée'}</p>
         </div>
         <div className="bg-gray-50 rounded-lg p-3 text-sm">
-          <p className="text-gray-500">{paye ? 'Modifications à dessiner :' : 'Ce que le client demande :'}</p>
+          <p className="text-gray-500">{paye ? d.meubles ? 'Meubles à dessiner :' : 'Modifications à dessiner :' : 'Ce que le client demande :'}</p>
           <p className="whitespace-pre-wrap text-gray-900">{(paye ? d.offre?.liste : d.demande) || 'Aucun détail écrit'}</p>
         </div>
 
@@ -84,31 +84,31 @@ const Demande = ({ d, onChange }) => {
           <p className="text-sm text-red-700">Ce modèle n'est plus dans ta Collection : réponds au client par courriel.</p>
         ) : !ouvert ? (
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            {d.offre && <span>Modifications : {argent(d.offre.prix)}. Total à payer : <strong>{argent(d.offre.total)}</strong></span>}
+            {d.offre && <span>{d.meubles ? 'Plans de meubles' : 'Modifications'} : {argent(d.offre.prix)}. Total à payer : <strong>{argent(d.offre.total)}</strong></span>}
             <Button size="sm" variant="outline" onClick={() => setOuvert(true)}>Changer le prix</Button>
           </div>
         ) : (
           <div className="space-y-3 border-t pt-3">
             {d.deja_achete && <p className="text-sm text-teal-800">Ce client a déjà acheté ce plan (commande {d.deja_achete}).</p>}
             <div>
-              <Label htmlFor={`liste-${d.id}`}>Modifications comprises dans ton prix (le client les voit)</Label>
+              <Label htmlFor={`liste-${d.id}`}>{d.meubles ? 'Meubles compris' : 'Modifications comprises'} dans ton prix (le client les voit)</Label>
               <Textarea id={`liste-${d.id}`} value={liste} onChange={(e) => setListe(e.target.value)} rows={3} className="mt-1" />
             </div>
             <div>
-              <Label htmlFor={`prix-${d.id}`}>Prix des modifications ($)</Label>
+              <Label htmlFor={`prix-${d.id}`}>Prix des {d.meubles ? 'plans de meubles' : 'modifications'} ($)</Label>
               <Input id={`prix-${d.id}`} inputMode="decimal" value={prix} onChange={(e) => setPrix(e.target.value)} className="mt-1 max-w-[10rem]" />
             </div>
             <div>
               <Label htmlFor={`mot-${d.id}`}>Un mot pour le client (facultatif)</Label>
               <Textarea id={`mot-${d.id}`} value={mot} onChange={(e) => setMot(e.target.value)} rows={2} className="mt-1" />
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            {!d.meubles && <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={dejaPaye} onChange={(e) => setDejaPaye(e.target.checked)} />
               Il a déjà payé le plan : lui demander seulement les modifications
-            </label>
+            </label>}
             {montant >= 0 && (
               <p className="text-sm text-gray-700">
-                {dejaPaye ? 'Modifications seulement' : `Plan ${argent(d.prix_plan)} + modifications ${argent(montant)}`} = <strong>{argent((dejaPaye ? 0 : d.prix_plan) + montant)}</strong> avant taxes
+                {d.meubles ? 'Plans de meubles seulement' : dejaPaye ? 'Modifications seulement' : `Plan ${argent(d.prix_plan)} + modifications ${argent(montant)}`} = <strong>{argent((dejaPaye || d.meubles ? 0 : d.prix_plan) + montant)}</strong> avant taxes
               </p>
             )}
             <Button onClick={envoyer} disabled={occupe || !(montant >= 0) || !liste.trim()} className="bg-teal-700 hover:bg-teal-800" data-testid="envoyer-prix">
@@ -134,7 +134,7 @@ const DemandesModifications = () => {
   return (
     <section className="space-y-3" data-testid="demandes-modifications">
       <div>
-        <h3 className="text-xl font-bold text-gray-900">Plans avec modifications</h3>
+        <h3 className="text-xl font-bold text-gray-900">Plans avec modifications et meubles demandés</h3>
         <p className="text-gray-600 text-sm">Commence à dessiner seulement quand c'est payé.</p>
       </div>
       {demandes.map((d) => <Demande key={`${d.id}-${d.etat}`} d={d} onChange={charger} />)}

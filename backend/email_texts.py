@@ -248,6 +248,24 @@ DEFAULTS["modif_prix_fin"] = ("Après votre paiement, vous recevrez un plan pré
                               "Une question, ou un changement à corriger ? Répondez simplement à ce courriel avant de payer.")
 DEFAULTS["modif_payee"] = ("Merci pour votre commande ! Votre paiement est reçu : nous commençons à dessiner vos modifications.\n\n"
                            "Vous recevrez d'abord un plan préliminaire à vérifier, puis votre plan final quand vous l'aurez approuvé.")
+# Collection, « Demander mes meubles » : même parcours, le client paie seulement les plans de ses meubles
+DEFAULTS["meubles_invitation"] = ("Des meubles faits pour votre maison {modele} ? Vanité, garde-robe, commode, bibliothèque : "
+                                  "demandez les plans de meubles dessinés aux mesures exactes de votre maison. La demande est gratuite.")
+DEFAULTS["meubles_recue_objet"] = "Votre demande de meubles – Abrisia Plan"
+DEFAULTS["meubles_recue"] = ("Bonjour {prenom},\n\nMerci ! Nous avons reçu votre demande de plans de meubles pour la maison {modele}. "
+                             "Votre demande est gratuite et ne vous engage à rien.\n\n"
+                             "La suite :\n"
+                             "1. Nous regardons vos meubles et nous vous envoyons le prix des plans par courriel dans les 24 heures ouvrables.\n"
+                             "2. S'il vous convient, vous payez en ligne.\n"
+                             "3. Nous dessinons, puis vous recevez des plans préliminaires à vérifier.\n"
+                             "4. Quand vous les approuvez, vous recevez vos plans finaux : construisez vos meubles vous-même ou remettez les plans à votre ébéniste.\n\n"
+                             "Vous achetez les plans, pas les meubles. Un détail à ajouter ? Répondez simplement à ce courriel.")
+DEFAULTS["meubles_prix_objet"] = "Le prix de vos plans de meubles – Abrisia Plan"
+DEFAULTS["meubles_prix"] = "Bonjour {prenom},\n\nNous avons regardé les meubles demandés pour votre maison {modele}. Voici le prix des plans :"
+DEFAULTS["meubles_prix_fin"] = ("Vous achetez les plans, pas les meubles. Après votre paiement, vous recevrez des plans préliminaires à vérifier, puis vos plans finaux quand vous les aurez approuvés.\n\n"
+                                "Une mesure a changé pendant la construction ? Répondez simplement à ce courriel avant de payer.")
+DEFAULTS["meubles_payee"] = ("Merci pour votre commande ! Votre paiement est reçu : nous commençons à dessiner vos meubles.\n\n"
+                             "Vous recevrez d'abord des plans préliminaires à vérifier, puis vos plans finaux quand vous les aurez approuvés.")
 DEFAULTS["modif_fin"] = "Une question ? Répondez à ce courriel, ou choisissez votre rendez-vous."
 
 # Textes du site (page « Courriels et textes » de l'admin, onglet « Site ») : lus par le site public
@@ -372,6 +390,13 @@ LABELS = {
     "modif_prix": "Collection, modifications : texte avant le prix ({modele} = le modèle)",
     "modif_prix_fin": "Collection, modifications : texte après le bouton pour payer",
     "modif_payee": "Collection, modifications : paiement reçu",
+    "meubles_invitation": "Collection, confirmation d'achat d'une maison : invitation à demander ses meubles ({modele} = la maison)",
+    "meubles_recue_objet": "Collection, meubles : objet de la demande reçue",
+    "meubles_recue": "Collection, meubles : demande reçue ({modele} = la maison)",
+    "meubles_prix_objet": "Collection, meubles : objet du courriel du prix",
+    "meubles_prix": "Collection, meubles : texte avant le prix ({modele} = la maison)",
+    "meubles_prix_fin": "Collection, meubles : texte après le bouton pour payer",
+    "meubles_payee": "Collection, meubles : paiement reçu",
     "modif_fin": "Collection, modifications : fin du courriel de paiement reçu",
     "site_bandes_haut": "Site : bande dorée du haut (une phrase par ligne, elles changent toutes seules)",
     "site_bande_bas": "Site : bande dorée du bas",
