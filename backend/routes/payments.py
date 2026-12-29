@@ -53,6 +53,87 @@ async def _items_from_kit(db, data: CreateCheckoutSession) -> dict:
     return {"items": items, "subtotal": subtotal, **compute_taxes(subtotal)}
 
 
+def _label(it: dict) -> str:
+    return " – ".join(x for x in (it["product_name"], it.get("variant_name")) if x)
+
+
+async def creer_commande_stripe(db, cart: dict, *, kit_id, kit_name: str, client: dict, project_address, notes,
+                                success_url: str, cancel_url: str, extra: dict = None) -> dict:
+    """Enregistre la commande « en attente » et ouvre la page de paiement Stripe.
+    Sert au panier de la Collection et aux plans avec modifications (routes/modifications.py)."""
+    order_count = await db.kit_orders.count_documents({})
+    order_number = f"KIT-{datetime.utcnow().strftime('%Y%m')}-{(order_count + 1):04d}"
+
+    order_doc = {
+        "order_number": order_number,
+        "kit_id": kit_id,
+        "kit_name": kit_name,
+        "items": cart["items"],
+        "customer_name": client["name"],
+        "customer_email": client["email"],
+        "customer_phone": client.get("phone"),
+        "project_address": (project_address or "").strip()[:200],
+        "include_materials": False,
+        "base_price": cart["subtotal"],
+        "materials_price": 0.0,
+        "subtotal": cart["subtotal"],
+        "tax_amount": cart["tax_amount"],
+        "total_amount": cart["total"],
+        "currency": "CAD",
+        "status": "pending",
+        "payment_method": "stripe",
+        "payment_confirmed_at": None,
+        "stripe_session_id": None,
+        "files_sent": False,
+        "files_sent_at": None,
+        "notes": notes,
+        "admin_notes": None,
+        "created_at": datetime.utcnow(),
+        "updated_at": datetime.utcnow(),
+        **(extra or {}),
+    }
+    result = await db.kit_orders.insert_one(order_doc)
+    order_id = str(result.inserted_id)
+
+    line_items = []
+    for it in cart["items"]:
+        options = ", ".join(o["name"] for o in it.get("selected_options", []))
+        product_data = {"name": _label(it)}
+        if options:
+            product_data["description"] = f"Options : {options}"
+        line_items.append({
+            "price_data": {
+                "currency": "cad",
+                "product_data": product_data,
+                "unit_amount": int(round((it["unit_price"] + it.get("options_total", 0)) * 100)),
+            },
+            "quantity": it.get("quantity", 1),
+        })
+    for name, amount in (("TPS (5 %)", cart["tps"]), ("TVQ (9,975 %)", cart["tvq"])):
+        if amount > 0:
+            line_items.append({
+                "price_data": {"currency": "cad", "product_data": {"name": name}, "unit_amount": int(round(amount * 100))},
+                "quantity": 1,
+            })
+
+    # « card » inclut Google Pay et Apple Pay
+    checkout_session = stripe.checkout.Session.create(
+        payment_method_types=["card"],
+        line_items=line_items,
+        mode="payment",
+        success_url=_with_params(success_url, f"order_id={order_id}&session_id={{CHECKOUT_SESSION_ID}}"),
+        cancel_url=_with_params(cancel_url, f"order_id={order_id}"),
+        customer_email=client["email"],
+        payment_intent_data={"description": f"Abrisia Plan - {order_number}"},
+        metadata={"order_id": order_id, "order_number": order_number},
+    )
+    await db.kit_orders.update_one({"_id": ObjectId(order_id)}, {"$set": {"stripe_session_id": checkout_session.id}})
+
+    logger.info(f"✅ Session Stripe créée pour la commande {order_number} ({len(cart['items'])} article(s))")
+    return {"success": True, "sessionId": checkout_session.id, "url": checkout_session.url,
+            "orderNumber": order_number, "orderId": order_id}
+
+
 @router.post("/create-checkout-session")
 async def create_checkout_session(data: CreateCheckoutSession):
     """Créer une session de paiement Stripe pour tout le panier (prix calculés par le serveur)"""
@@ -69,84 +150,11 @@ async def create_checkout_session(data: CreateCheckoutSession):
         if not cart["items"] or cart["subtotal"] <= 0:
             raise HTTPException(status_code=400, detail="Panier vide")
 
-        def label(it):
-            parts = [it["product_name"]]
-            if it.get("variant_name"):
-                parts.append(it["variant_name"])
-            return " – ".join(parts)
-
-        kit_name = ", ".join(label(it) for it in cart["items"])
-        order_count = await db.kit_orders.count_documents({})
-        order_number = f"KIT-{datetime.utcnow().strftime('%Y%m')}-{(order_count + 1):04d}"
-
-        order_doc = {
-            "order_number": order_number,
-            "kit_id": cart["items"][0]["product_id"],
-            "kit_name": kit_name,
-            "items": cart["items"],
-            "cart_session_id": data.cart_session_id,
-            "customer_name": data.customer_name,
-            "customer_email": data.customer_email,
-            "customer_phone": data.customer_phone,
-            "project_address": (data.project_address or "").strip()[:200],
-            "include_materials": False,
-            "base_price": cart["subtotal"],
-            "materials_price": 0.0,
-            "subtotal": cart["subtotal"],
-            "tax_amount": cart["tax_amount"],
-            "total_amount": cart["total"],
-            "currency": "CAD",
-            "status": "pending",
-            "payment_method": "stripe",
-            "payment_confirmed_at": None,
-            "stripe_session_id": None,
-            "files_sent": False,
-            "files_sent_at": None,
-            "notes": data.notes,
-            "admin_notes": None,
-            "created_at": datetime.utcnow(),
-            "updated_at": datetime.utcnow()
-        }
-        result = await db.kit_orders.insert_one(order_doc)
-        order_id = str(result.inserted_id)
-
-        line_items = []
-        for it in cart["items"]:
-            options = ", ".join(o["name"] for o in it.get("selected_options", []))
-            product_data = {"name": label(it)}
-            if options:
-                product_data["description"] = f"Options : {options}"
-            line_items.append({
-                "price_data": {
-                    "currency": "cad",
-                    "product_data": product_data,
-                    "unit_amount": int(round((it["unit_price"] + it.get("options_total", 0)) * 100)),
-                },
-                "quantity": it.get("quantity", 1),
-            })
-        for name, amount in (("TPS (5 %)", cart["tps"]), ("TVQ (9,975 %)", cart["tvq"])):
-            if amount > 0:
-                line_items.append({
-                    "price_data": {"currency": "cad", "product_data": {"name": name}, "unit_amount": int(round(amount * 100))},
-                    "quantity": 1,
-                })
-
-        # « card » inclut Google Pay et Apple Pay
-        checkout_session = stripe.checkout.Session.create(
-            payment_method_types=["card"],
-            line_items=line_items,
-            mode="payment",
-            success_url=_with_params(data.success_url, f"order_id={order_id}&session_id={{CHECKOUT_SESSION_ID}}"),
-            cancel_url=_with_params(data.cancel_url, f"order_id={order_id}"),
-            customer_email=data.customer_email,
-            payment_intent_data={"description": f"Abrisia Plan - {order_number}"},
-            metadata={"order_id": order_id, "order_number": order_number},
-        )
-        await db.kit_orders.update_one({"_id": ObjectId(order_id)}, {"$set": {"stripe_session_id": checkout_session.id}})
-
-        logger.info(f"✅ Session Stripe créée pour la commande {order_number} ({len(cart['items'])} article(s))")
-        return {"success": True, "sessionId": checkout_session.id, "url": checkout_session.url,
-                "orderNumber": order_number, "orderId": order_id}
+        return await creer_commande_stripe(
+            db, cart, kit_id=cart["items"][0]["product_id"], kit_name=", ".join(_label(it) for it in cart["items"]),
+            client={"name": data.customer_name, "email": data.customer_email, "phone": data.customer_phone},
+            project_address=data.project_address, notes=data.notes, success_url=data.success_url, cancel_url=data.cancel_url,
+            extra={"cart_session_id": data.cart_session_id})
 
     except stripe.error.StripeError as e:
         logger.error(f"❌ Erreur Stripe: {e}")

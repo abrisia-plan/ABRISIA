@@ -23,6 +23,7 @@ import {
   Loader2,
   Eye
 } from 'lucide-react';
+import DemandesModifications from './DemandesModifications';
 import { useToast } from '../../hooks/use-toast';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -219,6 +220,8 @@ const KitOrdersManager = () => {
         </div>
       </div>
 
+      <DemandesModifications />
+
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
@@ -354,6 +357,7 @@ const KitOrdersManager = () => {
                     <p className="text-2xl font-bold text-teal-700">{formatPrice(order.totalAmount)}</p>
                     <div className="text-sm text-gray-500">
                       <span>Base: {formatPrice(order.basePrice)}</span>
+                      {order.modification && <span> + modifications {formatPrice(order.modification.prix)}</span>}
                       {order.includeMaterials && (
                         <span className="text-bois"> + {formatPrice(order.materialsPrice)}</span>
                       )}
@@ -416,7 +420,11 @@ const KitOrdersManager = () => {
                       <p className="font-medium">{selectedOrder.projectAddress || '-'}</p>
                     </div>
                   </div>
-                  <PlansCartouche order={selectedOrder} onDone={(maj) => setSelectedOrder(o => ({ ...o, ...maj }))} />
+                  {selectedOrder.modification ? (
+                    <p className="mt-3 pt-3 border-t text-sm">Plan avec modifications : dessine-le dans l'atelier avec « Remplir avec un acheteur du site », une fois payé.</p>
+                  ) : (
+                    <PlansCartouche order={selectedOrder} onDone={(maj) => setSelectedOrder(o => ({ ...o, ...maj }))} />
+                  )}
                   {selectedOrder.notes && (
                     <div className="mt-3 pt-3 border-t">
                       <span className="text-gray-500">Notes client:</span>
@@ -436,6 +444,12 @@ const KitOrdersManager = () => {
                       <span>{selectedOrder.kitName}</span>
                       <span>{formatPrice(selectedOrder.basePrice)}</span>
                     </div>
+                    {selectedOrder.modification && (
+                      <div className="flex justify-between gap-4">
+                        <span className="whitespace-pre-wrap">+ Modifications : {selectedOrder.modification.liste}</span>
+                        <span className="whitespace-nowrap">{formatPrice(selectedOrder.modification.prix)}</span>
+                      </div>
+                    )}
                     {selectedOrder.includeMaterials && (
                       <div className="flex justify-between text-amber-700">
                         <span>+ Liste matériaux</span>

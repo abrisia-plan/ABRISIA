@@ -7,6 +7,7 @@ Disallow: /suivi/
 Disallow: /contrat/
 Disallow: /autre-devis/
 Disallow: /facture/
+Disallow: /modifications/
 Disallow: /reponse/
 
 # Ancienne photo de la fondatrice (retirée du site) : jamais dans Google Images

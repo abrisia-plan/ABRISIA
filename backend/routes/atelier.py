@@ -126,24 +126,20 @@ async def garder_plan(plan_id: str, plan: Plan, current_user: dict = Depends(acc
 
 @router.get("/acheteurs")
 async def lire_acheteurs(current_user: dict = Depends(acces)):
-    """Commandes payées (plan final) et demandes de modifications (plan préliminaire).
+    """Commandes payées : achat tel quel (plan final), ou avec modifications (préliminaire, puis final une fois approuvé).
+    Une demande de modifications pas encore payée n'est pas là : le dessin commence après le paiement.
     Lecture seule, réservée à l'administratrice, sans courriel ni téléphone."""
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Accès réservé à l'administratrice.")
     db = get_database()
     liste = [(o.get("payment_confirmed_at") or o["created_at"], {
         "no": o.get("order_number") or "", "nom": o.get("customer_name") or "",
-        "adresse": o.get("project_address") or "", "plan": o.get("kit_name") or "", "statut": "final"})
+        "adresse": o.get("project_address") or "", "plan": o.get("kit_name") or "",
+        "statut": (o.get("modification") or {}).get("statut") or "final",
+        "modifications": (o.get("modification") or {}).get("liste") or ""})
         async for o in db.kit_orders.find(
             {"status": "paid"}, {"order_number": 1, "customer_name": 1, "project_address": 1, "kit_name": 1,
-                                 "payment_confirmed_at": 1, "created_at": 1}).sort("created_at", -1).limit(100)]
-    async for d in db.crm_leads.find(
-            {"kind": "customize"}, {"data.first_name": 1, "data.last_name": 1, "data.model_name": 1, "created_at": 1}
-            ).sort("created_at", -1).limit(100):
-        v = d.get("data") or {}
-        liste.append((d["created_at"], {
-            "no": "", "nom": f"{v.get('first_name') or ''} {v.get('last_name') or ''}".strip(), "adresse": "",
-            "plan": v.get("model_name") or "", "statut": "preliminaire"}))
+                                 "payment_confirmed_at": 1, "created_at": 1, "modification": 1}).sort("created_at", -1).limit(100)]
     liste.sort(key=lambda x: x[0], reverse=True)
     return [{**fiche, "date": quand.replace(tzinfo=ZoneInfo("UTC")).astimezone(ZoneInfo("America/Toronto")).strftime("%Y-%m-%d")}
             for quand, fiche in liste]

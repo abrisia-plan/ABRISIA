@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-29 : Collection, plan avec modifications : le client fait sa demande gratuitement (avec l'adresse du projet), Noémie donne son prix dans « Commandes Collection », le client paie le plan et les modifications avec son lien personnel, et le dessin commence une fois payé. Dans la liste des acheteurs de l'atelier : « Préliminaire », puis « Plan final » quand le client a approuvé.
 - 2026-12-29 : Site : courriel à Noémie et remerciement au client quand quelqu'un veut personnaliser un modèle ; page « Page introuvable » ; la bulle de l'assistant attend que l'avis des cookies soit fermé ; photo d'accueil et photo du chalet copiées sur le site.
 - 2026-12-29 : Achat d'un plan : le courriel reçu par Noémie dit « Paiement reçu par carte » quand c'est payé, et la caisse affiche « Préparation du paiement… » pendant que le serveur se réveille.
 - 2026-12-29 : Abrisia Atelier : version 85 (toit mansarde, feuilles par pièce, millimètres, matériaux d'un agrandissement).

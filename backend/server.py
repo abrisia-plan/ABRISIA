@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 # Imports des modules
 from database import connect_to_mongo, close_mongo_connection, get_database
-from routes import auth, devis, designers, projects, cms, ecommerce, employees, reviews, content, payments, collection, chatbot, zoho, pro_contact, fichiers, contact, stats, robots, agenda, branchements, comptable, partenaires, atelier
+from routes import auth, devis, designers, projects, cms, ecommerce, employees, reviews, content, payments, collection, chatbot, zoho, pro_contact, fichiers, contact, stats, robots, agenda, branchements, comptable, partenaires, atelier, modifications
 
 # Lifespan manager pour la DB
 @asynccontextmanager
@@ -103,6 +103,7 @@ api_router.include_router(content.router)
 
 # Routes paiements Stripe
 api_router.include_router(payments.router)
+api_router.include_router(modifications.router)
 api_router.include_router(collection.router, prefix="/collection")
 
 # Routes chatbot IA

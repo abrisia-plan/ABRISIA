@@ -269,6 +269,18 @@ class EmailService:
                 </tr>
                 """
             
+            suite = ("Nous vous enverrons votre facture par courriel, avec un lien pour payer en ligne. Vos fichiers vous seront envoyés dès le paiement reçu." if awaiting_invoice
+                     else "Vos fichiers vous seront envoyés par courriel une fois le paiement confirmé.")
+            modif = order_data.get('modification')
+            if modif:
+                materials_row = f"""
+                <tr>
+                    <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;"><strong>Modifications</strong><br><span style="white-space: pre-wrap;">{html.escape(modif['liste'])}</span></td>
+                    <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: right; vertical-align: top;">{modif['prix']:.2f} $</td>
+                </tr>
+                """
+                suite = "Votre paiement est reçu : nous commençons à dessiner vos modifications. Vous recevrez d'abord un plan préliminaire à vérifier, puis votre plan final quand vous l'aurez approuvé."
+
             body = f"""
                         <p style="font-size: 16px;">Bonjour <strong>{order_data['customer_name']}</strong>,</p>
                         
@@ -301,7 +313,7 @@ class EmailService:
                         </table>
                         
                         <p style="color: #64748b; font-size: 14px;">
-                            {"Nous vous enverrons votre facture par courriel, avec un lien pour payer en ligne. Vos fichiers vous seront envoyés dès le paiement reçu." if awaiting_invoice else "Vos fichiers vous seront envoyés par courriel une fois le paiement confirmé."}
+                            {suite}
                         </p>
                         
                         <div style="text-align: center; margin: 24px 0;">
@@ -329,13 +341,18 @@ class EmailService:
         try:
             subject = f"🛒 Nouvelle commande kit #{order_data['order_number']} - {order_data['customer_name']}"
             
+            modif = order_data.get('modification')
+            modif_html = f"""<h3 style="color: #0f766e;">✏️ Modifications à dessiner ({modif['prix']:.2f} $)</h3>
+                        <p style="white-space: pre-wrap; background: #f8f9fa; border-radius: 8px; padding: 15px;">{html.escape(modif['liste'])}</p>
+                        <p><strong>Adresse du projet :</strong> {html.escape(order_data.get('project_address') or 'Non précisée')}</p>""" if modif else ''
+            reste = "Tu peux commencer à dessiner les modifications." if modif else "Il reste à envoyer le plan au client."
             materials_info = "❌ Non incluse" if not order_data.get('include_materials') else f"✅ Incluse (+{order_data['materials_price']:.2f} $)"
             
             if order_data.get('status') == 'paid':
-                paiement = """<div style="background: #ecfdf5; border-radius: 8px; padding: 15px; text-align: center;">
+                paiement = f"""<div style="background: #ecfdf5; border-radius: 8px; padding: 15px; text-align: center;">
                             <p style="margin: 0; color: #065f46;">
                                 ✅ <strong>Paiement reçu par carte</strong><br>
-                                <span style="font-size: 14px;">Il reste à envoyer le plan au client.</span>
+                                <span style="font-size: 14px;">{reste}</span>
                             </p>
                         </div>"""
             else:
@@ -398,6 +415,7 @@ class EmailService:
                                 <td>{order_data['tax_amount']:.2f} $</td>
                             </tr>
                         </table>
+                        {modif_html}
                         
                         {f'''
                         <div style="background: #f8fafc; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
@@ -1084,14 +1102,68 @@ class EmailService:
                     <tr><td style="padding: 6px 0; font-weight: bold;">Nom :</td><td>{html.escape(nom)}</td></tr>
                     <tr><td style="padding: 6px 0; font-weight: bold;">Courriel :</td><td><a href="mailto:{esc('email')}" style="color: #0f766e;">{esc('email')}</a></td></tr>
                     <tr><td style="padding: 6px 0; font-weight: bold;">Téléphone :</td><td>{esc('phone') or 'Non fourni'}</td></tr>
+                    <tr><td style="padding: 6px 0; font-weight: bold;">Adresse du projet :</td><td>{esc('project_address') or 'Non précisée'}</td></tr>
                 </table>
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 15px; border-left: 4px solid #0f766e;">
                     <p style="margin: 0; white-space: pre-wrap;">{esc('message') or 'Aucun message'}</p>
                 </div>
+                <p>Le client n'a rien payé. Donne ton prix pour les modifications dans l'admin, à « Commandes Collection » : il recevra un lien pour payer le plan et les modifications.</p>
+                {self._gros_bouton(self.app_url + '/admin', "Ouvrir l'admin")}
             """
             return self._send_email(os.getenv('ADMIN_EMAIL', 'abrisia0plan@gmail.com'), subject, self._wrap_email(body))
         except Exception as e:
             logger.error(f"Erreur avis de personnalisation: {str(e)}")
+            return False
+
+    def send_customize_confirmation(self, demande):
+        """Au client qui veut modifier un modèle : sa demande est gratuite, et voici la suite."""
+        try:
+            body = f"""
+                <h2 style="color: #0f766e; margin: 0 0 16px 0;">Votre demande est bien reçue</h2>
+                <p>Bonjour {html.escape(str(demande.get('first_name') or ''))},</p>
+                <p>Merci de votre intérêt pour <strong>{html.escape(str(demande.get('model_name') or 'notre modèle'))}</strong>. Votre demande est gratuite et ne vous engage à rien.</p>
+                <p><strong>La suite :</strong></p>
+                <ol>
+                    <li>Nous regardons vos changements et vous envoyons le prix par courriel.</li>
+                    <li>S'il vous convient, vous payez le plan et les modifications en ligne.</li>
+                    <li>Nous dessinons, puis vous recevez un plan préliminaire à vérifier.</li>
+                    <li>Quand vous l'approuvez, vous recevez votre plan final.</li>
+                </ol>
+                <p>Un détail à ajouter ? Répondez simplement à ce courriel.</p>
+                <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
+            """
+            return self._send_email(demande['email'], "Votre demande de modifications - Abrisia Plan", self._wrap_email(body))
+        except Exception as e:
+            logger.error(f"Erreur confirmation de personnalisation: {str(e)}")
+            return False
+
+    def send_prix_modifications(self, demande, offre, panier, modele, lien):
+        """Au client : le prix des modifications et son lien pour payer. Envoyé quand Noémie donne son prix."""
+        try:
+            argent = lambda v: f"{v:,.2f}".replace(',', ' ').replace('.', ',') + ' $'
+            case = 'padding: 10px; border-bottom: 1px solid #e5e7eb;'
+            ligne = lambda nom, prix: f'<tr><td style="{case}">{nom}</td><td style="{case} text-align: right; white-space: nowrap; vertical-align: top;">{prix}</td></tr>'
+            options = ''.join(f'<br>+ {html.escape(o["name"])}' for o in offre['plan']['selected_options'])
+            message = f'<p style="white-space: pre-wrap;">{html.escape(offre["message"])}</p>' if offre.get('message') else ''
+            body = f"""
+                <h2 style="color: #0f766e; margin: 0 0 16px 0;">Le prix de vos modifications</h2>
+                <p>Bonjour {html.escape(str(demande.get('first_name') or ''))},</p>
+                <p>Nous avons regardé vos changements pour <strong>{html.escape(modele)}</strong>. Voici le prix :</p>
+                {message}
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    {ligne('Plan ' + html.escape(modele) + options, 'Déjà payé' if offre['plan_deja_paye'] else argent(offre['plan']['item_total']))}
+                    {ligne('<strong>Modifications</strong><br><span style="white-space: pre-wrap;">' + html.escape(offre['liste']) + '</span>', argent(offre['prix']))}
+                    {ligne('Taxes (TPS + TVQ)', argent(panier['tax_amount'])) if panier['tax_amount'] else ''}
+                    {ligne('<strong>Total</strong>', '<strong>' + argent(panier['total']) + '</strong>')}
+                </table>
+                {self._gros_bouton(lien, 'Voir et payer', 'Paiement sécurisé par carte. Le dessin commence une fois le paiement reçu.')}
+                <p>Vous recevrez ensuite un plan préliminaire à vérifier, puis votre plan final quand vous l'aurez approuvé.</p>
+                <p>Une question, ou un changement à corriger ? Répondez simplement à ce courriel avant de payer.</p>
+                <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
+            """
+            return self._send_email(demande['email'], "Le prix de vos modifications - Abrisia Plan", self._wrap_email(body))
+        except Exception as e:
+            logger.error(f"Erreur envoi du prix des modifications: {str(e)}")
             return False
 
     def send_pro_contact_confirmation(self, contact_data):

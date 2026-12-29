@@ -51,7 +51,10 @@ const Collection = () => {
   // Personnalisation modal
   const [showCustomize, setShowCustomize] = useState(false);
   const [customizeModel, setCustomizeModel] = useState(null);
-  const [customizeForm, setCustomizeForm] = useState({ first_name: '', last_name: '', email: '', phone: '', message: '' });
+  const [customizeForm, setCustomizeForm] = useState({ first_name: '', last_name: '', email: '', phone: '', address: '', message: '' });
+  // Variante et options choisies au moment de cliquer « Personnaliser »
+  const [customizeChoix, setCustomizeChoix] = useState({});
+  const [customizeSent, setCustomizeSent] = useState('');
   const [customizeLoading, setCustomizeLoading] = useState(false);
 
   // Checkout modal
@@ -258,13 +261,14 @@ const Collection = () => {
   // Personnaliser ce modèle
   const openCustomize = (model) => {
     setCustomizeModel(model);
+    setCustomizeChoix({ variant_id: selectedVariant?.id || null, selected_option_ids: selectedOptionIds });
     setShowCustomize(true);
-    setCustomizeForm({ first_name: '', last_name: '', email: '', phone: '', message: '' });
+    setCustomizeForm({ first_name: '', last_name: '', email: '', phone: '', address: '', message: '' });
   };
 
   const submitCustomize = async () => {
-    if (!customizeForm.first_name || !customizeForm.last_name || !customizeForm.email) {
-      toast({ title: "Champs requis", description: "Veuillez remplir nom, prénom et courriel", variant: "destructive" });
+    if (!customizeForm.first_name || !customizeForm.last_name || !customizeForm.email || !customizeForm.message.trim()) {
+      toast({ title: "Champs requis", description: "Veuillez remplir prénom, nom, courriel et vos modifications", variant: "destructive" });
       return;
     }
     setCustomizeLoading(true);
@@ -272,10 +276,12 @@ const Collection = () => {
       const res = await fetch(`${BACKEND_URL}/api/zoho/lead/customize`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...customizeForm, model_name: customizeModel?.name, source: 'Personnalisation modèle' }),
+        body: JSON.stringify({ first_name: customizeForm.first_name, last_name: customizeForm.last_name, email: customizeForm.email,
+          phone: customizeForm.phone, message: customizeForm.message, project_address: customizeForm.address,
+          product_id: customizeModel?.id, ...customizeChoix, model_name: customizeModel?.name, source: 'Personnalisation modèle' }),
       });
       if (res.ok) {
-        toast({ title: "Demande envoyée", description: "Nous vous contacterons pour personnaliser votre modèle." });
+        setCustomizeSent(customizeForm.email);
         setShowCustomize(false);
       } else {
         throw new Error();
@@ -890,7 +896,7 @@ const Collection = () => {
             {customizeModel && (
               <div className="bg-teal-50 p-3 rounded-lg text-sm">
                 <p className="font-medium">{customizeModel.name}</p>
-                <p className="text-gray-500">Nous adapterons ce modèle selon vos besoins spécifiques.</p>
+                <p className="text-gray-500">Votre demande est gratuite et ne vous engage à rien. Nous vous envoyons le prix des modifications par courriel. Le dessin commence quand le plan et les modifications sont payés.</p>
               </div>
             )}
             <div className="space-y-3">
@@ -933,7 +939,18 @@ const Collection = () => {
               />
             </div>
             <div>
-              <Label>Décrivez vos modifications souhaitées</Label>
+              <Label>Adresse du projet</Label>
+              <Input
+                value={customizeForm.address}
+                onChange={(e) => setCustomizeForm(f => ({ ...f, address: e.target.value }))}
+                placeholder="123, rue des Érables, Alma"
+                maxLength={200}
+                data-testid="customize-address"
+              />
+              <p className="text-xs text-slate-500 mt-1">Elle sera inscrite sur votre plan. Pas encore d'adresse ? Laissez la case vide.</p>
+            </div>
+            <div>
+              <Label>Vos modifications *</Label>
               <textarea
                 className="w-full mt-1 rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[80px]"
                 value={customizeForm.message}
@@ -951,7 +968,7 @@ const Collection = () => {
               {customizeLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ArrowRight className="w-4 h-4 mr-2" />}
               Envoyer ma demande
             </Button>
-            <p className="text-xs text-gray-400 text-center">Un conseiller vous contactera sous 24 heures ouvrables.</p>
+            <p className="text-xs text-gray-400 text-center">Nous vous répondons par courriel dans les 24 heures ouvrables.</p>
           </div>
         </DialogContent>
       </Dialog>
@@ -1089,6 +1106,18 @@ const Collection = () => {
           </div>
         </DialogContent>
       </Dialog>
+      {/* Demande de modifications envoyée */}
+      <Dialog open={!!customizeSent} onOpenChange={() => setCustomizeSent('')}>
+        <DialogContent className="max-w-md text-center" data-testid="customize-sent">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">Demande envoyée !</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 text-slate-700">
+            <p>Nous regardons vos modifications et envoyons le prix à <strong>{customizeSent}</strong>. Vous n'avez rien à payer pour l'instant.</p>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Confirmation de commande (facture à suivre) */}
       <Dialog open={!!orderSent} onOpenChange={() => setOrderSent(null)}>
         <DialogContent className="max-w-md text-center">

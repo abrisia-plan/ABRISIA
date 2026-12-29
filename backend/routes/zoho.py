@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks
 from pydantic import BaseModel
-from typing import Optional
+from typing import List, Optional
 from datetime import datetime, timezone
 from database import get_database
 from auth import require_admin
@@ -167,6 +167,11 @@ class LeadRequest(BaseModel):
     phone: Optional[str] = None
     message: Optional[str] = None
     model_name: Optional[str] = None
+    # « Personnaliser » un modèle : ce que le client a choisi, et l'adresse pour le cartouche
+    product_id: Optional[str] = None
+    variant_id: Optional[str] = None
+    selected_option_ids: List[str] = []
+    project_address: Optional[str] = None
     amount: Optional[float] = None
     source: Optional[str] = "Site Web"
 
@@ -181,13 +186,12 @@ async def create_customize_lead(data: LeadRequest, background_tasks: BackgroundT
         "Phone": data.phone,
         "Company": "Visiteur site web",
         "Lead_Source": "Personnalisation modèle",
-        "Description": f"Modèle: {data.model_name or 'Non spécifié'}\n{data.message or ''}",
+        "Description": f"Modèle: {data.model_name or 'Non spécifié'}\nAdresse du projet: {data.project_address or 'Non précisée'}\n{data.message or ''}",
     }
     result = await save_lead("customize", data.dict(), zoho_record)
-    # Avis à Noémie, puis le même remerciement que le formulaire de contact à la personne
+    # Avis à Noémie, puis à la personne la suite : prix des modifications, paiement, dessin
     background_tasks.add_task(email_service.send_customize_notification, data.dict())
-    background_tasks.add_task(email_service.send_contact_confirmation_to_client,
-                              {"nom": data.first_name, "email": data.email})
+    background_tasks.add_task(email_service.send_customize_confirmation, data.dict())
     return {"success": True, "message": "Demande de personnalisation enregistrée", **result}
 
 

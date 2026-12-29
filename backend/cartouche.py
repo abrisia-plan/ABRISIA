@@ -108,6 +108,8 @@ def _id_fichier(url: str):
 async def generer_plans_cartouche(db, order: dict) -> list:
     """Pour chaque plan acheté : copie avec la cartouche remplie, gardée en privé et notée sur la commande."""
     import file_storage
+    if order.get("modification"):
+        return []  # plan avec modifications : redessiné dans l'atelier, jamais une copie du plan d'origine
     client = (order.get("customer_name") or "").strip()
     adresse = (order.get("project_address") or "").strip()
     paires = [(it.get("product_id"), it.get("variant_id")) for it in (order.get("items") or []) if it.get("product_id")] \
