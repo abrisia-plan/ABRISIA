@@ -18,6 +18,7 @@ import SEO from '../components/SEO';
 import VideoEmbed from '../components/VideoEmbed';
 import CardSlideshow from '../components/CardSlideshow';
 import { surfaceAvecPieds } from '../lib/surface';
+import { estMeuble, MeublesEntete, MeubleConstruire } from '../components/MeublesTextes';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 // Lien PayPal.me de l'entreprise (variable Vercel REACT_APP_PAYPAL_ME_URL, ex. https://paypal.me/MonCompte).
@@ -547,8 +548,11 @@ const Collection = () => {
             <p className="text-gray-500 text-lg">Aucun modèle disponible pour le moment</p>
           </div>
         ) : (
+          [filteredModels.filter(m => !estMeuble(m)), filteredModels.filter(estMeuble)].map((groupe, g) => groupe.length > 0 && (
+          <div key={g ? 'meubles' : 'maisons'} className="mb-12">
+          {g === 1 && <MeublesEntete />}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredModels.map(model => (
+            {groupe.map(model => (
               <Card
                 key={model.id}
                 className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer group"
@@ -595,6 +599,8 @@ const Collection = () => {
               </Card>
             ))}
           </div>
+          </div>
+          ))
         )}
       </div>
 
@@ -603,7 +609,7 @@ const Collection = () => {
         <div className="bg-white border border-stone-200 rounded-xl p-6">
           <h2 className="text-xl font-bold text-slate-800 mb-2">Droits d'auteur et utilisation des plans</h2>
           <p className="text-slate-600 leading-relaxed">
-            Les plans de la Collection ABRISIA, en PDF ou sur papier, sont protégés par la Loi sur le droit d'auteur. L'achat d'un plan vous permet de construire une (1) seule maison, pour vous-même. Il est interdit de revendre, copier, partager ou modifier les plans sans l'accord d'Abrisia Plan. Pour faire modifier un plan, ou pour construire un modèle plus d'une fois (entrepreneurs, professionnels de l'immobilier), écrivez-nous : nous vous proposerons une entente.
+            Les plans de la Collection ABRISIA, en PDF ou sur papier, sont protégés par la Loi sur le droit d'auteur. L'achat d'un plan vous permet de construire une (1) seule maison, pour vous-même.{models.some(estMeuble) && ' Un plan de meuble vous permet de faire un (1) seul meuble, pour vous-même : construisez-le ou faites-le construire par l\'ébéniste de votre choix.'} Il est interdit de revendre, copier, partager ou modifier les plans sans l'accord d'Abrisia Plan. Pour faire modifier un plan, ou pour construire un modèle plus d'une fois (entrepreneurs, professionnels de l'immobilier), écrivez-nous : nous vous proposerons une entente.
           </p>
         </div>
       </section>
@@ -712,6 +718,8 @@ const Collection = () => {
                   <p className="text-gray-600 whitespace-pre-line">{selectedModel.description}</p>
                 )}
 
+                {estMeuble(selectedModel) && <MeubleConstruire modele={selectedModel} />}
+
                 {/* Variantes */}
                 {variants.length > 0 && (
                   <div>
@@ -796,7 +804,9 @@ const Collection = () => {
                 </div>
 
                 <p className="text-xs text-gray-400 text-center">
-                  Selon l'emplacement du projet, certaines modifications ou validations supplémentaires peuvent être nécessaires avant la construction.
+                  {estMeuble(selectedModel)
+                    ? 'Vous achetez le plan, pas le meuble. Vérifiez toutes les mesures avant de couper.'
+                    : "Selon l'emplacement du projet, certaines modifications ou validations supplémentaires peuvent être nécessaires avant la construction."}
                 </p>
               </div>
             </>
