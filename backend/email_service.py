@@ -331,6 +331,21 @@ class EmailService:
             
             materials_info = "❌ Non incluse" if not order_data.get('include_materials') else f"✅ Incluse (+{order_data['materials_price']:.2f} $)"
             
+            if order_data.get('status') == 'paid':
+                paiement = """<div style="background: #ecfdf5; border-radius: 8px; padding: 15px; text-align: center;">
+                            <p style="margin: 0; color: #065f46;">
+                                ✅ <strong>Paiement reçu par carte</strong><br>
+                                <span style="font-size: 14px;">Il reste à envoyer le plan au client.</span>
+                            </p>
+                        </div>"""
+            else:
+                paiement = """<div style="background: #fef3c7; border-radius: 8px; padding: 15px; text-align: center;">
+                            <p style="margin: 0; color: #92400e;">
+                                ⏳ <strong>En attente de paiement</strong><br>
+                                <span style="font-size: 14px;">Envoyez la facture au client, ou surveillez votre boîte Interac.</span>
+                            </p>
+                        </div>"""
+
             html_content = f"""
             <html>
             <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6; background: #f5f5f5; padding: 20px;">
@@ -391,12 +406,7 @@ class EmailService:
                         </div>
                         ''' if order_data.get('notes') else ''}
                         
-                        <div style="background: #fef3c7; border-radius: 8px; padding: 15px; text-align: center;">
-                            <p style="margin: 0; color: #92400e;">
-                                ⏳ <strong>En attente de paiement</strong><br>
-                                <span style="font-size: 14px;">Surveillez votre boîte Interac !</span>
-                            </p>
-                        </div>
+                        {paiement}
                         
                     </div>
                     

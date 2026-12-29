@@ -75,12 +75,24 @@ const Collection = () => {
   }, []);
 
   // Paiement en ligne activé ? Sinon : commande, puis facture envoyée par courriel
-  const [onlinePayment, setOnlinePayment] = useState(false);
+  // null = pas encore de réponse : le serveur peut prendre près d'une minute à se réveiller
+  const [onlinePayment, setOnlinePayment] = useState(null);
   useEffect(() => {
-    fetch(`${BACKEND_URL}/api/payments/config`)
-      .then(res => (res.ok ? res.json() : null))
-      .then(data => setOnlinePayment(!!data?.online))
-      .catch(() => {});
+    let actif = true;
+    const verifier = async (essaisRestants) => {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/payments/config`);
+        if (!res.ok) throw new Error('config');
+        const data = await res.json();
+        if (actif) setOnlinePayment(!!data?.online);
+      } catch {
+        if (!actif) return;
+        if (essaisRestants > 0) setTimeout(() => actif && verifier(essaisRestants - 1), 5000);
+        else setOnlinePayment(false);
+      }
+    };
+    verifier(3);
+    return () => { actif = false; };
   }, []);
 
   const sendOrderRequest = async () => {
@@ -950,7 +962,7 @@ const Collection = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <CreditCard className="w-5 h-5 text-teal-700" />
-              {onlinePayment ? 'Passer à la caisse' : 'Commander'}
+              {onlinePayment === false ? 'Commander' : 'Passer à la caisse'}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
@@ -1014,7 +1026,12 @@ const Collection = () => {
             </label>
 
             {/* Boutons de paiement */}
-            {onlinePayment ? (
+            {onlinePayment === null ? (
+              <Button className="w-full" disabled data-testid="payment-loading-btn">
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Préparation du paiement…
+              </Button>
+            ) : onlinePayment ? (
               <>
             <div className="space-y-3">
               <Button

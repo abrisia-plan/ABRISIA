@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-29 : Achat d'un plan : le courriel reçu par Noémie dit « Paiement reçu par carte » quand c'est payé, et la caisse affiche « Préparation du paiement… » pendant que le serveur se réveille.
 - 2026-12-29 : Abrisia Atelier : version 85 (toit mansarde, feuilles par pièce, millimètres, matériaux d'un agrandissement).
 - 2026-12-29 : Abrisia Atelier : version 84 (rénovation, pièces, décors préférés).
 - 2026-12-29 : Abrisia Atelier : version 83 (plans officiels : une copie figée et son PDF gardés en privé dans l'admin).
