@@ -57,8 +57,8 @@ const GROUPES = [
   {
     id: 'site', titre: 'Textes du site', aide: 'Les phrases ajoutées au site. Enregistrez : le site les affiche à la prochaine visite.',
     etapes: [
-      { titre: 'Bandes dorées', quand: 'En haut de chaque page (une phrase par ligne, elles changent toutes seules) et juste au-dessus du bas de page.',
-        champs: [['site_bandes_haut', 'Bande du haut'], ['site_bande_bas', 'Bande du bas'], ['site_pied_texte', 'Phrase du bas de page']] },
+      { titre: 'Bande dorée', quand: 'En haut de chaque page (une phrase par ligne, elles changent toutes seules).',
+        champs: [['site_bandes_haut', 'Bande du haut'], ['site_pied_texte', 'Phrase du bas de page']] },
       { titre: 'Page devis', quand: 'Sous le titre, à côté du forfait Sur mesure et sous le bouton d\'envoi.',
         champs: [['site_devis_confiance', 'Phrase de confiance'], ['site_devis_rdv', 'Phrase sur le rendez-vous'], ['site_sur_mesure_phrase', 'Forfait Sur mesure'],
           ['site_rassure_titre', 'Titre sous le bouton'], ['site_rassure_texte', 'Révisions'], ['site_construction', 'Pendant la construction']] },

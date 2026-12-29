@@ -60,9 +60,18 @@ const Header = () => {
 
   const isActive = (path) => location.pathname === path;
 
+  // Ligne verte : seulement en haut de la page, au-dessus de la photo d'accueil ; elle ne suit pas quand on défile
+  const [enHaut, setEnHaut] = useState(true);
+  useEffect(() => {
+    const surDefilement = () => setEnHaut(window.scrollY < 8);
+    surDefilement();
+    window.addEventListener('scroll', surDefilement, { passive: true });
+    return () => window.removeEventListener('scroll', surDefilement);
+  }, []);
+
   return (
     <>
-    <header className="fixed top-0 left-0 right-0 z-50 bg-stone-50/95 backdrop-blur-sm border-b-4 border-[#10635c] shadow-sm">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-stone-50/95 backdrop-blur-sm border-b border-stone-200/50 shadow-sm">
       <BandeDoree phrases={phrases} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-2 lg:py-1">
@@ -145,6 +154,7 @@ const Header = () => {
           </div>
         )}
       </div>
+      <div className={`h-1 bg-[#10635c] transition-opacity duration-200 ${enHaut ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" data-testid="ligne-verte" />
     </header>
     {/* Même hauteur que la bande dorée : les pages gardent leur espace sous le menu */}
     {phrases.length > 0 && <div className="h-9" aria-hidden="true" />}

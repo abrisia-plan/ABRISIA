@@ -50,12 +50,6 @@ const Footer = () => {
 
   return (
     <>
-    {/* Bande dorée juste au-dessus du bas de page (texte modifiable dans l'admin) */}
-    {textes.site_bande_bas && (
-      <div className="bg-[#B08D57] text-white text-center font-semibold px-4 py-3 text-[15px] sm:text-base" data-testid="bande-doree-bas">
-        {textes.site_bande_bas}
-      </div>
-    )}
     <footer className="bg-slate-800 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
