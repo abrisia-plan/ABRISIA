@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-28 : Abrisia Atelier : version 74 (sauvegarde rapide, films gardés, fermer un dessin, cotes à taper, copier d'un étage à l'autre).
 - 2026-12-28 : Abrisia Atelier : version 73 (fenêtres révisées, galeries aux portes hautes, margelles).
 - 2026-12-27 : Abrisia Atelier : version 72 (murs de plomberie intérieurs, fenêtres loin des coins, feuille des portes).
 - 2026-12-27 : Abrisia Atelier : version 71 (portes et alignements des modèles, « En faire mon modèle de base », électricité plus simple).
