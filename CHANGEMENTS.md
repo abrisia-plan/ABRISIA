@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-29 : Abrisia Atelier : version 83 (plans officiels : une copie figée et son PDF gardés en privé dans l'admin).
 - 2026-12-29 : Abrisia Atelier : version 82 (météo en 3D, vraies fenêtres dans les lucarnes, fermes de toit apparentes).
 - 2026-12-29 : Abrisia Atelier : version 81 (terrain et garages).
 - 2026-12-29 : Abrisia Atelier : version 80 (bouton « Remplir avec un acheteur du site », plan final ou préliminaire, meubles). Plan vendu : le nom et l'adresse du client vont dans les bonnes cases du cartouche, sans couvrir le numéro de feuille.
