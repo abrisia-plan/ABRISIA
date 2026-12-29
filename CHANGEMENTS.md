@@ -57,6 +57,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-28 : Abrisia Atelier : version 79 (personnes et animaux, pipette et couleurs réparées, menus plus simples, liste de matériaux corrigée).
 - 2026-12-28 : Abrisia Atelier : version 77 (rideaux et stores, décor, bars, meubles d'enfant).
 - 2026-12-28 : Abrisia Atelier : version 76 (petits objets, intimité des modèles, barre rapide à côté de l'objet choisi).
 - 2026-12-28 : Abrisia Atelier : version 75 (toit, étages et lucarnes au même endroit, bas de toit retroussé, voir le sous-sol).
