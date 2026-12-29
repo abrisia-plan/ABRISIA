@@ -6,6 +6,10 @@ L'original n'est jamais modifié. Rien n'est envoyé au client : Noémie envoie 
 
 Case réservée (à laisser vide dans Plan7), mesurée depuis le coin en bas à droite de chaque feuille :
 largeur 3,5 po, hauteur 0,75 po, à 0,5 po du bord droit et 0,5 po du bas. Marche avec tous les formats.
+
+Les PDF d'Abrisia Atelier donnent eux-mêmes la place de leurs cases vides, dans leurs mots-clés :
+« abrisia-client:x,y,l,h abrisia-adresse:x,y,l,h » (points, depuis le coin en bas à gauche).
+On écrit alors seulement là, et jamais dans la case réservée, qui couvrirait le numéro de feuille.
 """
 from io import BytesIO
 import logging
@@ -34,12 +38,42 @@ def _ligne(c, texte: str, x: float, y: float, largeur: float):
     c.drawString(x, y, texte)
 
 
+def _cases(mots_cles) -> dict:
+    """Cases vides données par Abrisia Atelier : {"client": (x, y, l, h), "adresse": (…)}"""
+    nombre = r"(\d{1,5}(?:\.\d+)?)"
+    trouve = re.findall(rf"abrisia-(client|adresse):{nombre},{nombre},{nombre},{nombre}(?=\s|$)", str(mots_cles or ""))
+    return {nom: tuple(float(v) for v in valeurs) for nom, *valeurs in trouve}
+
+
+def _dans_case(c, texte: str, case: tuple):
+    """Écrit le texte dans la case, sur une ligne ou deux, assez petit pour ne jamais en sortir."""
+    from reportlab.lib.utils import simpleSplit
+    x, y, l, h = case
+    taille = 14.0
+    while True:
+        lignes = simpleSplit(texte, "Helvetica", taille, l - 8)
+        if taille <= 5 or len(lignes) * taille * 1.2 <= h - 4:
+            break
+        taille -= 0.5
+    lignes = lignes[:max(1, int((h - 4) / (taille * 1.2)))]
+    bas = y + (h + len(lignes) * taille * 1.2) / 2 - taille
+    for i, ligne in enumerate(lignes):
+        while c.stringWidth(ligne, "Helvetica", taille) > l - 8 and len(ligne) > 4:
+            ligne = ligne[:-2] + "…"
+        c.setFont("Helvetica", taille)
+        c.drawString(x + 4, bas - i * taille * 1.2, ligne)
+
+
 def tamponner(pdf: bytes, client: str, adresse: str) -> bytes:
     """Retourne une copie du PDF avec le client et l'adresse dans la case réservée de chaque page."""
     from pypdf import PdfReader, PdfWriter, Transformation
     from reportlab.pdfgen import canvas
 
-    ecrivain = PdfWriter(clone_from=PdfReader(BytesIO(pdf)))
+    lecteur = PdfReader(BytesIO(pdf))
+    mots_cles = str((lecteur.metadata or {}).get("/Keywords") or "")
+    cases = _cases(mots_cles)
+    atelier = "abrisia-" in mots_cles  # fait dans Abrisia Atelier : jamais la case réservée de Plan7
+    ecrivain = PdfWriter(clone_from=lecteur)
     for page in ecrivain.pages:
         if page.rotation:
             page.transfer_rotation_to_content()
@@ -47,10 +81,16 @@ def tamponner(pdf: bytes, client: str, adresse: str) -> bytes:
         l, h = float(boite.width), float(boite.height)
         tampon = BytesIO()
         c = canvas.Canvas(tampon, pagesize=(l, h))
-        x = l - MARGE_DROITE - LARGEUR + 6
-        haut = MARGE_BAS + HAUTEUR
-        _ligne(c, f"Client : {client}", x, haut - 18, LARGEUR - 12)
-        _ligne(c, f"Adresse du projet : {adresse or '—'}", x, haut - 36, LARGEUR - 12)
+        if atelier:
+            for nom, texte in (("client", client), ("adresse", adresse)):
+                if nom in cases and texte:
+                    _dans_case(c, texte, cases[nom])
+        else:
+            x = l - MARGE_DROITE - LARGEUR + 6
+            haut = MARGE_BAS + HAUTEUR
+            _ligne(c, f"Client : {client}", x, haut - 18, LARGEUR - 12)
+            _ligne(c, f"Adresse du projet : {adresse or '—'}", x, haut - 36, LARGEUR - 12)
+        c.showPage()
         c.save()
         tampon.seek(0)
         calque = PdfReader(tampon).pages[0]

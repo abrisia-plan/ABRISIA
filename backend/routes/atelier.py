@@ -11,6 +11,7 @@ import time
 import zlib
 from pathlib import Path
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 from cryptography.fernet import Fernet, InvalidToken
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -118,6 +119,33 @@ async def garder_plan(plan_id: str, plan: Plan, current_user: dict = Depends(acc
         "json": None if contenu is None else zlib.compress(contenu), "deleted": plan.deleted,
         "recu": int(time.time() * 1000)}, upsert=True)
     return {"success": True, "garde": True}
+
+
+# ---------- Les acheteurs, pour remplir le cartouche ----------
+
+@router.get("/acheteurs")
+async def lire_acheteurs(current_user: dict = Depends(acces)):
+    """Commandes payées (plan final) et demandes de modifications (plan préliminaire).
+    Lecture seule, réservée à l'administratrice, sans courriel ni téléphone."""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Accès réservé à l'administratrice.")
+    db = get_database()
+    liste = [(o.get("payment_confirmed_at") or o["created_at"], {
+        "no": o.get("order_number") or "", "nom": o.get("customer_name") or "",
+        "adresse": o.get("project_address") or "", "plan": o.get("kit_name") or "", "statut": "final"})
+        async for o in db.kit_orders.find(
+            {"status": "paid"}, {"order_number": 1, "customer_name": 1, "project_address": 1, "kit_name": 1,
+                                 "payment_confirmed_at": 1, "created_at": 1}).sort("created_at", -1).limit(100)]
+    async for d in db.crm_leads.find(
+            {"kind": "customize"}, {"data.first_name": 1, "data.last_name": 1, "data.model_name": 1, "created_at": 1}
+            ).sort("created_at", -1).limit(100):
+        v = d.get("data") or {}
+        liste.append((d["created_at"], {
+            "no": "", "nom": f"{v.get('first_name') or ''} {v.get('last_name') or ''}".strip(), "adresse": "",
+            "plan": v.get("model_name") or "", "statut": "preliminaire"}))
+    liste.sort(key=lambda x: x[0], reverse=True)
+    return [{**fiche, "date": quand.replace(tzinfo=ZoneInfo("UTC")).astimezone(ZoneInfo("America/Toronto")).strftime("%Y-%m-%d")}
+            for quand, fiche in liste]
 
 
 # ---------- Les images de terrain ----------

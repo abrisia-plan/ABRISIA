@@ -95,6 +95,12 @@ const brancher = (fenetre, surSession) => {
     : fetchOriginal(url, options));
 
   fenetre.claude = { use: async (nom) => services[nom] || null };
+
+  // « Remplir avec un acheteur du site » : seulement pour l'administratrice (le serveur le vérifie aussi).
+  // Sans cette fonction, l'application cache son bouton.
+  let admin = false;
+  try { admin = JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { /* pas admin */ }
+  if (admin) fenetre.claude.acheteurs = async () => (await suivi('/acheteurs')).json();
 };
 
 // L'application garde aussi les plans sur l'appareil. Si une autre personne ouvre l'atelier sur le même
