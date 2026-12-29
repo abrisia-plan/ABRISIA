@@ -1070,6 +1070,30 @@ class EmailService:
             logger.error(f"Erreur envoi notification contact: {str(e)}")
             return False
 
+    def send_customize_notification(self, demande):
+        """Avis à Noémie : quelqu'un veut personnaliser un modèle de la Collection"""
+        try:
+            esc = lambda key: html.escape(str(demande.get(key) or ''))
+            nom = f"{demande.get('first_name') or ''} {demande.get('last_name') or ''}".strip()
+            subject = f"🏠 Modèle à personnaliser - {demande.get('model_name') or 'Collection'} - {nom}".replace('\n', ' ').replace('\r', ' ')
+            body = f"""
+                <h2 style="color: #0f766e; margin: 0 0 16px 0;">Demande de personnalisation d'un modèle</h2>
+                <p style="color: #64748b; font-size: 13px; margin: 0 0 16px 0;">{_now_qc().strftime('%d/%m/%Y à %H:%M')}</p>
+                <table style="width: 100%; margin-bottom: 20px;">
+                    <tr><td style="padding: 6px 0; font-weight: bold; width: 30%;">Modèle :</td><td>{esc('model_name') or 'Non précisé'}</td></tr>
+                    <tr><td style="padding: 6px 0; font-weight: bold;">Nom :</td><td>{html.escape(nom)}</td></tr>
+                    <tr><td style="padding: 6px 0; font-weight: bold;">Courriel :</td><td><a href="mailto:{esc('email')}" style="color: #0f766e;">{esc('email')}</a></td></tr>
+                    <tr><td style="padding: 6px 0; font-weight: bold;">Téléphone :</td><td>{esc('phone') or 'Non fourni'}</td></tr>
+                </table>
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 15px; border-left: 4px solid #0f766e;">
+                    <p style="margin: 0; white-space: pre-wrap;">{esc('message') or 'Aucun message'}</p>
+                </div>
+            """
+            return self._send_email(os.getenv('ADMIN_EMAIL', 'abrisia0plan@gmail.com'), subject, self._wrap_email(body))
+        except Exception as e:
+            logger.error(f"Erreur avis de personnalisation: {str(e)}")
+            return False
+
     def send_pro_contact_confirmation(self, contact_data):
         """Accusé de réception envoyé à l'entrepreneur qui écrit par l'Espace Pro (aucun prix)."""
         try:

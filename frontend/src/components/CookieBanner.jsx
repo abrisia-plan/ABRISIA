@@ -18,12 +18,14 @@ const CookieBanner = () => {
     localStorage.setItem('cookieConsent', 'accepted');
     localStorage.setItem('cookieConsentDate', new Date().toISOString());
     setShowBanner(false);
+    window.dispatchEvent(new Event('abrisia-cookies-choisis')); // la bulle de l'assistant peut apparaître
   };
 
   const declineCookies = () => {
     localStorage.setItem('cookieConsent', 'declined');
     localStorage.setItem('cookieConsentDate', new Date().toISOString());
     setShowBanner(false);
+    window.dispatchEvent(new Event('abrisia-cookies-choisis')); // la bulle de l'assistant peut apparaître
   };
 
   if (!showBanner) return null;

@@ -72,6 +72,15 @@ const ChatBot = () => {
   });
   const [sautille, setSautille] = useState(false);
   const [bulle, setBulle] = useState(false);
+  // La bulle attend que l'avis des cookies soit fermé : sinon elle en cache le texte sur cellulaire
+  const [cookiesChoisis, setCookiesChoisis] = useState(() => {
+    try { return !!localStorage.getItem('cookieConsent'); } catch { return true; }
+  });
+  useEffect(() => {
+    const choisi = () => setCookiesChoisis(true);
+    window.addEventListener('abrisia-cookies-choisis', choisi);
+    return () => window.removeEventListener('abrisia-cookies-choisis', choisi);
+  }, []);
   // Page de demande de devis : l'assistant reste discret (pas de bulle, pas de sautillement, pas de pastille)
   const { pathname } = useLocation();
   const discret = pathname === '/devis';
@@ -203,7 +212,7 @@ const ChatBot = () => {
   return (
     <>
       {/* Floating button */}
-      {!isOpen && bulle && !dejaOuvert && !discret && (
+      {!isOpen && bulle && cookiesChoisis && !dejaOuvert && !discret && (
         <div className="fixed bottom-24 right-6 z-50 max-w-[220px] bg-white border border-gray-200 shadow-lg rounded-2xl rounded-br-sm px-4 py-3 text-sm text-slate-700">
           <button
             onClick={() => setBulle(false)}

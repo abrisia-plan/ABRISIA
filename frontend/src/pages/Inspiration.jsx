@@ -8,6 +8,7 @@ import { Eye, ArrowRight, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Ima
 import { Link } from 'react-router-dom';
 import { useToast } from '../hooks/use-toast';
 import { faqItems } from '../data/mock';
+import { copieLocale } from '../services/api';
 import SEO from '../components/SEO';
 import VideoEmbed from '../components/VideoEmbed';
 import CardSlideshow from '../components/CardSlideshow';
@@ -77,7 +78,7 @@ const Inspiration = () => {
   };
 
   const photosOf = (project) =>
-    project ? [project.image, ...(project.galleryImages || [])].filter(Boolean) : [];
+    project ? [project.image, ...(project.galleryImages || [])].filter(Boolean).map(copieLocale) : [];
   const photos = photosOf(selectedProject);
   const showPhoto = (i) => setPhotoIndex((i + photos.length) % photos.length);
 

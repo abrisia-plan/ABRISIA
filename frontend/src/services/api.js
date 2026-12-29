@@ -4,8 +4,17 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API_BASE = `${BACKEND_URL}/api`;
 
 // Fonction utilitaire pour résoudre les URLs d'images
-export const resolveImageUrl = (url) => {
+// Photos qui étaient hébergées sur d'autres sites : leur copie est maintenant sur le site
+const COPIES_LOCALES = [
+  ['https://customer-assets.emergentagent.com/job_c939612f-c018-47c9-949a-bf666b73ec90/artifacts/s0baspap_', '/images/site/accueil.jpg'],
+  ['https://images.unsplash.com/photo-1568605114967-8130f3a36994', '/images/site/chalet.jpg'],
+];
+export const copieLocale = (url) => (COPIES_LOCALES.find(([debut]) => String(url || '').startsWith(debut)) || [])[1] || url;
+
+export const resolveImageUrl = (adresse) => {
+  const url = copieLocale(adresse);
   if (!url) return null;
+  if (url.startsWith('/images/site/')) return url;
   // Si c'est déjà une URL absolue externe (https://), la garder telle quelle
   if (url.startsWith('http://') || url.startsWith('https://')) {
     // Si c'est une ancienne URL avec un domaine différent, extraire le fichier

@@ -24,6 +24,7 @@ import About from "./pages/About";
 import FAQ from "./pages/FAQ";
 import APropos from "./pages/APropos";
 import Carrieres from "./pages/Carrieres";
+import PageIntrouvable from "./pages/PageIntrouvable";
 import PlansRegion from "./pages/PlansRegion";
 import ServicePage from "./pages/ServicePage";
 import SERVICE_PAGES from "./data/servicePages.json";
@@ -76,6 +77,7 @@ function App() {
                 <Route path="/mentions-legales" element={<MentionsLegales />} />
                 <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
                 <Route path="/conditions-de-vente" element={<ConditionsVente />} />
+                <Route path="*" element={<PageIntrouvable />} />
               </Routes>
               <Footer />
               <CookieBanner />

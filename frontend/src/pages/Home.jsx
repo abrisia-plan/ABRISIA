@@ -8,14 +8,14 @@ import { Card, CardContent } from '../components/ui/card';
 import { approaches, processSteps as defaultSteps } from '../data/mock';
 import SEO from '../components/SEO';
 import CardSlideshow from '../components/CardSlideshow';
-import { resolveImageUrl } from '../services/api';
+import { resolveImageUrl, copieLocale } from '../services/api';
 import useSiteSettings from '../hooks/useSiteSettings';
 import useHasCollection from '../hooks/useHasCollection';
 import useHiddenPages from '../hooks/useHiddenPages';
 const Icons = { Home: IconeHome, Mountain: IconeMountain, Building: IconeBuilding, House: IconeHouse, PlusSquare: IconePlusSquare, Shield: IconeShield, Ruler: IconeRuler, FileText: IconeFileText, Hammer: IconeHammer, Wrench: IconeWrench, Paintbrush: IconePaintbrush, Circle: IconeCircle, Briefcase: IconeBriefcase, LayoutGrid: IconeLayoutGrid };
 
 // Photo d'accueil : celle de Noémie (la forêt d'automne, essayée le 1er décembre, était trop floue en grand)
-const HERO_IMAGE = 'https://customer-assets.emergentagent.com/job_c939612f-c018-47c9-949a-bf666b73ec90/artifacts/s0baspap_Copie%20de%20Copie%20de%20Abrisia.jpg';
+const HERO_IMAGE = '/images/site/accueil.jpg';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -174,7 +174,7 @@ const Home = () => {
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat hero-photo"
           style={{
-            backgroundImage: `url('${site.hero_image || HERO_IMAGE}')`
+            backgroundImage: `url('${copieLocale(site.hero_image) || HERO_IMAGE}')`
           }}
         >
           {/* Voile sombre neutre, pour que le texte reste lisible */}
@@ -415,7 +415,7 @@ const Home = () => {
                 <div className="relative overflow-hidden h-48">
                   {project ? (
                     <img
-                      src={project.image}
+                      src={copieLocale(project.image)}
                       alt={project.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />

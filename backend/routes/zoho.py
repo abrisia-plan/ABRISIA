@@ -1,9 +1,10 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timezone
 from database import get_database
 from auth import require_admin
+from email_service import email_service
 import httpx
 import os
 import logging
@@ -171,7 +172,7 @@ class LeadRequest(BaseModel):
 
 
 @router.post("/lead/customize")
-async def create_customize_lead(data: LeadRequest):
+async def create_customize_lead(data: LeadRequest, background_tasks: BackgroundTasks):
     """Créer un lead quand un visiteur veut personnaliser un modèle"""
     zoho_record = {
         "First_Name": data.first_name,
@@ -183,6 +184,10 @@ async def create_customize_lead(data: LeadRequest):
         "Description": f"Modèle: {data.model_name or 'Non spécifié'}\n{data.message or ''}",
     }
     result = await save_lead("customize", data.dict(), zoho_record)
+    # Avis à Noémie, puis le même remerciement que le formulaire de contact à la personne
+    background_tasks.add_task(email_service.send_customize_notification, data.dict())
+    background_tasks.add_task(email_service.send_contact_confirmation_to_client,
+                              {"nom": data.first_name, "email": data.email})
     return {"success": True, "message": "Demande de personnalisation enregistrée", **result}
 
 
