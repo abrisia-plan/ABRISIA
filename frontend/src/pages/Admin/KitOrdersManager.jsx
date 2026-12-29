@@ -67,6 +67,47 @@ const PlansCartouche = ({ order, onDone }) => {
   );
 };
 
+// Collection : envoyer au client sa facture ou les plans de son modèle (textes : page « Courriels », onglet « Collection »)
+const KitCourriels = ({ order, onDone }) => {
+  const [envoi, setEnvoi] = React.useState('');
+  const [message, setMessage] = React.useState('');
+  const envoyer = async (sorte) => {
+    setEnvoi(sorte); setMessage('');
+    try {
+      const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/admin/kit-orders/${order.id}/courriel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` },
+        body: JSON.stringify({ sorte }),
+      });
+      const d = await res.json();
+      setMessage(res.ok ? d.message : (d.detail || 'Le courriel n\'a pas pu partir.'));
+      if (res.ok) onDone(sorte === 'plans'
+        ? { filesSent: true, courrielPlansLe: new Date().toISOString() }
+        : { courrielFactureLe: new Date().toISOString() });
+    } catch { setMessage('Le courriel n\'a pas pu partir.'); } finally { setEnvoi(''); }
+  };
+  const date = (v) => (v ? ` (envoyé le ${new Date(v).toLocaleDateString('fr-CA')})` : '');
+  return (
+    <div className="mt-3 pt-3 border-t space-y-2 text-sm" data-testid="kit-courriels">
+      <span className="text-gray-500">Courriels au client :</span>
+      <div className="flex flex-wrap gap-2">
+        {order.status !== 'paid' && (
+          <button type="button" onClick={() => envoyer('facture')} disabled={!!envoi}
+            className="h-9 px-3 rounded-md border border-teal-300 text-teal-800 bg-white">
+            {envoi === 'facture' ? 'Envoi…' : `Envoyer la facture${date(order.courrielFactureLe)}`}
+          </button>
+        )}
+        <button type="button" onClick={() => envoyer('plans')} disabled={!!envoi || !(order.plansCartouche || []).length}
+          className="h-9 px-3 rounded-md bg-teal-800 text-white disabled:opacity-50">
+          {envoi === 'plans' ? 'Envoi…' : `Envoyer les plans${date(order.courrielPlansLe)}`}
+        </button>
+      </div>
+      {!(order.plansCartouche || []).length && <p className="text-gray-500">« Envoyer les plans » s'active quand le plan avec la cartouche est prêt.</p>}
+      {message && <p className="text-teal-800">{message}</p>}
+    </div>
+  );
+};
+
 const KitOrdersManager = () => {
   const { toast } = useToast();
   const [orders, setOrders] = useState([]);
@@ -421,9 +462,12 @@ const KitOrdersManager = () => {
                     </div>
                   </div>
                   {selectedOrder.modification ? (
-                    <p className="mt-3 pt-3 border-t text-sm">Plan avec modifications : dessine-le dans l'atelier avec « Remplir avec un acheteur du site », une fois payé.</p>
+                    <p className="mt-3 pt-3 border-t text-sm">Plan avec modifications : une fois payé, dessine-le dans l'atelier avec « Remplir avec un acheteur du site », puis envoie-le au client par courriel.</p>
                   ) : (
-                    <PlansCartouche order={selectedOrder} onDone={(maj) => setSelectedOrder(o => ({ ...o, ...maj }))} />
+                    <>
+                      <PlansCartouche order={selectedOrder} onDone={(maj) => setSelectedOrder(o => ({ ...o, ...maj }))} />
+                      <KitCourriels order={selectedOrder} onDone={(maj) => { setSelectedOrder(o => ({ ...o, ...maj })); loadOrders(); }} />
+                    </>
                   )}
                   {selectedOrder.notes && (
                     <div className="mt-3 pt-3 border-t">

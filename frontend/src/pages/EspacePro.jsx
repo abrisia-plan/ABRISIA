@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import useSiteSettings from '../hooks/useSiteSettings';
+import useTextesSite, { estOui } from '../hooks/useTextesSite';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 // Mêmes fichiers et mêmes limites que la demande de devis
@@ -31,6 +32,7 @@ const formatSize = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024)
 
 const EspacePro = () => {
   const site = useSiteSettings();
+  const textes = useTextesSite();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     company: '', contact_name: '', email: '', phone: '', message: ''
@@ -200,6 +202,13 @@ const EspacePro = () => {
               </li>
             ))}
           </ol>
+          {/* Parrainage : affiché seulement quand Noémie dit « oui » dans l'admin (montant à choisir) */}
+          {estOui(textes.site_parrainage_afficher) && (
+            <div className="mt-8 rounded-xl border-2 border-[#B08D57] bg-[#FBF6EC] p-5 text-center" data-testid="pro-parrainage">
+              <p className="font-semibold text-teal-900">{textes.site_parrainage_titre}</p>
+              <p className="text-stone-700 mt-1">{textes.site_parrainage_texte}</p>
+            </div>
+          )}
         </div>
       </section>
 

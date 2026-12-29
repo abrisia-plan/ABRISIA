@@ -578,19 +578,19 @@ Les présentes mentions légales sont régies par les lois du Québec et les loi
 Le site abrisia-plan.ca est exploité par {nom_legal} (NEQ {neq}), {adresse}, {courriel}, {telephone}.
 
 ## 2. Ce que nous vendons
-Abrisia Plan conçoit et vend des plans de construction résidentielle : plans de modèles existants (Collection) et plans adaptés à un projet (sur mesure). Le contenu de chaque forfait est décrit sur sa page avant l'achat, et dans la soumission pour un projet sur mesure.
+Abrisia Plan conçoit et vend des plans de construction résidentielle : plans de modèles existants (Collection) et plans adaptés à un projet (sur mesure). Le contenu de chaque forfait est décrit sur sa page avant l'achat, et dans le devis pour un plan fait pour votre projet.
 
 Abrisia Plan n'est pas une firme d'architectes et n'utilise pas ce titre. Nos plans visent les bâtiments que la Loi sur les architectes permet de concevoir sans architecte. Si votre projet dépasse ces seuils, ou si votre municipalité exige des plans scellés (architecte, ingénieur ou technologue professionnel), ces services ne sont pas inclus.
 
 ## 3. Prix et paiement
 Les prix sont en dollars canadiens, sans taxes.
-Le paiement se fait par carte de crédit (page de paiement sécurisée ; Abrisia Plan ne voit et ne conserve jamais votre numéro de carte) ou par virement Interac. Pour la Collection, le paiement se fait au moment de la commande. Pour un plan sur mesure, un dépôt de 50 % (ou le prix complet) est payé à la signature du contrat, et le solde à l'approbation du plan, avant la remise des plans finaux. Une confirmation écrite vous est envoyée par courriel.
+Le paiement se fait par carte de crédit (page de paiement sécurisée ; Abrisia Plan ne voit et ne conserve jamais votre numéro de carte) ou par virement Interac. Pour la Collection, le paiement se fait au moment de la commande. Pour un plan fait pour votre projet (Plan pour permis, Plan complet ou Sur mesure), un dépôt de 50 % (ou le prix complet) est payé à la signature du contrat, et le solde à l'approbation du plan, avant la remise des plans finaux. Une confirmation écrite vous est envoyée par courriel.
 
 ## 4. Livraison
-Les plans sont livrés en format numérique (PDF) à l'adresse courriel fournie. Pour un plan sur mesure, les plans finaux sont envoyés dans un délai d'un jour ouvrable après la réception du paiement du solde. En cas de retard, nous vous avisons par courriel.
+Les plans sont livrés en format numérique (PDF) à l'adresse courriel fournie. Pour un plan fait pour votre projet, les plans finaux sont envoyés dans un délai d'un jour ouvrable après la réception du paiement du solde. Pour un modèle de la Collection, les plans sont envoyés dans un délai d'un jour ouvrable après la réception du paiement. En cas de retard, nous vous avisons par courriel.
 
 ## 5. Annulation et remboursement
-**Plan sur mesure :** vous pouvez annuler sans frais avant le début de la conception. Après, nous remboursons le montant payé moins la valeur du travail déjà fait (Code civil du Québec, art. 2125 et 2129). Une fois les plans finaux livrés, aucun remboursement n'est possible.
+**Plan fait pour votre projet :** vous pouvez annuler sans frais avant le début de la conception. Après, nous remboursons le montant payé moins la valeur du travail déjà fait (Code civil du Québec, art. 2125 et 2129). Une fois les plans finaux livrés, aucun remboursement n'est possible.
 **Modèles de la Collection :** les plans d'un modèle existant sont des fichiers numériques ; ils ne sont pas remboursables une fois envoyés, sauf erreur de notre part.
 Dans tous les cas, vos droits prévus à la Loi sur la protection du consommateur demeurent.
 
@@ -629,7 +629,7 @@ Nous recueillons seulement les renseignements que vous nous donnez dans nos form
 
 ## Utilisation
 Vos renseignements servent uniquement à :
-- répondre à votre demande et préparer votre soumission;
+- répondre à votre demande et préparer votre devis;
 - réaliser vos plans, vous contacter au sujet de votre projet ou de votre commande, et vous facturer;
 - assurer le suivi de nos clients.
 

@@ -49,6 +49,8 @@ GUIDES_MANUELS = {
 # Qui signe le courriel : clé -> (nom affiché, adresse, signature).
 # Une seule adresse pour les clients (contact@) : c'est plus simple pour eux, et toutes les
 # réponses reviennent au même endroit (Gmail, par ImprovMX). Seule la signature change.
+FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61595755656587'
+
 EXPEDITEURS = {
     'contact': ('Abrisia Plan', 'contact@abrisia-plan.ca', 'Abrisia Plan'),
     'noemie': ('Noémie – Abrisia Plan', 'contact@abrisia-plan.ca', 'Noémie, dessinatrice – Abrisia Plan'),
@@ -100,22 +102,25 @@ class EmailService:
                     <span style="color: white; font-size: 22px; font-weight: bold; letter-spacing: 1px;">ABRISIA PLAN</span>
                 </td>
             </tr></table>
-            <p style="color: #99f6e4; font-size: 12px; margin: 8px 0 0 0; letter-spacing: 0.5px;">Des plans sur mesure, conçus pour votre réalité</p>
+            <p style="color: #99f6e4; font-size: 12px; margin: 8px 0 0 0; letter-spacing: 0.5px;">Des espaces sur mesure, conçus pour votre réalité</p>
         </div>"""
 
     def _branded_footer(self):
+        # Pied aux couleurs d'Abrisia : notre vert et le doré (pas de bleu), les mêmes coordonnées que le site
+        lien = 'color: #D9B97E; text-decoration: none; font-size: 12px; margin: 0 8px;'
         return f"""
-        <div style="background: #1e293b; padding: 24px 30px; text-align: center;">
-            <p style="color: #94a3b8; font-size: 13px; margin: 0 0 6px 0; font-weight: 600;">ABRISIA PLAN</p>
-            <p style="color: #64748b; font-size: 12px; margin: 0 0 4px 0;">Conception et dessin de plans architecturaux</p>
-            <p style="color: #64748b; font-size: 12px; margin: 0 0 4px 0;">Saguenay-Lac-Saint-Jean, Québec, Canada</p>
-            <p style="color: #64748b; font-size: 12px; margin: 0 0 12px 0;">Plans conformes au Code du bâtiment du Québec et du Canada</p>
-            <div style="border-top: 1px solid #334155; padding-top: 12px; margin-top: 4px;">
-                <a href="{self.app_url}" style="color: #5eead4; text-decoration: none; font-size: 12px; margin: 0 10px;">abrisia-plan.ca</a>
-                <span style="color: #475569;">|</span>
-                <a href="mailto:{self.contact_public}" style="color: #5eead4; text-decoration: none; font-size: 12px; margin: 0 10px;">{self.contact_public}</a>
+        <div style="background: #0F524D; padding: 24px 30px; text-align: center;">
+            <p style="color: #ffffff; font-size: 13px; margin: 0 0 6px 0; font-weight: 600;">ABRISIA PLAN</p>
+            <p style="color: #E9E3D6; font-size: 12px; margin: 0 0 4px 0;">Des espaces sur mesure, conçus pour votre réalité</p>
+            <p style="color: #E9E3D6; font-size: 12px; margin: 0 0 4px 0;">Plans pour permis partout au Québec, 100 % en ligne, en français</p>
+            <p style="color: #E9E3D6; font-size: 12px; margin: 0 0 12px 0;">Selon le Code de construction du Québec</p>
+            <div style="border-top: 1px solid #2E6E68; padding-top: 12px; margin-top: 4px;">
+                <a href="{self.app_url}" style="{lien}">abrisia-plan.ca</a>
+                <a href="mailto:{self.contact_public}" style="{lien}">{self.contact_public}</a>
+                <a href="{FACEBOOK_URL}" style="{lien}">Facebook</a>
+                <a href="{self.app_url}/rendez-vous" style="{lien}">Prendre rendez-vous</a>
             </div>
-            <p style="color: #475569; font-size: 11px; margin: 10px 0 0 0;">© {_now_qc().year} Abrisia Plan. Tous droits réservés.</p>
+            <p style="color: #B9CFCB; font-size: 11px; margin: 10px 0 0 0;">© {_now_qc().year} Abrisia Plan. Tous droits réservés.</p>
         </div>"""
 
     def _wrap_email(self, body_content):
@@ -251,90 +256,109 @@ class EmailService:
             logger.error(f"❌ Erreur envoi email (Resend) à {to_email}: {str(e)}")
             return False
 
+    @staticmethod
+    def _kit_tableau(order_data):
+        """Détail d'une commande de la Collection : modèle, sous-total, taxes, total (valeurs déjà échappées)."""
+        cellule = 'padding: 10px; border-bottom: 1px solid #e5e7eb;'
+        materiaux = ""
+        if order_data.get('include_materials'):
+            materiaux = (f'<tr><td style="{cellule}">+ Liste des matériaux</td>'
+                         f'<td style="{cellule} text-align: right;">{order_data["materials_price"]:.2f} $</td></tr>')
+        modif = order_data.get('modification')
+        if modif:
+            materiaux += (f'<tr><td style="{cellule}"><strong>Modifications</strong><br><span style="white-space: pre-wrap;">{html.escape(modif["liste"])}</span></td>'
+                          f'<td style="{cellule} text-align: right; vertical-align: top;">{modif["prix"]:.2f} $</td></tr>')
+        taxes = ""
+        if order_data.get('tax_amount'):
+            taxes = (f'<tr><td style="{cellule}">Taxes (TPS + TVQ)</td>'
+                     f'<td style="{cellule} text-align: right;">{order_data["tax_amount"]:.2f} $</td></tr>')
+        return f"""
+            <div style="background: #f0fdf4; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
+                <p style="margin: 0 0 4px 0; color: #64748b; font-size: 13px;">Numéro de commande</p>
+                <p style="margin: 0; font-size: 22px; font-weight: bold; color: #0f766e; font-family: monospace;">{order_data['order_number']}</p>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                <tr style="background: #f8fafc;">
+                    <td style="{cellule} font-weight: bold;">Modèle : {order_data['kit_name']}</td>
+                    <td style="{cellule} text-align: right;">{order_data['base_price']:.2f} $</td>
+                </tr>
+                {materiaux}
+                <tr><td style="{cellule}">Sous-total</td><td style="{cellule} text-align: right;">{order_data['subtotal']:.2f} $</td></tr>
+                {taxes}
+                <tr style="background: #0f766e; color: white;">
+                    <td style="padding: 14px; font-weight: bold; font-size: 16px;">TOTAL</td>
+                    <td style="padding: 14px; text-align: right; font-weight: bold; font-size: 16px;">{order_data['total_amount']:.2f} $</td>
+                </tr>
+            </table>"""
+
+    @staticmethod
+    def _kit_echappe(order_data):
+        return {**order_data,
+                "customer_name": html.escape(str(order_data.get('customer_name') or '')),
+                "kit_name": html.escape(str(order_data.get('kit_name') or ''))}
+
     def send_kit_order_confirmation_to_client(self, order_data, awaiting_invoice=False):
-        """Envoie confirmation de commande au client.
+        """Confirmation de commande de la Collection (textes de l'admin, page « Courriels »).
         awaiting_invoice : commande sans paiement en ligne, la facture suit par courriel."""
         try:
-            order_data = {**order_data,
-                          "customer_name": html.escape(str(order_data.get('customer_name') or '')),
-                          "kit_name": html.escape(str(order_data.get('kit_name') or ''))}
-            subject = f"🏠 Confirmation commande #{order_data['order_number']} - Abrisia Plan"
-            
-            materials_row = ""
-            if order_data.get('include_materials'):
-                materials_row = f"""
-                <tr>
-                    <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;">+ Liste des matériaux</td>
-                    <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: right; color: #d97706;">{order_data['materials_price']:.2f} $</td>
-                </tr>
-                """
-            
-            suite = ("Nous vous enverrons votre facture par courriel, avec un lien pour payer en ligne. Vos fichiers vous seront envoyés dès le paiement reçu." if awaiting_invoice
-                     else "Vos fichiers vous seront envoyés par courriel une fois le paiement confirmé.")
+            order_data = self._kit_echappe(order_data)
+            prenom = order_data['customer_name'].split(' ')[0] if order_data['customer_name'] else ''
+            subject = email_texts.get('kit_confirmation_objet')
             modif = order_data.get('modification')
-            if modif:
-                materials_row = f"""
-                <tr>
-                    <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;"><strong>Modifications</strong><br><span style="white-space: pre-wrap;">{html.escape(modif['liste'])}</span></td>
-                    <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: right; vertical-align: top;">{modif['prix']:.2f} $</td>
-                </tr>
-                """
-                suite = "Votre paiement est reçu : nous commençons à dessiner vos modifications. Vous recevrez d'abord un plan préliminaire à vérifier, puis votre plan final quand vous l'aurez approuvé."
-
+            texte = email_texts.get('modif_payee' if modif else 'kit_confirmation_facture' if awaiting_invoice else 'kit_confirmation_payee')
+            fin = email_texts.get('modif_fin' if modif else 'kit_confirmation_fin')
             body = f"""
-                        <p style="font-size: 16px;">Bonjour <strong>{order_data['customer_name']}</strong>,</p>
-                        
-                        <h2 style="color: #0f766e; margin: 20px 0 10px 0; font-size: 20px;">Commande confirmée</h2>
-                        <p>Votre commande a bien été enregistrée. Voici les détails :</p>
-                        
-                        <div style="background: #f0fdf4; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
-                            <p style="margin: 0 0 4px 0; color: #64748b; font-size: 13px;">Numéro de commande</p>
-                            <p style="margin: 0; font-size: 22px; font-weight: bold; color: #0f766e; font-family: monospace;">{order_data['order_number']}</p>
-                        </div>
-                        
-                        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-                            <tr style="background: #f8fafc;">
-                                <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Modèle : {order_data['kit_name']}</td>
-                                <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: right;">{order_data['base_price']:.2f} $</td>
-                            </tr>
-                            {materials_row}
-                            <tr>
-                                <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;">Sous-total</td>
-                                <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: right;">{order_data['subtotal']:.2f} $</td>
-                            </tr>
-                            {f"""<tr>
-                                <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;">Taxes (TPS + TVQ)</td>
-                                <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: right;">{order_data['tax_amount']:.2f} $</td>
-                            </tr>""" if order_data.get('tax_amount') else ""}
-                            <tr style="background: #0f766e; color: white;">
-                                <td style="padding: 14px; font-weight: bold; font-size: 16px;">TOTAL</td>
-                                <td style="padding: 14px; text-align: right; font-weight: bold; font-size: 16px;">{order_data['total_amount']:.2f} $</td>
-                            </tr>
-                        </table>
-                        
-                        <p style="color: #64748b; font-size: 14px;">
-                            {suite}
-                        </p>
-                        
-                        <div style="text-align: center; margin: 24px 0;">
-                            <a href="{self.app_url}" style="display: inline-block; background: #0f766e; color: white; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 14px;">
-                                Retourner sur Abrisia Plan
-                            </a>
-                        </div>
-                        
-                        <p style="margin-top: 20px; font-size: 14px;">
-                            Des questions ? Répondez directement à cet email.<br>
-                            <strong>L'équipe Abrisia Plan</strong>
-                        </p>
+                        <p style="font-size: 16px;">Bonjour {prenom},</p>
+                        <h2 style="color: #0f766e; margin: 20px 0 10px 0; font-size: 20px;">{'Commande reçue' if awaiting_invoice else 'Commande confirmée'}</h2>
+                        {email_texts.as_html(texte)}
+                        {self._kit_tableau(order_data)}
+                        {email_texts.as_html(fin)}
+                        {self._gros_bouton(f"{self.app_url}/rendez-vous", 'Choisir mon rendez-vous')}
+                        <p style="margin-top: 20px; font-size: 14px;">Au plaisir,<br><strong>Abrisia Plan</strong></p>
             """
-            
-            html_content = self._wrap_email(body)
-            
-            return self._send_email(order_data['customer_email'], subject, html_content)
-            
+            return self._send_email(order_data['customer_email'], subject, self._wrap_email(body))
         except Exception as e:
             logger.error(f"❌ Erreur envoi confirmation client: {str(e)}")
             return False
+
+    def corps_kit_courriel(self, order_data, sorte):
+        """Facture ou envoi des plans d'un modèle de la Collection (texte de l'admin) : le contenu du courriel."""
+        # Les valeurs sont échappées par as_html : on lui passe le prénom et le modèle tels quels
+        valeurs = {"prenom": str(order_data.get('customer_name') or '').split(' ')[0], "modele": order_data.get('kit_name') or ''}
+        cle = 'collection_facture' if sorte == 'facture' else 'collection_plans'
+        order_data = self._kit_echappe(order_data)
+        corps = email_texts.as_html(email_texts.get(cle), **valeurs)
+        if sorte == 'facture':
+            corps += self._kit_tableau(order_data)
+            corps += ('<div style="background: #f0fdfa; border-left: 4px solid #0f766e; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">'
+                      '<p style="margin: 0 0 6px 0;"><strong>Comment payer</strong></p>'
+                      + email_texts.as_html(email_texts.get('contrat_paiement')).replace('{numero}', html.escape(order_data['order_number']))
+                      + f'<p style="margin: 6px 0 0 0;">Numéro de commande : <strong>{order_data["order_number"]}</strong></p></div>')
+        else:
+            nom, fichier = GUIDES_MANUELS['guide_3']
+            corps += (f'<div style="background: #f0fdfa; border-left: 4px solid #0f766e; border-radius: 6px; padding: 14px 16px; margin: 20px 0;">'
+                      f'<p style="margin: 0;">📄 <a href="{self.app_url}/guides/{fichier}" style="color: #0f766e;">{nom}</a></p></div>')
+        corps += self._gros_bouton(f"{self.app_url}/rendez-vous", 'Choisir mon rendez-vous')
+        corps += '<p style="margin-top: 20px;">Au plaisir,<br><strong>Abrisia Plan</strong></p>'
+        return corps
+
+    def send_kit_courriel(self, order_data, sorte, attachments=None):
+        """Envoie la facture (sorte='facture') ou les plans (sorte='plans') d'un modèle de la Collection.
+        Retourne le texte envoyé (pour l'historique), ou None."""
+        try:
+            to = (order_data.get('customer_email') or '').strip()
+            if not to:
+                return None
+            objet = email_texts.get('collection_facture_objet' if sorte == 'facture' else 'collection_plans_objet')
+            if sorte == 'facture':
+                objet += f" no {order_data['order_number']}"
+            body = self.corps_kit_courriel(order_data, sorte)
+            if not self._send_email(to, objet, self._wrap_email(body), attachments=attachments):
+                return None
+            return f"Objet : {objet}\n\n{html_to_text(body)}"
+        except Exception as e:
+            logger.error(f"Erreur courriel Collection ({sorte}) : {e}")
+            return None
 
     def send_kit_order_notification_to_admin(self, order_data):
         """Envoie notification de nouvelle commande à l'admin"""
@@ -496,6 +520,7 @@ class EmailService:
                             <tr><td style="padding: 5px 0; font-weight: bold;">Courriel :</td><td>{review_data.get('client_email', '')}</td></tr>
                             <tr><td style="padding: 5px 0; font-weight: bold;">Note :</td><td>{review_data.get('rating', 5)}/5</td></tr>
                             <tr><td style="padding: 5px 0; font-weight: bold;">Projet :</td><td>{review_data.get('project_type', 'Non spécifié')}</td></tr>
+                            <tr><td style="padding: 5px 0; font-weight: bold;">Recommanderait Abrisia :</td><td>{f"{review_data['recommande_note']}/5 (pour vous seulement)" if review_data.get('recommande_note') else 'Pas répondu'}</td></tr>
                         </table>
                         <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; border-left: 4px solid #0f766e;">
                             <p style="margin: 0; font-style: italic; font-size: 16px;">"{review_data.get('comment', '')}"</p>
@@ -901,10 +926,11 @@ class EmailService:
             body = f"""
                 <h2 style="color: #0f766e; margin: 0 0 16px 0;">Nous avons bien reçu votre demande</h2>
                 <p>Bonjour {prenom},</p>
-                <p>Merci d'avoir pensé à Abrisia Plan pour votre projet. Votre demande de devis nous est bien parvenue.
-                Nous l'étudions et nous vous contacterons rapidement pour en discuter{' (' + pref.lower() + ')' if pref and pref.lower() != 'peu importe' else ''}.</p>
+                <p>Merci d'avoir pensé à Abrisia Plan pour votre projet. Nous préparons votre devis et vous l'envoyons
+                dans les 24 heures ouvrables.</p>
                 {f'<ul style="color: #334155; line-height: 1.8;">{lignes}</ul>' if lignes else ''}
                 {email_texts.as_html(email_texts.get('confirmation_rappel'), prenom=devis_data.get('prenom'))}
+                {self._gros_bouton(f"{self.app_url}/rendez-vous", 'Choisir mon rendez-vous')}
                 <p>Vous avez oublié un détail ou un fichier ? Répondez simplement à ce courriel.</p>
                 <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
                 <p style="color: #64748b; font-size: 13px;">Ceci est une confirmation automatique. Vous pouvez quand même répondre directement à ce courriel : nous lisons chaque réponse.</p>
@@ -1120,19 +1146,10 @@ class EmailService:
         try:
             body = f"""
                 <h2 style="color: #0f766e; margin: 0 0 16px 0;">Votre demande est bien reçue</h2>
-                <p>Bonjour {html.escape(str(demande.get('first_name') or ''))},</p>
-                <p>Merci de votre intérêt pour <strong>{html.escape(str(demande.get('model_name') or 'notre modèle'))}</strong>. Votre demande est gratuite et ne vous engage à rien.</p>
-                <p><strong>La suite :</strong></p>
-                <ol>
-                    <li>Nous regardons vos changements et vous envoyons le prix par courriel.</li>
-                    <li>S'il vous convient, vous payez le plan et les modifications en ligne.</li>
-                    <li>Nous dessinons, puis vous recevez un plan préliminaire à vérifier.</li>
-                    <li>Quand vous l'approuvez, vous recevez votre plan final.</li>
-                </ol>
-                <p>Un détail à ajouter ? Répondez simplement à ce courriel.</p>
+                {email_texts.as_html(email_texts.get('modif_recue'), prenom=demande.get('first_name'), modele=demande.get('model_name') or 'choisi')}
                 <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
             """
-            return self._send_email(demande['email'], "Votre demande de modifications - Abrisia Plan", self._wrap_email(body))
+            return self._send_email(demande['email'], email_texts.get('modif_recue_objet'), self._wrap_email(body))
         except Exception as e:
             logger.error(f"Erreur confirmation de personnalisation: {str(e)}")
             return False
@@ -1147,8 +1164,7 @@ class EmailService:
             message = f'<p style="white-space: pre-wrap;">{html.escape(offre["message"])}</p>' if offre.get('message') else ''
             body = f"""
                 <h2 style="color: #0f766e; margin: 0 0 16px 0;">Le prix de vos modifications</h2>
-                <p>Bonjour {html.escape(str(demande.get('first_name') or ''))},</p>
-                <p>Nous avons regardé vos changements pour <strong>{html.escape(modele)}</strong>. Voici le prix :</p>
+                {email_texts.as_html(email_texts.get('modif_prix'), prenom=demande.get('first_name'), modele=modele)}
                 {message}
                 <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
                     {ligne('Plan ' + html.escape(modele) + options, 'Déjà payé' if offre['plan_deja_paye'] else argent(offre['plan']['item_total']))}
@@ -1157,11 +1173,10 @@ class EmailService:
                     {ligne('<strong>Total</strong>', '<strong>' + argent(panier['total']) + '</strong>')}
                 </table>
                 {self._gros_bouton(lien, 'Voir et payer', 'Paiement sécurisé par carte. Le dessin commence une fois le paiement reçu.')}
-                <p>Vous recevrez ensuite un plan préliminaire à vérifier, puis votre plan final quand vous l'aurez approuvé.</p>
-                <p>Une question, ou un changement à corriger ? Répondez simplement à ce courriel avant de payer.</p>
+                {email_texts.as_html(email_texts.get('modif_prix_fin'))}
                 <p style="margin-top: 24px;">À bientôt,<br><strong>Abrisia Plan</strong></p>
             """
-            return self._send_email(demande['email'], "Le prix de vos modifications - Abrisia Plan", self._wrap_email(body))
+            return self._send_email(demande['email'], email_texts.get('modif_prix_objet'), self._wrap_email(body))
         except Exception as e:
             logger.error(f"Erreur envoi du prix des modifications: {str(e)}")
             return False

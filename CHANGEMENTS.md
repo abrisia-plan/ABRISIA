@@ -15,20 +15,6 @@ N'importe quelle conversation avec Claude peut ajouter des tâches ici.
 
 ## À faire
 
-### 2026-12-16 — URGENT : corriger le courriel « Premier contact » (Devis 1)
-
-Le texte qui part aux clients contient une note oubliée.
-
-1. Ce texte est enregistré dans l'admin (page « Courriels », modèle « Premier contact (devis) »). Ce qui est enregistré là passe avant le texte du code. Il faut donc corriger le texte enregistré, pas seulement `backend/email_texts.py`.
-2. Enlever la ligne « ( Le prix t'estimé à ) ». Ne pas inventer de montant : si Noémie veut une phrase de prix, lui demander laquelle.
-3. Enlever les guillemets « » autour de la phrase sur le téléphone. Phrase proposée : « Dites-nous si vous préférez qu'on vous appelle. Sinon, on continue par courriel. »
-4. Montrer le texte final à Noémie avant de l'enregistrer.
-
-### 2026-12-16 — Courriel « Remerciement (le client dit non) » (Devis 6) : retirer « agrandissement »
-
-1. Remplacer « (agrandissement, garage, chalet…) » par « (chalet, mini-maison, garage…) ».
-2. Fait le 16 déc. dans `backend/email_texts.py`. **Reste à faire :** le faire aussi dans le texte enregistré dans l'admin (page « Courriels ») et dans la valeur par défaut de `backend/email_texts.py`.
-
 ### 2026-12-16 — Guides clients (PDF dans `frontend/public/guides`) : mettre à jour
 
 Garder les versions de Noémie et changer seulement ce qui suit. Si le fichier source des PDF n'est pas dans le dépôt, demander à Noémie où il est avant de commencer.
@@ -58,6 +44,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 - 2026-12-29 : Collection, plan avec modifications : le client fait sa demande gratuitement (avec l'adresse du projet), Noémie donne son prix dans « Commandes Collection », le client paie le plan et les modifications avec son lien personnel, et le dessin commence une fois payé. Dans la liste des acheteurs de l'atelier : « Préliminaire », puis « Plan final » quand le client a approuvé.
+- 2026-12-29 : Textes harmonisés partout (site, courriels, contrat, Collection), avec l'accord de Noémie : « devis » partout, aucun prix avant le devis (le prix estimé est enlevé du Premier contact), délais clairs, rendez-vous juste après la demande de devis, bandes dorées et ligne verte, pied de courriel vert et doré, article 12 et cases photos au contrat, avis de visite photo, question « Recommanderiez-vous » de 1 à 5 (pour Noémie seulement), courriels de facture et de plans pour la Collection, « agrandissement » retiré du Remerciement (non). Tous les textes ajoutés sont dans l'admin (« Courriels et textes du site »). L'offre de janvier et le parrainage restent cachés tant que Noémie n'a pas choisi les montants.
 - 2026-12-29 : Site : courriel à Noémie et remerciement au client quand quelqu'un veut personnaliser un modèle ; page « Page introuvable » ; la bulle de l'assistant attend que l'avis des cookies soit fermé ; photo d'accueil et photo du chalet copiées sur le site.
 - 2026-12-29 : Achat d'un plan : le courriel reçu par Noémie dit « Paiement reçu par carte » quand c'est payé, et la caisse affiche « Préparation du paiement… » pendant que le serveur se réveille.
 - 2026-12-29 : Abrisia Atelier : version 85 (toit mansarde, feuilles par pièce, millimètres, matériaux d'un agrandissement).

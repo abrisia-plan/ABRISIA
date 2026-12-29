@@ -22,12 +22,14 @@ const Temoignage = () => {
     rating: 5,
     comment: '',
     project_type: '',
-    would_recommend: true
+    would_recommend: true,
+    // « Recommanderiez-vous Abrisia Plan ? » de 1 à 5 : pour Noémie seulement (admin), jamais sur le site
+    recommande_note: null
   });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.client_name || !formData.client_email || !formData.comment) {
+    if (!formData.client_name || !formData.client_email || !formData.comment || !formData.recommande_note) {
       toast({ title: "Erreur", description: "Veuillez remplir tous les champs obligatoires", variant: "destructive" });
       return;
     }
@@ -140,6 +142,25 @@ const Temoignage = () => {
                       className="transition-transform hover:scale-110"
                     >
                       <Star className={`w-10 h-10 ${star <= formData.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-300'}`} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium text-slate-700 block">Recommanderiez-vous Abrisia Plan ? *</Label>
+                <p className="text-xs text-slate-500 mb-2">De 1 à 5. Cette réponse reste entre nous.</p>
+                <div className="flex gap-2" data-testid="review-recommande" role="radiogroup" aria-label="Recommanderiez-vous Abrisia Plan, de 1 à 5">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      role="radio"
+                      aria-checked={formData.recommande_note === n}
+                      onClick={() => setFormData(p => ({ ...p, recommande_note: n }))}
+                      className={`w-12 h-10 rounded-lg border font-semibold transition-colors ${formData.recommande_note === n ? 'bg-teal-700 border-teal-700 text-white' : 'bg-white border-slate-300 text-slate-700 hover:border-teal-500'}`}
+                    >
+                      {n}
                     </button>
                   ))}
                 </div>

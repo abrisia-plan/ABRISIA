@@ -19,6 +19,44 @@ const estAdmin = () => {
   try { return JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { return false; }
 };
 
+// Visite photo (facultatif) : seulement si le client a coché la case photo au contrat (article 12)
+const AvisPhoto = ({ devis }) => {
+  const [date, setDate] = React.useState('');
+  const [envoi, setEnvoi] = React.useState(false);
+  const [message, setMessage] = React.useState('');
+  const [visites, setVisites] = React.useState(devis.visitesPhoto || []);
+  const signe = devis.contratSigne || {};
+  if (!signe.photos) return null;
+  const envoyer = async () => {
+    setEnvoi(true); setMessage('');
+    try {
+      const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/admin/devis/${devis.id}/avis-photo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('authToken')}` },
+        body: JSON.stringify({ date }),
+      });
+      const d = await res.json();
+      setMessage(res.ok ? d.message : (d.detail || 'Le courriel n\'a pas pu partir.'));
+      if (res.ok) { setVisites(v => [...v, date]); setDate(''); }
+    } catch { setMessage('Le courriel n\'a pas pu partir.'); } finally { setEnvoi(false); }
+  };
+  return (
+    <div className="border-t pt-4 space-y-2 text-sm" data-testid="avis-photo">
+      <h3 className="font-semibold">Photos de la construction</h3>
+      <p>Photos : accepté ✓ &nbsp;·&nbsp; Prénom et ville : {signe.prenomVille ? 'accepté ✓' : 'non'}</p>
+      <p>Visites photo annoncées : {visites.length ? visites.join(', ') : 'aucune'}</p>
+      <p className="text-slate-500">Facultatif : vous pouvez aussi passer sans l'envoyer. Le client n'a pas besoin de répondre.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input value={date} onChange={e => setDate(e.target.value)} placeholder="Date de la visite (ex. : samedi 15 mai)" className="max-w-xs" />
+        <Button type="button" onClick={envoyer} disabled={envoi || !date.trim()} className="bg-teal-800 hover:bg-teal-900 text-white">
+          {envoi ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4 mr-1" />} Envoyer l'avis de visite photo
+        </Button>
+      </div>
+      {message && <p className="text-teal-800">{message}</p>}
+    </div>
+  );
+};
+
 const DevisDetailModal = ({
   isOpen,
   onClose,
@@ -323,7 +361,7 @@ const DevisDetailModal = ({
 
           {(selectedDevis.contratSigne || selectedDevis.reponseNon || (selectedDevis.paiements || []).length > 0) && (
             <div className="border-t pt-4 space-y-2 text-sm" data-testid="suivi-contrat">
-              <h3 className="font-semibold">Soumission, contrat et paiements</h3>
+              <h3 className="font-semibold">Devis, contrat et paiements</h3>
               {selectedDevis.estimatedBudget > 0 && <p>Prix convenu : <strong>{Number(selectedDevis.estimatedBudget).toLocaleString('fr-CA')} $</strong></p>}
               {selectedDevis.contratSigne && (
                 <p className="text-teal-800">✍️ Devis accepté et contrat signé le <strong>{new Date(selectedDevis.contratSigne.date).toLocaleString('fr-CA')}</strong> par « {selectedDevis.contratSigne.nom} »
@@ -342,6 +380,8 @@ const DevisDetailModal = ({
               ))}
             </div>
           )}
+
+          <AvisPhoto key={selectedDevis.id} devis={selectedDevis} />
 
           <div className="border-t pt-4">
             <PreparerAppel key={`appel-${selectedDevis.id}`} devisId={selectedDevis.id} />

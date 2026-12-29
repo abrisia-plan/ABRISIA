@@ -107,7 +107,7 @@ async def submit_contact(data: ContactRequest, background_tasks: BackgroundTasks
     if doc.get("source") != "chatbot":
         background_tasks.add_task(email_service.send_contact_confirmation_to_client, doc)
     background_tasks.add_task(_contact_to_zoho, doc)
-    return {"success": True, "message": "Message envoyé. Nous vous répondrons dans les plus brefs délais."}
+    return {"success": True, "message": "Message envoyé. Nous vous répondons dans les 24 heures ouvrables."}
 
 
 @router.get("/admin/contacts")

@@ -18,6 +18,8 @@ class ReviewCreate(BaseModel):
     comment: str
     project_type: Optional[str] = None
     would_recommend: bool = True
+    # « Recommanderiez-vous Abrisia Plan ? » de 1 à 5 : pour Noémie seulement, jamais affiché sur le site
+    recommande_note: Optional[int] = Field(None, ge=1, le=5)
 
 class ReviewResponse(BaseModel):
     id: str
@@ -44,6 +46,7 @@ async def create_review(review: ReviewCreate):
             "comment": review.comment,
             "project_type": review.project_type,
             "would_recommend": review.would_recommend,
+            "recommande_note": review.recommande_note,
             "is_visible": False,  # Doit être approuvé par l'admin
             "is_approved": False,
             "created_at": datetime.utcnow(),
@@ -60,7 +63,8 @@ async def create_review(review: ReviewCreate):
                 "client_email": review.client_email,
                 "rating": review.rating,
                 "comment": review.comment,
-                "project_type": review.project_type
+                "project_type": review.project_type,
+                "recommande_note": review.recommande_note
             })
         except Exception as email_err:
             logger.warning(f"Email review notification failed: {email_err}")
@@ -157,6 +161,7 @@ async def get_all_reviews_admin(
                 "comment": r.get("comment", ""),
                 "project_type": r.get("project_type"),
                 "would_recommend": r.get("would_recommend", True),
+                "recommande_note": r.get("recommande_note"),
                 "is_visible": r.get("is_visible", False),
                 "is_approved": r.get("is_approved", False),
                 "created_at": r.get("created_at").isoformat() if r.get("created_at") else None

@@ -764,6 +764,8 @@ async def get_kit_orders(
                 "customerPhone": order.get("customer_phone"),
                 "projectAddress": order.get("project_address", ""),
                 "plansCartouche": order.get("plans_cartouche", []),
+                "courrielFactureLe": order["courriel_facture_le"].isoformat() if order.get("courriel_facture_le") else None,
+                "courrielPlansLe": order["courriel_plans_le"].isoformat() if order.get("courriel_plans_le") else None,
                 "plansCartoucheErreurs": order.get("plans_cartouche_erreurs", []),
                 "modification": order.get("modification"),
                 "includeMaterials": order["include_materials"],
@@ -814,6 +816,42 @@ async def refaire_plans_cartouche(order_id: str, data: dict = None, current_user
     plans = await generer_plans_cartouche(db, order)
     order = await db.kit_orders.find_one({"_id": ObjectId(order_id)})
     return {"success": True, "plans": plans, "erreurs": order.get("plans_cartouche_erreurs", [])}
+
+
+@router.post("/admin/kit-orders/{order_id}/courriel")
+async def envoyer_courriel_collection(order_id: str, data: dict, current_user: dict = Depends(require_admin)):
+    """Collection : envoie au client sa facture (sorte « facture ») ou les plans de son modèle (sorte « plans »,
+    avec les plans à cartouche remplie en pièces jointes). Textes : page « Courriels » de l'admin."""
+    from starlette.concurrency import run_in_threadpool
+    import file_storage
+    sorte = (data or {}).get("sorte")
+    if sorte not in ("facture", "plans"):
+        raise HTTPException(status_code=400, detail="Choisissez « facture » ou « plans »")
+    if not ObjectId.is_valid(order_id):
+        raise HTTPException(status_code=400, detail="ID commande invalide")
+    db = get_database()
+    order = await db.kit_orders.find_one({"_id": ObjectId(order_id)})
+    if not order:
+        raise HTTPException(status_code=404, detail="Commande non trouvée")
+    joints = []
+    if sorte == "plans":
+        for p in order.get("plans_cartouche") or []:
+            doc = await file_storage.get_file_doc(p.get("id"))
+            if doc:
+                joints.append((p.get("filename") or doc.get("filename") or "plan.pdf", await file_storage.read_bytes(doc)))
+        if not joints:
+            raise HTTPException(status_code=400, detail="Aucun plan prêt : faites d'abord le plan avec la cartouche remplie.")
+    texte = await run_in_threadpool(email_service.send_kit_courriel, order, sorte, joints)
+    if not texte:
+        raise HTTPException(status_code=500, detail="Le courriel n'a pas pu partir. Réessayez dans un moment.")
+    maintenant = datetime.utcnow()
+    champs = {"updated_at": maintenant, f"courriel_{sorte}_le": maintenant}
+    if sorte == "plans":
+        champs.update({"files_sent": True, "files_sent_at": maintenant})
+    await db.kit_orders.update_one({"_id": order["_id"]}, {"$set": champs, "$push": {"historique": {
+        "date": maintenant, "par": current_user.get("name", ""), "texte": texte}}})
+    logger.info(f"✅ Collection : courriel « {sorte} » envoyé pour {order.get('order_number')} par {current_user.get('name')}")
+    return {"success": True, "message": "Facture envoyée au client." if sorte == "facture" else "Plans envoyés au client."}
 
 
 class KitOrderUpdate(PydanticBaseModel):

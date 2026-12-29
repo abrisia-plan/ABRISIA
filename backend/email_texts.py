@@ -18,41 +18,46 @@ _TEXTE_COMPLET = ("Nous commençons dès maintenant vos plans techniques. Pour l
 
 # Textes de Noémie (résumé du 3 novembre 2026)
 DEFAULTS = {
-    "confirmation_rappel": "Nous vous écrivons par courriel. Si vous préférez un appel, dites-le-nous. "
-                           "Les messages de suivi de votre projet vous sont envoyés automatiquement par courriel.",
+    "confirmation_rappel": "Pas encore choisi votre rendez-vous ? Choisissez le moment qui vous convient, "
+                           "par téléphone, en vidéo ou en personne.",
     "depot_objet": "Dépôt reçu – votre projet est lancé !",
     "depot_intro": "Bonjour {prenom}, merci pour votre confiance ! Nous avons bien reçu votre dépôt. Pour la suite, "
-                   "nous restons en contact par courriel (ou par téléphone, si vous l'avez demandé), et vous recevrez par courriel les messages de suivi de votre projet.",
-    "depot_permis": "Nous commençons dès maintenant vos plans pour permis, et nous vous revenons très bientôt avec une première version.",
-    "depot_complet": _TEXTE_COMPLET,
-    "depot_sur_mesure": _TEXTE_COMPLET + "\n\nVous trouverez aussi votre fiche de choix. Nous vous accompagnerons dans le choix de vos appareils.",
+                   "nous restons en contact par courriel, et lors de vos rendez-vous si vous en prenez. Vous recevrez aussi par courriel les messages de suivi de votre projet.",
+    "depot_permis": "Nous commençons dès maintenant vos plans pour permis. Le forfait se fait en environ 3 semaines au total : "
+                    "vous recevrez une première version bien avant.",
+    "depot_complet": _TEXTE_COMPLET.replace("plans techniques. ", "plans techniques. Le forfait se fait en environ 1 mois et demi. ", 1),
+    "depot_sur_mesure": ("Nous commençons dès maintenant le dessin de votre maison, pièce par pièce. Le forfait Sur mesure se fait en "
+                         "environ 3 mois : nous prenons le temps de la faire à votre image. "
+                         + _TEXTE_COMPLET.split("plans techniques. ", 1)[1]
+                         + "\n\nVous trouverez aussi votre fiche de choix. Nous vous accompagnerons dans le choix de vos appareils."),
     # Modèles pré-rédigés, envoyés à la main depuis la fiche du client (bouton « Envoyer un courriel »)
     "modele_contact_objet": "Votre projet avec Abrisia Plan",
     "modele_contact": "Bonjour {prenom},\n\nMerci pour votre demande de devis pour votre projet : {projet}.\n\n"
                       "Voici ce que nous avons compris :\n{resume}\n\n"
-                      "Nous préparons votre devis et vous l'envoyons dans les 24 heures ouvrables. "
-                      "Si quelque chose est à corriger, répondez simplement à ce courriel.\n\n"
-                      "Faites-nous savoir si vous souhaitez être contacté par téléphone. Sinon, les échanges se poursuivront par courriel.\n\n"
+                      "Si quelque chose est à corriger, répondez simplement à ce courriel. "
+                      "Votre devis suit dans les 24 heures ouvrables.\n\n"
                       "Vous trouverez aussi notre guide, qui explique ce que comprend chaque forfait.",
     "modele_soumission_objet": "Votre devis – Abrisia Plan",
-    "modele_soumission": "Bonjour {prenom},\n\nVoici notre proposition pour votre projet : {projet}.\n\n"
-                         "Cliquez sur « Voir mon devis » : vous y trouverez votre forfait, ce qu'il comprend, le prix et le contrat, "
-                         "sur une seule page. Vous pourrez l'accepter en ligne, ou nous dire ce qu'il faudrait changer.\n\n"
-                         "N'hésitez pas à nous écrire si vous avez des questions.",
+    "modele_soumission": "Bonjour {prenom},\n\nVotre devis pour votre projet ({projet}) est prêt.\n\n"
+                         "Cliquez sur « Voir mon devis » : votre forfait, ce qu'il comprend, le délai, le prix et le contrat "
+                         "sont sur une seule page. Vous pouvez l'accepter en ligne, ou nous dire ce que vous aimeriez changer.\n\n"
+                         "Une question ? Répondez à ce courriel, ou choisissez votre rendez-vous sur www.abrisia-plan.ca/rendez-vous.",
     "modele_relance_objet": "Un petit suivi pour votre projet",
-    "modele_relance": "Bonjour {prenom},\n\nNous faisons un petit suivi au sujet de votre projet : {projet}. "
-                      "Avez-vous eu le temps de regarder notre dernier message ?\n\n"
-                      "Nous restons disponibles pour répondre à vos questions ou ajuster la proposition.",
+    "modele_relance": "Bonjour {prenom},\n\nUn petit suivi pour votre projet : {projet}. "
+                      "Avez-vous eu le temps de regarder votre devis ?\n\n"
+                      "Si quelque chose vous fait hésiter, on peut l'ajuster ensemble. Choisissez votre rendez-vous sur "
+                      "www.abrisia-plan.ca/rendez-vous, ou répondez simplement à ce courriel.",
     "modele_prix_objet": "Trouvons ensemble la formule qui vous convient",
-    "modele_prix": "Bonjour {prenom},\n\nMerci pour votre retour au sujet de notre proposition pour votre projet : {projet}. "
+    "modele_prix": "Bonjour {prenom},\n\nMerci pour votre retour au sujet de votre devis pour votre projet : {projet}. "
                    "Nous comprenons que le budget compte, et nous voulons trouver avec vous une formule qui vous convient.\n\n"
                    "Voici quelques possibilités :\n"
                    "• choisir un autre forfait (par exemple le Plan pour permis, puis ajouter des éléments plus tard);\n"
                    "• retirer certaines options pour l'instant;\n"
                    "• payer en deux fois, comme prévu au contrat : un dépôt de 50 % pour commencer, puis le reste quand vous approuvez votre plan.\n\n"
-                   "Répondez-nous par courriel avec ce qui vous convient, ou demandez-nous un appel. Nous ajusterons votre devis.",
+                   "Répondez-nous par courriel avec ce qui vous convient, ou choisissez votre rendez-vous sur "
+                   "www.abrisia-plan.ca/rendez-vous. Nous ajusterons votre devis.",
     "modele_contrat_objet": "Votre contrat et votre facture – Abrisia Plan",
-    "modele_contrat": "Bonjour {prenom},\n\nMerci d'avoir accepté notre proposition ! C'est un plaisir de travailler avec vous.\n\n"
+    "modele_contrat": "Bonjour {prenom},\n\nMerci d'avoir accepté votre devis ! C'est un plaisir de travailler avec vous.\n\n"
                       "Votre contrat est prêt. En cliquant sur le bouton ci-dessous, vous pourrez :\n"
                       "• le lire tranquillement;\n"
                       "• le signer en ligne, en quelques secondes;\n"
@@ -92,7 +97,7 @@ DEFAULTS = {
     "modele_revision_recue_objet": "Vos demandes de modification sont bien reçues",
     "modele_revision_recue": "Bonjour {prenom},\n\nMerci pour vos commentaires sur les plans de votre projet : {projet}. "
                              "Nous avons bien noté les modifications demandées.\n\n"
-                             "Nous les intégrons et vous revenons avec une version mise à jour très bientôt. "
+                             "Nous les intégrons et nous vous envoyons la version mise à jour. "
                              "Si un changement a un effet sur le prix ou sur l'échéancier, nous vous en aviserons "
                              "avant d'aller plus loin.\n\nMerci de votre confiance.",
     "modele_revision_prete_objet": "Vos plans révisés sont prêts",
@@ -104,29 +109,33 @@ DEFAULTS = {
                            "Ils sont prêts à être déposés à votre municipalité.\n\n"
                            "Vous trouverez aussi notre guide pour les démarches auprès de la ville. "
                            "Si votre municipalité demande une précision, transmettez-nous sa demande : "
-                           "nous vous aiderons à y répondre.",
+                           "nous vous aiderons à y répondre.\n\n"
+                           "Pendant votre construction, nous restons disponibles pour répondre à vos questions sur les plans "
+                           "et pour prendre vos commentaires.",
     "modele_paiement_objet": "Petit rappel – votre facture Abrisia Plan",
     "modele_paiement": "Bonjour {prenom},\n\nNous nous permettons un petit rappel au sujet de votre facture pour votre projet : {projet}.\n\n"
                        "Si le paiement est déjà fait, merci, et ne tenez pas compte de ce message. "
                        "Sinon, n'hésitez pas à nous écrire si vous avez une question ou besoin d'un arrangement.",
     "modele_merci_objet": "Merci d'avoir choisi Abrisia Plan",
-    "modele_merci": "Bonjour {prenom},\n\nVotre projet ({projet}) est terminé, et nous tenions à vous remercier "
-                    "chaleureusement de nous avoir fait confiance.\n\n"
-                    "Si vous avez aimé travailler avec nous, un petit témoignage sur notre site ou un mot à vos proches "
-                    "nous aiderait énormément. Et pour vos prochains projets, nous serons toujours là.\n\n"
+    "modele_merci": "Bonjour {prenom},\n\nVotre projet ({projet}) est terminé : merci de nous avoir fait confiance !\n\n"
+                    "Un petit témoignage nous aiderait énormément : le bouton « Laisser un témoignage » est juste en dessous.\n\n"
+                    "Quand votre construction sera finie, envoyez-nous une photo en répondant à ce courriel : nous adorons "
+                    "voir nos plans devenir de vraies maisons.\n\n"
                     "Bonne construction !",
 }
 
 # Contrat en ligne (page /contrat) : conditions et façon de payer, modifiables dans l'admin
 DEFAULTS["contact_confirmation_objet"] = "Merci pour votre message – Abrisia Plan"
 DEFAULTS["contact_confirmation"] = (
-    "Bonjour {prenom},\n\nMerci d'avoir écrit à Abrisia Plan. Nous avons bien reçu votre message et nous vous répondons très bientôt.\n\n"
+    "Bonjour {prenom},\n\nMerci d'avoir écrit à Abrisia Plan. Nous avons bien reçu votre message et nous vous répondons dans les 24 heures ouvrables.\n\n"
+    "Vous préférez en parler ? Choisissez votre rendez-vous sur www.abrisia-plan.ca/rendez-vous.\n\n"
     "Vous voulez ajouter un détail ? Répondez simplement à ce courriel.")
 # Espace Pro : accusé de réception envoyé à l'entrepreneur (aucun prix)
 DEFAULTS["pro_confirmation_objet"] = "Nous avons bien reçu votre demande – Abrisia Plan"
 DEFAULTS["pro_confirmation"] = (
     "Bonjour {prenom},\n\nMerci pour votre demande à l'Espace Pro d'Abrisia Plan. Nous l'avons bien reçue, avec vos fichiers s'il y en avait.\n\n"
     "Nous la regardons et nous vous envoyons votre devis par courriel dans les 24 heures ouvrables.\n\n"
+    "Vous préférez en parler ? Choisissez votre rendez-vous sur www.abrisia-plan.ca/rendez-vous?pour=entrepreneur.\n\n"
     "Vous voulez ajouter un détail ou un fichier ? Répondez simplement à ce courriel.")
 DEFAULTS["modele_remerciement_non_objet"] = "Merci de nous avoir répondu – Abrisia Plan"
 DEFAULTS["modele_remerciement_non"] = (
@@ -177,26 +186,109 @@ DEFAULTS["contrat_conditions"] = (
     "protection des renseignements personnels : la propriétaire d'Abrisia Plan, contact@abrisia-plan.ca. Politique complète : "
     "abrisia-plan.ca/politique-confidentialite.\n\n"
     "11. Communications, signature et loi applicable\nLes avis et approbations par courriel sont valides. Le contrat peut être signé "
-    "électroniquement ; la signature électronique a la même valeur qu'une signature à la main. Le contrat est régi par les lois du Québec.")
+    "électroniquement ; la signature électronique a la même valeur qu'une signature à la main. Le contrat est régi par les lois du Québec.\n\n"
+    "12. Photos de la construction (facultatif)\nSi le Client coche la case prévue à cet effet, Abrisia peut publier des photos de sa "
+    "construction finie sur son site et sa page Facebook, sans l'adresse, et revenir la photographier à l'occasion, au fil des saisons, toujours de la rue, sans déranger. "
+    "Le prénom et la ville du Client accompagnent les photos seulement s'il coche la seconde case. Le Client peut retirer son accord "
+    "en tout temps, par courriel.")
 
 # Facture (envoyée toute seule après la signature, puis pour le solde)
 DEFAULTS["facture_objet"] = "Votre facture – Abrisia Plan"
 DEFAULTS["facture_texte"] = ("Bonjour {prenom},\n\nMerci d'avoir signé votre contrat ! Nous sommes heureux de commencer votre projet.\n\n"
                              "Voici votre facture. Vous pouvez payer le dépôt de 50 % ou le prix complet, par carte ou par virement Interac.\n\n"
-                             "Dès la réception de votre paiement, votre dessinatrice communique avec vous.")
+                             "Dès la réception de votre paiement, nous commençons vos plans et nous vous écrivons.")
 DEFAULTS["facture_solde_texte"] = ("Bonjour {prenom},\n\nMerci d'avoir approuvé votre plan ! Voici la facture du solde.\n\n"
                                    "Nous vous enverrons votre plan final dans un délai d'un jour ouvrable après la réception de votre paiement.")
 
 # Devis refusé (part tout seul quand le client répond « Non » sur la page de son devis), avec deux boutons :
 # « Recevoir un autre devis » et « Fermer mon dossier »
 DEFAULTS["refus_devis_objet"] = "Votre devis Abrisia"
-DEFAULTS["refus_devis_texte"] = ("Bonjour {prenom} {nom},\n\nVous avez refusé votre devis pour votre demande de plan. "
+DEFAULTS["refus_devis_texte"] = ("Bonjour {prenom},\n\nVous avez refusé votre devis pour votre demande de plan. "
                                  "Souhaitez-vous un autre devis, ou préférez-vous fermer votre dossier ?")
+
+
+# Visite photo (facultatif) : seulement si le client a coché la case photo au contrat (bouton dans sa fiche)
+DEFAULTS["modele_avis_photo_objet"] = "Visite photo de votre maison"
+DEFAULTS["modele_avis_photo"] = ("Bonjour {prenom},\n\nJe passerai photographier votre maison le {date}. "
+                                 "Si ce moment ne vous convient pas, répondez simplement à ce courriel.\n\n"
+                                 "Merci encore de partager votre projet avec nous !")
+
+# Collection (achat d'un modèle) : confirmation de commande, facture et envoi des plans
+DEFAULTS["kit_confirmation_objet"] = "Votre commande est confirmée – Abrisia Plan"
+DEFAULTS["kit_confirmation_payee"] = ("Merci pour votre commande ! Votre paiement est reçu.\n\n"
+                                      "Nous vous envoyons les plans de votre modèle par courriel dans un délai d'un jour ouvrable.")
+DEFAULTS["kit_confirmation_facture"] = ("Merci pour votre commande !\n\n"
+                                        "Nous vous envoyons votre facture dans les 24 heures ouvrables. Dès votre paiement reçu, "
+                                        "nous vous envoyons les plans de votre modèle dans un délai d'un jour ouvrable.")
+DEFAULTS["kit_confirmation_fin"] = ("Une question, ou une petite modification à faire au modèle ? "
+                                    "Répondez à ce courriel, ou choisissez votre rendez-vous.")
+DEFAULTS["collection_facture_objet"] = "Votre facture – Abrisia Plan"
+DEFAULTS["collection_facture"] = ("Bonjour {prenom},\n\nMerci pour votre commande ! Voici votre facture pour le modèle {modele}. "
+                                  "Vous pouvez payer par virement Interac.\n\n"
+                                  "Dès votre paiement reçu, nous vous envoyons vos plans dans un délai d'un jour ouvrable.")
+DEFAULTS["collection_plans_objet"] = "Les plans de votre modèle – Abrisia Plan"
+DEFAULTS["collection_plans"] = ("Bonjour {prenom},\n\nVoici les plans de votre modèle {modele}. "
+                                "Ils sont prêts à être déposés à votre municipalité.\n\n"
+                                "Vous trouverez aussi notre guide pour les démarches auprès de la ville.\n\n"
+                                "Pendant votre construction, nous restons disponibles pour répondre à vos questions sur les plans "
+                                "et pour prendre vos commentaires.")
+
+# Collection, plan avec modifications : demande gratuite, prix donné par Noémie, paiement, puis dessin
+DEFAULTS["modif_recue_objet"] = "Votre demande de modifications – Abrisia Plan"
+DEFAULTS["modif_recue"] = ("Bonjour {prenom},\n\nMerci de votre intérêt pour le modèle {modele}. Votre demande est gratuite et ne vous engage à rien.\n\n"
+                           "La suite :\n"
+                           "1. Nous regardons vos changements et nous vous envoyons le prix par courriel dans les 24 heures ouvrables.\n"
+                           "2. S'il vous convient, vous payez le plan et les modifications en ligne.\n"
+                           "3. Nous dessinons, puis vous recevez un plan préliminaire à vérifier.\n"
+                           "4. Quand vous l'approuvez, vous recevez votre plan final.\n\n"
+                           "Un détail à ajouter ? Répondez simplement à ce courriel.")
+DEFAULTS["modif_prix_objet"] = "Le prix de vos modifications – Abrisia Plan"
+DEFAULTS["modif_prix"] = "Bonjour {prenom},\n\nNous avons regardé vos changements pour le modèle {modele}. Voici le prix :"
+DEFAULTS["modif_prix_fin"] = ("Après votre paiement, vous recevrez un plan préliminaire à vérifier, puis votre plan final quand vous l'aurez approuvé.\n\n"
+                              "Une question, ou un changement à corriger ? Répondez simplement à ce courriel avant de payer.")
+DEFAULTS["modif_payee"] = ("Merci pour votre commande ! Votre paiement est reçu : nous commençons à dessiner vos modifications.\n\n"
+                           "Vous recevrez d'abord un plan préliminaire à vérifier, puis votre plan final quand vous l'aurez approuvé.")
+DEFAULTS["modif_fin"] = "Une question ? Répondez à ce courriel, ou choisissez votre rendez-vous."
+
+# Textes du site (page « Courriels et textes » de l'admin, onglet « Site ») : lus par le site public
+SITE_KEYS = (
+    "site_bandes_haut", "site_bande_bas", "site_pied_texte",
+    "site_devis_confiance", "site_devis_rdv", "site_sur_mesure_phrase",
+    "site_rassure_titre", "site_rassure_texte", "site_construction",
+    "site_merci_titre", "site_merci_texte", "site_apropos_phrase",
+    "site_offre_afficher", "site_offre_titre", "site_offre_debut", "site_offre_fin", "site_offre_places",
+    "site_parrainage_afficher", "site_parrainage_titre", "site_parrainage_texte",
+)
+DEFAULTS.update({
+    "site_bandes_haut": ("Pour bâtir au printemps, les plans se font l'hiver.\n"
+                         "Votre maison, à votre image, enfin sur papier.\n"
+                         "Construire au lieu d'acheter, c'est choisir chaque pièce."),
+    "site_bande_bas": "Votre maison, à votre image, enfin sur papier.",
+    "site_pied_texte": "Plans résidentiels pour permis partout au Québec, 100 % en ligne, en français.",
+    "site_devis_confiance": "Une vraie personne d'ici, qui vous répond en 24 heures ouvrables.",
+    "site_devis_rdv": "Vous préférez en parler ? Réservez un appel gratuit d'environ 15 à 20 minutes, selon vos disponibilités.",
+    "site_sur_mesure_phrase": "La maison de vos rêves, pièce par pièce, prête à construire.",
+    "site_rassure_titre": "Des plans prêts pour votre permis, sans mauvaise surprise.",
+    "site_rassure_texte": "Révisions incluses jusqu'à votre approbation. Une correction à faire ? Nous la réglons avec vous.",
+    "site_construction": ("Pendant votre construction, nous restons disponibles pour répondre à vos questions sur les plans "
+                          "et pour prendre vos commentaires."),
+    "site_merci_titre": "Merci, votre demande est envoyée !",
+    "site_merci_texte": "Choisissez maintenant votre rendez-vous. Nous regardons votre projet ensemble, sans attendre.",
+    "site_apropos_phrase": "Construire au lieu d'acheter, c'est choisir chaque pièce.",
+    "site_offre_afficher": "non",
+    "site_offre_titre": "Offre de janvier 2027 : un rabais sur nos 5 premiers plans de l'année.",
+    "site_offre_debut": "2027-01-01",
+    "site_offre_fin": "2027-01-31",
+    "site_offre_places": "5",
+    "site_parrainage_afficher": "non",
+    "site_parrainage_titre": "Vous nous référez un client ou un autre entrepreneur ?",
+    "site_parrainage_texte": "Quand il commande ses plans, vous recevez un rabais sur votre prochain plan.",
+})
 
 # Modèles du bouton « Envoyer un courriel » : nom affiché -> (clé de l'objet, clé du texte),
 # dans l'ordre du parcours client
 MODELES = {
-    "contact": ("Confirmation de la demande de devis (résumé et prix estimé)", "modele_contact_objet", "modele_contact"),
+    "contact": ("Premier contact (résumé de la demande)", "modele_contact_objet", "modele_contact"),
     "soumission": ("Le devis (bouton « Voir mon devis »)", "modele_soumission_objet", "modele_soumission"),
     "relance": ("Relance (le client ne répond pas)", "modele_relance_objet", "modele_relance"),
     "prix": ("Discuter du prix", "modele_prix_objet", "modele_prix"),
@@ -212,6 +304,7 @@ MODELES = {
     "plans_finaux": ("Plans finaux", "modele_plans_finaux_objet", "modele_plans_finaux"),
     "merci": ("Remerciement de fin (lien pour un témoignage)", "modele_merci_objet", "modele_merci"),
     "paiement": ("Rappel de paiement", "modele_paiement_objet", "modele_paiement"),
+    "avis_photo": ("Avis de visite photo (si le client a coché la case photo)", "modele_avis_photo_objet", "modele_avis_photo"),
 }
 
 # Libellés de la page « Courriels » de l'admin, dans l'ordre d'affichage
@@ -263,6 +356,43 @@ LABELS = {
     "facture_solde_texte": "Facture du solde (après l'approbation du plan)",
     "refus_devis_objet": "Devis refusé : objet (part tout seul)",
     "refus_devis_texte": "Devis refusé : texte (avant les boutons « Recevoir un autre devis » et « Fermer mon dossier »)",
+    "modele_avis_photo_objet": "Avis de visite photo : objet",
+    "modele_avis_photo": "Avis de visite photo : texte ({date} = la date choisie)",
+    "kit_confirmation_objet": "Collection : objet de la confirmation de commande",
+    "kit_confirmation_payee": "Collection : commande payée par carte",
+    "kit_confirmation_facture": "Collection : commande sans paiement en ligne (facture à venir)",
+    "kit_confirmation_fin": "Collection : fin de la confirmation (avant le bouton de rendez-vous)",
+    "collection_facture_objet": "Collection : objet de la facture",
+    "collection_facture": "Collection : texte de la facture ({modele} = le modèle)",
+    "collection_plans_objet": "Collection : objet de l'envoi des plans",
+    "collection_plans": "Collection : texte de l'envoi des plans ({modele} = le modèle)",
+    "modif_recue_objet": "Collection, modifications : objet de la demande reçue",
+    "modif_recue": "Collection, modifications : demande reçue ({modele} = le modèle)",
+    "modif_prix_objet": "Collection, modifications : objet du courriel du prix",
+    "modif_prix": "Collection, modifications : texte avant le prix ({modele} = le modèle)",
+    "modif_prix_fin": "Collection, modifications : texte après le bouton pour payer",
+    "modif_payee": "Collection, modifications : paiement reçu",
+    "modif_fin": "Collection, modifications : fin du courriel de paiement reçu",
+    "site_bandes_haut": "Site : bande dorée du haut (une phrase par ligne, elles changent toutes seules)",
+    "site_bande_bas": "Site : bande dorée du bas",
+    "site_pied_texte": "Site : phrase du bas de page",
+    "site_devis_confiance": "Site, page devis : phrase de confiance",
+    "site_devis_rdv": "Site, page devis : phrase sur le rendez-vous",
+    "site_sur_mesure_phrase": "Site, page devis : phrase du forfait Sur mesure",
+    "site_rassure_titre": "Site, page devis : titre sous le bouton d'envoi",
+    "site_rassure_texte": "Site, page devis : phrase sur les révisions",
+    "site_construction": "Site, page devis : phrase sur la construction",
+    "site_merci_titre": "Site : titre après l'envoi de la demande de devis",
+    "site_merci_texte": "Site : phrase après l'envoi de la demande de devis",
+    "site_apropos_phrase": "Site, À propos : phrase ajoutée",
+    "site_offre_afficher": "Offre : afficher sur la page devis (oui ou non)",
+    "site_offre_titre": "Offre : texte",
+    "site_offre_debut": "Offre : premier jour (AAAA-MM-JJ)",
+    "site_offre_fin": "Offre : dernier jour (AAAA-MM-JJ)",
+    "site_offre_places": "Offre : nombre de places",
+    "site_parrainage_afficher": "Parrainage : afficher sur l'Espace Pro (oui ou non)",
+    "site_parrainage_titre": "Parrainage : titre",
+    "site_parrainage_texte": "Parrainage : texte",
 }
 
 MAX_LENGTH = 12000
@@ -308,6 +438,11 @@ async def save(values: dict) -> dict:
     for key, value in clean.items():
         _current[key] = value or DEFAULTS[key]
     return all_texts()
+
+
+def site_texts() -> dict:
+    """Textes du site public (rien de secret)."""
+    return {key: get(key) for key in SITE_KEYS}
 
 
 def all_texts() -> list:
