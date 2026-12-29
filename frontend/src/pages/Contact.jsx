@@ -49,7 +49,7 @@ const Contact = () => {
       if (!res.ok || !result.success) {
         throw new Error(res.status === 422 ? 'Vérifiez votre courriel et votre message.' : (result.detail || "Le message n'a pas pu être envoyé."));
       }
-      toast({ title: "Message envoyé !", description: "Nous vous répondrons dans les plus brefs délais." });
+      toast({ title: "Message envoyé !", description: "Nous vous répondons dans les 24 heures ouvrables." });
       setFormData({ nom: '', email: '', telephone: '', sujet: '', message: '' });
     } catch (err) {
       toast({ title: "Erreur", description: err.message, variant: "destructive" });

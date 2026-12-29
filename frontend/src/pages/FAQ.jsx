@@ -40,7 +40,11 @@ const FAQS = [
   },
   {
     q: "Comment se déroule un projet avec Abrisia Plan ?",
-    a: "1. Vous nous décrivez votre projet dans le formulaire de devis (vous pouvez joindre photos, croquis et plans). 2. Nous discutons avec vous, préparons des croquis et un devis. 3. Nous réalisons les plans détaillés. 4. Vous recevez vos plans en PDF, prêts à joindre à votre demande de permis.",
+    a: "1. Vous décrivez votre projet dans le formulaire de devis (vous pouvez joindre photos, croquis et plans) et vous choisissez votre rendez-vous. 2. Vous recevez votre devis dans les 24 heures ouvrables. 3. Vous signez le contrat et payez le dépôt : nous dessinons votre plan préliminaire, puis les mises à jour jusqu'à votre approbation. 4. Vous recevez vos plans en PDF, prêts pour votre permis.",
+  },
+  {
+    q: "Combien de temps ça prend ?",
+    a: "Votre devis arrive dans les 24 heures ouvrables. Ensuite, comptez environ 3 semaines pour le Plan pour permis, environ 1 mois et demi pour le Plan complet et environ 3 mois pour le Sur mesure.",
   },
   {
     q: "Offrez-vous vos services en anglais ?",

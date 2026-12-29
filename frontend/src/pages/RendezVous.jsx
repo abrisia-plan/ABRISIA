@@ -3,6 +3,7 @@ import { Phone, MapPin, Video } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import SEO from '../components/SEO';
 import useSiteSettings from '../hooks/useSiteSettings';
+import useTextesSite from '../hooks/useTextesSite';
 
 // Agenda de réservation Google « ABRISIA RENDEZ-VOUS », affiché directement dans la page :
 // le client choisit son moment sans quitter le site. Un autre lien peut être inscrit dans l'admin (Paramètres du site).
@@ -20,6 +21,9 @@ const RendezVous = () => {
   const [choisi, setChoisi] = useState(null);
   // Particulier ou entrepreneur : même agenda ; l'entrepreneur l'indique dans la réservation
   const [searchParams] = useSearchParams();
+  // Arrivée juste après une demande de devis : merci, puis l'agenda tout de suite
+  const merci = searchParams.get('merci') === '1';
+  const textes = useTextesSite();
   const [entrepreneur, setEntrepreneur] = useState(searchParams.get('pour') === 'entrepreneur');
   const aEcrire = [choisi?.mot, entrepreneur ? 'entrepreneur, avec le nom de votre entreprise' : null].filter(Boolean).join(' ; ');
   const agendaRef = useRef(null);
@@ -33,8 +37,8 @@ const RendezVous = () => {
       <SEO title="Prendre rendez-vous" description="Réservez un appel ou une rencontre avec Abrisia Plan pour parler de votre projet de plans." path="/rendez-vous" noindex />
       <div className="max-w-5xl mx-auto px-4">
         <div className="text-center mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4">Prendre rendez-vous</h1>
-          <p className="text-lg text-slate-600">Choisissez le moment qui vous convient pour parler de votre projet. Vous recevrez une confirmation par courriel.</p>
+          <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4" data-testid="rdv-titre">{merci ? textes.site_merci_titre : 'Prendre rendez-vous'}</h1>
+          <p className="text-lg text-slate-600">{merci ? textes.site_merci_texte : 'Choisissez le moment qui vous convient pour parler de votre projet. Vous recevrez une confirmation par courriel.'}</p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2 mb-5" role="group" aria-label="Vous êtes">
           <span className="text-sm text-slate-600 mr-1">Vous êtes :</span>

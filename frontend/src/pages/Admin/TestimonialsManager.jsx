@@ -338,6 +338,11 @@ const TestimonialsManager = () => {
                     {review.project_type && (
                       <p className="text-xs text-gray-500 mt-1">Projet: {review.project_type}</p>
                     )}
+                    {review.recommande_note && (
+                      <p className="text-xs text-teal-800 mt-1" title="Réponse pour vous seulement, jamais affichée sur le site">
+                        Recommanderait Abrisia : <strong>{review.recommande_note}/5</strong> (pour vous seulement)
+                      </p>
+                    )}
                   </div>
                   <div className="flex gap-2">
                     <Button

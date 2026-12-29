@@ -39,6 +39,9 @@ const Contrat = () => {
   const [nom, setNom] = useState('');
   const [accepte, setAccepte] = useState(false);
   const [commentaire, setCommentaire] = useState('');
+  // Article 12 : deux cases facultatives (photos de la construction finie ; prénom et ville avec les photos)
+  const [photos, setPhotos] = useState(false);
+  const [prenomVille, setPrenomVille] = useState(false);
   const [etape, setEtape] = useState(''); // '' : les deux boutons ; 'oui' : le contrat à signer ; 'non' : révision ou fermer
   const [changements, setChangements] = useState('');
   const [envoi, setEnvoi] = useState('');
@@ -57,7 +60,7 @@ const Contrat = () => {
     try {
       const r = await fetch(`${BACKEND_URL}/api/devis/contrat/${id}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ t: token, choix, nom, accepte, commentaire }),
+        body: JSON.stringify({ t: token, choix, nom, accepte, commentaire, photos, prenom_ville: photos && prenomVille }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.detail || 'Votre réponse n\'a pas pu être envoyée.');
@@ -186,7 +189,7 @@ const Contrat = () => {
                   </tbody>
                 </table>
               ) : (
-                <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-3">Le prix sera confirmé très bientôt. Vous recevrez un courriel.</p>
+                <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-3">Le prix sera confirmé dans les 24 heures ouvrables. Vous recevrez un courriel.</p>
               )}
               {data.prix > 0 && !data.taxes_total.inscrite && <p className="text-xs text-slate-500 mt-1">Sans taxes.</p>}
             </section>
@@ -294,6 +297,17 @@ const Contrat = () => {
                       <input type="checkbox" checked={accepte} onChange={(e) => setAccepte(e.target.checked)} className="mt-1" data-testid="contrat-accepte" />
                       <span>J'ai lu le contrat et je l'accepte. Je comprends que ma signature électronique a la même valeur qu'une signature à la main.</span>
                     </label>
+                    <div className="rounded-lg border border-stone-200 bg-stone-50 p-3 space-y-2 text-sm" data-testid="contrat-photos">
+                      <p className="font-medium text-slate-700">Facultatif (article 12) : vous pouvez signer sans cocher ces cases.</p>
+                      <label className="flex items-start gap-2 text-slate-700">
+                        <input type="checkbox" checked={photos} onChange={(e) => { setPhotos(e.target.checked); if (!e.target.checked) setPrenomVille(false); }} className="mt-1" data-testid="contrat-case-photos" />
+                        <span>J'accepte qu'Abrisia publie des photos de ma construction finie sur son site et sa page Facebook, sans mon adresse, et revienne la photographier à l'occasion, au fil des saisons, toujours de la rue, sans déranger. Je peux retirer mon accord en tout temps.</span>
+                      </label>
+                      <label className={`flex items-start gap-2 ${photos ? 'text-slate-700' : 'text-slate-400'}`}>
+                        <input type="checkbox" checked={prenomVille} disabled={!photos} onChange={(e) => setPrenomVille(e.target.checked)} className="mt-1" data-testid="contrat-case-prenom" />
+                        <span>J'accepte que mon prénom et ma ville accompagnent ces photos.</span>
+                      </label>
+                    </div>
                     <label className="block text-sm">
                       <span className="text-slate-700">Un commentaire ? (facultatif)</span>
                       <textarea value={commentaire} onChange={(e) => setCommentaire(e.target.value)} rows={2}

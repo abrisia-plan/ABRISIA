@@ -15,6 +15,7 @@ import useSiteSettings from '../hooks/useSiteSettings';
 import useMenu from '../hooks/useMenu';
 import useHiddenServicePages from '../hooks/useHiddenServicePages';
 import useHiddenPages from '../hooks/useHiddenPages';
+import useTextesSite from '../hooks/useTextesSite';
 
 // Page Facebook d'Abrisia (modifiable dans l'admin : Design et images › Page Facebook)
 const FACEBOOK_ABRISIA = 'https://www.facebook.com/profile.php?id=61595755656587';
@@ -44,9 +45,17 @@ const Footer = () => {
   ].filter((l) => visible(l.href));
 
   // Vrais liens (<a href>) : Google peut les suivre pour découvrir les pages
+  const textes = useTextesSite();
   const scrollTop = () => setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 100);
 
   return (
+    <>
+    {/* Bande dorée juste au-dessus du bas de page (texte modifiable dans l'admin) */}
+    {textes.site_bande_bas && (
+      <div className="bg-[#B08D57] text-white text-center font-semibold px-4 py-3 text-[15px] sm:text-base" data-testid="bande-doree-bas">
+        {textes.site_bande_bas}
+      </div>
+    )}
     <footer className="bg-slate-800 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -63,7 +72,7 @@ const Footer = () => {
               <span className="text-2xl md:text-xl lg:text-2xl font-bold leading-tight">ABRISIA<br className="hidden md:inline lg:hidden" /> PLAN</span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              Plans résidentiels conçus au Saguenay–Lac-Saint-Jean. Plans pour permis partout au Québec, 100 % en ligne, en français.
+              {textes.site_pied_texte}
             </p>
           </div>
 
@@ -163,6 +172,7 @@ const Footer = () => {
         </div>
       </div>
     </footer>
+    </>
   );
 };
 

@@ -7,6 +7,7 @@ import useMenu from '../hooks/useMenu';
 import useHiddenPages from '../hooks/useHiddenPages';
 import ThemeBouton from './ThemeBouton';
 import { enregistrerVisite, enregistrerPage } from '../lib/visits';
+import useTextesSite from '../hooks/useTextesSite';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -20,8 +21,28 @@ const defaultNav = [
   { name: 'Contact', href: '/contact' }
 ];
 
+// Bande dorée au-dessus du menu : ses phrases (admin, une par ligne) changent toutes seules
+export const BandeDoree = ({ phrases }) => {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (phrases.length < 2) return undefined;
+    const minuterie = setInterval(() => setI(n => (n + 1) % phrases.length), 7000);
+    return () => clearInterval(minuterie);
+  }, [phrases.length]);
+  if (!phrases.length) return null;
+  return (
+    <div className="h-9 bg-[#B08D57] text-white flex items-center justify-center px-3" data-testid="bande-doree">
+      <p key={i % phrases.length} className="text-[13px] sm:text-[15px] font-semibold truncate animate-in fade-in duration-700">
+        {phrases[i % phrases.length]}
+      </p>
+    </div>
+  );
+};
+
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const textes = useTextesSite();
+  const phrases = String(textes.site_bandes_haut || '').split('\n').map(p => p.trim()).filter(Boolean);
   // Une page masquée dans l'admin n'apparaît jamais dans le menu (ordi et téléphone)
   const pagesMasquees = useHiddenPages();
   const navigation = useMenu(defaultNav).filter((item) => !pagesMasquees.includes(item.href));
@@ -40,7 +61,9 @@ const Header = () => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-stone-50/95 backdrop-blur-sm border-b border-stone-200/50 shadow-sm">
+    <>
+    <header className="fixed top-0 left-0 right-0 z-50 bg-stone-50/95 backdrop-blur-sm border-b-4 border-[#10635c] shadow-sm">
+      <BandeDoree phrases={phrases} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-2 lg:py-1">
           <Link to="/" className="flex items-center space-x-3 group">
@@ -123,6 +146,9 @@ const Header = () => {
         )}
       </div>
     </header>
+    {/* Même hauteur que la bande dorée : les pages gardent leur espace sous le menu */}
+    {phrases.length > 0 && <div className="h-9" aria-hidden="true" />}
+    </>
   );
 };
 

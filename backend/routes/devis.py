@@ -640,9 +640,11 @@ async def signer_contrat(devis_id: str, data: dict, request: Request):
         raise HTTPException(status_code=400, detail="Cochez « J'ai lu le contrat et je l'accepte » et écrivez votre nom complet pour signer.")
     if not devis.get("estimated_budget"):
         raise HTTPException(status_code=400, detail="Le prix de cette soumission n'est pas encore confirmé. Écrivez-nous à contact@abrisia-plan.ca.")
+    # Article 12 : deux cases facultatives (photos de la construction finie ; prénom et ville avec les photos)
+    photos = bool(data.get("photos"))
     signature = {"nom": nom, "date": maintenant, "ip": request.client.host if request.client else "",
                  "prix": devis.get("estimated_budget"), "conditions": _conditions_contrat(),
-                 "commentaire": commentaire}
+                 "commentaire": commentaire, "photos": photos, "prenom_ville": photos and bool(data.get("prenom_ville"))}
     await db.devis.update_one({"_id": devis["_id"]}, {"$set": {
         "contrat_signe": signature, "status": STATUT_CONTRAT_SIGNE, "updated_at": maintenant,
         "reponse_client": {"choix": "accepte", "date": maintenant, "message": commentaire}},
@@ -1109,6 +1111,50 @@ async def submit_suivi(
     return SuccessResponse(success=True, message="Merci ! Vos réponses ont bien été ajoutées à votre dossier.")
 
 
+@router.get("/site-textes")
+async def textes_du_site():
+    """Textes du site public (bandes dorées, phrases de la page devis, offre, parrainage), modifiables dans l'admin.
+    Places de l'offre : le nombre choisi, moins les contrats signés pendant l'offre."""
+    textes = email_texts.site_texts()
+    try:
+        debut = datetime.fromisoformat(textes["site_offre_debut"].strip())
+        fin = datetime.fromisoformat(textes["site_offre_fin"].strip()) + timedelta(days=1)
+        places = int(textes["site_offre_places"].strip() or 0)
+        signes = await get_database().devis.count_documents({"contrat_signe.date": {"$gte": debut, "$lt": fin}})
+        textes["offre_places_restantes"] = max(places - signes, 0)
+    except (ValueError, KeyError):
+        textes["offre_places_restantes"] = None
+    return {"success": True, "data": textes}
+
+
+@router.post("/admin/devis/{devis_id}/avis-photo")
+async def envoyer_avis_photo(devis_id: str, data: dict, current_user: dict = Depends(require_admin)):
+    """Avis de visite photo (facultatif) : seulement si le client a coché la case photo au contrat."""
+    db = get_database()
+    if not ObjectId.is_valid(devis_id):
+        raise HTTPException(status_code=400, detail="Identifiant invalide")
+    devis = await db.devis.find_one({"_id": ObjectId(devis_id)})
+    if not devis:
+        raise HTTPException(status_code=404, detail="Demande introuvable")
+    if not (devis.get("contrat_signe") or {}).get("photos"):
+        raise HTTPException(status_code=400, detail="Ce client n'a pas coché la case photo dans son contrat.")
+    date = " ".join(str((data or {}).get("date") or "").split())[:60]
+    if not date:
+        raise HTTPException(status_code=400, detail="Écrivez la date de la visite.")
+    valeurs = {"prenom": devis.get("prenom", ""), "date": date}
+    objet = email_texts.fill(email_texts.get("modele_avis_photo_objet"), **valeurs)
+    texte = email_texts.fill(email_texts.get("modele_avis_photo"), **valeurs)
+    envoye = await run_in_threadpool(email_service.send_manual_email, devis, objet, texte, [], "noemie")
+    if not envoye:
+        raise HTTPException(status_code=500, detail="Le courriel n'a pas pu partir. Réessayez dans un moment.")
+    maintenant = datetime.utcnow()
+    await db.devis.update_one({"_id": devis["_id"]}, {"$push": {
+        "visites_photo": {"date": date, "avis_envoye_le": maintenant, "par": current_user.get("name", "")},
+        "historique": {"date": maintenant, "type": "courriel", "par": current_user.get("name", ""),
+                       "objet": objet, "texte": envoye}}})
+    return {"success": True, "message": f"Avis de visite photo envoyé pour le {date}."}
+
+
 @router.get("/admin/email-texts")
 async def get_email_texts(current_user: dict = Depends(require_admin)):
     """Textes des courriels automatiques (page « Courriels » de l'admin)"""
@@ -1185,7 +1231,10 @@ async def get_all_devis(
                 "plansContrat": devis.get("plans_contrat"),
                 "contratSigne": ({"nom": devis["contrat_signe"].get("nom"), "date": devis["contrat_signe"]["date"].isoformat()
                                   if hasattr(devis["contrat_signe"].get("date"), "isoformat") else devis["contrat_signe"].get("date"),
-                                  "commentaire": devis["contrat_signe"].get("commentaire", "")} if devis.get("contrat_signe") else None),
+                                  "commentaire": devis["contrat_signe"].get("commentaire", ""),
+                                  "photos": bool(devis["contrat_signe"].get("photos")),
+                                  "prenomVille": bool(devis["contrat_signe"].get("prenom_ville"))} if devis.get("contrat_signe") else None),
+                "visitesPhoto": [v.get("date") for v in devis.get("visites_photo") or []],
                 "reponseNon": ({"date": devis["soumission_refusee"]["date"].isoformat() if hasattr(devis["soumission_refusee"].get("date"), "isoformat") else None,
                                 "suite": devis["soumission_refusee"].get("suite"), "commentaire": devis["soumission_refusee"].get("commentaire", "")}
                                if devis.get("soumission_refusee") else None),

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -10,6 +10,7 @@ import { Send, CheckCircle, Loader2, Calculator, Paperclip, X } from 'lucide-rea
 import { useToast } from '../hooks/use-toast';
 import SEO from '../components/SEO';
 import useHiddenPages from '../hooks/useHiddenPages';
+import useTextesSite, { offreActive } from '../hooks/useTextesSite';
 import { devisService, handleApiError } from '../services/api';
 import QuestionFields from '../components/QuestionFields';
 import { NOTE_CHAUFFAGE, QUESTIONNAIRE, QUESTIONS_PROJET, answersToList, sectionDuType, PIECES_SUGGEREES, ETAGES_PIECE, piecesToList } from '../data/questionnaire';
@@ -59,6 +60,9 @@ const fourchette = (n) => `${Math.round(n).toLocaleString('fr-CA')} $ à ${Math.
 const Devis = () => {
   const pagesMasquees = useHiddenPages();
   const { toast } = useToast();
+  const navigate = useNavigate();
+  // Textes modifiables dans l'admin (page « Courriels », onglet « Site »)
+  const textes = useTextesSite();
   const [searchParams] = useSearchParams();
   const [planOptions, setPlanOptions] = useState([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
@@ -377,6 +381,12 @@ const Devis = () => {
         : await devisService.submit(payload);
       
       if (response.success) {
+        // Le client choisit son rendez-vous tout de suite (agenda Google), au lieu d'attendre un appel
+        if (!pagesMasquees.includes('/rendez-vous')) {
+          navigate('/rendez-vous?merci=1');
+          window.scrollTo({ top: 0 });
+          return;
+        }
         toast({
           title: "Demande envoyée !",
           description: response.message || "Une confirmation vous a été envoyée par courriel.",
@@ -425,9 +435,16 @@ const Devis = () => {
           <h1 className="text-4xl md:text-6xl font-bold mb-6">
             {pageTexts.title}
           </h1>
-          <p className="text-xl text-teal-100 leading-relaxed">
-            {pageTexts.subtitle}
+          <p className="text-xl text-teal-100 leading-relaxed" data-testid="devis-confiance">
+            {textes.site_devis_confiance || pageTexts.subtitle}
           </p>
+          {textes.site_devis_rdv && (
+            <p className="text-lg text-teal-100 mt-3">
+              {pagesMasquees.includes('/rendez-vous') ? textes.site_devis_rdv : (
+                <Link to="/rendez-vous" className="underline underline-offset-4 hover:text-white">{textes.site_devis_rdv}</Link>
+              )}
+            </p>
+          )}
         </div>
       </section>
 
@@ -616,14 +633,30 @@ const Devis = () => {
                   {forfaitsListe.length > 0 && (
                     <div className="space-y-3">
                       <h4 className="text-sm font-semibold uppercase tracking-wide text-teal-800 border-b border-stone-200 pb-1 mt-4">2. Votre forfait (choisissez-en un)</h4>
+                      {offreActive(textes) && (
+                        <div className="rounded-lg border-2 border-[#B08D57] bg-[#FBF6EC] p-4" data-testid="devis-offre">
+                          <p className="font-semibold text-teal-900">{textes.site_offre_titre}</p>
+                          {textes.offre_places_restantes !== null && textes.offre_places_restantes !== undefined && (
+                            <p className="text-sm text-slate-700 mt-1">Places restantes : {textes.offre_places_restantes} sur {textes.site_offre_places}</p>
+                          )}
+                        </div>
+                      )}
                       {forfaitsListe.map((plan) => {
                         const choisi = cleForfait(plan) === forfaitChoisi;
+                        // Le délai du forfait, écrit dans sa description (admin) : « Environ 3 semaines. »
+                        const delai = (String(plan.description || '').match(/environ[^.;]*/i) || [''])[0];
                         return (
                           <label key={plan.id} className={`rounded-lg border p-4 flex items-center justify-between gap-3 cursor-pointer ${choisi ? 'border-teal-600 bg-teal-50' : 'border-stone-300'}`}>
                             <span className="flex items-center gap-3">
                               <input type="radio" name="forfait-liste" checked={choisi} aria-label={plan.name}
                                 onChange={() => handlePlanChange(plan.id, true)} className="w-4 h-4 accent-teal-700" />
-                              <span className="font-medium text-slate-800">{plan.name.replace(/^forfait\s*:\s*/i, '')}</span>
+                              <span>
+                                <span className="font-medium text-slate-800">{plan.name.replace(/^forfait\s*:\s*/i, '')}</span>
+                                {delai && <span className="text-sm text-slate-600"> · {delai.charAt(0).toUpperCase() + delai.slice(1)}</span>}
+                                {cleForfait(plan) === 'sur_mesure' && textes.site_sur_mesure_phrase && (
+                                  <span className="block text-sm text-teal-800 mt-0.5">{textes.site_sur_mesure_phrase}</span>
+                                )}
+                              </span>
                             </span>
                             {choisi && <span className="text-sm text-teal-800">Choisi ✓</span>}
                           </label>
@@ -897,6 +930,12 @@ const Devis = () => {
                       </>
                     )}
                   </Button>
+                  {/* Ce qui rassure : révisions incluses et disponible pendant la construction (textes de l'admin) */}
+                  <div className="mt-6 rounded-xl bg-stone-50 border border-stone-200 p-5 text-center space-y-2" data-testid="devis-rassure">
+                    {textes.site_rassure_titre && <p className="font-semibold text-teal-900">{textes.site_rassure_titre}</p>}
+                    {textes.site_rassure_texte && <p className="text-slate-700">{textes.site_rassure_texte}</p>}
+                    {textes.site_construction && <p className="text-slate-700">{textes.site_construction}</p>}
+                  </div>
                 </div>
               </form>
             </CardContent>

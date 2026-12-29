@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import useHiddenPages from '../hooks/useHiddenPages';
+import useTextesSite from '../hooks/useTextesSite';
 import { FloorPlanDrawing, ElevationDrawing, FurnitureDrawing, BlueprintGrid } from '../components/PlanIllustrations';
 
 // Vraies photos à ajouter quand elles seront prêtes. En attendant : des dessins en traits.
@@ -43,6 +44,7 @@ const HERO_DEFAULT = {
 
 const APropos = () => {
   const pagesMasquees = useHiddenPages();
+  const textes = useTextesSite();
   // Titre et introduction modifiables dans l'admin (Textes des pages → Autres pages)
   const [hero, setHero] = useState(HERO_DEFAULT);
   useEffect(() => {
@@ -296,6 +298,7 @@ const APropos = () => {
         complète : notre approche privilégie la planification, la flexibilité et les décisions réfléchies.
       </p>
       <p className="text-xl font-semibold text-teal-800">Voir grand. Commencer quelque part. Avancer à son rythme.</p>
+      {textes.site_apropos_phrase && <p className="text-lg font-medium text-slate-700" data-testid="apropos-phrase">{textes.site_apropos_phrase}</p>}
     </Section>
 
     {/* 6. Vision */}

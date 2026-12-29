@@ -28,7 +28,7 @@ const Facture = () => {
   useEffect(() => {
     const verifier = sessionPaiement
       ? fetch(`${BACKEND_URL}/api/devis/contrat/${id}/paiement?t=${encodeURIComponent(token)}&session_id=${encodeURIComponent(sessionPaiement)}`)
-        .then(r => r.json()).then(j => { if (j.paye) setMessage('Merci ! Votre paiement est reçu. Votre dessinatrice communique avec vous très bientôt.'); })
+        .then(r => r.json()).then(j => { if (j.paye) setMessage('Merci ! Votre paiement est reçu. Nous commençons vos plans et nous vous écrivons dans les 24 heures ouvrables.'); })
         .catch(() => {})
       : Promise.resolve();
     verifier.finally(charger);

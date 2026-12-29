@@ -9,7 +9,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 // Ce que le client voit après avoir cliqué un bouton dans son courriel (soumission, remerciement).
 // Il confirme d'un clic : les logiciels qui ouvrent les liens des courriels ne peuvent pas répondre à sa place.
 const TEXTES = {
-  envoyer_soumission: { titre: 'Oui, envoyez-moi ma soumission', bouton: 'Confirmer', aide: 'Un changement à nous signaler, ou un autre besoin ? (facultatif)',
+  envoyer_soumission: { titre: 'Oui, envoyez-moi mon devis', bouton: 'Confirmer', aide: 'Un changement à nous signaler, ou un autre besoin ? (facultatif)',
     exemple: 'Ex. : J\'aimerais aussi un plan électrique. Le garage pourrait faire 30 pieds de large.' },
   pas_interesse: { titre: 'Non merci, pas pour l\'instant', bouton: 'Envoyer ma réponse', aide: 'Un commentaire ? (facultatif)' },
   preliminaire_ok: { titre: 'Vous approuvez le plan préliminaire', bouton: 'Confirmer', aide: 'Un commentaire ? (facultatif)', exemple: 'Ex. : Tout me convient, merci !' },
@@ -18,7 +18,7 @@ const TEXTES = {
   pret_approbation: { titre: 'Vous êtes prêt à passer en mode approbation', bouton: 'Confirmer', aide: 'Un commentaire ? (facultatif)', exemple: '' },
   approbation_oui: { titre: 'Votre plan vous convient', bouton: 'Oui, j\'approuve mon plan', aide: 'Un commentaire ? (facultatif)', exemple: '' },
   approbation_non: { titre: 'Il manque quelque chose', bouton: 'Envoyer', aide: 'Qu\'est-ce qui manque ?', exemple: 'Ex. : Il manque une fenêtre dans la salle de bain.' },
-  accepte: { titre: 'Vous acceptez la soumission', bouton: "Oui, j'accepte", aide: 'Un mot pour nous ? (facultatif)' },
+  accepte: { titre: 'Vous acceptez le devis', bouton: "Oui, j'accepte", aide: 'Un mot pour nous ? (facultatif)' },
   refuse: { titre: 'Vous ne donnez pas suite pour l\'instant', bouton: 'Confirmer', aide: 'Pouvez-vous nous dire pourquoi ? (facultatif, ça nous aide beaucoup)' },
   question: { titre: 'Vous avez une question', bouton: 'Envoyer ma question', aide: 'Votre question' },
   satisfait: { titre: 'Merci, vous êtes satisfait !', bouton: 'Envoyer', aide: 'Un commentaire ? (facultatif)' },
