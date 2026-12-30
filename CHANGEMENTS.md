@@ -43,6 +43,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-29 : Abrisia Atelier : version 89 (meubles dessinés à partir de zéro, objets à imprimer en 3D, patrons de couture, « Mes plans » plus simple, films et photos de vente).
 - 2026-12-29 : Site : plus de trait blanc sous la ligne verte du menu ; le bouton de l'assistant attend que l'avis des cookies soit fermé (il cachait « Accepter ») ; bouton « Personnaliser » visible en entier sur cellulaire.
 - 2026-12-29 : Collection : « Demander mes meubles » (page de la maison, après l'achat, courriel de confirmation) : demande gratuite, prix de Noémie, paiement des plans de meubles seulement. Textes prêts pour les plans de meubles : ils apparaissent quand un premier meuble est publié (penser alors aux droits d'auteur dans la FAQ).
 - 2026-12-29 : Collection, plan avec modifications : le client fait sa demande gratuitement (avec l'adresse du projet), Noémie donne son prix dans « Commandes Collection », le client paie le plan et les modifications avec son lien personnel, et le dessin commence une fois payé. Dans la liste des acheteurs de l'atelier : « Préliminaire », puis « Plan final » quand le client a approuvé.
