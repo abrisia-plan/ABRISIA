@@ -43,6 +43,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-30 : Abrisia Atelier : version 97 (réparations : intimité des modèles, galeries devant la porte, dosseret dans les quantités, copie des plans avec les décors).
 - 2026-12-30 : Abrisia Atelier : version 96 (duplex et 4 logements meublés, chalet avec petit passage, vue 3D sur la façade, notes des coupes dégagées).
 - 2026-12-30 : Abrisia Atelier : version 95 (petits projets : table de culture, balancelle, isolant, toilette sèche).
 - 2026-12-30 : Abrisia Atelier : version 94 (meubles).
