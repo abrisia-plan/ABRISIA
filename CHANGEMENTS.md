@@ -43,6 +43,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-30 : Abrisia Atelier : version 94 (meubles).
 - 2026-12-30 : Abrisia Atelier : version 93 (toits, fenêtres, meubles à déplacer en 3D, un seul bouton pour le film).
 - 2026-12-30 : Abrisia Atelier : version 92 (dont « Mes pièces » : garder une pièce avec ses meubles et la reposer dans un autre plan).
 - 2026-12-30 : Collection : plans des bâtiments à côté à cocher, inclus dans le prix (admin : « Bâtiments à côté » sous chaque modèle), PDF privés remis avec la commande ; « Ce que vous recevez » rempli avec les vraies feuilles du PDF. Accueil : les cartes montrent les mêmes photos que la page Inspiration.
