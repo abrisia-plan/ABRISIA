@@ -438,13 +438,6 @@ const Devis = () => {
           <p className="text-xl text-teal-100 leading-relaxed" data-testid="devis-confiance">
             {textes.site_devis_confiance || pageTexts.subtitle}
           </p>
-          {textes.site_devis_rdv && (
-            <p className="text-lg text-teal-100 mt-3">
-              {pagesMasquees.includes('/rendez-vous') ? textes.site_devis_rdv : (
-                <Link to="/rendez-vous" className="underline underline-offset-4 hover:text-white">{textes.site_devis_rdv}</Link>
-              )}
-            </p>
-          )}
         </div>
       </section>
 

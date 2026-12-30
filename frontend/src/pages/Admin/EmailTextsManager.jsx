@@ -69,7 +69,7 @@ const GROUPES = [
       { titre: 'Bande dorée', quand: 'En haut de chaque page (une phrase par ligne, elles changent toutes seules).',
         champs: [['site_bandes_haut', 'Bande du haut'], ['site_pied_texte', 'Phrase du bas de page']] },
       { titre: 'Page devis', quand: 'Sous le titre, à côté du forfait Sur mesure et sous le bouton d\'envoi.',
-        champs: [['site_devis_confiance', 'Phrase de confiance'], ['site_devis_rdv', 'Phrase sur le rendez-vous'], ['site_sur_mesure_phrase', 'Forfait Sur mesure'],
+        champs: [['site_devis_confiance', 'Phrase de confiance'], ['site_sur_mesure_phrase', 'Forfait Sur mesure'],
           ['site_rassure_titre', 'Titre sous le bouton'], ['site_rassure_texte', 'Révisions'], ['site_construction', 'Pendant la construction']] },
       { titre: 'Après la demande', quand: 'Le client arrive sur l\'agenda de rendez-vous juste après l\'envoi de sa demande de devis.',
         champs: [['site_merci_titre', 'Titre'], ['site_merci_texte', 'Phrase']] },

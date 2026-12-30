@@ -10,7 +10,6 @@ export const TEXTES_PAR_DEFAUT = {
   site_bande_bas: 'Votre maison, à votre image, enfin sur papier.',
   site_pied_texte: 'Plans résidentiels pour permis partout au Québec, 100 % en ligne, en français.',
   site_devis_confiance: "Une vraie personne d'ici, qui vous répond en 24 heures ouvrables.",
-  site_devis_rdv: "Vous préférez en parler ? Réservez un appel gratuit d'environ 15 à 20 minutes, selon vos disponibilités.",
   site_sur_mesure_phrase: 'La maison de vos rêves, pièce par pièce, prête à construire.',
   site_rassure_titre: 'Des plans prêts pour votre permis, sans mauvaise surprise.',
   site_rassure_texte: "Révisions incluses jusqu'à votre approbation. Une correction à faire ? Nous la réglons avec vous.",
