@@ -43,6 +43,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-30 : Inspiration : petits plans et vues 3D ajoutés au garage avec atelier, au chalet familial et à la mini-maison (version loft), choisis par Noémie ; les deux plans en anglais du chalet sont retirés.
 - 2026-12-30 : Abrisia Atelier : version 90 (corrections : 3D avec garde-robes et tablettes, toits de verrière et de galerie).
 - 2026-12-29 : Atelier : fenêtre « Publier » (Collection avec prix, ou Inspiration, avec aperçu et confirmation), pour Noémie seulement.
 - 2026-12-29 : Inspiration : deux projets ajoutés (« Domaine familial », « Un cottage, deux styles »), marqués « images de projet ». La « Cuisine linéaire » garde seulement sa vue 3D. En attente de Noémie : la cabane à pêche et la cuisine en L.
