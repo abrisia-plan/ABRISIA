@@ -748,37 +748,40 @@ const Collection = () => {
                   </div>
                 )}
 
-                {/* Options */}
-                {filteredProductOptions.length > 0 && (
-                  <div>
-                    <h4 className="font-semibold mb-3">Options supplémentaires</h4>
+                {/* Options : les plans des bâtiments à côté (inclus dans le prix), puis les options payantes */}
+                {[
+                  { titre: 'Plans des bâtiments à côté', note: "Cochez ceux que vous voulez. C'est inclus dans le prix.", liste: filteredProductOptions.filter(o => !o.price) },
+                  { titre: 'Options supplémentaires', liste: filteredProductOptions.filter(o => o.price > 0) },
+                ].filter(g => g.liste.length > 0).map(groupe => (
+                  <fieldset key={groupe.titre}>
+                    <legend className={`font-semibold ${groupe.note ? 'mb-1' : 'mb-3'}`}>{groupe.titre}</legend>
+                    {groupe.note && <p className="text-sm text-gray-500 mb-3">{groupe.note}</p>}
                     <div className="space-y-2">
-                      {filteredProductOptions.map(opt => (
-                        <div
+                      {groupe.liste.map(opt => (
+                        <label
                           key={opt.id}
-                          className={`flex items-center justify-between border rounded-lg p-3 cursor-pointer transition-colors ${selectedOptionIds.includes(opt.id) ? 'border-teal-600 bg-teal-50' : 'hover:border-gray-400'}`}
-                          onClick={() => toggleOption(opt.id)}
+                          className={`flex items-center justify-between gap-3 border rounded-lg p-3 cursor-pointer transition-colors ${selectedOptionIds.includes(opt.id) ? 'border-teal-600 bg-teal-50' : 'hover:border-gray-400'}`}
                         >
-                          <div className="flex items-center gap-3">
-                            <Checkbox checked={selectedOptionIds.includes(opt.id)} />
-                            <div>
-                              <p className="font-medium text-sm">{opt.name}</p>
-                              {opt.description && <p className="text-xs text-gray-500">{opt.description}</p>}
-                            </div>
-                          </div>
-                          <p className="text-teal-700 font-bold">+{formatPrice(opt.price)}</p>
-                        </div>
+                          <span className="flex items-center gap-3 min-w-0">
+                            <Checkbox checked={selectedOptionIds.includes(opt.id)} onCheckedChange={() => toggleOption(opt.id)} />
+                            <span className="min-w-0">
+                              <span className="block font-medium text-sm">{opt.name}</span>
+                              {opt.description && <span className="block text-xs text-gray-500">{opt.description}</span>}
+                            </span>
+                          </span>
+                          <span className="text-teal-700 font-bold whitespace-nowrap">{opt.price > 0 ? `+${formatPrice(opt.price)}` : 'Inclus'}</span>
+                        </label>
                       ))}
                     </div>
-                  </div>
-                )}
+                  </fieldset>
+                ))}
 
-                {/* Ce que le modèle comprend */}
+                {/* Tout ce que l'acheteur reçoit, avec les plans qu'il vient de cocher */}
                 {selectedModel.includes?.length > 0 && (
-                  <div>
-                    <h4 className="font-semibold mb-2">Ce modèle comprend</h4>
+                  <div data-testid="ce-que-vous-recevez">
+                    <h4 className="font-semibold mb-2">Ce que vous recevez</h4>
                     <ul className="space-y-1">
-                      {selectedModel.includes.map((item) => (
+                      {[...selectedModel.includes, ...filteredProductOptions.filter(o => selectedOptionIds.includes(o.id)).map(o => `En plus : ${o.name}`)].map((item) => (
                         <li key={`inc-${item}`} className="flex items-start text-sm text-gray-600">
                           <Check className="w-4 h-4 text-teal-600 mr-2 mt-0.5 flex-shrink-0" />
                           {item}

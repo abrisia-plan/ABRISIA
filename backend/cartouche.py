@@ -114,33 +114,42 @@ async def generer_plans_cartouche(db, order: dict) -> list:
     adresse = (order.get("project_address") or "").strip()
     paires = [(it.get("product_id"), it.get("variant_id")) for it in (order.get("items") or []) if it.get("product_id")] \
         or [(order.get("kit_id"), None)]
-    plans, erreurs = [], []
+    a_remplir = []  # (nom, adresse du PDF)
     for pid, vid in dict.fromkeys((p, v) for p, v in paires if p and ObjectId.is_valid(str(p))):
-        produit = await db.products.find_one({"_id": ObjectId(str(pid))}, {"name": 1, "plan_file_url": 1})
-        url_plan = (produit or {}).get("plan_file_url")
+        produit = await db.products.find_one({"_id": ObjectId(str(pid))}, {"name": 1, "plan_file_url": 1}) or {}
+        nom, url_plan = produit.get("name", "Modèle"), produit.get("plan_file_url")
         if vid and ObjectId.is_valid(str(vid)):
             # Variante achetée : son propre plan s'il y en a un, sinon celui du modèle de base
             variante = await db.variants.find_one({"_id": ObjectId(str(vid))}, {"name": 1, "plan_file_url": 1})
             if variante:
-                produit = {**(produit or {}), "name": f"{(produit or {}).get('name', '')} – {variante.get('name', '')}"}
+                nom = f"{nom} – {variante.get('name', '')}"
                 url_plan = variante.get("plan_file_url") or url_plan
+        a_remplir.append((nom, url_plan))
+    # Les plans cochés en plus (garage, abri… à côté de la maison)
+    cochees = {o["id"]: o["name"] for it in (order.get("items") or []) for o in it.get("selected_options") or []}
+    for oid, nom in cochees.items():
+        option = await db.product_options.find_one({"_id": ObjectId(oid)}, {"plan_file_url": 1})
+        a_remplir.append((nom, (option or {}).get("plan_file_url")))
+
+    plans, erreurs = [], []
+    for nom, url_plan in a_remplir:
         fid = _id_fichier(url_plan)
         if not fid:
-            erreurs.append(f"{(produit or {}).get('name', 'Modèle')} : pas de plan PDF dans la fiche du modèle")
+            erreurs.append(f"{nom} : pas de plan PDF dans la fiche du modèle")
             continue
         try:
             doc = await file_storage.get_file_doc(fid)
             if not doc or not doc.get("filename", "").lower().endswith(".pdf"):
-                erreurs.append(f"{produit.get('name')} : le plan n'est pas un PDF")
+                erreurs.append(f"{nom} : le plan n'est pas un PDF")
                 continue
             original = await file_storage.read_bytes(doc)
             copie = tamponner(original, client, adresse)
-            info = await file_storage.save_file(copie, f"{order.get('order_number', 'commande')} - {produit.get('name', 'plan')}.pdf",
+            info = await file_storage.save_file(copie, f"{order.get('order_number', 'commande')} - {nom}.pdf",
                                                 "application/pdf", "collection-cartouche", public=False)
-            plans.append({"modele": produit.get("name", ""), "filename": info["filename"], "url": info["url"], "id": info["id"]})
+            plans.append({"modele": nom, "filename": info["filename"], "url": info["url"], "id": info["id"]})
         except Exception as e:
-            logger.error(f"Cartouche {order.get('order_number')} / {pid} : {e}")
-            erreurs.append(f"{(produit or {}).get('name', 'Modèle')} : la cartouche n'a pas pu être remplie ({type(e).__name__})")
+            logger.error(f"Cartouche {order.get('order_number')} / {nom} : {e}")
+            erreurs.append(f"{nom} : la cartouche n'a pas pu être remplie ({type(e).__name__})")
     await db.kit_orders.update_one({"_id": order["_id"]}, {"$set": {
         "plans_cartouche": plans, "plans_cartouche_erreurs": erreurs, "plans_cartouche_le": datetime.utcnow()}})
     return plans

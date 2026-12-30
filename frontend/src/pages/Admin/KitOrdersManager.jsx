@@ -488,6 +488,9 @@ const KitOrdersManager = () => {
                       <span>{selectedOrder.kitName}</span>
                       <span>{formatPrice(selectedOrder.basePrice)}</span>
                     </div>
+                    {(selectedOrder.options || []).map(nom => (
+                      <div key={nom} className="flex justify-between gap-4"><span>+ Plan : {nom}</span><span>Inclus</span></div>
+                    ))}
                     {selectedOrder.modification && (
                       <div className="flex justify-between gap-4">
                         <span className="whitespace-pre-wrap">+ Modifications : {selectedOrder.modification.liste}</span>

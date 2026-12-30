@@ -50,11 +50,8 @@ async def _plan_choisi(db, data: dict) -> Optional[dict]:
     variante = None
     if data.get("variant_id") and ObjectId.is_valid(str(data["variant_id"])):
         variante = await db.variants.find_one({"_id": ObjectId(str(data["variant_id"])), "product_id": str(produit["_id"])})
-    options = []
-    for oid in data.get("selected_option_ids") or []:
-        opt = await db.product_options.find_one({"_id": ObjectId(str(oid))}) if ObjectId.is_valid(str(oid)) else None
-        if opt:
-            options.append({"id": str(opt["_id"]), "name": opt["name"], "price": opt.get("price", 0) or 0})
+    from routes.collection import options_choisies
+    options = await options_choisies(db, data.get("selected_option_ids"), str(produit["_id"]))
     base = (variante or {}).get("price", produit.get("price", 0)) or 0
     total_options = sum(o["price"] for o in options)
     return {"product_id": str(produit["_id"]), "product_name": produit.get("name", ""),

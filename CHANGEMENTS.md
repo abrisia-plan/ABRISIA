@@ -43,6 +43,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 ---
 
 ## Fait
+- 2026-12-30 : Collection : plans des bâtiments à côté à cocher, inclus dans le prix (admin : « Bâtiments à côté » sous chaque modèle), PDF privés remis avec la commande ; « Ce que vous recevez » rempli avec les vraies feuilles du PDF. Accueil : les cartes montrent les mêmes photos que la page Inspiration.
 - 2026-12-30 : Inspiration : petits plans et vues 3D ajoutés au garage avec atelier, au chalet familial et à la mini-maison (version loft), choisis par Noémie ; les deux plans en anglais du chalet sont retirés.
 - 2026-12-30 : Abrisia Atelier : version 91 (miroir, noms de pièces, cotes, couleurs des fenêtres, chaises, prises) et avis « nouvelle version prête » quand la page est restée ouverte.
 - 2026-12-30 : Abrisia Atelier : version 90 (corrections : 3D avec garde-robes et tablettes, toits de verrière et de galerie).

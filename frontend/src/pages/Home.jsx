@@ -28,7 +28,6 @@ const Home = () => {
   const espaceProVisible = !pagesMasquees.includes('/espace-pro');
   const nbParcours = 1 + (espaceProVisible ? 1 : 0) + (hasCollection ? 1 : 0);
   const site = useSiteSettings();
-  const [rotationTick, setRotationTick] = useState(0);
   const [categories, setCategories] = useState([]);
   const [inspirationProjects, setInspirationProjects] = useState([]);
   const [featuredKits, setFeaturedKits] = useState([]);
@@ -111,12 +110,6 @@ const Home = () => {
     // eslint-disable-next-line
   }, []);
 
-  // Rotation automatique des images de chaque catégorie toutes les 5 secondes
-  useEffect(() => {
-    const interval = setInterval(() => setRotationTick(t => t + 1), 5000);
-    return () => clearInterval(interval);
-  }, []);
-
   // Comparaison souple : « Chalet » correspond à « Chalet, camp, cabane à pêche »
   const normalize = (txt) => (txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const sameCategory = (catName, projectCategory) => {
@@ -127,6 +120,12 @@ const Home = () => {
     const sansPluriel = (t) => t.replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(m => m.replace(/s$/, '')).join(' ');
     return !!a && !!b && sansPluriel(a) === sansPluriel(b);
   };
+
+  // Les mêmes photos que la page Inspiration : d'abord la principale de chaque projet, puis les autres
+  const photosDe = (projets) => [...new Set([
+    ...projets.map(p => p.image),
+    ...projets.flatMap(p => p.galleryImages || []),
+  ].filter(Boolean).map(copieLocale))];
 
   // Cartes de la section « Inspirations par catégorie »
   const getCategoryCards = () => {
@@ -405,7 +404,7 @@ const Home = () => {
           {/* Grille des catégories avec une image rotative par catégorie */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
             {getCategoryCards().filter((card) => card.projects.length > 0).map((card) => {
-              const project = card.projects.length ? card.projects[rotationTick % card.projects.length] : null;
+              const photos = photosDe(card.projects);
               return (
               <Card 
                 key={card.key} 
@@ -413,12 +412,8 @@ const Home = () => {
                 onClick={() => handleCategoryClick(card.filter)}
               >
                 <div className="relative overflow-hidden h-48">
-                  {project ? (
-                    <img
-                      src={copieLocale(project.image)}
-                      alt={project.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
+                  {photos.length > 0 ? (
+                    <CardSlideshow images={photos} alt={card.name.trim()} auto={5000} />
                   ) : card.image ? (
                     <img
                       src={resolveImageUrl(card.image)}

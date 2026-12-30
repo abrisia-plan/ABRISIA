@@ -763,6 +763,7 @@ async def get_kit_orders(
                 "customerEmail": order["customer_email"],
                 "customerPhone": order.get("customer_phone"),
                 "projectAddress": order.get("project_address", ""),
+                "options": [o["name"] for it in order.get("items") or [] for o in it.get("selected_options") or []],
                 "plansCartouche": order.get("plans_cartouche", []),
                 "courrielFactureLe": order["courriel_facture_le"].isoformat() if order.get("courriel_facture_le") else None,
                 "courrielPlansLe": order["courriel_plans_le"].isoformat() if order.get("courriel_plans_le") else None,

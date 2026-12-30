@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException, Depends, Query
+from fastapi import APIRouter, HTTPException, Depends, Query, Request
+from starlette.concurrency import run_in_threadpool
 from typing import Optional, List
 from datetime import datetime, timezone
 import uuid
@@ -139,39 +140,76 @@ async def delete_variant(variant_id: str, current_user: dict = Depends(require_a
 
 # ==================== OPTIONS CONFIGURABLES ====================
 
+# Une option appartient à un modèle : le plan d'un bâtiment à côté de la maison (garage, abri, galerie…).
+# À 0 $, elle est comprise dans le prix, et le client la coche s'il veut ce plan aussi.
+# Son PDF reste privé, et elle paraît sur le site seulement quand ce PDF existe.
+
+CHAMPS_OPTION = ("name", "description", "price", "is_global", "product_ids", "is_active", "order",
+                 "plan_file_url", "plan_file_name")
+
+
+def _offerte(option: dict) -> bool:
+    return option.get("is_active", True) and bool(option.get("plan_file_url") or (option.get("price") or 0) > 0)
+
+
+async def options_choisies(db, ids, product_id: str) -> list:
+    """Les options cochées qui vont vraiment avec ce modèle, au prix d'aujourd'hui.
+    Sans cette vérification, on pourrait demander gratuitement un plan offert avec un autre modèle."""
+    choisies = []
+    for oid in dict.fromkeys(str(i) for i in ids or []):
+        option = await db.product_options.find_one({"_id": ObjectId(oid)}) if ObjectId.is_valid(oid) else None
+        if option and _offerte(option) and (option.get("is_global") or str(product_id) in (option.get("product_ids") or [])):
+            choisies.append({"id": oid, "name": option.get("name", ""), "price": option.get("price") or 0})
+    return choisies
+
+
+def _champs_option(data: dict) -> dict:
+    champs = {k: data[k] for k in CHAMPS_OPTION if k in data}
+    if "price" in champs:
+        try:
+            champs["price"] = round(float(champs["price"] or 0), 2)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="Prix invalide")
+        if not 0 <= champs["price"] < 1_000_000:
+            raise HTTPException(status_code=400, detail="Prix invalide")
+    if "name" in champs:
+        champs["name"] = str(champs["name"] or "").strip()[:120]
+        if not champs["name"]:
+            raise HTTPException(status_code=400, detail="Donnez un nom")
+    if "product_ids" in champs:
+        champs["product_ids"] = [str(p) for p in champs["product_ids"] or []]
+    return champs
+
+
 @router.get("/options")
 async def get_options():
-    """Obtenir toutes les options disponibles (public)"""
+    """Options offertes (public : sans le plan PDF)"""
     db = get_database()
-    options = await db.product_options.find(
-        {"is_active": True}
-    ).sort("order", 1).to_list(length=100)
-    return {"success": True, "data": [serialize(o) for o in options]}
+    options = await db.product_options.find({"is_active": True}).sort("order", 1).to_list(length=300)
+    return {"success": True, "data": [
+        {k: v for k, v in serialize(o).items() if k not in ("plan_file_url", "plan_file_name")} for o in options if _offerte(o)]}
 
 
 @router.get("/admin/options")
-async def get_admin_options(current_user: dict = Depends(require_admin)):
-    """Obtenir toutes les options (admin)"""
+async def get_admin_options(product_id: Optional[str] = None, current_user: dict = Depends(require_admin)):
+    """Toutes les options, ou celles d'un seul modèle (admin)"""
     db = get_database()
-    options = await db.product_options.find().sort("order", 1).to_list(length=100)
+    options = await db.product_options.find({"product_ids": product_id} if product_id else {}).sort("order", 1).to_list(length=300)
     return {"success": True, "data": [serialize(o) for o in options]}
 
 
 @router.post("/admin/options")
 async def create_option(option: dict, current_user: dict = Depends(require_admin)):
-    """Créer une option configurable"""
+    """Créer une option pour un modèle"""
     db = get_database()
+    maintenant = datetime.now(timezone.utc)
     option_doc = {
-        "name": option.get("name", ""),
-        "description": option.get("description", ""),
-        "price": option.get("price", 0),
-        "is_global": option.get("is_global", True),
-        "product_ids": option.get("product_ids", []),
-        "is_active": True,
-        "order": option.get("order", 0),
-        "created_at": datetime.now(timezone.utc),
-        "updated_at": datetime.now(timezone.utc),
+        "description": "", "price": 0, "is_global": False, "product_ids": [], "order": 0,
+        "plan_file_url": "", "plan_file_name": "", "is_active": True,
+        **_champs_option({"name": "", **option}), "created_at": maintenant, "updated_at": maintenant,
     }
+    if not option_doc["is_global"] and not option_doc["product_ids"]:
+        raise HTTPException(status_code=400, detail="Choisissez le modèle")
     result = await db.product_options.insert_one(option_doc)
     option_doc["id"] = str(result.inserted_id)
     option_doc.pop("_id", None)
@@ -181,20 +219,36 @@ async def create_option(option: dict, current_user: dict = Depends(require_admin
 @router.put("/admin/options/{option_id}")
 async def update_option(option_id: str, option: dict, current_user: dict = Depends(require_admin)):
     """Modifier une option"""
-    db = get_database()
-    option["updated_at"] = datetime.now(timezone.utc)
-    option.pop("id", None)
-    option.pop("_id", None)
-    await db.product_options.update_one({"_id": ObjectId(option_id)}, {"$set": option})
+    if not ObjectId.is_valid(option_id):
+        raise HTTPException(status_code=400, detail="ID invalide")
+    await get_database().product_options.update_one(
+        {"_id": ObjectId(option_id)}, {"$set": {**_champs_option(option), "updated_at": datetime.now(timezone.utc)}})
     return {"success": True, "message": "Option mise à jour"}
 
 
 @router.delete("/admin/options/{option_id}")
 async def delete_option(option_id: str, current_user: dict = Depends(require_admin)):
     """Supprimer une option"""
-    db = get_database()
-    await db.product_options.delete_one({"_id": ObjectId(option_id)})
+    if not ObjectId.is_valid(option_id):
+        raise HTTPException(status_code=400, detail="ID invalide")
+    await get_database().product_options.delete_one({"_id": ObjectId(option_id)})
     return {"success": True, "message": "Option supprimée"}
+
+
+@router.post("/admin/feuilles")
+async def feuilles_du_pdf(request: Request, current_user: dict = Depends(require_admin)):
+    """« Ce que vous recevez » : les feuilles écrites dans un PDF de l'atelier. Rien n'est gardé."""
+    import feuilles_pdf
+    data = bytearray()
+    async for morceau in request.stream():
+        data += morceau
+        if len(data) > 10 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Fichier trop gros (maximum 10 Mo).")
+    try:
+        return {"success": True, "data": await run_in_threadpool(feuilles_pdf.lire, bytes(data))}
+    except Exception as e:
+        logger.warning(f"Feuilles du PDF illisibles : {type(e).__name__}")
+        raise HTTPException(status_code=400, detail="PDF illisible.")
 
 
 # ==================== TAGS / FILTRES ====================
@@ -285,15 +339,8 @@ async def compute_cart(db, session_id: str) -> dict:
             if variant_doc:
                 variant = serialize(variant_doc)
 
-        options_total = 0
-        selected_options = []
-        for opt_id in item.get("selected_option_ids", []):
-            if not ObjectId.is_valid(str(opt_id)):
-                continue
-            opt = await db.product_options.find_one({"_id": ObjectId(opt_id)})
-            if opt:
-                options_total += opt.get("price", 0)
-                selected_options.append({"id": str(opt["_id"]), "name": opt["name"], "price": opt["price"]})
+        selected_options = await options_choisies(db, item.get("selected_option_ids"), item["product_id"])
+        options_total = sum(o["price"] for o in selected_options)
 
         unit_price = (variant or {}).get("price", product.get("price", 0)) or 0
         quantity = max(1, int(item.get("quantity", 1) or 1))

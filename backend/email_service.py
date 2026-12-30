@@ -257,6 +257,11 @@ class EmailService:
             return False
 
     @staticmethod
+    def _kit_options(order_data):
+        """Les plans cochés en plus (garage, abri…), déjà comptés dans le prix du modèle (noms échappés)."""
+        return list(dict.fromkeys(html.escape(o["name"]) for it in order_data.get("items") or [] for o in it.get("selected_options") or []))
+
+    @staticmethod
     def _kit_tableau(order_data):
         """Détail d'une commande de la Collection : modèle, sous-total, taxes, total (valeurs déjà échappées)."""
         cellule = 'padding: 10px; border-bottom: 1px solid #e5e7eb;'
@@ -268,6 +273,10 @@ class EmailService:
         if modif:
             materiaux += (f'<tr><td style="{cellule}"><strong>{"Plans de meubles" if modif.get("meubles") else "Modifications"}</strong><br><span style="white-space: pre-wrap;">{html.escape(modif["liste"])}</span></td>'
                           f'<td style="{cellule} text-align: right; vertical-align: top;">{modif["prix"]:.2f} $</td></tr>')
+        options = EmailService._kit_options(order_data)
+        if options:
+            materiaux = (f'<tr><td style="{cellule}">Plans choisis en plus :<br>{"<br>".join(options)}</td>'
+                         f'<td style="{cellule} text-align: right; vertical-align: top;">Inclus</td></tr>') + materiaux
         taxes = ""
         if order_data.get('tax_amount'):
             taxes = (f'<tr><td style="{cellule}">Taxes (TPS + TVQ)</td>'
@@ -429,6 +438,10 @@ class EmailService:
                             <tr>
                                 <td style="padding: 5px 0;"><strong>Kit :</strong></td>
                                 <td>{order_data['kit_name']}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 5px 0;"><strong>Plans cochés en plus :</strong></td>
+                                <td>{', '.join(self._kit_options(order_data)) or 'Aucun'}</td>
                             </tr>
                             <tr>
                                 <td style="padding: 5px 0;"><strong>Prix kit :</strong></td>

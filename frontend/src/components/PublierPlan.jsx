@@ -51,7 +51,7 @@ const PublierPlan = ({ fiche, fermer }) => {
   const pdfBlob = useMemo(() => (fiche.pdf ? enBlob(fiche.pdf, 'application/pdf') : null), [fiche]);
   const dimensions = nombre(fiche.largeur) && nombre(fiche.profondeur) ? `${fiche.largeur} x ${fiche.profondeur} pi` : '';
 
-  const [form, setForm] = useState({ nom: fiche.nom || '', description: fiche.description || '', categorie: '', prix: '' });
+  const [form, setForm] = useState({ nom: fiche.nom || '', description: fiche.description || '', categorie: '', prix: '', recoit: '' });
   const changer = (champ) => (e) => { setErreur(''); setForm(f => ({ ...f, [champ]: e.target.value })); };
 
   const photos = useMemo(() => (fiche.photos || []).map((p, i) => {
@@ -70,13 +70,37 @@ const PublierPlan = ({ fiche, fermer }) => {
       .then(d => setTypes(t => ({ ...t, inspiration: (d.data || []).map(c => c.name).filter(Boolean) }))).catch(() => {});
   }, []);
 
-  const choisir = (lieu) => { setOu(lieu); setForm(f => ({ ...f, categorie: '' })); setErreur(''); setEtape('fiche'); };
+  // « Ce que vous recevez » : lu dans les vraies feuilles du PDF, puis modifiable
+  const [lecture, setLecture] = useState(''); // '' | en cours | note
+  const lirePdf = async () => {
+    if (lecture) return;
+    setLecture('en cours');
+    let lignes = ['Plans en PDF'];
+    let note = 'Les feuilles du PDF n\'ont pas pu être lues. Écris la liste toi-même.';
+    try {
+      const { data } = await appel('/collection/admin/feuilles', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: pdfBlob });
+      lignes = [`Plans en PDF (${pluriel(data.pages, 'feuille', 'feuilles')})`, ...data.feuilles];
+      if (data.lues === data.pages) note = 'Pris dans les feuilles de ton PDF. Tu peux changer les mots.';
+      else if (data.lues) note = `${data.lues} feuilles sur ${data.pages} ont pu être lues. Relis ton PDF et complète la liste.`;
+    } catch { /* la liste reste à écrire à la main */ }
+    setForm(f => ({ ...f, recoit: f.recoit.trim() ? f.recoit : lignes.join('\n') }));
+    setLecture(note);
+    setErreur('');
+  };
+  const recoit = [...new Set(form.recoit.split('\n').map(l => l.trim()).filter(Boolean))];
+
+  const choisir = (lieu) => {
+    if (lieu === 'collection') lirePdf();
+    setOu(lieu); setForm(f => ({ ...f, categorie: '' })); setErreur(''); setEtape('fiche');
+  };
 
   const versApercu = (e) => {
     e.preventDefault();
     if (!form.nom.trim() || !adresse(form.nom)) return setErreur('Écris un nom.');
     if (!form.categorie) return setErreur('Choisis une catégorie.');
     if (ou === 'collection' && !(Number(form.prix) > 0)) return setErreur('Écris ton prix.');
+    if (ou === 'collection' && lecture === 'en cours') return setErreur('Attends un instant, je lis les feuilles du PDF.');
+    if (ou === 'collection' && !recoit.length) return setErreur('Écris ce que l\'acheteur reçoit.');
     if (!choisies.length) return setErreur('Garde au moins une photo.');
     setErreur('');
     return setEtape('apercu');
@@ -111,7 +135,7 @@ const PublierPlan = ({ fiche, fermer }) => {
           name: nom, description: form.description.trim(), category: 'Collection', type_modele: form.categorie,
           price: Number(form.prix), slug: base, main_image: urls[0], gallery_images: urls.slice(1),
           surface_area: nombre(fiche.superficie) ? `${Math.round(fiche.superficie)} pi²` : '', dimensions,
-          rooms: fiche.pieces || '', includes: ['Plans en PDF'], file_formats: ['PDF'],
+          rooms: fiche.pieces || '', includes: recoit, file_formats: ['PDF'],
           bedrooms: nombre(fiche.chambres), bathrooms: nombre(fiche.sallesDeBain), floors: nombre(fiche.etages),
           has_garage: typeof fiche.garage === 'boolean' ? fiche.garage : null, foundation_type: fiche.fondation || null,
           width_ft: nombre(fiche.largeur), depth_ft: nombre(fiche.profondeur),
@@ -187,6 +211,13 @@ const PublierPlan = ({ fiche, fermer }) => {
               <Label htmlFor="pub-desc">Description (les visiteurs la liront)</Label>
               <Textarea id="pub-desc" rows={3} value={form.description} onChange={changer('description')} className="mt-1" />
             </div>
+            {ou === 'collection' && (
+              <div>
+                <Label htmlFor="pub-recoit">Ce que l'acheteur reçoit (une ligne par item)</Label>
+                <Textarea id="pub-recoit" rows={8} value={form.recoit} onChange={changer('recoit')} disabled={lecture === 'en cours'} className="mt-1" />
+                <p className="text-xs text-slate-600 mt-1" role="status">{lecture === 'en cours' ? 'Je lis les feuilles du PDF…' : lecture}</p>
+              </div>
+            )}
             {[...faits, dimensions].some(Boolean) && <p className="text-sm text-slate-600">Pris dans ton plan : {[...faits, dimensions].filter(Boolean).join(', ')}.</p>}
             <fieldset>
               <legend className="text-sm font-medium">Photos</legend>
@@ -234,6 +265,14 @@ const PublierPlan = ({ fiche, fermer }) => {
                 </div>
                 {form.description.trim() && <p className="text-sm text-slate-600 whitespace-pre-line">{form.description.trim()}</p>}
                 <p className="text-sm text-slate-600">{[...faits, dimensions].filter(Boolean).join(' · ')}</p>
+                {ou === 'collection' && (
+                  <div data-testid="apercu-recoit">
+                    <h4 className="font-semibold text-slate-800 mt-3 mb-1">Ce que vous recevez</h4>
+                    <ul className="space-y-1">
+                      {recoit.map(l => <li key={l} className="flex items-start text-sm text-slate-600"><Check className="w-4 h-4 text-teal-700 mr-2 mt-0.5 flex-shrink-0" />{l}</li>)}
+                    </ul>
+                  </div>
+                )}
               </div>
             </div>
             {ou === 'collection' && (

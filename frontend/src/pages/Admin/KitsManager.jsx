@@ -5,6 +5,7 @@ import { useToast } from '../../hooks/use-toast';
 import KitCard from './KitCard';
 import KitFormModal from './KitFormModal';
 import VariantesManager from './VariantesManager';
+import BatimentsManager from './BatimentsManager';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -40,6 +41,7 @@ const KitsManager = () => {
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [kitVariantes, setKitVariantes] = useState(null);
+  const [kitBatiments, setKitBatiments] = useState(null);
 
   // Catégories de la Collection : les mêmes types que la grille de prix
   const [categories, setCategories] = useState([]);
@@ -436,6 +438,7 @@ const KitsManager = () => {
             formatPrice={formatPrice}
             admin={admin}
             onVariantes={setKitVariantes}
+            onBatiments={setKitBatiments}
           />
         ))}
       </div>
@@ -454,6 +457,7 @@ const KitsManager = () => {
       {kitVariantes && (
         <VariantesManager kit={kitVariantes} admin={admin} membres={membres} onClose={() => setKitVariantes(null)} />
       )}
+      {kitBatiments && <BatimentsManager kit={kitBatiments} onClose={() => setKitBatiments(null)} />}
 
       <KitFormModal
         isOpen={isModalOpen}
