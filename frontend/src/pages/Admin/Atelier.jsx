@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { ArrowLeft, Loader2 } from 'lucide-react';
+import PublierPlan from '../../components/PublierPlan';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api/admin/atelier`;
 
@@ -23,7 +24,7 @@ const appel = async (chemin, options = {}) => {
 
 // L'application a été écrite pour fonctionner dans Claude : elle demande sa sauvegarde, ses images
 // et ses téléchargements à `window.claude`. Ici, on répond à la même demande avec le serveur d'Abrisia.
-const brancher = (fenetre, surSession) => {
+const brancher = (fenetre, surSession, surPublier) => {
   const suivi = async (chemin, options) => {
     try {
       return await appel(chemin, options);
@@ -115,6 +116,10 @@ const brancher = (fenetre, surSession) => {
   let admin = false;
   try { admin = JSON.parse(localStorage.getItem('adminUser') || '{}').role === 'admin'; } catch { /* pas admin */ }
   if (admin) fenetre.claude.acheteurs = async () => (await suivi('/acheteurs')).json();
+
+  // « Publier sur mon site » : l'application donne { nom, description, photos: [{ nom, image }], pdf, largeur, profondeur,
+  // superficie, etages, chambres, sallesDeBain, garage, fondation, pieces }. La réponse dit où c'est publié, ou null si elle ferme.
+  if (admin) fenetre.claude.publier = (fiche) => new Promise(fini => surPublier({ fiche, fini }));
 };
 
 // L'application garde aussi les plans sur l'appareil. Si une autre personne ouvre l'atelier sur le même
@@ -195,6 +200,7 @@ const Atelier = () => {
   const [page, setPage] = useState(null);
   const [etat, setEtat] = useState('charge'); // charge | pret | motdepasse | erreur
   const [session, setSession] = useState(true);
+  const [publication, setPublication] = useState(null);
 
   const charger = useCallback(async () => {
     setEtat('charge');
@@ -216,7 +222,7 @@ const Atelier = () => {
   useEffect(() => {
     if (!localStorage.getItem('authToken')) { navigate('/admin'); return undefined; }
     document.title = 'Abrisia Atelier';
-    window.__atelier = { brancher: (fenetre) => brancher(fenetre, () => setSession(false)), horsLigne };
+    window.__atelier = { brancher: (fenetre) => brancher(fenetre, () => setSession(false), setPublication), horsLigne };
     charger();
     return () => { delete window.__atelier; };
   }, [charger, navigate]);
@@ -238,6 +244,9 @@ const Atelier = () => {
 
       {etat === 'pret' && page && (
         <iframe title="Abrisia Atelier" srcDoc={page} className="flex-1 w-full border-0" allow="fullscreen; clipboard-write" />
+      )}
+      {publication && (
+        <PublierPlan fiche={publication.fiche} fermer={(lieu) => { publication.fini(lieu); setPublication(null); }} />
       )}
       {etat === 'charge' && (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 text-slate-600 px-4 text-center">
