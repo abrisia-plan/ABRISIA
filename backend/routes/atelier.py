@@ -5,6 +5,7 @@ Réservé à l'administratrice et à l'équipe ; chaque personne a ses propres p
   La clé est dans la base (settings, « atelier_cle »). Mise à jour : backend/atelier/emballer.py.
 - Les plans : collection `atelier_plans`. Les images de terrain et les plans officiels (PDF) : voir file_storage.
 """
+import hashlib
 import logging
 import re
 import time
@@ -32,6 +33,9 @@ PLACE_OFFICIELS = 150 * 1024 * 1024  # la base gratuite est petite : on garde de
 ID_PLAN = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 DOSSIER = Path(__file__).resolve().parent.parent / "atelier"
 FICHIERS = {"page": "text/html; charset=utf-8", "hors-ligne": "text/javascript; charset=utf-8"}
+
+# Change à chaque mise à jour de l'application : une page déjà ouverte sait alors qu'elle est dépassée
+VERSION = hashlib.sha256(b"".join((DOSSIER / f"{nom}.bin").read_bytes() for nom in FICHIERS)).hexdigest()[:12]
 
 _verifies = set()  # mots de passe (hachés) déjà vérifiés comme changés
 _fichiers = {}
@@ -96,7 +100,7 @@ async def lire_plans(depuis: int = 0, current_user: dict = Depends(acces)):
     filtre = {"user": current_user["id"]}
     if depuis:
         filtre["recu"] = {"$gte": depuis - 10000}
-    return {"lu": maintenant, "plans": [
+    return {"lu": maintenant, "version": VERSION, "plans": [
         {"id": p["plan"], "name": p["name"], "updated": p["updated"], "deleted": p["deleted"],
          "json": None if p["json"] is None else zlib.decompress(p["json"]).decode("utf-8")}
         async for p in get_database().atelier_plans.find(filtre)]}
@@ -114,12 +118,12 @@ async def garder_plan(plan_id: str, plan: Plan, current_user: dict = Depends(acc
     # Un vieil appareil ne remplace jamais une version plus récente
     actuel = await plans.find_one({"_id": cle}, {"updated": 1})
     if actuel and actuel["updated"] > plan.updated:
-        return {"success": True, "garde": False}
+        return {"success": True, "garde": False, "version": VERSION}
     await plans.replace_one({"_id": cle}, {
         "user": current_user["id"], "plan": plan_id, "name": plan.name, "updated": plan.updated,
         "json": None if contenu is None else zlib.compress(contenu), "deleted": plan.deleted,
         "recu": int(time.time() * 1000)}, upsert=True)
-    return {"success": True, "garde": True}
+    return {"success": True, "garde": True, "version": VERSION}
 
 
 # ---------- Les acheteurs, pour remplir le cartouche ----------

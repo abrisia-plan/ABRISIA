@@ -24,7 +24,14 @@ const appel = async (chemin, options = {}) => {
 
 // L'application a été écrite pour fonctionner dans Claude : elle demande sa sauvegarde, ses images
 // et ses téléchargements à `window.claude`. Ici, on répond à la même demande avec le serveur d'Abrisia.
-const brancher = (fenetre, surSession, surPublier) => {
+const brancher = (fenetre, surSession, surPublier, surVersion) => {
+  // Une page laissée ouverte garde l'ancienne application : on compare à chaque lecture et à chaque sauvegarde
+  let ouverte = null;
+  const comparer = (version) => {
+    if (!version) return;
+    if (ouverte && version !== ouverte) surVersion();
+    ouverte = ouverte || version;
+  };
   const suivi = async (chemin, options) => {
     try {
       return await appel(chemin, options);
@@ -43,9 +50,10 @@ const brancher = (fenetre, surSession, surPublier) => {
         let depuis = 0;
         const lire = async () => {
           try {
-            const { plans, lu } = await (await suivi(`/plans?depuis=${depuis}`)).json();
+            const { plans, lu, version } = await (await suivi(`/plans?depuis=${depuis}`)).json();
             if (arret) return;
             depuis = lu;
+            comparer(version);
             recevoir({ docs: plans.map(p => ({ id: p.id, data: () => p })), metadata: { fromCache: false } });
           } catch (err) {
             // Le serveur gratuit se réveille parfois lentement : on réessaie, le plan reste sur l'appareil
@@ -61,11 +69,15 @@ const brancher = (fenetre, surSession, surPublier) => {
       },
     }),
     doc: (chemin) => ({
-      set: ({ name, updated, json, deleted }) => suivi(`/plans/${encodeURIComponent(chemin.split('/').pop())}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: String(name || '').slice(0, 300), updated, json: json ?? null, deleted: !!deleted }),
-      }),
+      set: async ({ name, updated, json, deleted }) => {
+        const res = await suivi(`/plans/${encodeURIComponent(chemin.split('/').pop())}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: String(name || '').slice(0, 300), updated, json: json ?? null, deleted: !!deleted }),
+        });
+        res.clone().json().then(d => comparer(d.version)).catch(() => {});
+        return res;
+      },
     }),
   };
 
@@ -201,6 +213,7 @@ const Atelier = () => {
   const [etat, setEtat] = useState('charge'); // charge | pret | motdepasse | erreur
   const [session, setSession] = useState(true);
   const [publication, setPublication] = useState(null);
+  const [nouvelle, setNouvelle] = useState(false);
 
   const charger = useCallback(async () => {
     setEtat('charge');
@@ -222,7 +235,7 @@ const Atelier = () => {
   useEffect(() => {
     if (!localStorage.getItem('authToken')) { navigate('/admin'); return undefined; }
     document.title = 'Abrisia Atelier';
-    window.__atelier = { brancher: (fenetre) => brancher(fenetre, () => setSession(false), setPublication), horsLigne };
+    window.__atelier = { brancher: (fenetre) => brancher(fenetre, () => setSession(false), setPublication, () => setNouvelle(true)), horsLigne };
     charger();
     return () => { delete window.__atelier; };
   }, [charger, navigate]);
@@ -240,6 +253,14 @@ const Atelier = () => {
           Ta connexion est expirée. Tes plans restent sur cet appareil.{' '}
           <a href="/admin" className="underline font-semibold">Reconnecte-toi</a> pour les sauvegarder dans ton compte.
         </p>
+      )}
+
+      {nouvelle && (
+        <div className="flex flex-wrap items-center gap-3 bg-amber-100 text-amber-900 text-sm px-3 py-2">
+          <p>Une nouvelle version de l'atelier est prête. Clique sur « Sauvegarder », puis recharge la page.</p>
+          <Button size="sm" className="h-8 bg-teal-800 hover:bg-teal-900" onClick={() => window.location.reload()}>Recharger</Button>
+          <Button size="sm" variant="ghost" className="h-8" onClick={() => setNouvelle(false)}>Plus tard</Button>
+        </div>
       )}
 
       {etat === 'pret' && page && (
