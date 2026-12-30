@@ -216,7 +216,7 @@ const PublierPlan = ({ fiche, fermer }) => {
         )}
 
         {etape === 'apercu' && (
-          <div className="space-y-4">
+          <div className="space-y-4 min-w-0">
             <div className="rounded-lg border border-stone-200 overflow-hidden bg-white">
               <div className="relative">
                 <img src={montrees[0].url} alt={form.nom} className="w-full h-64 object-cover" />

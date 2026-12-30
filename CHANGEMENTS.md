@@ -44,7 +44,7 @@ La revue du 16 décembre trouve les maximums bas (1 000 $ permis, 2 000 $ comple
 
 ## Fait
 - 2026-12-30 : Abrisia Atelier : version 90 (corrections : 3D avec garde-robes et tablettes, toits de verrière et de galerie).
-- 2026-12-29 : Atelier : fenêtre « Publier » (Collection avec prix, ou Inspiration, avec aperçu et confirmation), pour Noémie seulement. Le bouton paraîtra avec la prochaine version de l'application.
+- 2026-12-29 : Atelier : fenêtre « Publier » (Collection avec prix, ou Inspiration, avec aperçu et confirmation), pour Noémie seulement.
 - 2026-12-29 : Inspiration : deux projets ajoutés (« Domaine familial », « Un cottage, deux styles »), marqués « images de projet ». La « Cuisine linéaire » garde seulement sa vue 3D. En attente de Noémie : la cabane à pêche et la cuisine en L.
 - 2026-12-29 : Page devis : phrase « Vous préférez en parler ? » retirée du bandeau, à la demande de Noémie. Ne pas la remettre.
 - 2026-12-29 : Abrisia Atelier : version 89 (meubles dessinés à partir de zéro, objets à imprimer en 3D, patrons de couture, « Mes plans » plus simple, films et photos de vente).
